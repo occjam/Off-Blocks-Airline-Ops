@@ -2714,7 +2714,7 @@ function gnPeopleCard(hub){const g=gnS(),m=gnMor(hub),d=(g.dis||{})[hub],o=(g.ot
 function gnTick(n){const g=gnS(),di=dayIdx(n);if(!S.hubs||!S.hubs.length)return false;try{gnAuto(n)}catch(e){}let ic=false;try{ic=incTick(n)}catch(e){}if(g.dd!==di){try{gnPeople(n)}catch(e){}g.dd=di}if(!g.d)g.d=di-1;let ch=false,k=0;
   while(g.d<di&&k++<14){g.d++;S.hubs.forEach(hub=>{try{const cost=gnMonthly(hub)/30;if(cost>0)LG('Ground ops staff and equipment').cash-=cost;const con=g.c[hub]||{},{R}=gnProf(hub,g.d),U=gnUtil(hub,g.d);let inc=0;
       Object.keys(con).forEach(id=>{const o=con[id];if(!o.on)return;const c=AIC.find(x=>String(x.id)===id);if(!c||c.dead){o.on=0;return}const hs=R.evR[id]||[],ok=hs.length?hs.filter(h=>Math.max(...GNK.map(kk=>U[kk][h]))<=1).length/hs.length:1;o.sv=ok;inc+=gnBench(c,hub)*o.fee*(ok>=.9?1:ok>=.8?.9:.75)});
-      if(inc>0)LG('Ground handling income').cash+=inc/1e6;
+      if(inc>0)LG('Ground handling income').cash+=inc/1e6;try{gsvDay(hub,con)}catch(e){}
       const s=g.s[hub]=g.s[hub]||{n:0,l:0,m:0};s.n*=.97;s.l*=.97;s.m*=.97;ch=true}catch(e){}});
     if(g.d%7===0)S.hubs.forEach(hub=>{const con=g.c[hub]||{};Object.keys(con).forEach(id=>{const o=con[id];if(!o.on)return;const c=AIC.find(x=>String(x.id)===id);if(!c)return;let why='';if(o.fee>gnWill(c)+.08)why='price';else if((o.sv||1)<.6)o.weak=(o.weak||0)+1;else o.weak=0;if(o.weak>=2)why='service';
       if(why){o.on=0;GNC={};newsAdd('air',c.name+' ends ground handling deal with '+S.name+' Ground Services at '+hub,[c.name+' has pulled its handling contract with '+S.name+' Ground Services at '+hub+(why==='price'?' because your fees are no longer competitive for the service it gets.':' after repeated delays and missed turnarounds.'),'The airline will return to self-handling or another handler at '+hub+'.'],'You lose the handling income. '+(why==='service'?'Add capacity and win them back later.':'Lower your fee or improve on-time performance.'))}})})}
@@ -2734,6 +2734,7 @@ function gndView(){try{aiBuild()}catch(e){}const hubs=S.hubs||[];if(!hubs.length
   try{h+=gnBoardCard(hub)}catch(x){}
   try{h+=gnPeopleCard(hub)}catch(x){}
   try{h+=upCard(hub)}catch(x){}
+  try{h+=gsvCard(hub)}catch(x){}
   try{h+=osCard()}catch(x){}
   GNK.forEach(k=>{const u=GNU[k],n=cf[k],cap=n*u.per,pkk=Math.max(...U[k]);const dm=k==='st'?pkk*cap/1.3:pkk*cap;
     h+='<div class="card"><div class="row"><b>'+u.n+'</b><span style="color:'+gnC(pkk)+'">'+Math.round(pkk*100)+'% at peak</span></div><div class="mut" style="font-size:12px;margin:2px 0">'+u.tx+'</div><div class="row"><span>'+n+' '+(n===1?u.one:u.one+'s')+' <span class="mut">'+(n>GNMIN[k]?money((n-GNMIN[k])*u.mo*pu)+' per '+(S.bill==='week'?'week':'month'):'included with the hub')+'</span></span><span><button data-gnb="'+hub+'|'+k+'|-1"'+(n<=GNMIN[k]?' disabled':'')+'>-1</button> <button data-gnb="'+hub+'|'+k+'|1" class="pri">+1 ('+(u.cap>=.1?money(u.cap):usdM(u.cap))+')</button></span></div></div>'});
@@ -3702,6 +3703,27 @@ function simView(){const z=simStats(),ids=Object.keys(S.sims||{}).filter(k=>S.si
 function savCard(){const v=S.sav||{},rows=[['Step-climb fuel saved',v.step],['Fuel contracts (level perk)',v.fuel],['Landing permit discounts',v.perm],['Slot discounts',v.slot],['Traffic rights discounts',v.tr],['Advertising discounts',v.ad]].filter(r=>r[1]>0),g=Object.keys(S.lvg||{}).reduce((a,k)=>a+((LVPK.find(p=>p[0]==k)||[0,0,{}])[2].grant||0),0),tot=rows.reduce((a,r)=>a+r[1],0);
   return'<div class="card"><div class="row"><b>Savings and perks</b><span class="mut">'+money(tot+g)+' total</span></div>'+(rows.length?rows.map(r=>'<div class="row" style="margin-top:4px"><span class="mut">'+r[0]+'</span><b>'+money(r[1])+'</b></div>').join(''):'<div class="mut" style="margin-top:4px">Savings appear as flights land and you buy permits, slots and ads.</div>')+(g?'<div class="row" style="margin-top:4px"><span class="mut">Level grants received</span><b>'+money(g)+'</b></div>':'')+(S.stat.n>=20?'<div class="mut" style="font-size:12px;margin-top:6px">Early arrivals: '+Math.round(earlyPct())+'% of flights (5+ min ahead).</div>':'')+'</div>'}
 function lvSv(k,c){const m=lvM(k);if(m<1&&c>0){S.sav=S.sav||{};S.sav[k]=(S.sav[k]||0)+c/m-c}}
+/* ---------- ground handling extra services: paid on top of the turn fee for airlines you handle ---------- */
+const GSV=[
+ {k:'prm',n:'Passenger assistance',tx:'Wheelchair, escort and unaccompanied-minor service. Paid per assisted passenger (about 3% of passengers).',lv:1,set:.15,mo:.02,u:'pax',rate:.03,fee:55,up:{full:1.3,lcc:.8,reg:1}},
+ {k:'gpu',n:'Ground power and air',tx:'Ground power, air start and air-conditioning carts so crews can shut the APU down. Per turn.',lv:1,set:.4,mo:.03,u:'turn',fee:260,up:{full:1,lcc:.9,reg:.8}},
+ {k:'psh',n:'Pushback and towing',tx:'Tugs and tow bars for pushback and aircraft moves. Per departure.',lv:1,set:.6,mo:.05,u:'turn',fee:320,up:{full:1,lcc:1,reg:.9}},
+ {k:'lav',n:'Lavatory and water',tx:'Toilet servicing and potable water. Per turn.',lv:2,set:.3,mo:.02,u:'turn',fee:210,up:{full:1,lcc:.8,reg:1}},
+ {k:'fue',n:'Into-plane fuelling',tx:'Fuel trucks and a service margin on every uplift. Per turn.',lv:3,set:.8,mo:.06,u:'turn',fee:480,up:{full:1,lcc:1.1,reg:1}},
+ {k:'lng',n:'Lounge access',tx:'Premium passengers of the airlines you handle use your lounge, paid per visitor.',lv:4,set:1.2,mo:.08,u:'pax',rate:.08,fee:32,up:{full:1.5,lcc:.2,reg:.7}},
+ {k:'trc',n:'Transit checks and line maintenance',tx:'Technicians for daily and transit checks. Per turn.',lv:5,set:1.5,mo:.12,u:'turn',fee:650,up:{full:1.1,lcc:.8,reg:1}},
+ {k:'cgo',n:'Cargo and mail handling',tx:'Warehouse and ramp handling of belly cargo and mail. Per turn.',lv:6,set:2,mo:.15,u:'turn',fee:900,up:{full:1,lcc:.9,reg:1.1}}];
+const gsvOn=hub=>{const g=gnS();g.sv=g.sv||{};return g.sv[hub]=g.sv[hub]||{}};
+function gsvInc(hub,k,con){const d=GSV.find(x=>x.k===k);let tot=0;(AIC||[]).forEach(c=>{const o=con[c.id];if(!o||!o.on||c.dead)return;const ok=o.sv==null?1:o.sv,q=ok>=.9?1:ok>=.8?.9:.75,up=d.up[c.type]||1;
+  c.rt.forEach(r=>{if(r.o!==hub&&r.d!==hub)return;const t=TY[r.code];if(!t)return;tot+=d.u==='pax'?r.f*aiSeats(c,t)*.75*d.rate*d.fee*up*q:r.f*d.fee*gnW(t)*up*q})});return tot}
+function gsvDay(hub,con){const on=gsvOn(hub),g=gnS();g.se=g.se||{};GSV.forEach(d=>{if(!on[d.k])return;const inc=gsvInc(hub,d.k,con),cost=d.mo/30+inc*.3/1e6;if(inc>0)LG('Ground handling income').cash+=inc/1e6;LG('Ground ops staff and equipment').cash-=cost;g.se[hub+'|'+d.k]=(g.se[hub+'|'+d.k]||0)+inc})}
+function gsvCard(hub){const on=gsvOn(hub),g=gnS(),con=gnCon(hub),L=lvLevel();
+  return'<div class="card"><div class="row"><b>Extra services</b><span class="mut">paid on top of turn fees</span></div><div class="mut" style="font-size:12px;margin:2px 0">Sell more to the airlines you already handle. Each service costs a one-off setup and a monthly running cost, plus about 30% of what it earns in staff time. Uptake depends on the airline: full-service carriers buy the most, low-cost carriers the least.</div>'+
+  GSV.map(d=>{const a=!!on[d.k],e=gsvInc(hub,d.k,con),tot=g.se&&g.se[hub+'|'+d.k]||0,lk=L<d.lv;
+    return'<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)"><div class="row"><b>'+d.n+'</b><span class="mut">'+(lk?'Level '+d.lv:a?'Running':'Setup '+money(d.set))+'</span></div><div class="mut" style="font-size:12px">'+d.tx+'</div>'+
+    (lk?'':'<div class="row" style="margin-top:4px"><span class="mut" style="font-size:12px">'+(e>0?'About '+usd(e)+' a day at current contracts':'Needs handling deals')+(a&&tot?' · earned '+usd(tot):'')+' · runs '+money(d.mo)+'/mo</span><span>'+(a?'<button data-gsv="'+hub+'|'+d.k+'|0">Stop</button>':'<button class="pri" data-gsv="'+hub+'|'+d.k+'|1">Start</button>')+'</span></div>')+'</div>'}).join('')+'</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.gsv)return;const [hub,k,v]=b.dataset.gsv.split('|'),d=GSV.find(x=>x.k===k),on=gsvOn(hub);if(!d)return;
+  if(v==='1'){if(on[k]||lvLevel()<d.lv)return;if(S.cash<d.set){toast('Needs '+money(d.set),1);return}LG('Ground equipment').cash-=d.set;on[k]=1;toast(d.n+' started at '+hub)}else{delete on[k];toast(d.n+' stopped at '+hub)}save();render()});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
