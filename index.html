@@ -489,7 +489,7 @@ function pairDemand(r){const fleetOf=x=>S.fleet.find(f=>f.reg===x.reg);
   if(!fr)return null;const d=nm(r.o,r.d),p=PAIR[r.o+'|'+r.d],bf=d>3000?2.0:1,pd_=p[3]*bf,pool=pd_/2/0.66,ref=refFare(d,r.o,r.d),tax=psc(r.o);
   const cs=d>3000?260:150,cf=Math.max(1,Math.min(12,Math.round((pd_/2)/(cs*0.8))));
   const cps=aiComps(r.o,r.d,ref,tax),rf=cps.reduce((x,c)=>x+c.freq,0),oth=Math.max(cf-rf,Math.round(cf*(cps.length?.1:.25)));if(oth>0)cps.push({fare:ref+tax,freq:oth,otp:82,seats:cs,brand:0});
-  let myd=null;try{myd=tdOwn(rs,r.o)}catch(e){}const D=market(pool,ref+tax,{fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand+(typeof loyBonus==='function'?loyBonus(r.o,r.d):0),deps:myd},cps);
+  let myd=null;try{myd=tdOwn(rs,r.o)}catch(e){}const D=market(pool,ref+tax,{fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand+(typeof loyBonus==='function'?loyBonus(r.o,r.d)+ctBonus(r.o,r.d):0),deps:myd},cps);
   return{perFlight:D[0]/fr,share:D[0],pool,ref,cf,cs}}
 function geom(r,t){const d=nm(r.o,r.d);if(d==null)return null;const b=blockMin(d,t),turn=t[20];return{d,b,turn,cyc:2*b+2*turn}}
 const rdp=(r,g,k)=>r.deps&&r.deps[k]!=null?r.deps[k]:r.dep+k*g.cyc;
@@ -508,7 +508,7 @@ function econ(r,f,t,dir,rand,at){const o=dir?r.d:r.o,dd=dir?r.o:r.d,g=geom(r,t);
   const seats=seatsAt(t,o,g.d,f.seats||t[3]);const pd=pairDemand(r);if(!pd||!seats)return{pax:0,seats,rev:0,cost:0,g};
   const sf=seas(r,at),sl=cSell(r,f,t,g.d,seats,Math.round(pd.perFlight*sf*(0.92+0.16*rand)*(1-(S.repPen||0))*adFac(r,at))),px0=sl.pax;
   const cx=cxFeed(r,dir);let cp=0,cprev=0,kk=1;if(cx){cp=Math.min(Math.round(cx.pax*(0.9+0.2*rand)),Math.floor(seats*.9));cprev=cp*(cx.rev/cx.pax);const lp=Math.min(px0,seats-cp);kk=px0?lp/px0:0}
-  const pax=Math.round(px0*kk)+cp,pmx=(t[2]==='Wide'||t[2]==='Mid')?1+(t[2]==='Wide'?.24:.1)*Math.min(1,Math.max(0,(g.d-1500)/2500)):1,rev=sl.rev*kk*(1+.6*(sf-1))*pmx+cprev+PSN().anc*pax;
+  const pax=Math.round(px0*kk)+cp,pmx=(t[2]==='Wide'||t[2]==='Mid')?1+(t[2]==='Wide'?.24:.1)*Math.min(1,Math.max(0,(g.d-1500)/2500)):1,rev=sl.rev*kk*ctF(r)*(1+.6*(sf-1))*pmx+cprev+PSN().anc*pax;
   const rg=rgp(r.o),ps=PSN(),rgo=rgp(o);const cb={fuel:t[7]*blk*fuelMul(at!=null?at:now())*rgo.fuel,crew:CREW[t[2]]*blk*rg.crew*ps.crew,mxr:MXR[t[2]]*blk*rg.mx,land:land(dd)*t[5],nav:0.5*t[5]*g.d/100,pxs:ps.pxs*pax,cat:sl.cat*kk+ps.cat*pax,turn:TURNF[t[2]]*rg.crew,ovh:rev*ps.ovh};
   const c=cb.fuel+cb.crew+cb.mxr+cb.land+cb.nav+cb.pxs+cb.cat+cb.turn;
   const K=ECO(),sc=o=>{const x={};for(const q in o)x[q]=o[q]*K;return x};
@@ -860,7 +860,7 @@ function tick(){const n=now();let ch=false,lp=0;const lg=[];
   if(researchTick(n,lg))ch=true;
   if(MXQ.length){lg.push(...MXQ.splice(0));ch=true}
   if(S.repPen)S.repPen*=Math.pow(.5,Math.max(0,n-S.last)/(14*DAY));
-  try{loyTick(n)}catch(e){}histRec(n);S.last=n;save();if(lg.length)toast(lg.join('. '));return ch}
+  try{loyTick(n)}catch(e){}try{ctTick(n)}catch(e){}histRec(n);S.last=n;save();if(lg.length)toast(lg.join('. '));return ch}
 /* ---------- fleet status ---------- */
 function status(f){const rs=S.routes.filter(x=>x.reg===f.reg),n=now();
   if(f.mx&&n<f.mx.until)return{txt:'In '+mxName(f.mx)+', back in '+fmtD(f.mx.until-n),cls:'am'};
@@ -941,7 +941,7 @@ function render0(){
   else if(tab==='riv')V.innerHTML=rivView();
   else if(tab==='map')V.innerHTML=mapView();
   else if(tab==='hubs')V.innerHTML=hubsView();
-  else if(tab==='ov')V.innerHTML=ovView();else if(tab==='cx')V.innerHTML=cxView();else if(tab==='more')V.innerHTML=morePage();else if(tab==='tools')V.innerHTML=moreView();else if(tab==='loy')V.innerHTML=loyView();else if(tab==='ads')V.innerHTML=(adCard()||'<div class="card">Start a route first, then you can advertise it here.</div>');else if(tab==='book')V.innerHTML=bookView();else if(tab==='plan')V.innerHTML=planView();else if(tab==='gnd')V.innerHTML=gndView();else if(tab==='crew')V.innerHTML=(crewView()||'<div class="empty"><b>No crew needed yet</b><div class="mut">Add a route and your crew pools appear here.</div></div>');else if(tab==='prog')V.innerHTML=progView();else if(tab==='mxt')V.innerHTML=mxtView();
+  else if(tab==='ov')V.innerHTML=ovView();else if(tab==='cx')V.innerHTML=cxView();else if(tab==='more')V.innerHTML=morePage();else if(tab==='tools')V.innerHTML=moreView();else if(tab==='loy')V.innerHTML=loyView()+ctView();else if(tab==='ads')V.innerHTML=(adCard()||'<div class="card">Start a route first, then you can advertise it here.</div>');else if(tab==='book')V.innerHTML=bookView();else if(tab==='plan')V.innerHTML=planView();else if(tab==='gnd')V.innerHTML=gndView();else if(tab==='crew')V.innerHTML=(crewView()||'<div class="empty"><b>No crew needed yet</b><div class="mut">Add a route and your crew pools appear here.</div></div>');else if(tab==='prog')V.innerHTML=progView();else if(tab==='mxt')V.innerHTML=mxtView();
   else if(tab==='ap')V.innerHTML=airportsView();
   else if(tab==='log')V.innerHTML=financeView();
   else if(tab==='bank')V.innerHTML=bankView();
@@ -1815,7 +1815,7 @@ function rivTxt(o,d){const L=aiRivals(o,d);if(!L.length)return'No rival carriers
 function aiPair(o,d){const p=PAIR[o+'|'+d];if(!p)return null;const k=o<d?o+'|'+d:d+'|'+o,nmv=p[2],bf=nmv>3000?2:1,pd_=p[3]*bf,pool=pd_/2/.66,ref=refFare(nmv,o,d),tax=psc(o),cs=nmv>3000?260:150,cf=Math.max(1,Math.min(12,Math.round((pd_/2)/(cs*.8))));
   const ops=[],ids=[];(AIX[k]||[]).forEach(x=>{const T=AIT[x.c.type];ops.push({fare:ref*x.r.fm+tax,freq:x.r.f,otp:T.otp,seats:aiSeats(x.c,TY[x.r.code]),brand:T.brand});ids.push(x.c.id+'|'+x.r.o)});
   let fr=0,sd=0,fa=0;S.routes.filter(r=>(r.o===o&&r.d===d)||(r.o===d&&r.d===o)).forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg);if(!f)return;const w=wkf(r);fr+=w;sd+=w*(f.seats||TY[f.code][3]);fa+=w*r.fare});
-  if(fr){ops.push({fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand+(typeof loyBonus==='function'?loyBonus(o,d):0)});ids.push('me')}
+  if(fr){ops.push({fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand+(typeof loyBonus==='function'?loyBonus(o,d)+ctBonus(o,d):0)});ids.push('me')}
   const rf=ops.reduce((x,c)=>x+c.freq,0)-(fr||0),oth=Math.max(cf-rf,Math.round(cf*(AIX[k]?.1:.25)));if(oth>0){ops.push({fare:ref+tax,freq:oth,otp:82,seats:cs,brand:0});ids.push('oth')}
   if(!ops.length)return null;const D=market(pool,ref+tax,ops[0],ops.slice(1)),out={ref,tax};ids.forEach((id,i)=>out[id]=D[i]);out.me=out.me||0;return out}
 /* connecting itineraries through rival hubs: carriers with a hub and several spokes carry A-hub-B passengers, shared between everyone who offers the connection (and the player) */
@@ -3465,6 +3465,33 @@ function loyView(){const R=S.routes||[];if(!R.length)return'<div class="card">St
   return'<div class="card"><b>'+S.name+' '+t.n+'</b><div class="mut" style="margin:4px 0">On-time '+Math.round(otp)+'%: '+(otp>=88?'the repeat base is growing fast':otp>=80?'the repeat base is growing':otp>=70?'barely growing':'members are drifting away')+'. Spent so far '+money(L.spent||0)+'.</div>'+rows
    +'<div class="row" style="margin-top:10px;gap:6px">'+(L.tier<LOYT.length-1?'<button class="btn" data-loy="up">Upgrade to '+LOYT[L.tier+1].n+' ('+money(LOYT[L.tier+1].setup)+')</button>':'')+'<button class="btn" data-loy="stop">Close programme</button></div></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-loy]');if(!b)return;e.stopPropagation();const v=b.dataset.loy.split('|');if(v[0]==='start')loyStart(+v[1]);else if(v[0]==='up')loyUp();else if(v[0]==='stop'&&confirm('Close the programme? The repeat base will be lost.'))loyStop()},true);
+
+/* corporate contracts: a company commits business travel on a pair in return for a fare discount, if you keep frequency and punctuality up */
+const CTN=['Bank','Trading Group','Energy','Logistics','Consulting','Resorts Group','Telecom','Insurance','Mining','Pharma'];
+const CTTERM=60*DAY,CTOFFER=14*DAY;
+const ctS=()=>S.ct=S.ct||{l:[],o:[],t:0};
+function ctPairs(){const seen={},out=[];(S.routes||[]).forEach(r=>{const k=pk(r);if(seen[k])return;seen[k]=1;out.push(r)});return out}
+const ctFor=key=>(S.ct&&S.ct.l||[]).find(c=>c.pk===key);
+function ctBonus(o,d){const c=ctFor(o<d?o+'|'+d:d+'|'+o);return c?c.share*1.6:0}
+function ctF(r){const c=ctFor(pk(r));return c?1-c.disc*c.share*2.5:1}
+function ctTick(n){const C=ctS();if(n-(C.t||0)<3*HRMS&&C.t)return;const days=C.t?(n-C.t)/DAY:0;C.t=n;const otp=otpNow();
+  C.o=C.o.filter(o=>o.to>n&&adPair(o.pk).length&&!ctFor(o.pk));
+  C.l=C.l.filter(c=>{const L=adPair(c.pk),fr=L.reduce((s,x)=>s+x.rt,0);let end='';
+    if(!L.length)end='the route was closed';else if(n>=c.to)end='the contract reached its end';
+    else{if(otp<c.minOtp||fr<c.minFr)c.bad=(c.bad||0)+days;else c.bad=Math.max(0,(c.bad||0)-days);if(c.bad>10)end='service fell below the agreed level'}
+    if(end){try{newsAdd('mkt',c.co+' ends corporate travel deal with '+S.name,[c.co+' has ended its corporate travel agreement with '+S.name+' on '+c.o+'-'+c.d+' because '+end+'.','Its staff will book wherever suits them.'])}catch(e){}return false}return true});
+  const seen={};ctPairs().forEach(r=>{const key=pk(r);if(seen[key])return;seen[key]=1;if(ctFor(key)||C.o.some(o=>o.pk===key))return;
+    const pp=PAIR[r.o+'|'+r.d]||PAIR[r.d+'|'+r.o];if(!pp||pp[3]<150||otp<80)return;const rr=rng(hs(key+':'+Math.floor(n/(2*DAY))))();if(rr>.12)return;
+    const hub=(S.hubs&&S.hubs.includes(r.o))?r.d:r.o,ct=(AP[hub]&&AP[hub].city)||hub,fr=adPair(key).reduce((s,x)=>s+x.rt,0),h2=hs(key+S.name);
+    C.o.push({id:n+'-'+key,pk:key,o:r.o,d:r.d,co:ct+' '+CTN[h2%CTN.length],disc:[.10,.12,.15,.18][h2%4],share:[.08,.10,.12,.15][(h2>>>3)%4],minFr:Math.max(1,fr),minOtp:[82,85,88][(h2>>>5)%3],to:n+CTOFFER})})}
+function ctAccept(id){const C=ctS(),o=C.o.find(x=>x.id===id);if(!o)return;C.o=C.o.filter(x=>x!==o);C.l.push({pk:o.pk,o:o.o,d:o.d,co:o.co,disc:o.disc,share:o.share,minFr:o.minFr,minOtp:o.minOtp,from:now(),to:now()+CTTERM,bad:0});
+  try{newsAdd('mkt',o.co+' signs corporate travel deal with '+S.name,[o.co+' has agreed to send its staff on '+o.o+'-'+o.d+' with '+S.name+' for the next two months, in return for a '+Math.round(o.disc*100)+'% fare discount.','The airline must keep at least '+o.minFr+' daily round trip'+(o.minFr>1?'s':'')+' and on-time performance above '+o.minOtp+'% to keep the deal.'])}catch(e){}save();toast(o.co+' contract signed');render()}
+function ctDecline(id){const C=ctS();C.o=C.o.filter(x=>x.id!==id);save();render()}
+function ctView(){const C=ctS(),n=now(),otp=Math.round(otpNow());if(!(S.routes||[]).length)return'';
+  const off=C.o.map(o=>'<div style="padding:8px 0;border-top:1px solid rgba(255,255,255,.08)"><b>'+o.co+'</b> <span class="mut">'+o.o+'-'+o.d+'</span><div class="mut" style="margin:3px 0">Wants a '+Math.round(o.disc*100)+'% discount on about '+Math.round(o.share*100)+'% of the route\'s passengers for 2 months. You must keep '+o.minFr+'+ daily round trip'+(o.minFr>1?'s':'')+' and on-time above '+o.minOtp+'%. Offer ends in '+fmtD(o.to-n)+'.</div><div class="row" style="gap:6px"><button class="btn" data-ct="acc|'+o.id+'">Accept</button><button class="btn" data-ct="no|'+o.id+'">Decline</button></div></div>').join('');
+  const act=C.l.map(c=>{const ok=otp>=c.minOtp;return'<div style="padding:8px 0;border-top:1px solid rgba(255,255,255,.08)"><b>'+c.co+'</b> <span class="mut">'+c.o+'-'+c.d+'</span><div class="mut" style="margin:3px 0">'+Math.round(c.disc*100)+'% discount, +'+Math.round(c.share*160)+'% brand pull. Needs '+c.minFr+'+ round trips and on-time above '+c.minOtp+'% (now '+otp+'%'+(ok?'':', <span class="rd">below target</span>')+'). Ends in '+fmtD(c.to-n)+'.'+(c.bad>0?' <span class="rd">At risk: '+c.bad.toFixed(1)+' of 10 days used.</span>':'')+'</div></div>'}).join('');
+  return'<div class="card"><b>Corporate contracts</b><div class="mut" style="margin:4px 0">Companies offer to send their staff on a pair if you give them a discount. You gain business passengers but earn less on them, and you lose the deal if frequency or punctuality slips for 10 days. Offers need on-time performance of 80% or better.</div>'+(off||act?off+act:'<div class="mut" style="margin-top:6px">No offers right now. They arrive on busy pairs while your flights run on time.</div>')+'</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;e.stopPropagation();const v=b.dataset.ct.split('|');v[0]==='acc'?ctAccept(v.slice(1).join('|')):ctDecline(v.slice(1).join('|'))},true);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
