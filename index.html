@@ -861,7 +861,7 @@ function tick(){const n=now();let ch=false,lp=0;const lg=[];
   if(researchTick(n,lg))ch=true;
   if(MXQ.length){lg.push(...MXQ.splice(0));ch=true}
   if(S.repPen)S.repPen*=Math.pow(.5,Math.max(0,n-S.last)/(14*DAY));
-  try{loyTick(n)}catch(e){}try{ctTick(n)}catch(e){}histRec(n);S.last=n;save();if(lg.length)toast(lg.join('. '));return ch}
+  try{lvGrants()}catch(e){}try{loyTick(n)}catch(e){}try{ctTick(n)}catch(e){}histRec(n);S.last=n;save();if(lg.length)toast(lg.join('. '));return ch}
 /* ---------- fleet status ---------- */
 function status(f){const rs=S.routes.filter(x=>x.reg===f.reg),n=now();
   if(f.mx&&n<f.mx.until)return{txt:'In '+mxName(f.mx)+', back in '+fmtD(f.mx.until-n),cls:'am'};
@@ -1704,7 +1704,7 @@ function pickCanvas(){const cv=$('#pmc'),sv=$('#pm');if(!cv||!sv||!PV)return;con
 
 /* ---------- landing permits at non-hub airports ---------- */
 const hasRights=a=>(S.hubs||[]).includes(a)||(S.rights&&S.rights[a]!=null);
-const rightsCost=a=>Math.max(.3,Math.round(hubCost(a)*.08*10)/10);
+const rightsCost=a=>Math.max(.3,Math.round(hubCost(a)*.08*10*(typeof lvM==='function'?lvM('perm'):1))/10);
 const upkeepTxt=c=>money(amt(c*.0025))+(S.bill==='week'?'/wk':'/mo');
 function buyRights(a){if(hasRights(a))return;const c=rightsCost(a);if(S.cash<c)return toast('Needs '+money(c),1);LG('Landing permits').cash-=c;S.rights=S.rights||{};S.rightsDue=S.rightsDue||{};S.rights[a]=c;S.rightsDue[a]=now()+per();log('Bought landing permit at '+a+' for '+money(c));save();toast('Landing permit bought: '+a);render()}
 function dropRights(a){if(S.routes.some(r=>r.o===a||r.d===a))return toast('Remove its routes first',1);const v=S.rights[a]*.5;LG('Landing permits').cash+=v;delete S.rights[a];delete S.rightsDue[a];log('Surrendered landing permit at '+a+' for '+money(v));save();toast('Permit surrendered at '+a+': '+money(v));render()}
@@ -1734,7 +1734,8 @@ const foreignCC=a=>{const h=opHome();return !!h&&!sameMkt(h,TRN(a))};
 function trTier(a,b){a=TRN(a);b=TRN(b);if(a===b)return foreignCC(a)?'cabotage':'domestic';if(BLK.includes(a)||BLK.includes(b))return'blocked';if(osSrc(a,b))return'open';if(RESTR.includes(a)||RESTR.includes(b))return'restricted';return'std'}
 const TRI={cabotage:{n:'Cabotage not permitted',fee:0,cap:0},open:{n:'Open skies agreement',fee:0,cap:Infinity},std:{n:'Bilateral traffic rights',fee:2,cap:56},restricted:{n:'Restricted bilateral rights',fee:6,cap:14}};
 const trKey=(a,b)=>[TRN(a),TRN(b)].sort().join('-');
-const trInfo=(o,d)=>{const co=AP[o].cc,cd=AP[d].cc,t=trTier(co,cd);return{t,key:trKey(co,cd),co:TRN(co),cd:TRN(cd),src:t==='open'?osSrc(TRN(co),TRN(cd)):'',...(TRI[t]||{n:t,fee:0,cap:Infinity})}};
+const trInfo=(o,d)=>{const x=trInfo0(o,d);if(x.fee&&typeof lvM==='function')x.fee=Math.round(x.fee*lvM('tr')*100)/100;return x};
+const trInfo0=(o,d)=>{const co=AP[o].cc,cd=AP[d].cc,t=trTier(co,cd);return{t,key:trKey(co,cd),co:TRN(co),cd:TRN(cd),src:t==='open'?osSrc(TRN(co),TRN(cd)):'',...(TRI[t]||{n:t,fee:0,cap:Infinity})}};
 const trOk=(o,d)=>{const i=trInfo(o,d);return i.t==='domestic'||i.t==='open'||(S.tr&&S.tr[i.key]!=null)};
 function trUsed(key,skipId){let n=0;S.routes.forEach(r=>{if(r.id===skipId||!AP[r.o]||!AP[r.d])return;if(trKey(AP[r.o].cc,AP[r.d].cc)===key)n+=r.rt*2*Math.min(7,r.dw||7)});return n}
 function buyTraffic(o,d){const i=trInfo(o,d);if(i.t==='blocked'||i.t==='cabotage'||i.t==='domestic'||i.t==='open'||(S.tr&&S.tr[i.key]!=null))return;if(S.cash<i.fee)return toast('Needs '+money(i.fee),1);LG('Traffic rights').cash-=i.fee;S.tr=S.tr||{};S.tr[i.key]=i.t;log('Bought '+i.n+' '+i.co+' - '+i.cd+' for '+money(i.fee));save();toast(i.n+' bought: '+i.co+' - '+i.cd);render()}
@@ -1744,7 +1745,7 @@ const slotPrice=h=>Math.round((.3+1.2*OCC[h]/.8)*20)/20;
 function slotNeeds(r,t){const g=geom(r,t);if(!g)return[];const m={};
   for(let k=0;k<r.rt;k++){const m0=rdp(r,g,k);[[m0,r.o],[m0+g.b,r.d],[m0+g.b+g.turn,r.d],[m0+2*g.b+g.turn,r.o]].forEach(([mm,a])=>{if(!coord(a))return;const h=Math.floor(((mm%1440)+1440)%1440/60),key=a+'|'+h;m[key]=(m[key]||0)+1})}
   const out=[];Object.keys(m).forEach(key=>{const [a,h]=key.split('|'),H=+h,used=usage(a,r.id)[H],held=((S.slots||{})[a]||{})[H]||0,def=Math.max(0,used+m[key]-held);if(def>0)out.push({a,h:H,n:def,p:slotPrice(H)})});return out}
-const slotCost=L=>L.reduce((x,s)=>x+s.n*s.p,0);
+const slotCost=L=>L.reduce((x,s)=>x+s.n*s.p,0)*(typeof lvM==='function'?lvM('slot'):1);
 function slotsGrant(L){S.slots=S.slots||{};L.forEach(s=>{S.slots[s.a]=S.slots[s.a]||{};S.slots[s.a][s.h]=(S.slots[s.a][s.h]||0)+s.n})}
 function slotsInit(){S.slots=S.slots||{};S.tr=S.tr||{};if(S.slotsInit)return;S.slotsInit=1;
   S.routes.forEach(r=>{if(AP[r.o]&&AP[r.d]){const i=trInfo(r.o,r.d);if(i.t!=='domestic'&&i.t!=='blocked'&&i.t!=='cabotage'&&i.t!=='open'&&S.tr[i.key]==null)S.tr[i.key]=i.t}});
@@ -2264,8 +2265,8 @@ function bankInfo(){const a=assetsOf(),d=debtOf(),lev=a>0?d/a:9,sp=structProfit(
   const adj={A:-.5,B:0,C:1.5,D:4}[rating],fr={A:.5,B:.4,C:.3,D:.15}[rating],base=5.5+Math.min(lev,1)*9+adj;
   let max=Math.max(0,Math.floor((a*fr-d)*2)/2),why='';if(sp.net<0&&(d>0||sp.fixed>0)){max=0;why='Structural profit is negative: the bank will not lend until your routes cover your leases, loans and upkeep.'}
   return{a,d,lev,rating,base,max,sp,cov,why}}
-function loanTerms(amount,ti){const b=bankInfo(),T=TERMS()[ti],ms=per(),r=(b.base+ti*.75)/100*ms/(365*DAY),N=T[0],pmt=r>0?amount*r/(1-Math.pow(1+r,-N)):amount/N;
-  return{rate:b.base+ti*.75,N,pmt,total:pmt*N,intr:pmt*N-amount,fee:amount*.01,label:T[1],ms}}
+function loanTerms(amount,ti){const b=bankInfo(),T=TERMS()[ti],ms=per(),r=(b.base-(typeof lvP==='function'?lvP('loan'):0)+ti*.75)/100*ms/(365*DAY),N=T[0],pmt=r>0?amount*r/(1-Math.pow(1+r,-N)):amount/N;
+  return{rate:b.base-(typeof lvP==='function'?lvP('loan'):0)+ti*.75,N,pmt,total:pmt*N,intr:pmt*N-amount,fee:amount*.01,label:T[1],ms}}
 function bankPrev(){const b=bankInfo(),el=$('#bk_prev');if(!el)return;if(b.max<1){el.innerHTML='<div class="warn">'+(b.why||'Credit limit reached. Repay loans or grow your assets to borrow more.')+'</div>';return}
   BK.amt=Math.max(1,Math.min(b.max,BK.amt||1));const t=loanTerms(BK.amt,BK.term),pl=S.bill==='week'?'week':'month';
   el.innerHTML='<div class="row"><b style="font:700 22px var(--mono)">'+money(BK.amt)+'</b><span class="badge">'+t.rate.toFixed(2)+'% APR</span></div><input id="bk_amt" type="range" min="1" max="'+b.max+'" step="0.5" value="'+BK.amt+'"><div class="vb">'+TERMS().map((x,i)=>'<button data-bt="'+i+'" class="'+(BK.term===i?'on':'')+'">'+x[1]+'</button>').join('')+'</div><table><tr><td>Payment each '+pl+'</td><td>'+money(t.pmt)+'</td></tr><tr><td>Number of payments</td><td>'+t.N+'</td></tr><tr><td>Total interest</td><td>'+money(t.intr)+'</td></tr>'+(()=>{const nsp=structProfit(t.pmt*30*DAY/t.ms).net;return '<tr><td>Structural profit after loan</td><td class="'+(nsp<0?'rd':'ok')+'">'+(nsp<0?'-':'+')+money(Math.abs(nsp))+'/mo</td></tr>'})()+'<tr><td>Arrangement fee (1%)</td><td>'+money(t.fee)+'</td></tr><tr><td>You receive</td><td>'+money(BK.amt-t.fee)+'</td></tr></table><button id="bk_go" class="pri" style="width:100%;margin-top:8px">Take loan</button>'}
@@ -2303,7 +2304,7 @@ function spCard(){const s=structProfit(),b=bankInfo(),cls=s.net<0?'rd':'ok',row=
 function fuelIdx0(n){const kn=(k,sc,p)=>{const r=rng(hs(p+k));return(r()*2-1)*sc},sm=(n,span,sc,p)=>{const x=n/span,k=Math.floor(x),u=x-k,w=u*u*(3-2*u);return kn(k,sc,p)*(1-w)+kn(k+1,sc,p)*w};
   let v=1+sm(n,5*DAY,.20,'fs')+sm(n,DAY,.07,'fm')+sm(n,1800000,.025,'ff');const sk=Math.floor(n/(3*DAY)),r=rng(hs('fx'+sk))();if(r<.14)v+=((rng(hs('fy'+sk))()<.5)?-1:1)*.14*Math.sin(Math.PI*((n/(3*DAY))-sk));
   return Math.max(.7,Math.min(1.5,v))}
-function fuelMul(n){const px=fuelIdx(n),h=S.hedge;if(h&&n<h.until&&n>=h.from)return h.pct*h.px+(1-h.pct)*px;return px}
+function fuelMul(n){const px=fuelIdx(n),h=S.hedge;if(h&&n<h.until&&n>=h.from)return(h.pct*h.px+(1-h.pct)*px)*(typeof lvM==='function'?lvM('fuel'):1);return px*(typeof lvM==='function'?lvM('fuel'):1)}
 function fuelCard(){const n=now(),px=fuelIdx(n),h=S.hedge,act=h&&n<h.until,pc=Math.round((px-1)*100),pts=[];for(let i=47;i>=0;i--)pts.push(fuelIdx(n-i*1800000));
   const W=300,H1=44,lo=Math.min(...pts,1)-.02,hi=Math.max(...pts,1)+.02,xy=pts.map((v,i)=>(i*W/47).toFixed(1)+','+(H1-(v-lo)/(hi-lo)*H1).toFixed(1)).join(' ');
   const prem=1.04,mo=S.fleet.length&&S.routes.length?1:0;
@@ -3109,10 +3110,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 /* ---------- airline levels, XP sources and unlocks ---------- */
 const LVX=[0,30,80,160,280,450,700,1000,1500],LVT=['Startup','Regional','Growing','National','Established','Major','International','Flag carrier','Global'];
 const LVU=[[3,'Premium handlers at outstations'],[4,'Ground equipment upgrades'],[6,'Mergers and acquisitions (coming)']];
+/* level perks, cumulative: grant ($M one-off), perm/slot/tr/ad = cost discount, loan = interest points off, fuel = fuel price discount, brand = demand appeal */
+const LVPK=[[2,'$2M seed grant; advertising 5% cheaper',{grant:2,ad:.05}],[3,'Landing permits 10% cheaper',{perm:.1}],[4,'Slot purchases 10% cheaper',{slot:.1}],[5,'Bank rates 0.5 points lower; $5M milestone grant',{loan:.5,grant:5}],[6,'Traffic rights 10% cheaper; advertising a further 5% cheaper',{tr:.1,ad:.05}],[7,'Fuel contracts 1% cheaper; stronger brand (+0.04)',{fuel:.01,brand:.04}],[8,'Bank rates a further 0.5 points lower; permits a further 15% cheaper; brand +0.04; fuel a further 1% cheaper',{loan:.5,perm:.15,brand:.04,fuel:.01}],[9,'$20M grant; fuel a further 1% cheaper; traffic rights and slots a further 15% cheaper',{grant:20,fuel:.01,tr:.15,slot:.15}]];
+function lvP(k){const L=lvLevel();return LVPK.reduce((a,p)=>a+(p[0]<=L&&p[2][k]?p[2][k]:0),0)}
+function lvM(k){return Math.max(.3,1-lvP(k))}
+function lvGrants(){const L=lvLevel();S.lvg=S.lvg||{};let ch=false;LVPK.forEach(p=>{if(p[0]<=L&&p[2].grant&&!S.lvg[p[0]]){S.lvg[p[0]]=1;LG('Level rewards').cash+=p[2].grant;log('Level '+p[0]+' reward: '+money(p[2].grant));try{toast('Level '+p[0]+' reward: '+money(p[2].grant))}catch(e){}ch=true}});return ch}
 function lvInfo(){const x=S.xp||0;let l=1;while(l<LVX.length&&x>=LVX[l])l++;const lo=LVX[l-1],hi=LVX[l]==null?null:LVX[l];return{l,x,lo,hi,t:LVT[l-1]}}
 function lvLevel(){return lvInfo().l}
 function lvHas(k){const u=LVU.find(a=>a[1].toLowerCase().indexOf(k)===0||a[1].toLowerCase().includes(k));return u?lvLevel()>=u[0]:true}
-function xpAdd(n,why){if(!n)return;const a=lvLevel();S.xp=(S.xp||0)+n;const b=lvLevel();if(b>a){const u=LVU.filter(x=>x[0]===b).map(x=>x[1]);toast('Level '+b+': '+LVT[b-1]+(u.length?'. Unlocked: '+u.join(', '):''));log('Your airline reached level '+b+' ('+LVT[b-1]+')'+(u.length?'. Unlocked: '+u.join(', '):'')+'.')}}
+function xpAdd(n,why){if(!n)return;const a=lvLevel();S.xp=(S.xp||0)+n;const b=lvLevel();if(b>a){const u=LVU.filter(x=>x[0]===b).map(x=>x[1]);toast('Level '+b+': '+LVT[b-1]+(u.length?'. Unlocked: '+u.join(', '):'')+(LVPK.find(x=>x[0]===b)?'. Perk: '+LVPK.find(x=>x[0]===b)[1]:''));log('Your airline reached level '+b+' ('+LVT[b-1]+')'+(u.length?'. Unlocked: '+u.join(', '):'')+'.');try{lvGrants()}catch(e){}}}
 function lvTick(n){const d=dayIdx(n);const L=S.lv=S.lv||{d:d,b:msSnap?msSnap():{},ap:null};let ch=false;
   if(!L.ap){L.ap={};S.routes.forEach(r=>{L.ap[r.o]=1;L.ap[r.d]=1})}
   S.routes.forEach(r=>{[r.o,r.d].forEach(a=>{if(!L.ap[a]){L.ap[a]=1;if(!(S.hubs||[]).includes(a)||true){xpAdd(5,'airport');ch=true}}})});
@@ -3124,7 +3130,7 @@ function upCard(hub){const g=gnS(),L=lvLevel();if(L<4)return'<div class="card"><
   return'<div class="card"><div class="row"><b>Equipment upgrades</b><span class="mut">+10% capacity per level, up to 3</span></div>'+Object.keys(UPN).map(k=>{const n=gnUp(hub,k),c=Math.round(.6*(n+1)*100)/100;return'<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)"><div class="row"><b>'+UPN[k][0]+'</b><span class="mut">Level '+n+' of 3</span></div><div class="mut" style="font-size:12px">'+UPN[k][1]+(n?' (+'+n*10+'% now)':'')+'</div>'+(n>=3?'<div class="ok" style="font-size:12px;margin-top:3px">Fully upgraded</div>':'<div class="bar" style="margin-top:4px"><button data-lvu="'+hub+'|'+k+'">Upgrade '+money(c)+'</button></div>')+'</div>'}).join('')+'</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.lvu)return;const [hub,k]=b.dataset.lvu.split('|'),g=gnS(),n=gnUp(hub,k),c=Math.round(.6*(n+1)*100)/100;if(lvLevel()<4||n>=3)return;if(S.cash<c){toast('Needs '+money(c),1);return}LG('Ground equipment').cash-=c;g.up=g.up||{};g.up[hub]=g.up[hub]||{};g.up[hub][k]=n+1;GNC={};save();render()});
 function lvCard(){const I=lvInfo(),p=I.hi?Math.round(100*(I.x-I.lo)/(I.hi-I.lo)):100,nx=LVU.find(u=>u[0]>I.l);
-  return'<div class="card"><div class="row"><b>Level '+I.l+': '+I.t+'</b><span class="mut">'+I.x+' XP'+(I.hi?' of '+I.hi:'')+'</span></div><div style="height:6px;border-radius:3px;background:var(--line);margin-top:6px"><div style="height:6px;border-radius:3px;width:'+p+'%;background:var(--ok,#0a9)"></div></div><div class="mut" style="font-size:12px;margin-top:5px">'+(nx?'Next unlock at level '+nx[0]+': '+nx[1]+'.':'Everything is unlocked.')+' XP comes from missions, flying your schedule (1 per 10 flights, up to 12 a day), strong on-time days and new airports.</div></div>'}
+  return'<div class="card"><div class="row"><b>Level '+I.l+': '+I.t+'</b><span class="mut">'+I.x+' XP'+(I.hi?' of '+I.hi:'')+'</span></div><div style="height:6px;border-radius:3px;background:var(--line);margin-top:6px"><div style="height:6px;border-radius:3px;width:'+p+'%;background:var(--ok,#0a9)"></div></div><div class="mut" style="font-size:12px;margin-top:5px">'+(nx?'Next unlock at level '+nx[0]+': '+nx[1]+'.':'Everything is unlocked.')+' XP comes from missions, flying your schedule (1 per 10 flights, up to 12 a day), strong on-time days and new airports.</div><div style="margin-top:8px">'+LVPK.map(p=>'<div class="row" style="padding:3px 0;border-top:1px solid var(--line);align-items:flex-start"><span class="mut" style="font-size:12px;'+(p[0]<=I.l?'color:var(--tx)':'')+'"><b>'+(p[0]<=I.l?'✓ ':'')+'L'+p[0]+'</b> '+p[1]+'</span></div>').join('')+'</div></div>'}
 /* ---------- mergers and acquisitions: subsidiaries ---------- */
 const maS=()=>S.ma=S.ma||{own:{},cool:{}};
 const maOwned=c=>!!(S.ma&&S.ma.own&&S.ma.own[c.name]);
@@ -3418,8 +3424,8 @@ function adFac(r,t){t=t==null?now():t;const key=pk(r);let b=0;(S.ads||[]).forEac
 function adDaily(r){try{const f=S.fleet.find(x=>x.reg===r.reg),t=f&&TY[f.code];if(!t)return 0;let s=0;for(let dir=0;dir<2;dir++){const e=econ(r,f,t,dir,.5,now());s+=e&&e.rev||0}return s*r.rt/adFac(r,now())}catch(e){return 0}}
 const adPair=key=>(S.routes||[]).filter(r=>pk(r)===key);
 const adNetAct=t=>adAct('all',t);
-const adNetCost=k=>(S.routes||[]).reduce((a,r)=>a+adDaily(r),0)*ADT[k].b*.6*ADT[k].d*.4*.85/1e6;
-const adCost=(key,k)=>adPair(key).reduce((a,r)=>a+adDaily(r),0)*ADT[k].b*ADT[k].d*.4/1e6;
+const adNetCost=k=>(S.routes||[]).reduce((a,r)=>a+adDaily(r),0)*ADT[k].b*.6*ADT[k].d*.4*.85/1e6*(typeof lvM==='function'?lvM('ad'):1);
+const adCost=(key,k)=>adPair(key).reduce((a,r)=>a+adDaily(r),0)*ADT[k].b*ADT[k].d*.4/1e6*(typeof lvM==='function'?lvM('ad'):1);
 function adStart(key,k,c){S.ads=(S.ads||[]).filter(a=>a.to>now()-30*DAY);S.ads.push({pk:key,k,from:now(),to:now()+ADT[k].d*DAY,cost:c})}
 function adBuy(key,k){if(key==='all')return adBuyNet(k);const L=adPair(key);if(!L.length)return;const r=L[0],nm=r.o+'-'+r.d;if(adAct(key))return toast('A campaign is already running on this route',1);const c=adCost(key,k);if(!(c>0))return toast('Nothing to advertise yet on this route',1);if(S.cash<c)return toast('Not enough cash for '+money(c),1);
   LG('Advertising').cash-=c;adStart(key,k,c);
@@ -3503,7 +3509,7 @@ const CTTERM=60*DAY,CTOFFER=14*DAY;
 const ctS=()=>S.ct=S.ct||{l:[],o:[],t:0};
 function ctPairs(){const seen={},out=[];(S.routes||[]).forEach(r=>{const k=pk(r);if(seen[k])return;seen[k]=1;out.push(r)});return out}
 const ctFor=key=>(S.ct&&S.ct.l||[]).find(c=>c.pk===key);
-function ctBonus(o,d){const c=ctFor(o<d?o+'|'+d:d+'|'+o);return c?c.share*1.6:0}
+function ctBonus(o,d){const c=ctFor(o<d?o+'|'+d:d+'|'+o);return(c?c.share*1.6:0)+(typeof lvP==='function'?lvP('brand'):0)}
 function ctF(r){const c=ctFor(pk(r));return c?1-c.disc*c.share*2.5:1}
 function ctTick(n){const C=ctS();if(n-(C.t||0)<3*HRMS&&C.t)return;const days=C.t?(n-C.t)/DAY:0;C.t=n;const otp=otpNow();
   C.o=C.o.filter(o=>o.to>n&&adPair(o.pk).length&&!ctFor(o.pk));
