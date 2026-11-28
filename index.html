@@ -2706,7 +2706,7 @@ function gnFlightCard(id){const hub=GH,n=now(),B=gnBoard(hub,n),x=B.L.find(y=>y.
   if(x.cx)return'<div class="row"><b>'+x.who+' to '+x.to+'</b><button data-ac="x">Close</button></div><div class="rd" style="margin-top:8px">This flight is cancelled: the inbound aircraft is not operating.</div>';const F=gnFlt(hub,x,n,B),ov=Math.round(100*F.T.reduce((a,t)=>a+t.a,0)/F.T.length),late=x.tot>=15;
   const bar=(a,c)=>'<div style="height:8px;background:var(--panel2);border-radius:4px;overflow:hidden"><div style="height:8px;width:'+Math.round(a*100)+'%;background:'+c+'"></div></div>';
   let h='<div id="gnx"><div class="row"><b>'+(x.own?x.who:x.who)+' to '+x.to+'</b><button data-ac="x">Close</button></div><div class="mut" style="font-size:12px">'+x.t[1]+' · '+Math.round(x.pax)+' passengers · scheduled '+hhmm(x.dep)+(late?' · expected '+hhmm(x.dep+x.tot*MIN)+' (<span class="am">+'+x.tot+' min</span>)':'')+'</div>'
-   +(F.tn>=1?'<div class="mut" style="font-size:12px;margin-top:4px">'+F.tn+' other aircraft on turnaround at the same time. Ramp staff and cleaners are shared between them.</div>':'')+'<div class="card"><div class="row"><b class="'+x.c+'">'+x.st+(x.st==='Departed'?'':' <span class="mut" style="font-weight:400">· departs in '+fmtD(x.dep+x.tot*MIN-n)+'</span>')+'</b><span class="mut">'+(F.wait?'<span class="rd">Waiting for a stand</span>':'Stand '+F.stand+' of '+gnCfg(hub).st)+'</span></div><div style="margin-top:6px">'+bar(ov/100,late?'var(--amber)':'var(--teal)')+'</div><div class="mut" style="font-size:11px;margin-top:3px">Turnaround '+ov+'% complete</div></div>';
+   +(F.tn>=1?'<div class="mut" style="font-size:12px;margin-top:4px">'+F.tn+' other aircraft on turnaround at the same time. Ramp staff and cleaners are shared between them.</div>':'')+'<div class="card"><div class="row"><b class="'+x.c+'">'+x.st+(x.st==='Departed'?'':' <span class="mut" style="font-weight:400">· departs in '+fmtD(x.dep+x.tot*MIN-n)+'</span>')+'</b><span class="mut">'+(F.wait?'<span class="rd">Waiting for a stand</span>':'Gate '+F.stand+' of '+gnCfg(hub).st)+'</span></div><div style="margin-top:6px">'+bar(ov/100,late?'var(--amber)':'var(--teal)')+'</div><div class="mut" style="font-size:11px;margin-top:3px">Turnaround '+ov+'% complete</div></div>';
   try{h+=gnTimeline(F,x,n)}catch(e){}
   F.T.forEach(t=>{const beh=late&&t.res===x.k&&t.a<1;h+='<div class="card" style="padding:10px"><div class="row"><b>'+t.n+'</b><span class="'+(t.s==='Done'?'ok':beh?'am':'mut')+'">'+(t.a>=1?'Done':t.a<=0?'Starts in '+fmtD(t.s0-n):(beh?'Delayed, ':'')+fmtD(Math.max(MIN,t.e0-n))+' remaining')+'</span></div><div style="margin:6px 0">'+bar(t.a,t.a>=1?'var(--teal)':beh?'var(--amber)':'var(--teal)')+'</div><div class="row mut" style="font-size:12px"><span>'+t.done.toLocaleString()+' / '+t.tot.toLocaleString()+' '+t.unit+'</span><span>'+t.staff+'</span></div></div>'});
   return h+'</div>'}
@@ -2847,20 +2847,22 @@ function incFl(hub,n){const k=Math.floor(n/15000),c=INC_FL[hub];if(c&&c.k===k)re
   alloc(o,NS,NR);L=L.concat(o);
   try{const H=rwyHist(hub);if(H.length)L.forEach(f=>{const td0=f.arr-240000;for(const ch of H){if(ch.t>=td0-60000&&ch.t<td0){f.ga=300000+(hs(String(f.id))%120)*1000;f.gaT=ch.t;f.td0=td0;f.gaFrom=ch.from;f.arr+=f.ga;break}}})}catch(e){}
   INC_FL[hub]={k,L};return L}
+const GATES={MKJS:26,MKJP:19};
+function incGate(hub,i){const G=GATES[hub]||30;return 'Gate '+((i%G)+1)}
 function incInfo(g){const f=(INC_FL[g.hub]&&INC_FL[g.hub].L||[]).find(x=>x.id===g.id);if(!f)return'<div class="row"><b>Flight</b><button data-ac="x">Close</button></div>';const n=now(),TN=60*MIN,sta=f.dep-TN,eta=f.arr,std=f.dep,etd=f.real,H=g.hub,
     ph=n<eta?0:n<etd?1:2,pct=Math.max(0,Math.min(100,ph===0?Math.max(0,(n-(sta-90*MIN))/((eta-(sta-90*MIN))||1))*33:ph===1?33+(n-eta)/((etd-eta)||1)*34:67+Math.min(1,(n-etd)/(45*MIN))*33)),
     dm=t=>Math.round(t/MIN),ad=dm(eta-sta),dd=dm(etd-std),
     dl=(a,b,lab)=>{const d=dm(b-a);return d>0?'<span style="color:#ff8a8e">+'+d+' min '+lab+'</span>':'<span style="color:#2dd4bf">on time</span>'},
     row=(k,v)=>'<div class="row" style="margin-top:5px"><span class="mut">'+k+'</span><b>'+v+'</b></div>',
-    stn=f.st>=0?'Stand '+(f.st+1):'No stand free (holding)',
+    stn=f.st>=0?incGate(H,f.st):'No gate free (holding)',
     why=[];if(f.ga)why.push('go-around at '+H+' (+'+Math.round(f.ga/MIN)+' min)');if(ad>0&&!f.ga)why.push('late inbound from '+f.to);if(dd>ad)why.push('extra ground time on turn');
   return'<div class="row"><b>'+f.who+' · '+f.to+'</b><button data-ac="x">Close</button></div><div class="mut" style="font-size:12px;margin-top:4px">'+(f.tn||'')+' · turn at '+H+'</div>'+
   '<div class="card" style="margin-top:8px"><b>'+['Inbound','On stand','Departing'][ph]+'</b>'+
   '<div style="height:6px;border-radius:3px;background:#1b2a3a;margin:8px 0 4px;overflow:hidden"><div style="height:100%;width:'+pct.toFixed(0)+'%;background:'+(f.col||'#2dd4bf')+'"></div></div>'+
-  '<div class="mut" style="display:flex;justify-content:space-between;font-size:11px"><span>'+f.to+'</span><span>'+H+' stand</span><span>'+f.to+'</span></div></div>'+
+  '<div class="mut" style="display:flex;justify-content:space-between;font-size:11px"><span>'+f.to+'</span><span>'+H+' gate</span><span>'+f.to+'</span></div></div>'+
   '<div class="card" style="margin-top:8px"><b>Arrival '+f.to+' → '+H+'</b>'+row('STA',hhmm(sta))+row('ETA',hhmm(eta)+' · '+dl(sta,eta,'late'))+'</div>'+
   '<div class="card" style="margin-top:8px"><b>Departure '+H+' → '+f.to+'</b>'+row('STD',hhmm(std))+row('ETD',hhmm(etd)+' · '+dl(std,etd,'late'))+'</div>'+
-  '<div class="card" style="margin-top:8px"><b>Stand</b>'+row('Allocated',stn)+(why.length?'<div class="mut" style="font-size:12px;margin-top:5px">Delay: '+why.join('; ')+'</div>':'')+
+  '<div class="card" style="margin-top:8px"><b>Gate</b>'+row('Number',stn)+(why.length?'<div class="mut" style="font-size:12px;margin-top:5px">Delay: '+why.join('; ')+'</div>':'')+
   '<div class="mut" style="font-size:12px;margin-top:5px">Handled by '+f.who+' at '+H+'. Not your turn, shown for information.</div></div>'}
 function incAf(P,ke,W,H){MGA=[];const n=now(),hubs=S.hubs||[];let o='<defs><pattern id="inch2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#e5484d"/></pattern></defs>';
   const DG=180/Math.PI;
