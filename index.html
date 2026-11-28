@@ -1546,11 +1546,22 @@ function mapUpdate0(){const sv=$('#wm'),cv=$('#mcv');if(!sv||!cv)return;mapSize(
   const ml=$('#mlist');if(ml)ml.innerHTML='<h3>In the air ('+L.length+')</h3>'+(L.join('')||'<div class="mut">No aircraft airborne right now.</div>')+(DLR?'<h3>Deliveries ('+S.orders.length+')</h3>'+DLR:'')+(RDR?'<h3>Rival deliveries</h3>'+RDR:'')+wxStatus()+mapStormStatus()}
 
 /* ---- v0.64 delivery flights: real factories for new aircraft, made-up lessor/storage sites for used ---- */
-const FAC={TLS:[43.63,1.37,'Toulouse (Airbus)'],XFW:[53.54,9.84,'Hamburg-Finkenwerder (Airbus)'],TSN:[39.13,117.35,'Tianjin (Airbus)'],MOB:[30.69,-88.06,'Mobile, Alabama (Airbus)'],RNT:[47.49,-122.21,'Renton (Boeing)'],PAE:[47.91,-122.28,'Everett (Boeing)'],CHS:[32.90,-80.04,'Charleston (Boeing)'],SJK:[-23.23,-45.86,'Sao Jose dos Campos (Embraer)'],YMX:[45.68,-74.04,'Mirabel (Bombardier)'],YZD:[43.74,-79.47,'Downsview (De Havilland)'],LPI:[58.41,15.53,'Linkoping (Saab)'],LGB:[33.82,-118.15,'Long Beach (Douglas)'],WOE:[51.45,4.34,'Woensdrecht (Fokker)'],MAN:[53.34,-2.13,'Woodford (BAe)'],
+const FAC={TLS:[43.63,1.37,'Toulouse (Airbus)'],XFW:[53.54,9.84,'Hamburg-Finkenwerder (Airbus)'],TSN:[39.13,117.35,'Tianjin (Airbus)'],MOB:[30.69,-88.06,'Mobile, Alabama (Airbus)'],RNT:[47.49,-122.21,'Renton (Boeing)'],PAE:[47.91,-122.28,'Everett (Boeing)'],CHS:[32.90,-80.04,'Charleston (Boeing)'],SJK:[-23.23,-45.86,'Sao Jose dos Campos (Embraer)'],YMX:[45.68,-74.04,'Mirabel (Bombardier)'],YZD:[43.74,-79.47,'Downsview (De Havilland)'],LPI:[58.41,15.53,'Linkoping (Saab)'],LGB:[33.82,-118.15,'Long Beach (Douglas)'],WOE:[51.45,4.34,'Woensdrecht (Fokker)'],MAN:[53.34,-2.13,'Woodford (BAe)'],PVG:[31.14,121.80,'Shanghai (COMAC)'],ICT:[37.65,-97.43,'Wichita (Textron Aviation)'],YYC:[51.11,-114.02,'Calgary (Viking)'],UHE:[49.03,17.44,'Kunovice (LET)'],KUF:[53.50,50.16,'Samara (Aviacor)'],
  TEV:[40.41,-1.22,'Teruel storage'],VCV:[34.59,-117.38,'Victorville storage'],SNN:[52.70,-8.92,'Shannon'],MZJ:[32.51,-111.33,'Marana storage'],FLL:[26.07,-80.15,'Fort Lauderdale'],DUB:[53.42,-6.27,'Dublin'],PIK:[55.51,-4.59,'Prestwick'],ROW:[33.30,-104.53,'Roswell storage']};
 const LESAP={cwl:'FLL',mer:'DUB',irb:'SNN',nor:'VCV',trw:'PIK',sky:'TEV'};
 function dlvFrom(code,kind,les,seed){let k;const h=Math.abs(hstr(code+'|'+seed));
   if(kind){k=les&&LESAP[les]?LESAP[les]:['TEV','VCV','SNN','MZJ','ROW'][h%5]}
+  else if(code==='C919')k='PVG';
+  else if(code==='C208')k='ICT';
+  else if(code==='DHC6')k='YYC';
+  else if(code==='L410')k='UHE';
+  else if(code==='T154')k='KUF';
+  else if(code==='B712')k='LGB';
+  else if(/^E(75X|290|295|1|2|7|9)/.test(code)||/^E\d/.test(code))k='SJK';
+  else if(/^BCS/.test(code))k=['YMX','MOB'][h%2];
+  else if(/^B3\dM|^B3XM/.test(code))k='RNT';
+  else if(code==='A319')k=['XFW','TLS','TSN'][h%3];
+  else if(/^AT/.test(code))k='TLS';
   else if(/^A3(18|19|20|21)/.test(code))k=code==='A318'?['TLS','XFW'][h%2]:['XFW','TLS','MOB','TSN'][h%4];
   else if(/^A/.test(code))k='TLS';
   else if(/^B7(37|3|2|1|5)/.test(code)||/^B73|^B72|^B71|^B75/.test(code))k='RNT';
@@ -1595,7 +1606,7 @@ function dlvLeg(P0,f,o){if(!P0.T||!P0.seg.length)return null;const t=Math.max(0,
 function dlvPos(P0,f){return dlvAt(P0,f).p}
 function dlvLine(P0){let s='';for(let i=0;i<P0.pts.length-1;i++)s+=routeLine(P0.pts[i],P0.pts[i+1],40);return s}
 function dlvTxt(code,kind,les,seed,prod){const p=dlvPlan(code,kind,les,seed);return (kind?'Collected from ':'Built at ')+p.from[3]+' ('+fmtD(prod)+'), then ferried '+p.nm+' nm to '+S.base+' ('+fmtD(p.fm)+', real time'+(p.stops?', '+p.stops+' fuel stop'+(p.stops>1?'s':'')+(AP[S.base]?' at '+dlvStopAP({lat:p.from[1],lon:p.from[2]},AP[S.base],p.stops,S.base,{t0:now()+prod,T:p.fm}).join(', '):''):'')+'). Delivery in '+fmtD(prod+p.fm)+'.'}
-function dlvOrd(o){if(o.from)return o;const t=TY[o.code],p=dlvPlan(o.code,o.kind,o.of&&o.of.les?o.of.les.id:'',o.code+(o.l?o.l.id:''));o.from=p.from;o.fm=p.fm;const st=o.due-(o.kind?usedMs(t):leadMs(t));o.fs=Math.max(st,o.due-p.fm);return o}
+function dlvOrd(o){if(o.from&&o.fv!==2){o.fv=2;if(!o.kind&&o.fs&&now()<o.fs){const p=dlvPlan(o.code,o.kind,o.of&&o.of.les?o.of.les.id:'',o.code+(o.l?o.l.id:''));if(p.from[0]!==o.from[0]){delete o.from;delete o.stp}}}if(o.from)return o;const t=TY[o.code],p=dlvPlan(o.code,o.kind,o.of&&o.of.les?o.of.les.id:'',o.code+(o.l?o.l.id:''));o.from=p.from;o.fm=p.fm;const st=o.due-(o.kind?usedMs(t):leadMs(t));o.fs=Math.max(st,o.due-p.fm);return o}
 let MRS=false;
 (function mapLoop(){const n=performance.now();let cost=0;
   if(!(tab==='map'&&$('#wm'))){MV.sp=1;MV.off=0;MV.t=n}
