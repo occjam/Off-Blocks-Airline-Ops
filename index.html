@@ -3337,7 +3337,7 @@ function bkPage(){const n=now();if(!S.routes||!S.routes.length)return'<div class
      +'<div style="height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden"><div style="width:'+Math.min(100,pc)+'%;height:100%;background:var(--teal,#2dd4bf)"></div></div>';
     if(open){h+='<div class="mut" style="margin-top:8px;font-size:12px">Booked by class, and where it should end up at departure</div>'
        +(cl?cl.map(c=>{const p=Math.round(100*c.now/c.s),q=Math.round(100*c.fin/c.s);return'<div style="margin-top:6px"><div class="row"><span>'+CN[c.k]+'</span><span><b>'+c.now+'</b> <span class="mut">/ '+c.s+' · expected '+c.fin+' ('+q+'%)</span></span></div><div style="height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden"><div style="width:'+Math.min(100,p)+'%;height:100%;background:var(--'+(q>=90?'teal':q<50?'red':'amber')+',#2dd4bf)"></div></div></div>'}).join(''):'<div class="mut">Class detail is not available for this aircraft.</div>')
-       +'<div class="row" style="margin-top:10px"><span>Fare <b>'+usd(Math.round(r.fare*m))+'</b> <span class="mut">'+(m===1?'normal':(m>1?'+':'')+Math.round((m-1)*100)+'%')+'</span></span></div>'
+       +(cl&&typeof smHtml==='function'?'<div style="margin-top:8px"><button data-smx="'+L.id+'" style="padding:5px 12px">'+(SMX[L.id]?'Hide seat map':'Seat map')+'</button></div>'+(SMX[L.id]?smHtml(L,r,f,t,cl):''):'')+'<div class="row" style="margin-top:10px"><span>Fare <b>'+usd(Math.round(r.fare*m))+'</b> <span class="mut">'+(m===1?'normal':(m>1?'+':'')+Math.round((m-1)*100)+'%')+'</span></span></div>'
        +(lock?'<div class="mut" style="font-size:12px;margin-top:4px">Fares are locked: bookings close at check-in.</div>':'<div class="row" style="gap:4px;margin-top:6px;justify-content:flex-start">'+[[-10,'−10%'],[-5,'−5%'],[5,'+5%'],[10,'+10%']].map(x=>'<button data-ffm="'+L.id+'|'+x[0]+'|'+r.id+'|'+L.dep+'" style="padding:5px 9px">'+x[1]+'</button>').join('')+(m!==1?'<button data-ffm="'+L.id+'|0|'+r.id+'|'+L.dep+'" style="padding:5px 9px">Reset</button>':'')+'</div><div class="mut" style="font-size:12px;margin-top:4px">A fare change only affects seats not yet sold.</div>')}
     h+='</div>'});
   h+='<div class="card"><b>Smart pricing</b><div class="mut" style="margin:4px 0 8px">Raises fares on flights that would sell out and returns them to normal on the rest. Costs 2% of the ticket revenue on flights it prices.</div>'
@@ -3492,6 +3492,42 @@ function ctView(){const C=ctS(),n=now(),otp=Math.round(otpNow());if(!(S.routes||
   const act=C.l.map(c=>{const ok=otp>=c.minOtp;return'<div style="padding:8px 0;border-top:1px solid rgba(255,255,255,.08)"><b>'+c.co+'</b> <span class="mut">'+c.o+'-'+c.d+'</span><div class="mut" style="margin:3px 0">'+Math.round(c.disc*100)+'% discount, +'+Math.round(c.share*160)+'% brand pull. Needs '+c.minFr+'+ round trips and on-time above '+c.minOtp+'% (now '+otp+'%'+(ok?'':', <span class="rd">below target</span>')+'). Ends in '+fmtD(c.to-n)+'.'+(c.bad>0?' <span class="rd">At risk: '+c.bad.toFixed(1)+' of 10 days used.</span>':'')+'</div></div>'}).join('');
   return'<div class="card"><b>Corporate contracts</b><div class="mut" style="margin:4px 0">Companies offer to send their staff on a pair if you give them a discount. You gain business passengers but earn less on them, and you lose the deal if frequency or punctuality slips for 10 days. Offers need on-time performance of 80% or better.</div>'+(off||act?off+act:'<div class="mut" style="margin-top:6px">No offers right now. They arrive on busy pairs while your flights run on time.</div>')+'</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;e.stopPropagation();const v=b.dataset.ct.split('|');v[0]==='acc'?ctAccept(v.slice(1).join('|')):ctDecline(v.slice(1).join('|'))},true);
+
+/* seat maps: cabin layouts per type, with bookings placed the way passengers choose seats */
+let SMX={};
+const SMY={C208:'1-1',DHC6:'1-1',L410:'1-1',E120:'1-2',SF34:'1-2',DH8A:'2-2',DH8C:'2-2',DH8D:'2-2',AT42:'2-2',AT76:'2-2',F50:'2-2',E135:'1-2',E140:'1-2',E145:'1-2',CRJ2:'1-2',CRJ7:'2-2',CRJ9:'2-2',CRJX:'2-2',F70:'2-3',F100:'2-3',RJ85:'3-3',RJ1H:'3-3',E170:'2-2',E175:'2-2',E75X:'2-2',E190:'2-2',E195:'2-2',E290:'2-2',E295:'2-2',BCS1:'2-3',BCS3:'2-3',B712:'2-3',A310:'2-4-2',A306:'2-4-2',B762:'2-3-2',B763:'2-3-2',B764:'2-3-2',B788:'3-3-3',B789:'3-3-3',B78X:'3-3-3',A333:'2-4-2',A332:'2-4-2',A338:'2-4-2',A339:'2-4-2',A343:'2-4-2',A346:'2-4-2',A359:'3-3-3',A35K:'3-3-3',B772:'3-4-3',B773:'3-4-3',B77L:'3-4-3',B77W:'3-4-3',B779:'3-4-3',B744:'3-4-3',B748:'3-4-3',A388:'3-4-3'};
+function smLay(t,k){const y=SMY[t[0]]||(t[2]==='Wide'?'3-3-3':t[2]==='Mid'?'2-3-2':t[2]==='Narrow'?'3-3':'2-2'),n=y.split('-').map(Number),w=n.length===3&&n[1]>=4;
+  if(k==='Y')return y;if(k==='PY')return n.length===3?(w?'2-4-2':'2-3-2'):n.reduce((a,b)=>a+b,0)>=5?'2-2':y;if(k==='J')return n.length===3?'1-2-1':'2-2';return n.length===3?'1-1-1':'1-1'}
+const smDim={Y:['30-31 in','17-18 in'],PY:['38 in','19 in'],J:['37-40 in','20-21 in'],F:['80 in lie-flat','22 in']};
+function smPitch(t,k){if(k==='J'&&t[2]==='Wide')return'78 in lie-flat';if(k==='Y'&&t[2]==='Wide')return'31-32 in';if(k==='Y'&&t[2]==='Regional')return'30 in';return smDim[k][0]}
+function smBuild(t,cl,seed){const cab=[],ord=['F','J','PY','Y'];let row=0;
+  ord.forEach(k=>{const c=cl.find(x=>x.k===k);if(!c||c.s<=0)return;const lay=smLay(t,k),segs=lay.split('-').map(Number),ab=segs.reduce((a,b)=>a+b,0),nr=Math.ceil(c.s/ab),rows=[];
+    for(let i=0;i<nr;i++){row++;if(row===13)row++;const cnt=i<nr-1?ab:c.s-(nr-1)*ab;rows.push({n:row,i,seats:[],exit:0,bulk:i===0&&k!=='F'&&!(k==='Y'&&cab.length===0&&false),cnt})}
+    if(k==='Y'&&nr>=10&&t[2]!=='Regional'){const a=Math.round(nr*(t[2]==='Wide'?.25:.35)),b=Math.round(nr*(t[2]==='Wide'?.7:.62));[a,b].forEach(x=>{if(rows[x])rows[x].exit=1})}
+    else if(k==='Y'&&nr>=6&&t[2]==='Regional'){const a=Math.round(nr*.4);if(rows[a])rows[a].exit=1}
+    rows.forEach(r=>{let col=0;segs.forEach((sg,si)=>{for(let j=0;j<sg;j++){if(col<r.cnt)r.seats.push({c:col,seg:si,win:(si===0&&j===0)||(si===segs.length-1&&j===sg-1),aisle:(j===0&&si>0)||(j===sg-1&&si<segs.length-1),sj:j,sg,L:'ABCDEFGHJK'[col],on:0});else r.seats.push(null);col++}})});
+    cab.push({k,c,lay,segs,rows,ab})});
+  const rn=rng(hs(seed));
+  cab.forEach(cb=>{const need=Math.min(cb.c.now,cb.c.s),parts=[];let left=need;while(left>0){const x=rn(),sz=Math.min(left,x<.52?1:x<.86?2:x<.96?3:4);parts.push({sz,sel:rn()<(cb.k==='Y'?.5:.8)});left-=sz}
+    const score=(r,s,pre)=>(s.win?.3:s.aisle?.25:-.25)+(1-r.i/cb.rows.length)*.35+(r.exit?.3:0)+(r.bulk?.1:0);
+    const place=(p)=>{let best=null,bs=-9;const jit=p.sel?.35:1.6;cb.rows.forEach(r=>{for(let si=0;si<cb.segs.length;si++){const S0=r.seats.filter(s=>s&&s.seg===si);for(let a=0;a+p.sz<=S0.length;a++){const w=S0.slice(a,a+p.sz);if(w.some(s=>s.on))continue;const sc=w.reduce((x,s)=>x+score(r,s),0)/p.sz+(rn()-.5)*jit;if(sc>bs){bs=sc;best=w}}}});
+      if(best){best.forEach(s=>s.on=1);return true}return false};
+    const rest=[];parts.sort((a,b)=>(b.sel-a.sel)).forEach(p=>{if(!place(p))rest.push(p)});
+    rest.forEach(p=>{for(let q=0;q<p.sz;q++)place({sz:1,sel:false})})});
+  return cab}
+function smStats(cab){const st={win:[0,0],mid:[0,0],ais:[0,0],ex:[0,0]};cab.forEach(cb=>cb.rows.forEach(r=>r.seats.forEach(s=>{if(!s)return;const g=s.win?'win':s.aisle?'ais':'mid',x=st[g];x[1]++;if(s.on)x[0]++;if(r.exit){st.ex[1]++;if(s.on)st.ex[0]++}})));return st}
+function smHtml(L,r,f,t,cl){try{const cab=smBuild(t,cl,L.id+f.reg),st=smStats(cab),P=a=>a[1]?Math.round(100*a[0]/a[1])+'%':'-',COL={F:'#f5c542',J:'#f59e0b',PY:'#a78bfa',Y:'#2dd4bf'};
+  let h='<div style="margin-top:10px;font-family:system-ui,sans-serif"><div class="mut" style="font-size:12px;margin-bottom:6px">Seat map: '+t[1]+' &middot; '+f.reg+'</div>';
+  cab.forEach(cb=>{h+='<div style="margin:8px 0 4px;font-size:12px"><b style="color:'+COL[cb.k]+'">'+CN[cb.k]+'</b> <span class="mut">'+cb.c.s+' seats &middot; '+cb.lay+' &middot; pitch '+smPitch(t,cb.k)+', width '+smDim[cb.k][1]+'</span></div>';
+    h+='<div style="display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.04);border-radius:14px 14px 6px 6px;padding:8px 4px">';
+    cb.rows.forEach(r=>{h+=(r.exit?'<div style="width:100%;display:flex;justify-content:space-between;font-size:8px;color:var(--red,#f87171);padding:0 6px;margin-top:2px"><span>&#9654; EXIT</span><span>EXIT &#9664;</span></div>':'')+'<div style="display:flex;align-items:center;gap:0"><span class="mut" style="width:22px;font-size:9px;text-align:right;padding-right:5px">'+r.n+'</span>';
+      let si=-1;r.seats.forEach((s,idx)=>{const seg=idx===0?0:null;});
+      let col=0;cb.segs.forEach((sg,si2)=>{if(si2)h+='<span style="width:12px"></span>';for(let j=0;j<sg;j++){const s=r.seats[col++];if(!s){h+='<span style="width:19px;height:19px;margin:0 1.5px"></span>';continue}
+        const pref=r.exit||r.bulk;h+='<span title="'+r.n+s.L+(pref?' extra legroom':'')+'" style="width:19px;height:19px;margin:0 1.5px;border-radius:'+(cb.k==='Y'?'4px 4px 2px 2px':'6px')+';box-sizing:border-box;font-size:8px;display:flex;align-items:center;justify-content:center;'+(s.on?'background:'+COL[cb.k]+';color:#06241f;font-weight:700">'+s.L:'border:1px '+(pref?'solid #fbbf24':'solid var(--line)')+';color:var(--mut,#8b98a9);opacity:.8">'+(pref?'+':''))+'</span>'}});
+      h+='<span class="mut" style="width:22px"></span></div>'});
+    h+='</div>'});
+  h+='<div class="mut" style="font-size:11px;margin-top:8px;line-height:1.5">Filled = booked, outline = free, <span style="color:#fbbf24">+</span> = extra-legroom or bulkhead seat. Window seats '+P(st.win)+' full, aisle '+P(st.ais)+', middle '+P(st.mid)+(st.ex[1]?', exit rows '+P(st.ex)+'':'')+'. Passengers choose window and aisle seats first and travel in groups; the rest are assigned at check-in.</div></div>';return h}catch(e){return''}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-smx]');if(!b)return;e.stopPropagation();SMX[b.dataset.smx]=!SMX[b.dataset.smx];render()},true);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
