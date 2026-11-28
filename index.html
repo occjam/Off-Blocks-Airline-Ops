@@ -2645,7 +2645,7 @@ function rivTxt(o,d,own){const L=rivOn(o,d),pr=(typeof PAIR!=='undefined'&&(PAIR
  if(dm)P.push('Demand on the pair is estimated at about '+dm.toLocaleString()+' passengers a day in total.');return P}
 /* ---------- ground operations at your hubs: stands, ramp teams, check-in, baggage and fuel. Shortfalls delay flights and hurt on-time performance. You can also handle rival airlines for a fee. ---------- */
 const GNU={st:{n:'Stands',one:'stand',cap:3,mo:.015,per:1,tx:'Aircraft that can be turned around at once.'},rm:{n:'Ramp teams',one:'team',cap:.4,mo:.09,per:5,tx:'Marshalling, unloading, loading and pushback. Each team handles about 5 arrivals or departures an hour.'},ck:{n:'Check-in agents',one:'agent',cap:.005,mo:.0045,per:45,tx:'Each agent checks in about 45 passengers an hour in the 3 hours before departure.'},cl:{n:'Cabin cleaning teams',one:'team',cap:.02,mo:.03,per:3,tx:'Four cleaners per team. A team turns about 3 narrowbody cabins an hour.'},fb:{n:'Baggage and fuel sets',one:'set',cap:.5,mo:.025,per:6,tx:'Belt loaders, bag tugs and a fuel truck. Each set serves about 6 arrivals or departures an hour.'}};
-const GNK=['st','rm','cl','ck','fb'],GNF=1500,GNMIN={st:1,rm:1,cl:1,ck:2,fb:1};
+const GNK=['st','rm','cl','ck','fb'],GNF=3500,GNMIN={st:1,rm:1,cl:1,ck:2,fb:1};
 const gnW=t=>t[2]==='Wide'?2.2:t[2]==='Mid'?1.6:t[2]==='Narrow'?1:.6;
 const gnHr=ms=>Math.floor((((ms+LOC)%DAY)+DAY)%DAY/HRMS);
 let GNC={},GH=null;
