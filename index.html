@@ -3382,19 +3382,26 @@ setTimeout(audUi,500);
 /* advertising campaigns: pay to lift demand on one route for a set period */
 const ADT=[{n:'Social and radio',b:.05,d:7,i:'Short burst'},{n:'Press and online',b:.09,d:14,i:'Two weeks'},{n:'TV and airport displays',b:.15,d:28,i:'Month-long push'}];
 function adAct(rid,t){t=t==null?now():t;return(S.ads||[]).find(a=>a.rid===rid&&t>=a.from&&t<a.to)}
-function adFac(r,t){const a=adAct(r.id,t);return a?1+ADT[a.k].b:1}
-function adDaily(r){try{const f=S.fleet.find(x=>x.reg===r.reg),t=f&&TY[f.code];if(!t)return 0;let s=0;for(let dir=0;dir<2;dir++){const e=econ(r,f,t,dir,.5,now());s+=e&&e.rev||0}const a=adAct(r.id);const k=a?1+ADT[a.k].b:1;return s*r.rt/k}catch(e){return 0}}
+function adFac(r,t){t=t==null?now():t;let b=0;(S.ads||[]).forEach(a=>{if(a.rid!==r.id&&a.rid!=='all')return;const x=ADT[a.k].b*(a.rid==='all'?.6:1);if(t>=a.from&&t<a.to)b+=x;else if(t>=a.to&&t<a.to+14*DAY)b+=x*.4*(1-(t-a.to)/(14*DAY))});return 1+Math.min(.3,b)}
+function adDaily(r){try{const f=S.fleet.find(x=>x.reg===r.reg),t=f&&TY[f.code];if(!t)return 0;let s=0;for(let dir=0;dir<2;dir++){const e=econ(r,f,t,dir,.5,now());s+=e&&e.rev||0}return s*r.rt/adFac(r,now())}catch(e){return 0}}
+const adNetAct=t=>{t=t==null?now():t;return(S.ads||[]).find(a=>a.rid==='all'&&t>=a.from&&t<a.to)};
+const adNetCost=k=>(S.routes||[]).reduce((a,r)=>a+adDaily(r),0)*ADT[k].b*.6*ADT[k].d*.4*.85/1e6;
 const adCost=(r,k)=>adDaily(r)*ADT[k].b*ADT[k].d*.4/1e6;
-function adBuy(rid,k){const r=S.routes.find(x=>x.id==rid);if(!r)return;if(adAct(r.id))return toast('A campaign is already running on this route',1);const c=adCost(r,k);if(!(c>0))return toast('Nothing to advertise yet on this route',1);if(S.cash<c)return toast('Not enough cash for '+money(c),1);
+function adBuy(rid,k){if(rid==='all')return adBuyNet(k);const r=S.routes.find(x=>x.id==rid);if(!r)return;if(adAct(r.id))return toast('A campaign is already running on this route',1);const c=adCost(r,k);if(!(c>0))return toast('Nothing to advertise yet on this route',1);if(S.cash<c)return toast('Not enough cash for '+money(c),1);
   LG('Advertising').cash-=c;S.ads=(S.ads||[]).filter(a=>a.to>now()-30*DAY);S.ads.push({rid:r.id,k,from:now(),to:now()+ADT[k].d*DAY,cost:c});
   if(k===2){try{newsAdd('mkt',S.name+' launches '+r.o+'-'+r.d+' advertising campaign',[S.name+' has started a month-long TV and airport advertising campaign for its '+r.o+'-'+r.d+' service.','Marketing spend of about '+money(c)+' is aimed at filling more seats on the route.'])}catch(e){}}
   save();toast('Campaign started on '+r.o+'-'+r.d+' for '+money(c));render()}
+function adBuyNet(k){if(adNetAct())return toast('A brand campaign is already running',1);const c=adNetCost(k);if(!(c>0))return toast('Nothing to advertise yet',1);if(S.cash<c)return toast('Not enough cash for '+money(c),1);
+  LG('Advertising').cash-=c;S.ads=(S.ads||[]).filter(a=>a.to>now()-30*DAY);S.ads.push({rid:'all',k,from:now(),to:now()+ADT[k].d*DAY,cost:c});
+  try{newsAdd('mkt',S.name+' launches brand campaign',[S.name+' has started a '+ADT[k].d+'-day '+ADT[k].n.toLowerCase()+' campaign promoting the airline across its whole network.','Marketing spend of about '+money(c)+' is aimed at lifting bookings on every route.'])}catch(e){}
+  save();toast('Brand campaign started for '+money(c));render()}
 function adCard(){const R=S.routes||[];if(!R.length)return'';const n=now();
   const rows=R.map(r=>{const a=adAct(r.id);let h='<div style="padding:8px 0;border-top:1px solid rgba(255,255,255,.08)"><b>'+r.o+'-'+r.d+'</b> <span class="mut">'+r.reg+'</span>';
     if(a)h+='<div class="mut" style="margin:4px 0">'+ADT[a.k].n+' running, +'+Math.round(ADT[a.k].b*100)+'% demand, ends in '+fmtD(a.to-n)+'. Cost '+money(a.cost)+'.</div>';
     else h+='<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'+ADT.map((x,k)=>'<button class="btn" data-adb="'+r.id+'|'+k+'" style="flex:1;min-width:30%;padding:6px 4px;font-size:12px">'+x.n.split(' ')[0]+'<br><span class="mut">'+x.d+'d · +'+Math.round(x.b*100)+'%<br>'+money(adCost(r,k))+'</span></button>').join('')+'</div>';return h+'</div>'}).join('');
-  return'<div class="card"><b>Advertising</b><div class="mut" style="margin:4px 0">Pay for a campaign on one route. It lifts demand on flights departing during the campaign. If the route is already near full, the extra demand has nowhere to go and the money is wasted.</div>'+rows+'</div>'}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-adb]');if(!b)return;e.stopPropagation();const [rid,k]=b.dataset.adb.split('|');adBuy(+rid==rid?+rid:rid,+k)},true);
+  const na=adNetAct(),net='<div style="padding:8px 0"><b>Whole network</b> <span class="mut">brand campaign</span>'+(na?'<div class="mut" style="margin:4px 0">'+ADT[na.k].n+' running, +'+Math.round(ADT[na.k].b*60)+'% demand on every route, ends in '+fmtD(na.to-n)+'. Cost '+money(na.cost)+'.</div>':'<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'+ADT.map((x,k)=>'<button class="btn" data-adb="all|'+k+'" style="flex:1;min-width:30%;padding:6px 4px;font-size:12px">'+x.n.split(' ')[0]+'<br><span class="mut">'+x.d+'d · +'+Math.round(x.b*60)+'% all<br>'+money(adNetCost(k))+'</span></button>').join('')+'</div>')+'</div>';
+  return'<div class="card"><b>Advertising</b><div class="mut" style="margin:4px 0">Pay for a campaign on one route. It lifts demand on flights departing during the campaign. If the route is already near full, the extra demand has nowhere to go and the money is wasted. Some of the effect lingers for two weeks after a campaign ends.</div>'+net+rows+'</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-adb]');if(!b)return;e.stopPropagation();const [rid,k]=b.dataset.adb.split('|');adBuy(rid==='all'?'all':+rid,+k)},true);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
