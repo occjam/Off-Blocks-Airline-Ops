@@ -1359,25 +1359,27 @@ function mapTap(cx,cy){const [x,y]=mapAt(cx,cy);let best=null,bd=22;
   MSEL=best?(best.fl?{fl:best.fl.f.reg}:best.dl?{dl:best.dl}:best.rv?{rv:best.rv}:{ap:best.ap}):null;mapInfo();mapUpdate()}
 /* flight levels: hemispheric rule + step climbs. Heavy aircraft on long sectors start lower and climb in steps as fuel burns off. */
 function flHemi(c,ea){return c>=29000?(ea?[41000,37000,33000,29000]:[39000,35000,31000]).find(v=>v<=c)||(ea?29000:31000):(ea?(Math.floor((c/1000-1)/2)*2+1)*1000:Math.floor(c/2000)*2000)}
-function flLvl(D,cr,ea,x){const R=Math.max(0,D-x);return Math.max(3000,flHemi(Math.min(cr,cr-Math.min(8000,Math.max(0,(R-1200)*2))),ea))}
+function flOpt(D,c0,x){return c0-Math.min(7000,1.5*Math.max(0,Math.max(200,D-x)-1200))}
+function flLvl(D,cr,ea,x,c0){c0=c0||cr;return Math.max(3000,flHemi(Math.min(cr,flOpt(D,c0,x)+1500),ea))}
+const flPen=h=>(.2*h*h+.35*h)/100;/* fuel penalty at h thousand ft below optimum: 2k +1.5%, 4k +4.6%, 6k +8.5% (Boeing/Airbus rules of thumb) */
 const FFF=.0125;/* fuel burn rises about 1.25% per 1000 ft below the optimum level */
 function flFuel(o,d,t){const k=(o.iata||o.lat)+'|'+(d.iata||d.lat)+'|'+t[0];flFuel.c=flFuel.c||{};if(flFuel.c[k])return flFuel.c[k];
   const R=Math.PI/180,a1=o.lat*R,a2=d.lat*R,dl=(d.lon-o.lon)*R,D=Math.acos(Math.min(1,Math.sin(a1)*Math.sin(a2)+Math.cos(a1)*Math.cos(a2)*Math.cos(dl)))*3440,vc=t[8]||450,
    cr1=vc<330?25000:t[2]==='Wide'?(t[0]==='A388'?37000:39000):t[2]==='Regional'&&vc<420?33000:37000,cr0=Math.max(3000,Math.min(cr1,D/5.8*1000)),
    hd=((Math.atan2(Math.sin(dl)*Math.cos(a2),Math.cos(a1)*Math.sin(a2)-Math.sin(a1)*Math.cos(a2)*Math.cos(dl))/R)+360)%360,ea=hd<180,cr=flHemi(cr0,ea);
-  let st=0,fl=0,n=40,l0=flLvl(D,cr,ea,0);for(let i=0;i<n;i++){const x=D*(i+.5)/n;st+=(cr-flLvl(D,cr,ea,x))/1000;fl+=(cr-l0)/1000}
-  const a=st/n*FFF,b=fl/n*FFF,r={f:1+a,flat:1+b,save:b-a,l0,cr};flFuel.c[k]=r;return r}
+  let st=0,fl=0,n=40,l0=flLvl(D,cr,ea,0,cr0);for(let i=0;i<n;i++){const x=D*(i+.5)/n;const op=flOpt(D,cr0,x);st+=flPen(Math.abs(op-flLvl(D,cr,ea,x,cr0))/1000);fl+=flPen(Math.abs(op-l0)/1000)}
+  const a=st/n,b=fl/n,r={f:1+a,flat:1+b,save:b-a,l0,cr};flFuel.c[k]=r;return r}
 /* flight data: distance, ground speed, altitude and ETA derived from the route, aircraft type and progress */
 function mapFS(o,d,p,t,etaMs,part,gnd){const R=Math.PI/180,a1=o.lat*R,a2=d.lat*R,dl=(d.lon-o.lon)*R,D=Math.acos(Math.min(1,Math.sin(a1)*Math.sin(a2)+Math.cos(a1)*Math.cos(a2)*Math.cos(dl)))*3440;
   const vc=t[8]||450,cr1=vc<330?25000:t[2]==='Wide'?(t[0]==='A388'?37000:39000):t[2]==='Regional'&&vc<420?33000:37000,cr0=Math.max(3000,Math.min(cr1,D/5.8*1000)),x=D*p;
   /* hemispheric rule: eastbound odd levels, westbound even; 4000 ft steps in RVSM airspace (FL290-FL410) */
   const hd=((Math.atan2(Math.sin(dl)*Math.cos(a2),Math.cos(a1)*Math.sin(a2)-Math.sin(a1)*Math.cos(a2)*Math.cos(dl))/R)+360)%360,ea=hd<180,
-    cr=flHemi(cr0,ea),lv=flLvl(D,cr,ea,x),lvp=flLvl(D,cr,ea,Math.max(0,x-12));
+    cr=flHemi(cr0,ea),lv=flLvl(D,cr,ea,x,cr0),lvp=flLvl(D,cr,ea,Math.max(0,x-12),cr0);
   const alt=Math.max(0,Math.min(lv,x/2.8*1000,(D-x)/3*1000)),f=Math.min(1,alt/(cr*.55)),sp=Math.round((p<.004||p>.996?140:Math.max(150,vc*(.45+.55*Math.pow(f,.7))))/5)*5;
   const ph=p<.004?'Takeoff':p>.996?'Landing':x/2.8*1000<lv&&x/2.8*1000<=(D-x)/3*1000?'Climbing':(D-x)/3*1000<lv?'Descending':lv>lvp?'Step climb':'Cruise';
   const wd=wxAt(o,d,Math.max(0,Math.min(1,p)),now()),af=wxAF(t),tw=Math.round(wd.tw*af),sp2=sp+Math.round(tw*Math.min(1,f)),eta=new Date(etaMs),hh=String(eta.getUTCHours()).padStart(2,'0')+':'+String(eta.getUTCMinutes()).padStart(2,'0');
   const fl=alt<500?'ground':'FL'+String(Math.round(alt/1000)*10).padStart(3,'0'),
-    A='<div class="mut" style="margin-top:6px"><b style="color:var(--tx)">'+fl+'</b>'+(alt>=500?' ('+(Math.round(alt/100)*100).toLocaleString()+' ft)':'')+' · <b style="color:var(--tx)">'+sp2+' kt</b> · '+ph+'</div>'+(()=>{if(D<=1500||p<.004)return'';let nx=null;for(let y=x+10;y<D-150;y+=10){const l=flLvl(D,cr,ea,y);if(l>lv){nx=[l,y-x];break}}const sv=(flFuel(o,d,t).save*100).toFixed(1);return'<div class="mut">'+(nx?'Next step: FL'+String(nx[0]/100).padStart(3,'0')+' in '+Math.round(nx[1])+' nm · ':'')+'step climbs save about '+sv+'% fuel on this sector</div>'})()+'<div class="mut">ETA <b style="color:var(--tx)">'+hh+' UTC</b> · in '+fmtD(etaMs-now())+'</div>',
+    A='<div class="mut" style="margin-top:6px"><b style="color:var(--tx)">'+fl+'</b>'+(alt>=500?' ('+(Math.round(alt/100)*100).toLocaleString()+' ft)':'')+' · <b style="color:var(--tx)">'+sp2+' kt</b> · '+ph+'</div>'+(()=>{if(D<=1500||p<.004)return'';let nx=null;for(let y=x+10;y<D-150;y+=10){const l=flLvl(D,cr,ea,y,cr0);if(l>lv){nx=[l,y-x];break}}const sv=(flFuel(o,d,t).save*100).toFixed(1);return'<div class="mut">'+(nx?'Next step: FL'+String(nx[0]/100).padStart(3,'0')+' in '+Math.round(nx[1])+' nm · ':'')+'step climbs save about '+sv+'% fuel on this sector</div>'})()+'<div class="mut">ETA <b style="color:var(--tx)">'+hh+' UTC</b> · in '+fmtD(etaMs-now())+'</div>',
     B='<div class="mut" style="margin-top:6px">Distance <b>'+Math.round(x).toLocaleString()+'</b> of '+Math.round(D).toLocaleString()+' nm · <b>'+Math.round(D-x).toLocaleString()+' nm</b> to go</div><div class="mut">Wind <b>'+Math.round(wd.sp*af)+' kt</b> · '+(Math.abs(tw)<8?'mostly crosswind':Math.abs(tw)+' kt '+(tw>0?'tailwind':'headwind'))+(WX.live?' (live)':'')+'</div>';
   if(gnd){const A2='<div class="mut" style="margin-top:6px"><b style="color:var(--tx)">On the ground</b> at '+gnd+' · parked, 0 kt</div><div class="mut">ETA at destination <b style="color:var(--tx)">'+hh+' UTC</b> · in '+fmtD(etaMs-now())+'</div>',B2='<div class="mut" style="margin-top:6px">Distance <b>'+Math.round(x).toLocaleString()+'</b> of '+Math.round(D).toLocaleString()+' nm · <b>'+Math.round(D-x).toLocaleString()+' nm</b> to go</div>';return part==='a'?A2:part==='b'?B2:B2+A2}
   return part==='a'?A:part==='b'?B:B+A}
