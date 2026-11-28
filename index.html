@@ -508,11 +508,11 @@ function econ(r,f,t,dir,rand,at){const o=dir?r.d:r.o,dd=dir?r.o:r.d,g=geom(r,t);
   const seats=seatsAt(t,o,g.d,f.seats||t[3]);const pd=pairDemand(r);if(!pd||!seats)return{pax:0,seats,rev:0,cost:0,g};
   const sf=seas(r,at),sl=cSell(r,f,t,g.d,seats,Math.round(pd.perFlight*sf*(0.92+0.16*rand)*(1-(S.repPen||0))*adFac(r,at))),px0=sl.pax;
   const cx=cxFeed(r,dir);let cp=0,cprev=0,kk=1;if(cx){cp=Math.min(Math.round(cx.pax*(0.9+0.2*rand)),Math.floor(seats*.9));cprev=cp*(cx.rev/cx.pax);const lp=Math.min(px0,seats-cp);kk=px0?lp/px0:0}
-  const pax=Math.round(px0*kk)+cp,pmx=(t[2]==='Wide'||t[2]==='Mid')?1+(t[2]==='Wide'?.24:.1)*Math.min(1,Math.max(0,(g.d-1500)/2500)):1,AB=(typeof revAnc==='function'?revAnc(r,f,t,g,Math.round(px0*kk)+cp,sl,kk,blk,rand):null),rev=sl.rev*kk*ctF(r)*(1+.6*(sf-1))*pmx+cprev+(AB?AB.sum:PSN().anc*pax);
+  const pax=Math.round(px0*kk)+cp,pmx=(t[2]==='Wide'||t[2]==='Mid')?1+(t[2]==='Wide'?.24:.1)*Math.min(1,Math.max(0,(g.d-1500)/2500)):1,AB=(typeof revAnc==='function'?revAnc(r,f,t,g,Math.round(px0*kk)+cp,sl,kk,blk,rand,o):null),rev=sl.rev*kk*ctF(r)*(1+.6*(sf-1))*pmx+cprev+(AB?AB.sum:PSN().anc*pax);
   const rg=rgp(r.o),ps=PSN(),rgo=rgp(o);const cb={fuel:t[7]*blk*fuelMul(at!=null?at:now())*rgo.fuel,crew:CREW[t[2]]*blk*rg.crew*ps.crew,mxr:MXR[t[2]]*blk*rg.mx,land:land(dd)*t[5],nav:0.5*t[5]*g.d/100,pxs:ps.pxs*pax+(AB?AB.cost:0),cat:sl.cat*kk+ps.cat*pax,turn:TURNF[t[2]]*rg.crew,ovh:rev*ps.ovh};
   const c=cb.fuel+cb.crew+cb.mxr+cb.land+cb.nav+cb.pxs+cb.cat+cb.turn;
   const K=ECO(),sc=o=>{const x={};for(const q in o)x[q]=o[q]*K;return x};
-  return{pax,seats,rev:rev*K,cost:(c+cb.ovh)*K,g,pd,cls:K===1?sl:Object.assign({},sl,{rvc:sc(sl.rvc||{})}),cb:sc(cb),rm:1+.6*(sf-1),cxp:cp,cxr:cprev*K,ab:AB&&Object.fromEntries(Object.entries(AB).map(([k,v])=>[k,v*K]))}}
+  return{pax,seats,rev:rev*K,cost:(c+cb.ovh)*K,g,pd,cls:K===1?sl:Object.assign({},sl,{rvc:sc(sl.rvc||{})}),cb:sc(cb),rm:1+.6*(sf-1),cxp:cp,cxr:cprev*K,ab:AB&&Object.fromEntries(Object.entries(AB).filter(([k,v])=>typeof v==='number').map(([k,v])=>[k,v*K])),cargoKg:AB?AB.kg:0,cargoInfo:AB?AB.ci:null}}
 /* ---------- fleet ---------- */
 const cint=t=>t[15]*270;
 function value(t,age,cond){const ref=t[13],refAge=t[17]?(Y0-t[17])+6:0;const v=ref*Math.exp(-0.055*(age-refAge));return Math.max(ref*0.12,v)*(0.9+0.2*cond/100)}
@@ -3571,8 +3571,28 @@ function mfHtml(L,r,f,t,cl,n){try{const M=mfBuild(L,r,f,t,cl,n),all=MFA[L.id],li
     const tags=[p.ty==='CHD'?'CHD '+p.age:'',...p.ssr,p.ff?(S.name||'').split(' ')[0].toUpperCase()+' '+p.ff:'',p.corp?'CORP':'',p.bags?p.bags+' bag'+(p.bags>1?'s':''):'no bags'].filter(Boolean),st=MFS[p.st];
     h+='<div style="display:flex;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12px"><b style="width:34px;flex:none">'+p.seat+'</b><span style="flex:1;min-width:0"><b>'+p.sn+'/'+p.gn+'</b> <span class="mut">'+p.ti+'</span><div class="mut" style="font-size:10.5px">'+tags.join(' &middot; ')+'</div></span><span style="font-size:10.5px;color:'+st[1]+';flex:none">'+st[0]+'</span></div>'});
   if(!all&&M.pax.length>24)h+='<button data-mfa="'+L.id+'" style="margin-top:8px;padding:5px 12px">Show all '+M.pax.length+'</button>';else if(all)h+='<button data-mfa="'+L.id+'" style="margin-top:8px;padding:5px 12px">Show fewer</button>';
+  h+=mfCargoHtml(L,r,f,t,n);
   h+='<div style="margin-top:10px;font-size:11px;font-weight:700">CREW</div>'+M.crew.map(c=>'<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-top:1px solid rgba(255,255,255,.06)"><span class="mut">'+c[0]+'</span><b>'+c[1]+'</b></div>').join('')
    +'<div class="mut" style="font-size:11px;margin-top:8px;line-height:1.5">Names are generated for this game and are not real people. CHD child, INF lap infant, WCHR wheelchair assistance, UMNR unaccompanied minor, PETC pet in cabin, VGML/KSML/DBML/GFML/MOML special meals. Check-in opens 24 hours before departure and closes 45 minutes before.</div></div>';return h}catch(e){return'<div class="mut">Manifest unavailable</div>'}}
+
+/* cargo manifest: shipments making up the belly cargo load */
+const MFCT=[['GEN','General cargo',.60,1,0],['PER','Perishables',.12,1.3,0],['EXP','Express parcels',.15,1.8,0],['MAI','Postal mail',.06,.9,0],['VAL','Valuable cargo',.02,2.5,0],['DGR','Dangerous goods',.03,2,1],['AVI','Live animals',.02,1.6,0]];
+const MFCD={out:{GEN:['Building supplies','Machinery parts','Furniture','Clothing','Household goods'],PER:['Fresh fruit','Blue-water seafood','Cut flowers','Fresh produce','Coffee beans'],EXP:['Courier parcels','E-commerce parcels','Documents','Spare parts'],MAI:['Postal mail bags','Postal mail bags'],VAL:['Jewellery','Currency shipment'],DGR:['Lithium batteries','Paint and solvents','Dry ice'],AVI:['Tropical fish','Day-old chicks']},
+ inn:{GEN:['Auto parts','Electronics','Retail goods','Hardware','Appliances'],PER:['Frozen food','Fresh vegetables','Dairy products','Medical samples'],EXP:['Courier parcels','E-commerce parcels','Documents','Spare parts'],MAI:['Postal mail bags','Postal mail bags'],VAL:['Jewellery','Currency shipment'],DGR:['Lithium batteries','Aerosols','Dry ice'],AVI:['Pet shipment','Racing pigeons']}};
+function mfCargo(L,r,f,t,n){try{const sv=typeof svc==='function'?svc():{cargo:1};if(!sv.cargo)return{off:1};const e=econ(r,f,t,L.dir,rng(hs(L.id))(),L.dep);if(!e||!(e.cargoKg>0))return null;const kg=Math.round(e.cargoKg),rn=rng(hs('cg'+L.id+f.reg)),o=L.dir?r.d:r.o,d=L.dir?r.o:r.d,home=((AP[o]&&AP[o].cc)||'')===((AP[S.base]&&AP[S.base].cc)||'JM'),ds=home?MFCD.out:MFCD.inn;
+  const N=Math.max(1,Math.min(40,Math.round(kg/170))),W=[];let tot=0;for(let i=0;i<N;i++){const x=.4+rn()*1.6;W.push(x);tot+=x}
+  const SF=['Trading Co','Logistics','Imports','Supply Ltd','Foods','Distributors','Pharma','Motors','Exports','Group'],cy=k=>(AP[k]&&AP[k].city)||k,cl=['REG','EXP','PRI'],out=[];let left=kg,rev=e.ab?e.ab.cargo:0;
+  for(let i=0;i<N;i++){let x=rn(),k=MFCT[0];for(const c of MFCT){if(x<c[2]){k=c;break}x-=c[2]}const w=i===N-1?left:Math.max(8,Math.round(kg*W[i]/tot));left-=w;const pc=Math.max(1,Math.round(w/(k[0]==='MAI'?25:k[0]==='EXP'?12:40)));
+    const pre=String(700+Math.floor(rn()*99)),ser=String(Math.floor(1e6+rn()*8.9e6)),awb=pre+'-'+ser+(+ser%7);
+    out.push({awb,k,w,pc,ds:mfPick(ds[k[0]],rn),sh:cy(rn()<.7?o:d)+' '+mfPick(SF,rn),to:d,wt:w*k[3]});left=Math.max(0,left)}
+  const sw=out.reduce((a,x)=>a+x.wt,0);out.forEach(x=>{x.rev=rev*x.wt/sw});out.sort((a,b)=>b.w-a.w);
+  return{list:out,kg:out.reduce((a,x)=>a+x.w,0),rev,ci:e.cargoInfo,d}}catch(e){return null}}
+function mfCargoHtml(L,r,f,t,n){const C=mfCargo(L,r,f,t,n),all=MFA['c'+L.id];if(!C)return'';if(C.off)return'<div style="margin-top:10px;font-size:11px;font-weight:700">CARGO</div><div class="mut" style="font-size:12px">Cargo sales are switched off (Fleet &rarr; Services).</div>';
+  const list=all?C.list:C.list.slice(0,8),ci=C.ci;
+  let h='<div style="margin-top:12px;font-size:11px;font-weight:700">CARGO &middot; '+C.list.length+' shipments &middot; '+C.kg.toLocaleString()+' kg</div><div class="mut" style="font-size:12px;margin:3px 0 6px">Revenue '+usd(Math.round(C.rev))+(ci?' &middot; hold space '+ci.vol.toLocaleString()+' kg, weight allowance '+ci.wt.toLocaleString()+' kg ('+(ci.lim==='weight'?'weight is the limit':'space is the limit')+'), demand '+ci.dem+'% of the room':'')+'.</div>';
+  list.forEach(x=>{h+='<div style="padding:4px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12px"><div class="row"><b style="font-family:var(--mono,monospace);font-size:11.5px">'+x.awb+'</b><span><b>'+x.w+' kg</b> <span class="mut">'+x.pc+' pc</span></span></div><div class="mut" style="font-size:10.5px">'+x.k[1]+(x.k[4]?' <span style="color:var(--red,#f87171)">DGR</span>':'')+' &middot; '+x.ds+' &middot; '+x.sh+' &rarr; '+x.to+' &middot; '+usd(Math.round(x.rev))+'</div></div>'});
+  if(!all&&C.list.length>8)h+='<button data-mfa="c'+L.id+'" style="margin-top:8px;padding:5px 12px">Show all '+C.list.length+' shipments</button>';else if(all)h+='<button data-mfa="c'+L.id+'" style="margin-top:8px;padding:5px 12px">Show fewer</button>';
+  return h+'<div class="mut" style="font-size:11px;margin-top:6px">Shipments are generated for the game. The air waybill number ends in a check digit.</div>'}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-mfx]');if(b){e.stopPropagation();MFX[b.dataset.mfx]=!MFX[b.dataset.mfx];render();return}b=e.target.closest('[data-mfa]');if(b){e.stopPropagation();MFA[b.dataset.mfa]=!MFA[b.dataset.mfa];render()}},true);
 
 /* ancillary and cargo revenue: bags, onboard sales, Wi-Fi, IFE, change fees, upgrades, seat selection, belly cargo */
@@ -3580,8 +3600,8 @@ const SVB=[.3,1,1.6],SVBL=['First bag free','Standard fees','High fees'],SVBB=[.
 const SVD={lcc:{bag:1,meal:1},hyb:{bag:1,meal:1},full:{bag:0,meal:0}};
 function svc(){const d=SVD[S.pos||'hyb']||SVD.hyb,s=S.sv=S.sv||{};return{bag:s.bag!=null?s.bag:d.bag,meal:s.meal!=null?s.meal:d.meal,cargo:s.cargo!=null?s.cargo:1}}
 const SVLB={bags:'Bag fees',meal:'Onboard sales',wifi:'Wi-Fi',ife:'Entertainment',chg:'Change and cancel fees',upg:'Upgrades and priority boarding',seat:'Seat selection',cargo:'Belly cargo'};
-const SVHOLD={Regional:350,Narrow:2200,Mid:5000,Wide:12000};
-function revAnc(r,f,t,g,pax,sl,kk,blk,rand){if(!(pax>0))return{bags:0,meal:0,wifi:0,ife:0,chg:0,upg:0,seat:0,cargo:0,sum:0,cost:0};
+const SVV={Regional:9,Narrow:42,Mid:70,Wide:140},SVR={Regional:70,Narrow:160,Mid:200,Wide:300};
+function revAnc(r,f,t,g,pax,sl,kk,blk,rand,org){if(!(pax>0))return{bags:0,meal:0,wifi:0,ife:0,chg:0,upg:0,seat:0,cargo:0,sum:0,cost:0,kg:0,ci:null};
   const pos=S.pos||'hyb',sv=svc(),d=g.d,h=blk||g.b/60,P=sl&&sl.p?sl.p:null,yP=P?(P.Y||0)*kk:pax*.92,dm=.75+Math.min(d,3000)/3000*.5;
   const bags=yP*{lcc:17.6,hyb:7.5,full:3.6}[pos]*SVB[sv.bag]*dm;
   const meal=sv.meal?yP*Math.min(14,{lcc:3.2+1.9*h,hyb:1.8+1.2*h,full:1+.6*h}[pos]):0;
@@ -3591,9 +3611,10 @@ function revAnc(r,f,t,g,pax,sl,kk,blk,rand){if(!(pax>0))return{bags:0,meal:0,wif
   let upg=yP*{lcc:1.4,hyb:1.0,full:.5}[pos];
   if(sl&&sl.s&&P){let em=0;['PY','J','F'].forEach(k=>{em+=Math.max(0,(sl.s[k]||0)-(P[k]||0)*kk)});const n=Math.min(em,Math.round(yP*.05));upg+=n*(t[2]==='Wide'?260:t[2]==='Regional'?0:90)*(.6+h/10)}
   const sb=SEATB[pos]||SEATB.hyb,seat=yP*sb[1]*1.2*sb[0]*seatMul(d);
-  let cargo=0,cc=0;if(sv.cargo){const cap=(SVHOLD[t[2]]||2200)*((f.seats||t[3])/t[3]),room=Math.max(cap*.25,cap-pax*.9*16),kg=room*(.3+.45*(rand==null?.5:rand));cargo=kg*(.9+.35*Math.log(1+d/500));cc=kg*.22}
+  let cargo=0,cc=0,ckg=0,cinfo=null;if(sv.cargo){const hv=(SVV[t[2]]||42)*(.55+.45*t[3]/(SVR[t[2]]||160)),bagKg=pax*.9*16,vol=Math.max(hv*.12*150,(hv*.85-pax*.9*.09)*150);let wt=1e9;try{const L=org?lim(t,org)||1:1;wt=Math.max(0,(L*t[5]-t[6]-t[7]*(blk+1)/1000-(f.seats||t[3])*.1*(pax/Math.max(1,f.seats||t[3]))-bagKg/1000)*1000)}catch(e){}
+    const room=Math.min(vol,wt),dem=.3+.45*(rand==null?.5:rand);ckg=Math.max(0,room*dem);cargo=ckg*(.9+.35*Math.log(1+d/500));cc=ckg*.22;cinfo={vol:Math.round(vol),wt:Math.round(Math.min(wt,99999)),lim:wt<vol?'weight':'space',dem:Math.round(dem*100)}}
   const cost=cc+(f.wifi?h*60:0)+(f.ife?h*35:0);
-  return{bags,meal,wifi,ife,chg,upg,seat,cargo,sum:bags+meal+wifi+ife+chg+upg+seat+cargo,cost}}
+  return{bags,meal,wifi,ife,chg,upg,seat,cargo,sum:bags+meal+wifi+ife+chg+upg+seat+cargo,cost,kg:ckg,ci:cinfo}}
 function svBrand(rs){let b=0,w=0;(rs||[]).forEach(x=>{const f=S.fleet.find(z=>z.reg===x.reg),t=f&&TY[f.code],g=t&&geom(x,t);if(!g)return;const wt=typeof wkf==='function'?wkf(x):1,h=g.b/60;w+=wt;b+=wt*((f.wifi&&h>=1.5?.02:0)+(f.ife&&h>=2.5?.04:0))});if(!w)return 0;const s=svc();return b/w+SVBB[s.bag]+(S.pos==='full'||S.pos==='hyb'?(s.meal?0:.03):(s.meal?0:.04))}
 const svBrandPair=(o,d)=>svBrand((S.routes||[]).filter(r=>(r.o===o&&r.d===d)||(r.o===d&&r.d===o)));
 const SVWC=t=>t[2]==='Wide'?900000:t[2]==='Mid'?500000:t[2]==='Narrow'?380000:150000,SVIC=(t,f)=>(f.seats||t[3])*(t[2]==='Wide'?5000:t[2]==='Regional'?1800:2800);
