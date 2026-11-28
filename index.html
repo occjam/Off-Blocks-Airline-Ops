@@ -499,7 +499,7 @@ function turnsUI(X,pre,r){if(!X||X.rt<2)return'';const dp=xDeps(X,r),f=S.fleet.f
   return h}
 const REGP={CAR:{n:'Caribbean',crew:.85,mx:.9,fuel:1.05,cash:1},CAM:{n:'Central America',crew:.75,mx:.85,fuel:1.05,cash:.9},SAM:{n:'South America',crew:.7,mx:.8,fuel:1,cash:.9},NAM:{n:'North America',crew:1.45,mx:1.25,fuel:.95,cash:1.8},EUR:{n:'Europe',crew:1.3,mx:1.2,fuel:1.05,cash:1.7},ME:{n:'Middle East',crew:.9,mx:.9,fuel:.85,cash:1.3},AFR:{n:'Africa',crew:.7,mx:.85,fuel:1.1,cash:.9},ASIA:{n:'Asia',crew:.65,mx:.8,fuel:1,cash:1.1},OCE:{n:'Oceania',crew:1.35,mx:1.2,fuel:1.1,cash:1.6},GEN:{n:'Worldwide',crew:1,mx:1,fuel:1,cash:1}};
 const rgp=a=>REGP[AP[a]?wreg(AP[a].cc):'GEN']||REGP.GEN;
-const POS={lcc:{n:'Low-cost',brand:-.18,pxs:14,cat:0,anc:9,crew:.92,ovh:.12,d:'Lowest fares and fast turns. Ancillary fees add about $9 per passenger and sales costs are lower, but business travellers and quality-sensitive passengers pass you by.'},hyb:{n:'Hybrid',brand:0,pxs:20,cat:0,anc:0,crew:1,ovh:.18,d:'The balanced default: a standard product with the usual costs.'},full:{n:'Full-service',brand:.35,pxs:28,cat:6,anc:0,crew:1.05,ovh:.2,d:'Better product, meals and cabins. Business and premium passengers choose you over equal-priced rivals, but each passenger costs more to serve and you must win on frequency, punctuality and routes the budget carriers avoid.'}};
+const POS={lcc:{n:'Low-cost',brand:-.18,pxs:14,cat:0,anc:6,crew:.92,ovh:.12,d:'Lowest fares and fast turns. Ancillary fees add about $6 per passenger, plus seat-selection fees and sales costs are lower, but business travellers and quality-sensitive passengers pass you by.'},hyb:{n:'Hybrid',brand:0,pxs:20,cat:0,anc:0,crew:1,ovh:.18,d:'The balanced default: a standard product with the usual costs.'},full:{n:'Full-service',brand:.35,pxs:28,cat:6,anc:0,crew:1.05,ovh:.2,d:'Better product, meals and cabins. Business and premium passengers choose you over equal-priced rivals, but each passenger costs more to serve and you must win on frequency, punctuality and routes the budget carriers avoid.'}};
 const PSN=()=>POS[S.pos||'hyb'];
 const CREW={Regional:1300,Narrow:1800,Mid:1900,Wide:2200},MXR={Regional:600,Narrow:900,Mid:950,Wide:1250},TURNF={Regional:2600,Narrow:2600,Mid:3200,Wide:4200};
 /* economy speed: flights are real-time, so flight revenue and running costs are scaled up (default x12, about a 2-month payback on a new narrowbody). Lease, slot, upkeep and purchase prices are not scaled. */
@@ -508,7 +508,7 @@ function econ(r,f,t,dir,rand,at){const o=dir?r.d:r.o,dd=dir?r.o:r.d,g=geom(r,t);
   const seats=seatsAt(t,o,g.d,f.seats||t[3]);const pd=pairDemand(r);if(!pd||!seats)return{pax:0,seats,rev:0,cost:0,g};
   const sf=seas(r,at),sl=cSell(r,f,t,g.d,seats,Math.round(pd.perFlight*sf*(0.92+0.16*rand)*(1-(S.repPen||0))*adFac(r,at))),px0=sl.pax;
   const cx=cxFeed(r,dir);let cp=0,cprev=0,kk=1;if(cx){cp=Math.min(Math.round(cx.pax*(0.9+0.2*rand)),Math.floor(seats*.9));cprev=cp*(cx.rev/cx.pax);const lp=Math.min(px0,seats-cp);kk=px0?lp/px0:0}
-  const pax=Math.round(px0*kk)+cp,pmx=(t[2]==='Wide'||t[2]==='Mid')?1+(t[2]==='Wide'?.24:.1)*Math.min(1,Math.max(0,(g.d-1500)/2500)):1,rev=sl.rev*kk*ctF(r)*(1+.6*(sf-1))*pmx+cprev+PSN().anc*pax;
+  const pax=Math.round(px0*kk)+cp,pmx=(t[2]==='Wide'||t[2]==='Mid')?1+(t[2]==='Wide'?.24:.1)*Math.min(1,Math.max(0,(g.d-1500)/2500)):1,rev=sl.rev*kk*ctF(r)*(1+.6*(sf-1))*pmx+cprev+(PSN().anc+(typeof seatFee==='function'?seatFee(t,g.d):0))*pax;
   const rg=rgp(r.o),ps=PSN(),rgo=rgp(o);const cb={fuel:t[7]*blk*fuelMul(at!=null?at:now())*rgo.fuel,crew:CREW[t[2]]*blk*rg.crew*ps.crew,mxr:MXR[t[2]]*blk*rg.mx,land:land(dd)*t[5],nav:0.5*t[5]*g.d/100,pxs:ps.pxs*pax,cat:sl.cat*kk+ps.cat*pax,turn:TURNF[t[2]]*rg.crew,ovh:rev*ps.ovh};
   const c=cb.fuel+cb.crew+cb.mxr+cb.land+cb.nav+cb.pxs+cb.cat+cb.turn;
   const K=ECO(),sc=o=>{const x={};for(const q in o)x[q]=o[q]*K;return x};
@@ -3499,7 +3499,9 @@ const SMY={C208:'1-1',DHC6:'1-1',L410:'1-1',E120:'1-2',SF34:'1-2',DH8A:'2-2',DH8
 function smLay(t,k){const y=SMY[t[0]]||(t[2]==='Wide'?'3-3-3':t[2]==='Mid'?'2-3-2':t[2]==='Narrow'?'3-3':'2-2'),n=y.split('-').map(Number),w=n.length===3&&n[1]>=4;
   if(k==='Y')return y;if(k==='PY')return n.length===3?(w?'2-4-2':'2-3-2'):n.reduce((a,b)=>a+b,0)>=5?'2-2':y;if(k==='J')return n.length===3?'1-2-1':'2-2';return n.length===3?'1-1-1':'1-1'}
 const smDim={Y:['30-31 in','17-18 in'],PY:['38 in','19 in'],J:['37-40 in','20-21 in'],F:['80 in lie-flat','22 in']};
-function smPitch(t,k){if(k==='J'&&t[2]==='Wide')return'78 in lie-flat';if(k==='Y'&&t[2]==='Wide')return'31-32 in';if(k==='Y'&&t[2]==='Regional')return'30 in';return smDim[k][0]}
+const SEATB={lcc:[9,.5],hyb:[7,.38],full:[5,.22]},seatMul=d=>1+Math.min(d,4000)/4000;
+function seatFee(t,d){const p=SEATB[S.pos||'hyb']||SEATB.hyb;return p[1]*1.2*p[0]*seatMul(d)*.92}
+function smPitch(t,k,f){if(k==='Y'&&f){try{const c=cfgOf(f),ra=cBud(t)/Math.max(1,cUse(t,c)),b=t[2]==='Wide'?32:t[2]==='Regional'?30:31,p=Math.max(27,Math.min(36,Math.round(b*Math.pow(ra,.8))));return p+' in'+(p>=b+2?' (roomy)':p<=b-2?' (tight)':'')}catch(e){}}if(k==='J'&&t[2]==='Wide')return'78 in lie-flat';if(k==='Y'&&t[2]==='Wide')return'31-32 in';if(k==='Y'&&t[2]==='Regional')return'30 in';return smDim[k][0]}
 function smBuild(t,cl,seed){const cab=[],ord=['F','J','PY','Y'];let row=0;
   ord.forEach(k=>{const c=cl.find(x=>x.k===k);if(!c||c.s<=0)return;const lay=smLay(t,k),segs=lay.split('-').map(Number),ab=segs.reduce((a,b)=>a+b,0),nr=Math.ceil(c.s/ab),rows=[];
     for(let i=0;i<nr;i++){row++;if(row===13)row++;const cnt=i<nr-1?ab:c.s-(nr-1)*ab;rows.push({n:row,i,seats:[],exit:0,bulk:i===0&&k!=='F'&&!(k==='Y'&&cab.length===0&&false),cnt})}
@@ -3511,14 +3513,15 @@ function smBuild(t,cl,seed){const cab=[],ord=['F','J','PY','Y'];let row=0;
   cab.forEach(cb=>{const need=Math.min(cb.c.now,cb.c.s),parts=[];let left=need;while(left>0){const x=rn(),sz=Math.min(left,x<.52?1:x<.86?2:x<.96?3:4);parts.push({sz,sel:rn()<(cb.k==='Y'?.5:.8)});left-=sz}
     const score=(r,s,pre)=>(s.win?.3:s.aisle?.25:-.25)+(1-r.i/cb.rows.length)*.35+(r.exit?.3:0)+(r.bulk?.1:0);
     const place=(p)=>{let best=null,bs=-9;const jit=p.sel?.35:1.6;cb.rows.forEach(r=>{for(let si=0;si<cb.segs.length;si++){const S0=r.seats.filter(s=>s&&s.seg===si);for(let a=0;a+p.sz<=S0.length;a++){const w=S0.slice(a,a+p.sz);if(w.some(s=>s.on))continue;const sc=w.reduce((x,s)=>x+score(r,s),0)/p.sz+(rn()-.5)*jit;if(sc>bs){bs=sc;best=w}}}});
-      if(best){best.forEach(s=>s.on=1);return true}return false};
+      if(best){best.forEach(s=>{s.on=1;s.sel=p.sel});return true}return false};
     const rest=[];parts.sort((a,b)=>(b.sel-a.sel)).forEach(p=>{if(!place(p))rest.push(p)});
     rest.forEach(p=>{for(let q=0;q<p.sz;q++)place({sz:1,sel:false})})});
   return cab}
+function smFees(cab,t,d){const p=SEATB[S.pos||'hyb']||SEATB.hyb,b=p[0]*seatMul(d)*ECO();let x=0,n=0;cab.forEach(cb=>{if(cb.k!=='Y')return;cb.rows.forEach(r=>r.seats.forEach(s=>{if(!s||!s.on||!s.sel)return;const f=(r.exit||r.bulk)?3.2:(s.win||s.aisle)?1:.5;x+=b*f;n++}))});return{x,n}}
 function smStats(cab){const st={win:[0,0],mid:[0,0],ais:[0,0],ex:[0,0]};cab.forEach(cb=>cb.rows.forEach(r=>r.seats.forEach(s=>{if(!s)return;const g=s.win?'win':s.aisle?'ais':'mid',x=st[g];x[1]++;if(s.on)x[0]++;if(r.exit){st.ex[1]++;if(s.on)st.ex[0]++}})));return st}
-function smHtml(L,r,f,t,cl){try{const cab=smBuild(t,cl,L.id+f.reg),st=smStats(cab),P=a=>a[1]?Math.round(100*a[0]/a[1])+'%':'-',COL={F:'#f5c542',J:'#f59e0b',PY:'#a78bfa',Y:'#2dd4bf'};
+function smHtml(L,r,f,t,cl){try{const g0=(geom(r,t)||{}).d||800;const cab=smBuild(t,cl,L.id+f.reg),st=smStats(cab),P=a=>a[1]?Math.round(100*a[0]/a[1])+'%':'-',COL={F:'#f5c542',J:'#f59e0b',PY:'#a78bfa',Y:'#2dd4bf'};
   let h='<div style="margin-top:10px;font-family:system-ui,sans-serif"><div class="mut" style="font-size:12px;margin-bottom:6px">Seat map: '+t[1]+' &middot; '+f.reg+'</div>';
-  cab.forEach(cb=>{h+='<div style="margin:8px 0 4px;font-size:12px"><b style="color:'+COL[cb.k]+'">'+CN[cb.k]+'</b> <span class="mut">'+cb.c.s+' seats &middot; '+cb.lay+' &middot; pitch '+smPitch(t,cb.k)+', width '+smDim[cb.k][1]+'</span></div>';
+  cab.forEach(cb=>{h+='<div style="margin:8px 0 4px;font-size:12px"><b style="color:'+COL[cb.k]+'">'+CN[cb.k]+'</b> <span class="mut">'+cb.c.s+' seats &middot; '+cb.lay+' &middot; pitch '+smPitch(t,cb.k,f)+', width '+smDim[cb.k][1]+'</span></div>';
     h+='<div style="display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(255,255,255,.04);border-radius:14px 14px 6px 6px;padding:8px 4px">';
     cb.rows.forEach(r=>{h+=(r.exit?'<div style="width:100%;display:flex;justify-content:space-between;font-size:8px;color:var(--red,#f87171);padding:0 6px;margin-top:2px"><span>&#9654; EXIT</span><span>EXIT &#9664;</span></div>':'')+'<div style="display:flex;align-items:center;gap:0"><span class="mut" style="width:22px;font-size:9px;text-align:right;padding-right:5px">'+r.n+'</span>';
       let si=-1;r.seats.forEach((s,idx)=>{const seg=idx===0?0:null;});
@@ -3526,7 +3529,7 @@ function smHtml(L,r,f,t,cl){try{const cab=smBuild(t,cl,L.id+f.reg),st=smStats(ca
         const pref=r.exit||r.bulk;h+='<span title="'+r.n+s.L+(pref?' extra legroom':'')+'" style="width:19px;height:19px;margin:0 1.5px;border-radius:'+(cb.k==='Y'?'4px 4px 2px 2px':'6px')+';box-sizing:border-box;font-size:8px;display:flex;align-items:center;justify-content:center;'+(s.on?'background:'+COL[cb.k]+';color:#06241f;font-weight:700">'+s.L:'border:1px '+(pref?'solid #fbbf24':'solid var(--line)')+';color:var(--mut,#8b98a9);opacity:.8">'+(pref?'+':''))+'</span>'}});
       h+='<span class="mut" style="width:22px"></span></div>'});
     h+='</div>'});
-  h+='<div class="mut" style="font-size:11px;margin-top:8px;line-height:1.5">Filled = booked, outline = free, <span style="color:#fbbf24">+</span> = extra-legroom or bulkhead seat. Window seats '+P(st.win)+' full, aisle '+P(st.ais)+', middle '+P(st.mid)+(st.ex[1]?', exit rows '+P(st.ex)+'':'')+'. Passengers choose window and aisle seats first and travel in groups; the rest are assigned at check-in.</div></div>';return h}catch(e){return''}}
+  const fe=smFees(cab,t,g0);h+='<div class="row" style="margin-top:8px;font-size:12px"><span>Seat selection fees</span><b>'+usd(Math.round(fe.x))+'</b></div><div class="mut" style="font-size:11px">'+fe.n+' passengers paid to choose a seat; exit and bulkhead rows cost about three times the standard fee. Premium cabins include selection.</div><div class="mut" style="font-size:11px;margin-top:8px;line-height:1.5">Filled = booked, outline = free, <span style="color:#fbbf24">+</span> = extra-legroom or bulkhead seat. Window seats '+P(st.win)+' full, aisle '+P(st.ais)+', middle '+P(st.mid)+(st.ex[1]?', exit rows '+P(st.ex)+'':'')+'. Passengers choose window and aisle seats first and travel in groups; the rest are assigned at check-in.</div></div>';return h}catch(e){return''}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-smx]');if(!b)return;e.stopPropagation();SMX[b.dataset.smx]=!SMX[b.dataset.smx];render()},true);
 
 /* ---------- events ---------- */
