@@ -489,7 +489,7 @@ function pairDemand(r){const fleetOf=x=>S.fleet.find(f=>f.reg===x.reg);
   if(!fr)return null;const d=nm(r.o,r.d),p=PAIR[r.o+'|'+r.d],bf=d>3000?2.0:1,pd_=p[3]*bf,pool=pd_/2/0.66,ref=refFare(d,r.o,r.d),tax=psc(r.o);
   const cs=d>3000?260:150,cf=Math.max(1,Math.min(12,Math.round((pd_/2)/(cs*0.8))));
   const cps=aiComps(r.o,r.d,ref,tax),rf=cps.reduce((x,c)=>x+c.freq,0),oth=Math.max(cf-rf,Math.round(cf*(cps.length?.1:.25)));if(oth>0)cps.push({fare:ref+tax,freq:oth,otp:82,seats:cs,brand:0});
-  let myd=null;try{myd=tdOwn(rs,r.o)}catch(e){}const D=market(pool,ref+tax,{fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand,deps:myd},cps);
+  let myd=null;try{myd=tdOwn(rs,r.o)}catch(e){}const D=market(pool,ref+tax,{fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand+(typeof loyBonus==='function'?loyBonus(r.o,r.d):0),deps:myd},cps);
   return{perFlight:D[0]/fr,share:D[0],pool,ref,cf,cs}}
 function geom(r,t){const d=nm(r.o,r.d);if(d==null)return null;const b=blockMin(d,t),turn=t[20];return{d,b,turn,cyc:2*b+2*turn}}
 const rdp=(r,g,k)=>r.deps&&r.deps[k]!=null?r.deps[k]:r.dep+k*g.cyc;
@@ -860,7 +860,7 @@ function tick(){const n=now();let ch=false,lp=0;const lg=[];
   if(researchTick(n,lg))ch=true;
   if(MXQ.length){lg.push(...MXQ.splice(0));ch=true}
   if(S.repPen)S.repPen*=Math.pow(.5,Math.max(0,n-S.last)/(14*DAY));
-  histRec(n);S.last=n;save();if(lg.length)toast(lg.join('. '));return ch}
+  try{loyTick(n)}catch(e){}histRec(n);S.last=n;save();if(lg.length)toast(lg.join('. '));return ch}
 /* ---------- fleet status ---------- */
 function status(f){const rs=S.routes.filter(x=>x.reg===f.reg),n=now();
   if(f.mx&&n<f.mx.until)return{txt:'In '+mxName(f.mx)+', back in '+fmtD(f.mx.until-n),cls:'am'};
@@ -912,9 +912,9 @@ function render0(){
   hud();
   const tabs=[['routes','Routes'],['fleet','Fleet'],['used','Used'],['new','New'],['hubs','Hubs'],['ap','Airports'],['log','Finance'],['more','Tools']];
   const IC={ov:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',routes:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',fleet:'<path d="M2 16l20-5-20-5 3 5-3 5zM5 11h8"/>',market:'<path d="M4 7h16l-1.5 11h-13zM9 7a3 3 0 016 0"/>',net:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',log:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
-  if(tab==='more')tab='ov';const GR=[['ov','Home',['ov','prog'],'ov'],['map','Map',['map'],'map'],['fleet','Fleet',['fleet','mxt','crew','plan','used','new'],'fleet'],['routes','Network',['routes','book','hubs','cx','ap','riv','gnd','ads'],'net'],['log','Money',['log','bank','tools','settings'],'log']];
+  if(tab==='more')tab='ov';const GR=[['ov','Home',['ov','prog'],'ov'],['map','Map',['map'],'map'],['fleet','Fleet',['fleet','mxt','crew','plan','used','new'],'fleet'],['routes','Network',['routes','book','hubs','cx','ap','riv','gnd','ads','loy'],'net'],['log','Money',['log','bank','tools','settings'],'log']];
   $('#tabs').innerHTML=GR.map(g=>{const on=g[2].includes(tab);return'<button class="ni '+(on?'on':'')+'" data-t="'+g[0]+'"><svg viewBox="0 0 24 24">'+IC[g[3]]+'</svg>'+g[1]+'</button>'}).join('');
-  const SG={fleet:[['fleet','Aircraft'],['mxt','Maint.'],['crew','Crew'],['plan','Planner'],['used','Buy']],net:[['routes','Routes'],['book','Bookings'],['hubs','Hubs'],['ap','Airports'],['cx','Connect'],['riv','Rivals'],['gnd','Ground'],['ads','Ads']],fin:[['log','Overview'],['bank','Bank'],['tools','Tools'],['settings','Settings']]},
+  const SG={fleet:[['fleet','Aircraft'],['mxt','Maint.'],['crew','Crew'],['plan','Planner'],['used','Buy']],net:[['routes','Routes'],['book','Bookings'],['hubs','Hubs'],['ap','Airports'],['cx','Connect'],['riv','Rivals'],['gnd','Ground'],['ads','Ads'],['loy','Loyalty']],fin:[['log','Overview'],['bank','Bank'],['tools','Tools'],['settings','Settings']]},
     GOF={routes:'net',book:'net',fleet:'fleet',mxt:'fleet',crew:'fleet',plan:'fleet',used:'fleet',new:'fleet',hubs:'net',cx:'net',ap:'net',riv:'net',gnd:'net',log:'fin',bank:'fin',tools:'fin',settings:'fin'},sg=SG[GOF[tab]],act=tab==='new'?'used':tab,
     sgb=x=>'<div class="seg">'+x.map(y=>'<button data-t="'+y[0]+'" class="'+(act===y[0]?'on':'')+'">'+y[1]+'</button>').join('')+'</div>';
   const bkb=tab==='prog'?'<button data-t="ov" style="background:none;border:0;color:var(--teal);padding:2px 0 8px;font-weight:600">‹ Home</button>':'';
@@ -941,7 +941,7 @@ function render0(){
   else if(tab==='riv')V.innerHTML=rivView();
   else if(tab==='map')V.innerHTML=mapView();
   else if(tab==='hubs')V.innerHTML=hubsView();
-  else if(tab==='ov')V.innerHTML=ovView();else if(tab==='cx')V.innerHTML=cxView();else if(tab==='more')V.innerHTML=morePage();else if(tab==='tools')V.innerHTML=moreView();else if(tab==='ads')V.innerHTML=(adCard()||'<div class="card">Start a route first, then you can advertise it here.</div>');else if(tab==='book')V.innerHTML=bookView();else if(tab==='plan')V.innerHTML=planView();else if(tab==='gnd')V.innerHTML=gndView();else if(tab==='crew')V.innerHTML=(crewView()||'<div class="empty"><b>No crew needed yet</b><div class="mut">Add a route and your crew pools appear here.</div></div>');else if(tab==='prog')V.innerHTML=progView();else if(tab==='mxt')V.innerHTML=mxtView();
+  else if(tab==='ov')V.innerHTML=ovView();else if(tab==='cx')V.innerHTML=cxView();else if(tab==='more')V.innerHTML=morePage();else if(tab==='tools')V.innerHTML=moreView();else if(tab==='loy')V.innerHTML=loyView();else if(tab==='ads')V.innerHTML=(adCard()||'<div class="card">Start a route first, then you can advertise it here.</div>');else if(tab==='book')V.innerHTML=bookView();else if(tab==='plan')V.innerHTML=planView();else if(tab==='gnd')V.innerHTML=gndView();else if(tab==='crew')V.innerHTML=(crewView()||'<div class="empty"><b>No crew needed yet</b><div class="mut">Add a route and your crew pools appear here.</div></div>');else if(tab==='prog')V.innerHTML=progView();else if(tab==='mxt')V.innerHTML=mxtView();
   else if(tab==='ap')V.innerHTML=airportsView();
   else if(tab==='log')V.innerHTML=financeView();
   else if(tab==='bank')V.innerHTML=bankView();
@@ -1815,7 +1815,7 @@ function rivTxt(o,d){const L=aiRivals(o,d);if(!L.length)return'No rival carriers
 function aiPair(o,d){const p=PAIR[o+'|'+d];if(!p)return null;const k=o<d?o+'|'+d:d+'|'+o,nmv=p[2],bf=nmv>3000?2:1,pd_=p[3]*bf,pool=pd_/2/.66,ref=refFare(nmv,o,d),tax=psc(o),cs=nmv>3000?260:150,cf=Math.max(1,Math.min(12,Math.round((pd_/2)/(cs*.8))));
   const ops=[],ids=[];(AIX[k]||[]).forEach(x=>{const T=AIT[x.c.type];ops.push({fare:ref*x.r.fm+tax,freq:x.r.f,otp:T.otp,seats:aiSeats(x.c,TY[x.r.code]),brand:T.brand});ids.push(x.c.id+'|'+x.r.o)});
   let fr=0,sd=0,fa=0;S.routes.filter(r=>(r.o===o&&r.d===d)||(r.o===d&&r.d===o)).forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg);if(!f)return;const w=wkf(r);fr+=w;sd+=w*(f.seats||TY[f.code][3]);fa+=w*r.fare});
-  if(fr){ops.push({fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand});ids.push('me')}
+  if(fr){ops.push({fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand+(typeof loyBonus==='function'?loyBonus(o,d):0)});ids.push('me')}
   const rf=ops.reduce((x,c)=>x+c.freq,0)-(fr||0),oth=Math.max(cf-rf,Math.round(cf*(AIX[k]?.1:.25)));if(oth>0){ops.push({fare:ref+tax,freq:oth,otp:82,seats:cs,brand:0});ids.push('oth')}
   if(!ops.length)return null;const D=market(pool,ref+tax,ops[0],ops.slice(1)),out={ref,tax};ids.forEach((id,i)=>out[id]=D[i]);out.me=out.me||0;return out}
 /* connecting itineraries through rival hubs: carriers with a hub and several spokes carry A-hub-B passengers, shared between everyone who offers the connection (and the player) */
@@ -3440,6 +3440,31 @@ function tdRival(x,o){const r=x.r,c=x.c,out=[];for(let k=0;k<r.f;k++){const m=36
 function tdOwn(rs,o){const out=[];rs.forEach(x=>{const f=S.fleet.find(z=>z.reg===x.reg),t=f&&TY[f.code],g=t&&geom(x,t);if(!g)return;for(let k=0;k<x.rt;k++){const m=rdp(x,g,k)+(x.o===o?0:g.b+g.turn);out.push(tdLoc(((m%1440)+1440)%1440,o))}});return out}
 function tdHint(r){try{const L=tdOwn([r],r.o).sort((a,b)=>a-b);if(!L.length)return'';const f=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return String(H%24).padStart(2,'0')+':'+String(M===60?0:M).padStart(2,'0')};
   const b=tdQ(2,L),l=tdQ(0,L),w=s=>s==null?'':s>=1?'strong':s>=.75?'fair':'weak';return'<div class="mut" style="margin-top:6px">Departures from '+r.o+' (local): '+L.map(f).join(', ')+'. Fit for business travellers: <b>'+w(b)+'</b>, leisure: <b>'+w(l)+'</b>.</div>'}catch(e){return''}}
+
+/* frequent-flyer programme: repeat passengers build up per route pair and add a brand bonus there */
+const LOYT=[{n:'Rewards',setup:2,cap:.6,bonus:.14,run:.014,d:'Points on every flight. Builds a repeat-passenger base up to 60% of its potential.'},{n:'Rewards Plus',setup:9,cap:1,bonus:.22,run:.024,d:'Adds status tiers and lounge access. The repeat base can grow to its full potential, with a stronger pull on business travellers.'}];
+const loyOn=()=>S.loy&&S.loy.on;
+function loyM(key){return loyOn()?(S.loy.m[key]||0):0}
+function loyBonus(o,d){if(!loyOn())return 0;const t=LOYT[S.loy.tier];return t.bonus*loyM(o<d?o+'|'+d:d+'|'+o)}
+function loyTick(n){if(!loyOn())return;const L=S.loy,dt=n-(L.t||n);if(dt<3*HRMS)return;const days=dt/DAY,t=LOYT[L.tier],otp=otpNow(),g=otp>=88?.04:otp>=80?.02:otp>=70?.004:-.02,seen={};let rev=0;
+  (S.routes||[]).forEach(r=>{const key=pk(r);rev+=adDaily(r);if(seen[key])return;seen[key]=1;const fr=adPair(key).reduce((s,x)=>s+x.rt,0),m=L.m[key]||0;L.m[key]=Math.max(0,Math.min(t.cap,m+days*g*(fr>=2?1:.7)))});
+  for(const k in L.m)if(!seen[k]){L.m[k]=Math.max(0,L.m[k]-days*.01);if(L.m[k]<=0)delete L.m[k]}
+  const c=rev*t.run*days/1e6;if(c>0)LG('Loyalty programme').cash-=c;L.t=n;L.spent=(L.spent||0)+c}
+function loyStart(k){if(loyOn())return;const t=LOYT[k];if(S.cash<t.setup)return toast('Not enough cash for '+money(t.setup),1);LG('Loyalty programme').cash-=t.setup;S.loy={on:1,tier:k,m:{},t:now(),since:now(),spent:0};
+  try{newsAdd('mkt',S.name+' launches '+S.name+' '+t.n+' loyalty programme',[S.name+' has launched '+S.name+' '+t.n+', a frequent-flyer programme that rewards passengers for flying with the airline.','Setting it up cost about '+money(t.setup)+'. Running costs follow the points handed out, and the programme only pays off if flights run on time.'])}catch(e){}
+  save();toast('Programme launched for '+money(t.setup));render()}
+function loyUp(){if(!loyOn()||S.loy.tier>=LOYT.length-1)return;const t=LOYT[S.loy.tier+1];if(S.cash<t.setup)return toast('Not enough cash for '+money(t.setup),1);LG('Loyalty programme').cash-=t.setup;S.loy.tier++;
+  try{newsAdd('mkt',S.name+' upgrades loyalty programme to '+t.n,[S.name+' has added status tiers and lounge access to its frequent-flyer programme.','Business travellers are the main target.'])}catch(e){}save();toast('Upgraded to '+t.n);render()}
+function loyStop(){if(!loyOn())return;S.loy=null;save();toast('Programme closed');render()}
+function loyView(){const R=S.routes||[];if(!R.length)return'<div class="card">Start a route first, then you can run a loyalty programme.</div>';
+  if(!loyOn())return'<div class="card"><b>Loyalty programme</b><div class="mut" style="margin:4px 0 8px">Frequent flyers come back to you. Each route pair builds its own repeat base while flights run on time, and the base gives you a brand edge on that route. Poor punctuality shrinks it. It costs a share of revenue as points are handed out.</div>'
+   +LOYT.map((t,k)=>'<div style="padding:8px 0;border-top:1px solid rgba(255,255,255,.08)"><b>'+S.name+' '+t.n+'</b><div class="mut" style="margin:3px 0">'+t.d+'</div><div class="mut">Setup '+money(t.setup)+' &middot; running cost about '+(t.run*100).toFixed(1)+'% of route revenue</div><button class="btn" data-loy="start|'+k+'" style="margin-top:6px">Launch for '+money(t.setup)+'</button></div>').join('')+'</div>';
+  const L=S.loy,t=LOYT[L.tier],seen={},otp=otpNow();
+  const rows=R.filter(r=>!seen[pk(r)]&&(seen[pk(r)]=1)).map(r=>{const key=pk(r),m=L.m[key]||0,pp=PAIR[r.o+'|'+r.d]||PAIR[r.d+'|'+r.o],mem=pp?Math.round(m*pp[3]*30*.4):0;
+    return'<div style="padding:7px 0;border-top:1px solid rgba(255,255,255,.08)"><div class="row"><b>'+r.o+'-'+r.d+'</b><span class="mut">about '+mem.toLocaleString()+' members &middot; +'+(t.bonus*m*100).toFixed(0)+'% brand pull</span></div><div style="height:6px;background:rgba(255,255,255,.08);border-radius:4px;margin-top:5px"><div style="height:6px;width:'+Math.round(m/t.cap*100)+'%;background:var(--teal);border-radius:4px"></div></div></div>'}).join('');
+  return'<div class="card"><b>'+S.name+' '+t.n+'</b><div class="mut" style="margin:4px 0">On-time '+Math.round(otp)+'%: '+(otp>=88?'the repeat base is growing fast':otp>=80?'the repeat base is growing':otp>=70?'barely growing':'members are drifting away')+'. Spent so far '+money(L.spent||0)+'.</div>'+rows
+   +'<div class="row" style="margin-top:10px;gap:6px">'+(L.tier<LOYT.length-1?'<button class="btn" data-loy="up">Upgrade to '+LOYT[L.tier+1].n+' ('+money(LOYT[L.tier+1].setup)+')</button>':'')+'<button class="btn" data-loy="stop">Close programme</button></div></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-loy]');if(!b)return;e.stopPropagation();const v=b.dataset.loy.split('|');if(v[0]==='start')loyStart(+v[1]);else if(v[0]==='up')loyUp();else if(v[0]==='stop'&&confirm('Close the programme? The repeat base will be lost.'))loyStop()},true);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
