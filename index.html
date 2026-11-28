@@ -1359,7 +1359,10 @@ function mapTap(cx,cy){const [x,y]=mapAt(cx,cy);let best=null,bd=22;
   MSEL=best?(best.fl?{fl:best.fl.f.reg}:best.dl?{dl:best.dl}:best.rv?{rv:best.rv}:{ap:best.ap}):null;mapInfo();mapUpdate()}
 /* flight data: distance, ground speed, altitude and ETA derived from the route, aircraft type and progress */
 function mapFS(o,d,p,t,etaMs,part,gnd){const R=Math.PI/180,a1=o.lat*R,a2=d.lat*R,dl=(d.lon-o.lon)*R,D=Math.acos(Math.min(1,Math.sin(a1)*Math.sin(a2)+Math.cos(a1)*Math.cos(a2)*Math.cos(dl)))*3440;
-  const vc=t[8]||450,cr=vc<330?25000:t[2]==='Wide'?(t[0]==='A388'?37000:39000):t[2]==='Regional'&&vc<420?33000:37000,x=D*p;
+  const vc=t[8]||450,cr1=vc<330?25000:t[2]==='Wide'?(t[0]==='A388'?37000:39000):t[2]==='Regional'&&vc<420?33000:37000,cr0=Math.max(3000,Math.min(cr1,D/5.8*1000)),x=D*p;
+  /* hemispheric rule: eastbound odd levels, westbound even; 4000 ft steps in RVSM airspace (FL290-FL410) */
+  const hd=((Math.atan2(Math.sin(dl)*Math.cos(a2),Math.cos(a1)*Math.sin(a2)-Math.sin(a1)*Math.cos(a2)*Math.cos(dl))/R)+360)%360,ea=hd<180,
+    cr=cr0>=29000?(ea?[41000,37000,33000,29000]:[39000,35000,31000]).find(v=>v<=cr0)||(ea?29000:31000):(ea?(Math.floor((cr0/1000-1)/2)*2+1)*1000:Math.floor(cr0/2000)*2000);
   const alt=Math.max(0,Math.min(cr,x/2.8*1000,(D-x)/3*1000)),f=Math.min(1,alt/(cr*.55)),sp=Math.round((p<.004||p>.996?140:Math.max(150,vc*(.45+.55*Math.pow(f,.7))))/5)*5;
   const ph=p<.004?'Takeoff':p>.996?'Landing':x/2.8*1000<cr&&x/2.8*1000<=(D-x)/3*1000?'Climbing':(D-x)/3*1000<cr?'Descending':'Cruise';
   const wd=wxAt(o,d,Math.max(0,Math.min(1,p)),now()),af=wxAF(t),tw=Math.round(wd.tw*af),sp2=sp+Math.round(tw*Math.min(1,f)),eta=new Date(etaMs),hh=String(eta.getUTCHours()).padStart(2,'0')+':'+String(eta.getUTCMinutes()).padStart(2,'0');
