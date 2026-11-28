@@ -473,7 +473,7 @@ const SEG=[{w:.58,beta:3.0,gam:.15,qm:.8,T:.66},{w:.27,beta:2.6,gam:.20,qm:.7,T:
 SEG.forEach(s=>{const e=s.T/(2*(1-s.T));s.a=Math.log(e)+s.beta-s.gam*Math.log(3)});
 const util=(s,fare,ref,freq,otp,brand)=>s.a-s.beta*(fare/ref)+s.gam*Math.log(freq)+s.qm*(0.04*(otp-80)+brand);
 function market(N,ref,me,co){const k=[me].concat(co),D=k.map(()=>0);
-  SEG.forEach(s=>{const u=k.map(c=>Math.exp(util(s,c.fare,ref,c.freq,c.otp,c.brand||0))),den=1+u.reduce((x,y)=>x+y,0);k.forEach((c,i)=>{D[i]+=N*s.w*u[i]/den})});return D}
+  SEG.forEach((s,si)=>{const u=k.map(c=>Math.exp(util(s,c.fare,ref,c.freq,c.otp,c.brand||0)+(c.deps?tdAdj(si,c):0))),den=1+u.reduce((x,y)=>x+y,0);k.forEach((c,i)=>{D[i]+=N*s.w*u[i]/den})});return D}
 const otpNow=()=>S.stat.n>=20?100*S.stat.ot/S.stat.n:82;
 const pk=r=>r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o;
 const OPD={1:[1],2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
@@ -489,7 +489,7 @@ function pairDemand(r){const fleetOf=x=>S.fleet.find(f=>f.reg===x.reg);
   if(!fr)return null;const d=nm(r.o,r.d),p=PAIR[r.o+'|'+r.d],bf=d>3000?2.0:1,pd_=p[3]*bf,pool=pd_/2/0.66,ref=refFare(d,r.o,r.d),tax=psc(r.o);
   const cs=d>3000?260:150,cf=Math.max(1,Math.min(12,Math.round((pd_/2)/(cs*0.8))));
   const cps=aiComps(r.o,r.d,ref,tax),rf=cps.reduce((x,c)=>x+c.freq,0),oth=Math.max(cf-rf,Math.round(cf*(cps.length?.1:.25)));if(oth>0)cps.push({fare:ref+tax,freq:oth,otp:82,seats:cs,brand:0});
-  const D=market(pool,ref+tax,{fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand},cps);
+  let myd=null;try{myd=tdOwn(rs,r.o)}catch(e){}const D=market(pool,ref+tax,{fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand,deps:myd},cps);
   return{perFlight:D[0]/fr,share:D[0],pool,ref,cf,cs}}
 function geom(r,t){const d=nm(r.o,r.d);if(d==null)return null;const b=blockMin(d,t),turn=t[20];return{d,b,turn,cyc:2*b+2*turn}}
 const rdp=(r,g,k)=>r.deps&&r.deps[k]!=null?r.deps[k]:r.dep+k*g.cyc;
@@ -1141,7 +1141,7 @@ function newRouteCard(free){
   if(noR)h+='<div class="warn" style="margin-top:8px"><b>Landing permit needed at '+NR.d+'</b><div>One-time '+money(rc)+' plus '+upkeepTxt(rc)+' upkeep.</div><button id="nr_rights" class="pri" style="margin-top:6px"'+(S.cash<rc?' disabled':'')+'>Buy permit ('+money(rc)+')</button></div>';
 
   const tri=trInfo(S.base,NR.d),trCap=tri.cap!==Infinity&&trOk(S.base,NR.d)&&(trUsed(tri.key,0)+NR.rt*2*ndw()>tri.cap),trNo=!trOk(S.base,NR.d);
-  h+=trBlock(S.base,NR.d,0);if(trCap)h+='<div class="mut rd" style="margin-top:6px">Frequency cap: this would take '+tri.co+' - '+tri.cd+' to '+(trUsed(tri.key,0)+NR.rt*2*ndw())+' flights/week, above the '+tri.cap+' allowed.</div>';
+  h+=trBlock(S.base,NR.d,0);h+=(typeof tdHint==='function'?tdHint({o:S.base,d:NR.d,dep:NR.dep,rt:NR.rt,reg:NR.reg}):'');if(trCap)h+='<div class="mut rd" style="margin-top:6px">Frequency cap: this would take '+tri.co+' - '+tri.cd+' to '+(trUsed(tri.key,0)+NR.rt*2*ndw())+' flights/week, above the '+tri.cap+' allowed.</div>';
   const sn=slotNeeds(r,t),sc=slotCost(sn);if(sn.length)h+='<div class="warn" style="margin-top:8px"><b>Slots to buy</b>'+sn.map(x=>'<div>'+x.a+' '+String(x.h).padStart(2,'0')+':00 x'+x.n+' · '+money(x.n*x.p)+'</div>').join('')+'<div style="margin-top:4px">Total '+money(sc)+', charged when you start the route.</div></div>';  h+=(slot?'<div class="mut rd" style="margin-top:6px">'+slot+' <button id="nr_af">Find a clear time</button></div>':'<div class="mut ok" style="margin-top:6px">Slots available.</div>')+'<div class="row" style="margin-top:8px"><button id="nr_x">Cancel</button><button id="nr_now"'+(noR?' disabled':'')+'>Depart in ~10 min</button><button id="nr_ok" class="pri"'+(slot||noR||trNo||trCap||tri.t==='blocked'||S.cash<sc?' disabled':'')+'>Start flying</button></div></div>';
   return h}
 function createRoute(){if(!hasRights(NR.d))return toast('Buy a landing permit at '+NR.d+' first',1);if(!trOk(S.base,NR.d))return toast('Buy traffic rights first (no open skies agreement)',1);const f=S.fleet.find(x=>x.reg===NR.reg)||pendAc().find(x=>x.reg===NR.reg),t=TY[f.code],ref=refFare(nm(S.base,NR.d),S.base,NR.d);
@@ -1802,7 +1802,7 @@ function aiBuild(){if(!NETOK)return false;const home=(typeof opHome==='function'
 function aiSnap(c){aiSt().c[c.name]={cash:c.cash,age:c.age,dead:c.dead,rep:c.replaced||0,stage:c.stage,hubs:c.hubs,rt:c.rt.map(r=>[r.o,r.d,r.f,r.code,+r.fm.toFixed(3),r.age,r.neg]),pd:(c.pend||[]).map(p=>[p.r.o,p.r.d,p.r.f,p.r.code,+p.r.fm.toFixed(3),p.fs,p.due,p.from[0],p.n,p.kind||0])}}
 function aiIndex(){AIV++;AIX={};AIC.forEach(c=>{if(c.dead)return;c.rt.forEach(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o;(AIX[k]=AIX[k]||[]).push({c,r,f:r.f,o:r.o,d:r.d})})});AIA.t=-1}
 function aiRivals(o,d){if(!aiBuild())return[];const k=o<d?o+'|'+d:d+'|'+o;return AIX[k]||[]}
-function aiComps(o,d,ref,tax){return aiRivals(o,d).map(x=>{const T=AIT[x.c.type],t=TY[x.r.code];return{fare:ref*x.r.fm+tax,freq:x.r.f,otp:T.otp,seats:aiSeats(x.c,t),brand:T.brand,c:x.c}})}
+function aiComps(o,d,ref,tax){return aiRivals(o,d).map(x=>{const T=AIT[x.c.type],t=TY[x.r.code];let dp=null;try{dp=tdRival(x,o)}catch(e){}return{fare:ref*x.r.fm+tax,freq:x.r.f,otp:T.otp,seats:aiSeats(x.c,t),brand:T.brand,c:x.c,deps:dp}})}
 function rivTbl(o,d,me){const L=aiRivals(o,d);if(!L.length)return'<div class="mut" style="margin:6px 0">No rival carriers on this route</div>';
   const tax=psc(o),th='style="text-align:left;padding:2px 4px"',td='style="padding:2px 4px;white-space:nowrap"';
   const rows=L.map(x=>{let f;try{f=aiFlt({c:x.c,r:x.r})}catch(e){f=null}return{n:x.c.name,ty:AIT[x.c.type].n,ac:TY[x.r.code][0],fr:x.r.f,tk:refFare(x.r.nm,o,d)*x.r.fm+tax,seats:f?f.seats:0,lf:f?f.lf:0,pr:f?f.prof:0,col:aiColC(x.c)}});
@@ -3422,6 +3422,24 @@ function adVis(it){try{const a=adInfer(it);if(!a)return'';const L=LV(),c1=L.c1||
   if(a.k===1)return'<div style="background:#f1e9d4;color:#1b1b1b;border:1px solid #bfb596;padding:8px;margin:6px 0 0;box-shadow:0 2px 8px rgba(0,0,0,.35)"><div style="font-size:9px;letter-spacing:2px;text-align:center;margin-bottom:5px;font-family:system-ui,sans-serif">ADVERTISEMENT</div>'+poster+'<div style="font-size:11px;text-align:center;margin-top:6px;font-family:system-ui,sans-serif">Book at '+nm.replace(/</g,'&lt;').toLowerCase().replace(/\s+/g,'')+'.com or ask your travel agent</div></div>'+cap('Press and online campaign: half-page newspaper advertisement');
   return'<div style="border:7px solid #1b2230;border-radius:6px;background:#05080f;padding:6px;margin:6px 0 0;box-shadow:0 0 22px '+c1+'66">'+poster+'</div><div class="mut" style="font-size:11px;margin:4px 0 8px;font-family:system-ui,sans-serif;text-align:center">'+cy(S.base)+' terminal, departures hall lightbox</div>'
    +'<div style="border:6px solid #111;border-radius:8px;background:#000;position:relative;padding:6px;font-family:system-ui,sans-serif"><div style="position:absolute;top:10px;left:12px;font-size:9px;font-weight:800;background:#e11d48;color:#fff;padding:1px 6px;border-radius:3px;z-index:2">&#9679; ON AIR</div><div style="position:absolute;top:10px;right:12px;font-size:9px;color:#fff;opacity:.7;z-index:2">0:30</div>'+poster+'</div>'+cap('TV and airport displays campaign: the 30-second spot and the terminal lightbox')}catch(e){return''}}
+
+/* time-of-day competition: passengers care when you fly, not only how often */
+const TDTW=[.5,.9,1.5];
+function tdPref(si,h){const g=(c,w)=>{const x=Math.abs(h-c),y=Math.min(x,24-x);return Math.exp(-y*y/(2*w*w))};
+  if(si===2)return .06+g(7,1.6)+.9*g(17.5,1.8)+.25*g(12,2);
+  if(si===1)return .12+.8*g(8,2.5)+.8*g(17,2.5)+.5*g(12.5,3);
+  return .2+.6*g(10,4)+.5*g(15,4)+.3*g(19,2.5)}
+const TDC={};
+function tdScore(si,deps){if(!deps||!deps.length)return null;const key=si+':'+deps.map(x=>Math.round(x*2)).join(',');if(TDC[key]!=null)return TDC[key];
+  let num=0,den=0;for(let h=0;h<24;h++){const w=tdPref(si,h);let dm=24;deps.forEach(d=>{const x=Math.abs(h-d);dm=Math.min(dm,x,24-x)});num+=w*Math.exp(-dm/2.5);den+=w}
+  if(Object.keys(TDC).length>400)for(const k in TDC)delete TDC[k];return TDC[key]=num/den}
+function tdQ(si,deps){const t=tdScore(si,deps);if(t==null)return null;const n=deps.length,ev=[];for(let k=0;k<n;k++)ev.push(6+16*(k+.5)/n);return t/tdScore(si,ev)}
+const tdAdj=(si,c)=>{const q=tdQ(si,c.deps);return q==null?0:TDTW[si]*(Math.max(.2,Math.min(1.5,q))-1)};
+const tdLoc=(m,ap)=>{const z=(AP[ap]&&AP[ap].lon!=null)?Math.round(AP[ap].lon/15):0;return(((m/60+z)%24)+24)%24};
+function tdRival(x,o){const r=x.r,c=x.c,out=[];for(let k=0;k<r.f;k++){const m=360+((k+.5)/r.f)*960+(aiHash(c.name+r.o+r.d+k)-.5)*50,mm=r.o===o?m:(m+r.bm+50)%1440;out.push(tdLoc(mm,o))}return out}
+function tdOwn(rs,o){const out=[];rs.forEach(x=>{const f=S.fleet.find(z=>z.reg===x.reg),t=f&&TY[f.code],g=t&&geom(x,t);if(!g)return;for(let k=0;k<x.rt;k++){const m=rdp(x,g,k)+(x.o===o?0:g.b+g.turn);out.push(tdLoc(((m%1440)+1440)%1440,o))}});return out}
+function tdHint(r){try{const L=tdOwn([r],r.o).sort((a,b)=>a-b);if(!L.length)return'';const f=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return String(H%24).padStart(2,'0')+':'+String(M===60?0:M).padStart(2,'0')};
+  const b=tdQ(2,L),l=tdQ(0,L),w=s=>s==null?'':s>=1?'strong':s>=.75?'fair':'weak';return'<div class="mut" style="margin-top:6px">Departures from '+r.o+' (local): '+L.map(f).join(', ')+'. Fit for business travellers: <b>'+w(b)+'</b>, leisure: <b>'+w(l)+'</b>.</div>'}catch(e){return''}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
