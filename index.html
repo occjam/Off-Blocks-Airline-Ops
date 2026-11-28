@@ -772,7 +772,7 @@ function order(code,nn,cc,rg,cfg){const t=TY[code],n=nn||+($('#q_'+code).value||
   LG('Aircraft purchases').cash-=dep;const pl=dlvPlan(code,0,'',code+S.orders.length+S.fleet.length),du=now()+leadMs(t)+pl.fm;S.orders.push({code,n,due:du,from:pl.from,fm:pl.fm,fs:du-pl.fm,dep,bal:tot-dep,cc:cc||homeCC(),reg:n===1?rg:'',cfg:cfg||null});save();toast('Ordered '+n+' x '+t[1]);render()}
 function sell(i){const f=S.fleet[i];if(f.how!=='own'||S.routes.some(r=>r.reg===f.reg))return toast('Remove its route first',1);const v=value(TY[f.code],f.age,f.cond)*0.92;LG('Aircraft sales').cash+=v;S.fleet.splice(i,1);save();toast('Sold for '+money(v));render()}
 function ret(i){const f=S.fleet[i];if(f.how!=='lease'||S.routes.some(r=>r.reg===f.reg))return toast('Remove its route first',1);const pen=f.retFee||amtL(f.lease)*(S.bill==='week'?4:1);LG('Lease return fees').cash-=pen;S.fleet.splice(i,1);save();toast('Returned. Fee '+money(pen));render()}
-function cancelOrder(i){S.orders.splice(i,1);save();toast('Order cancelled, deposit forfeited');render()}
+function cancelOrder(i){const rg=S.orders[i]&&S.orders[i].reg;if(rg&&S.pre)S.pre=S.pre.filter(r=>r.reg!==rg);S.orders.splice(i,1);save();toast('Order cancelled, deposit forfeited');render()}
 /* ---------- slots ---------- */
 function usage(a,skipId){const u=new Array(24).fill(0);
   S.routes.forEach(r=>{if(r.id===skipId||(r.o!==a&&r.d!==a))return;const f=S.fleet.find(x=>x.reg===r.reg);if(!f)return;const g=geom(r,TY[f.code]);
@@ -854,6 +854,7 @@ function tick(){const n=now();let ch=false,lp=0;const lg=[];
     if(S.cash>=o.bal){LG('Aircraft purchases').cash-=o.bal;for(let k=0;k<o.n;k++){S.uid++;S.fleet.push({reg:(k===0&&o.reg&&!S.fleet.some(x=>x.reg===o.reg))?o.reg:genReg(o.cc),code:o.code,age:0,cond:98,fh:0,cyc:0,aFH:t[18],cFH:cint(t),mx:null,how:'own',lease:0,nextDue:0,cfg:o.cfg?{...o.cfg}:undefined,seats:o.cfg?cTot(o.cfg):undefined})}lg.push('Delivered '+o.n+' x '+t[1]);ch=true}
     else{o.due=n+S.ratio*MIN;keep.push(o);lg.push('Delivery of '+t[1]+' delayed: cash short');ch=true}});
   S.orders=keep;
+  if(S.pre&&S.pre.length){const rest=[];S.pre.forEach(r=>{if(S.fleet.some(x=>x.reg===r.reg)){r.created=n;S.routes.push(r);lg.push('First flights start: '+r.o+'-'+r.d);ch=true}else rest.push(r)});S.pre=rest}
   Object.keys(S.apx).forEach(a=>{const p=S.apx[a].proj;if(p&&p.due<=n){const x=S.apx[a];x.capAdd+=p.cap||0;x.effAdd+=p.eff||0;x.mult*=1+(p.tar||0);x.done.push(p.name);log(a+': '+p.name+' completed');lg.push(a+': '+p.name+' completed');x.proj=null;ch=true}});
   if(NETOK){const c0=S.cash,k=settle(n);if(k>0){ch=true;const d=S.cash-c0;lg.push(k+' flight'+(k>1?'s':'')+' landed, '+(d<0?'-':'+')+money(Math.abs(d)))}}
   if(researchTick(n,lg))ch=true;
@@ -1059,10 +1060,13 @@ let RSEL=null,FSEL=null,RGSEL=null;
 function turnTxt(r,t){const g=geom(r,t);if(!g)return'';const tm=m=>{const d=Math.floor(m/1440);return mm2(((m%1440)+1440)%1440)+(d>0?'<sup>+'+d+'</sup>':'')};let h='<div class="mut" style="margin-top:4px;font-size:12px;line-height:1.5">';
   for(let k=0;k<r.rt;k++){const a=rdp(r,g,k),b=a+g.b,c=b+g.turn,e=c+g.b;h+=(r.rt>1?'<div>Turn '+(k+1)+'</div>':'')+'<div>'+r.o+' dep <b style="color:var(--ink,#111)">'+tm(a)+'</b> → '+r.d+' arr <b style="color:var(--ink,#111)">'+tm(b)+'</b></div><div>'+r.d+' dep <b style="color:var(--ink,#111)">'+tm(c)+'</b> → '+r.o+' arr <b style="color:var(--ink,#111)">'+tm(e)+'</b></div>'}
   return h+'<div>Block '+Math.floor(g.b/60)+'h'+String(g.b%60).padStart(2,'0')+' each way · ground time '+g.turn+' min at '+r.d+' · all times UTC</div></div>'}
+function pendAc(){S.pre=S.pre||[];const n=now(),o2=[];S.orders.forEach((o,i)=>{if(o.due<=n||(!o.kind&&o.n<1))return;if(!o.reg)o.reg=genReg(o.cc||homeCC());if(S.pre.some(r=>r.reg===o.reg))return;const t=TY[o.code];o2.push({reg:o.reg,code:o.code,age:0,cond:98,fh:0,cyc:0,aFH:t[18],cFH:cint(t),mx:null,how:o.kind||'own',lease:0,nextDue:0,cfg:o.cfg?{...o.cfg}:undefined,seats:o.cfg?cTot(o.cfg):undefined,pend:o.due,oi:i})});return o2}
 function routesView(){
-  const free=S.fleet.slice();
+  const free=S.fleet.slice().concat(pendAc());
+  if(NR&&!free.length)NR=null;
   const stp=(ok,t)=>'<div class="mut">'+(ok?'<span class="ok">✓</span> ':'○ ')+t+'</div>';
   let h=(S.routes.length?'':'<div class="card"><b>Get your first flight up</b>'+stp(true,'Hub: '+S.base)+stp(S.fleet.length>0,'Aircraft: buy or lease one in Fleet, then Buy')+stp(false,'Route: pick a destination, set the time and fare')+stp(false,'Depart: use "Depart in ~10 min" to fly right away')+'<div class="row" style="margin-top:8px"><button data-t="used">Used aircraft</button><button data-t="hubs">Buy another hub</button></div></div>')+'<div class="bar"><button id="nrBtn" class="pri"'+(free.length?'':' disabled')+'>New route from '+S.base+'</button></div>'+(free.length?'':'<div class="mut">Every aircraft already has a route. Buy or lease another.</div>');
+  if(S.pre&&S.pre.length)h+='<div class="card"><b>Starting after delivery</b>'+S.pre.map((r,i)=>{const o=S.orders.find(x=>x.reg===r.reg),t=o&&TY[o.code];return'<div class="row" style="margin-top:8px"><div><b>'+r.o+'-'+r.d+'</b><div class="mut" style="font-size:12px">'+(t?t[1]+' '+r.reg:r.reg)+' · tickets on sale since '+new Date(r.sales).toISOString().slice(5,10)+'</div></div><div style="text-align:right"><span class="badge cd" data-due="'+r.created+'"></span><div><button data-prc="'+i+'" style="margin-top:4px">Cancel</button></div></div></div>'}).join('')+'<div class="mut" style="font-size:12px;margin-top:8px">Bookings build up now. If delivery slips, the first flights start later.</div></div>';
   if(NR)h+=newRouteCard(free);
   h=mxBanner()+h;
   if(S.routes.length)h+='<div class="mut" style="margin:6px 0">Fuel today <b>'+(fuelIdx(now())>=1?'+':'')+Math.round((fuelIdx(now())-1)*100)+'%</b> vs baseline'+(S.hedge&&now()<S.hedge.until?' · hedged '+Math.round(S.hedge.pct*100)+'%':'')+' · Tap a route to see its aircraft.</div>';
@@ -1113,7 +1117,8 @@ function newRouteCard(free){
   if(!free.find(f=>f.reg===NR.reg))NR.reg=(free.find(f=>!S.routes.some(r=>r.reg===f.reg))||free[0]).reg;const f=free.find(x=>x.reg===NR.reg),t=TY[f.code],C=candidates(t,f);
   if(!C.find(c=>c[0]===NR.d))NR.d=C.length?C[0][0]:null;
   if(NR.d&&!NR.manual&&NR.autoKey!==NR.reg+'|'+NR.d+'|'+S.routes.length)autoPlan(f,t);
-  let h='<div class="card" style="border-color:var(--teal)"><b>New route</b><span class="lab">Aircraft</span><select id="nr_reg" style="width:100%">'+free.map(x=>'<option value="'+x.reg+'"'+(x.reg===NR.reg?' selected':'')+'>'+x.reg+' · '+TY[x.code][1]+(()=>{const n=S.routes.filter(r=>r.reg===x.reg);return n.length?' · '+n.map(r=>r.d+(r.days&&r.days.length<7?' '+r.days.length+'/wk':'')).join(', '):' · idle'})()+'</option>').join('')+'</select>';
+  let h='<div class="card" style="border-color:var(--teal)"><b>New route</b><span class="lab">Aircraft</span><select id="nr_reg" style="width:100%">'+free.map(x=>'<option value="'+x.reg+'"'+(x.reg===NR.reg?' selected':'')+'>'+x.reg+' · '+TY[x.code][1]+(x.pend?' · on order':'')+(()=>{const n=S.routes.filter(r=>r.reg===x.reg);return x.pend?'':n.length?' · '+n.map(r=>r.d+(r.days&&r.days.length<7?' '+r.days.length+'/wk':'')).join(', '):' · idle'})()+'</option>').join('')+'</select>';
+  if(f.pend)h+='<div class="mut" style="margin-top:6px">This aircraft is on order. Tickets go on sale now; flights start after delivery.</div>';
   const qq=(NR.q||'').trim().toLowerCase(),CF=qq?C.filter(c=>c[0].toLowerCase().includes(qq)||AP[c[0]].city.toLowerCase().includes(qq)):C;
   if(!C.length)return h+'<div class="mut rd" style="margin-top:8px">No reachable destinations with demand from '+S.base+' for this type.</div><div style="margin-top:8px"><button id="nr_x">Close</button></div></div>';
   h+='<span class="lab">Destination (by daily demand)</span><input id="nr_q" type="search" placeholder="Search IATA code or city" autocomplete="off" autocapitalize="characters" value="'+(NR.q||'').replace(/"/g,'')+'" style="width:100%;margin-bottom:6px"><select id="nr_d" style="width:100%">'+CF.map(c=>'<option value="'+c[0]+'"'+(c[0]===NR.d?' selected':'')+'>'+c[0]+' '+AP[c[0]].city+' · '+c[1]+' nm · '+rtDemTxt(c)+(hasRights(c[0])?'':' · needs permit')+(trOk(S.base,c[0])?'':' · needs traffic rights')+(trTier(AP[S.base].cc,AP[c[0]].cc)==='blocked'?' · no rights possible':'')+'</option>').join('')+'</select>'+(qq&&!CF.length?'<div class="mut rd">No reachable airport matches "'+qq.toUpperCase()+'".</div>':'')+pickMap(C);
@@ -1139,9 +1144,10 @@ function newRouteCard(free){
   h+=trBlock(S.base,NR.d,0);if(trCap)h+='<div class="mut rd" style="margin-top:6px">Frequency cap: this would take '+tri.co+' - '+tri.cd+' to '+(trUsed(tri.key,0)+NR.rt*2*ndw())+' flights/week, above the '+tri.cap+' allowed.</div>';
   const sn=slotNeeds(r,t),sc=slotCost(sn);if(sn.length)h+='<div class="warn" style="margin-top:8px"><b>Slots to buy</b>'+sn.map(x=>'<div>'+x.a+' '+String(x.h).padStart(2,'0')+':00 x'+x.n+' · '+money(x.n*x.p)+'</div>').join('')+'<div style="margin-top:4px">Total '+money(sc)+', charged when you start the route.</div></div>';  h+=(slot?'<div class="mut rd" style="margin-top:6px">'+slot+' <button id="nr_af">Find a clear time</button></div>':'<div class="mut ok" style="margin-top:6px">Slots available.</div>')+'<div class="row" style="margin-top:8px"><button id="nr_x">Cancel</button><button id="nr_now"'+(noR?' disabled':'')+'>Depart in ~10 min</button><button id="nr_ok" class="pri"'+(slot||noR||trNo||trCap||tri.t==='blocked'||S.cash<sc?' disabled':'')+'>Start flying</button></div></div>';
   return h}
-function createRoute(){if(!hasRights(NR.d))return toast('Buy a landing permit at '+NR.d+' first',1);if(!trOk(S.base,NR.d))return toast('Buy traffic rights first (no open skies agreement)',1);const f=S.fleet.find(x=>x.reg===NR.reg),t=TY[f.code],ref=refFare(nm(S.base,NR.d),S.base,NR.d);
-  const r={id:S.rid++,reg:NR.reg,o:S.base,d:NR.d,dep:NR.dep,rt:NR.rt,dw:ndw(),days:(NR.days||ALLD).slice(),fare:Math.round(ref*NR.fm),created:now()};r.deps=xDeps(NR,r);if(!r.deps)delete r.deps;const e=slotCheck(r,t,0)||acConflict(r,f,0);if(e)return toast(e,1);
+function createRoute(){if(!hasRights(NR.d))return toast('Buy a landing permit at '+NR.d+' first',1);if(!trOk(S.base,NR.d))return toast('Buy traffic rights first (no open skies agreement)',1);const f=S.fleet.find(x=>x.reg===NR.reg)||pendAc().find(x=>x.reg===NR.reg),t=TY[f.code],ref=refFare(nm(S.base,NR.d),S.base,NR.d);
+  const r={id:S.rid++,reg:NR.reg,o:S.base,d:NR.d,dep:NR.dep,rt:NR.rt,dw:ndw(),days:(NR.days||ALLD).slice(),fare:Math.round(ref*NR.fm),created:f.pend||now()};if(f.pend)r.sales=now();r.deps=xDeps(NR,r);if(!r.deps)delete r.deps;const e=slotCheck(r,t,0)||acConflict(r,f,0);if(e)return toast(e,1);
   const sn=slotNeeds(r,t),sc=slotCost(sn);if(S.cash<sc)return toast('Slots cost '+money(sc),1);if(sc>0){LG('Slots').cash-=sc;slotsGrant(sn);log('Bought slots for '+r.o+'-'+r.d+': '+money(sc))}
+  if(f.pend){S.pre=S.pre||[];S.pre.push(r);NR=null;save();toast('Route announced: '+r.o+'-'+r.d+'. Sales are open, flights start after delivery');render();return}
   S.routes.push(r);NR=null;save();toast('Route started: '+r.o+'-'+r.d);render()}
 function airportsView(){
   const mine=new Set([S.base]);S.routes.forEach(r=>{mine.add(r.o);mine.add(r.d)});
@@ -3216,7 +3222,7 @@ function bkLaunchSet(){const fl=(S.stat&&S.stat.fl)||0;if(fl>=BKL)return null;co
   const all=[];S.routes.forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg);if(!f)return;const t=TY[f.code],g=geom(r,t);if(!g)return;bkFlights(r,f,t,g,n,5*DAY).forEach(L=>all.push([L.dep,r.id]))});
   all.sort((a,b)=>a[0]-b[0]);const set=new Set(all.slice(0,BKL-fl).map(x=>x[1]+'|'+x[0]));BKLC={k:key,t:n,set};return set}
 const bkLaunch=(r,dep)=>{const s=bkLaunchSet();return !!(s&&s.has(r.id+'|'+dep))};
-const bkSf=(r,dep)=>{if(bkLaunch(r,dep))return 1;const c=r.created||0,av=Math.max(0,Math.min(BKW,dep-BKCL-c)),x=av/BKW;return .3+.7*Math.pow(x,.7)};
+const bkSf=(r,dep)=>{if(bkLaunch(r,dep))return 1;const c=(r.sales!=null?r.sales:r.created)||0,av=Math.max(0,Math.min(BKW,dep-BKCL-c)),x=av/BKW;return .3+.7*Math.pow(x,.7)};
 const bkB=s=>1-Math.pow(1-Math.max(0,Math.min(1,s)),1.6);
 function bkApply(r,e,dep){if(((S.stat&&S.stat.fl)||0)<BKL){e.bk=1;e.launch=1;if(e.seats>0&&e.pax>0&&e.pax<e.seats){const kp=e.seats/e.pax;e.rev*=kp;if(e.cb)e.cost+=(e.cb.pxs+e.cb.cat)*(kp-1);e.pax=e.seats}return}const k=bkSf(r,dep);e.bk=k;if(k>=.999)return;e.pax=Math.round(e.pax*k);e.rev*=k;e.cxp=Math.round((e.cxp||0)*k);if(e.cb)e.cost-=(e.cb.pxs+e.cb.cat)*(1-k)}
 const BKC={};
@@ -3224,7 +3230,7 @@ function bkExp(r,f,t,n){const c=BKC[r.id];if(c&&n-c.t<10*60000&&c.f===f.reg)retu
 function bkFlights(r,f,t,g,n,hz){const out=[];for(let d=dayIdx(n)-1;d<=dayIdx(n+hz);d++)for(let k=0;k<(opd(r,d)?r.rt:0);k++)for(let dir=0;dir<2;dir++){
   const dep=dayStart(d)+(rdp(r,g,k)+dir*(g.b+g.turn))*MIN,arr=dep+g.b*MIN,id=r.id+':'+d+':'+k+':'+dir;
   if(arr>n&&dep<=n+hz&&dep>=r.created&&!(S.early&&S.early[id]))out.push({dep,arr,dir,id})}return out}
-function bkShare(r,dep,n){const cl=dep-BKCL;if(n>=cl)return 1;const w0=Math.max(r.created||0,dep-BKW);if(n<=w0||cl<=w0)return 0;return bkB((n-w0)/(cl-w0))}
+function bkShare(r,dep,n){const cl=dep-BKCL;if(n>=cl)return 1;const w0=Math.max((r.sales!=null?r.sales:r.created)||0,dep-BKW);if(n<=w0||cl<=w0)return 0;return bkB((n-w0)/(cl-w0))}
 function bkAdv(n){let A=0;S.routes.forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg);if(!f)return;const t=TY[f.code],g=geom(r,t);if(!g)return;const ex=bkExp(r,f,t,n);
   bkFlights(r,f,t,g,n,BKW).forEach(L=>{A+=ex.rev*bkSf(r,L.dep)*bkShare(r,L.dep,n)*ffFac(L.id)})});return A}
 function bkTick(n){if(!S.routes||!S.routes.length){S.advA=0;return false}if(S.bkT&&n-S.bkT<30000)return false;S.bkT=n;const A=bkAdv(n);
@@ -3358,7 +3364,7 @@ document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');i
     else if(D.proj){const [a,k]=D.proj.split('|');fundProject(a,k)}else if(D.apc){apSel=null;render()}
     else if(b.id==='ok'){onlyOK=!onlyOK;render()}else if(b.id==='more'){shown+=25;render()}
     else if(b.id==='s1h'){S.skew+=HRMS;tick();render()}else if(b.id==='s1d'){S.skew+=DAY;tick();render()}else if(b.id==='topup'){LG('Top-up (cheat)').cash+=25;save();render()}
-    else if(b.id==='nr_af'&&NR){NR.manual=0;NR.autoKey=null;render()}else if(b.id==='nrBtn'){NR={reg:null,d:null,dep:480,rt:2,fm:1};render()}else if(D.wd!=null&&NR){NR.manual=1;const w=+D.wd,a=(NR.days||ALLD).slice(),k=a.indexOf(w);if(k>=0){if(a.length>1)a.splice(k,1)}else a.push(w);NR.days=a.sort();render()}else if(b.id==='nr_x'){NR=null;render()}else if(b.id==='nr_ok')createRoute();else if(b.id==='nr_now'){const m=Math.floor(((now()+LOC)%DAY)/MIN);NR.dep=Math.ceil((m+10)/5)*5%1440;render()}
+    else if(b.id==='nr_af'&&NR){NR.manual=0;NR.autoKey=null;render()}else if(b.dataset&&b.dataset.prc!=null&&b.dataset.prc!==''&&S.pre&&S.pre[+b.dataset.prc]){S.pre.splice(+b.dataset.prc,1);save();render()}else if(b.id==='nrBtn'){NR={reg:null,d:null,dep:480,rt:2,fm:1};render()}else if(D.wd!=null&&NR){NR.manual=1;const w=+D.wd,a=(NR.days||ALLD).slice(),k=a.indexOf(w);if(k>=0){if(a.length>1)a.splice(k,1)}else a.push(w);NR.days=a.sort();render()}else if(b.id==='nr_x'){NR=null;render()}else if(b.id==='nr_ok')createRoute();else if(b.id==='nr_now'){const m=Math.floor(((now()+LOC)%DAY)/MIN);NR.dep=Math.ceil((m+10)/5)*5%1440;render()}
     return}
   if(c){apSel=c.dataset.ap;render()}});
 document.addEventListener('input',e=>{const id=e.target.id;
