@@ -483,7 +483,7 @@ const opdW=(r,w)=>opd(r,(w+4)%7);
 const ndw=()=>(NR&&NR.days||ALLD).length;
 const dayTxt=r=>r.days&&r.days.length<7?r.days.map(i=>WD[i]).join(' '):(r.dw&&r.dw<7?r.dw+' days/wk':'daily');
 const wkf=r=>(r.rt*Math.min(7,r.dw||7))/7;
-function pairDemand(r){const fleetOf=x=>S.fleet.find(f=>f.reg===x.reg);
+function pairDemand(r){let pa=null;const fleetOf=x=>S.fleet.find(f=>f.reg===x.reg)||(pa=pa||pendAc()).find(f=>f.reg===x.reg);
   const rs=S.routes.filter(x=>x.id!==r.id&&pk(x)===pk(r)).concat([r]);
   let fr=0,sd=0,fa=0;rs.forEach(x=>{const f=fleetOf(x);if(!f)return;const w=wkf(x);fr+=w;sd+=w*(f.seats||TY[f.code][3]);fa+=w*x.fare});
   if(!fr)return null;const d=nm(r.o,r.d),p=PAIR[r.o+'|'+r.d],bf=d>3000?2.0:1,pd_=p[3]*bf,pool=pd_/2/0.66,ref=refFare(d,r.o,r.d),tax=psc(r.o);
