@@ -879,7 +879,7 @@ function status(f){const rs=S.routes.filter(x=>x.reg===f.reg),n=now();
       const dep=dayStart(d)+(rdp(r,g,k)+dir*(g.b+g.turn))*MIN,arr=dep+g.b*MIN;if(dep<r.created)continue;
       if(S.early&&S.early[r.id+':'+d+':'+k+':'+dir]){if(arr>=n-DAY&&(!last||n>last.arr))last={arr:n,at:dir?r.o:r.d};continue}
       if(d>dayIdx(n))continue;
-      if(dep<=n&&n<arr)return{txt:'Airborne '+(dir?r.d+' to '+r.o:r.o+' to '+r.d)+', lands in '+fmtD(arr-n),cls:'ok',air:1};
+      if(dep<=n&&n<arr)return{txt:'Airborne '+(dir?r.d+' to '+r.o:r.o+' to '+r.d)+', lands in '+fmtD(arr-n),cls:'ok',air:1,rid:r.id};
       if(arr<=n&&(!last||arr>last.arr))last={arr,at:dir?r.o:r.d}}
     for(let d=dayIdx(n);d<=dayIdx(n)+7;d++)for(let k=0;k<(opd(r,d)?r.rt:0);k++)for(let dir=0;dir<2;dir++){const dep=dayStart(d)+(rdp(r,g,k)+dir*(g.b+g.turn))*MIN;if(dep>n&&dep>=r.created&&!(S.early&&S.early[r.id+':'+d+':'+k+':'+dir])&&(!nx||dep<nx))nx=dep}}
   return{txt:'On ground at '+(last?last.at:rs[0].o)+(nx?' · next departure '+hhmm(nx)+' (in '+fmtD(nx-n)+')':''),cls:''}}
@@ -1087,13 +1087,13 @@ function routesView(){
   return h}
 let ER=null,RMC=null;
 function erTmp(r){const o=Object.assign({},r,{dep:ER.dep,rt:ER.rt,days:ER.days.slice(),dw:ER.days.length,deps:undefined});o.deps=xDeps(ER,o);return o}
-function editPanel(r,f,t){const tmp=erTmp(r),e=slotCheck(tmp,t,r.id)||acConflict(tmp,f,r.id),sn=slotNeeds(tmp,t),sc=slotCost(sn),air=status(f).air;
+function editPanel(r,f,t){const tmp=erTmp(r),e=slotCheck(tmp,t,r.id)||acConflict(tmp,f,r.id),sn=slotNeeds(tmp,t),sc=slotCost(sn),air=status(f).air&&status(f).rid===r.id;
   return '<div class="card" style="margin:8px 0;border-color:var(--teal)"><b>Edit schedule</b><span class="lab">First departure (UTC), round trips</span><div class="bar" style="margin:0"><select id="er_h">'+[...Array(24).keys()].map(x=>'<option value="'+x+'"'+(x===Math.floor(ER.dep/60)?' selected':'')+'>'+String(x).padStart(2,'0')+'</option>').join('')+'</select><select id="er_m">'+[0,15,30,45].map(x=>'<option value="'+x+'"'+(x===ER.dep%60?' selected':'')+'>'+String(x).padStart(2,'0')+'</option>').join('')+'</select><select id="er_rt">'+[1,2,3,4,5,6].map(x=>'<option value="'+x+'"'+(x===ER.rt?' selected':'')+'>'+x+' round trip'+(x>1?'s':'')+' / day</option>').join('')+'</select></div>'+turnsUI(ER,'er',r)+'<div class="bar" style="margin:6px 0 0">'+WD.map((w,x)=>'<button data-ewd="'+x+'" class="'+(ER.days.includes(x)?'on':'')+'">'+w+'</button>').join('')+'</div>'+turnTxt(tmp,t)+
   (e?'<div class="mut rd" style="margin-top:6px">'+e+' <button id="er_af">Find a clear time</button></div>':'<div class="mut ok" style="margin-top:6px">No clashes.</div>')+(sc>0?'<div class="mut" style="margin-top:4px">New slots to buy: '+money(sc)+'</div>':'')+(air?'<div class="mut rd" style="margin-top:4px">The aircraft is airborne. You can save once it lands.</div>':'')+
   '<div class="row" style="margin-top:8px"><button id="er_x">Cancel</button><button id="er_ok" class="pri"'+(e||air?' disabled':'')+'>Save schedule</button></div></div>'}
 function erAuto(r,f,t){const g=geom(r,t);if(!g)return;const days=ER.days.slice();for(let i=0;i<96;i++){const dep=(ER.dep+i*15)%1440,tmp=Object.assign({},r,{dep,rt:ER.rt,days,dw:days.length});if(!acConflict(tmp,f,r.id)&&!slotCheck(tmp,t,r.id)){ER.dep=dep;return}}
   for(let rt=ER.rt-1;rt>=1;rt--)for(let i=0;i<96;i++){const dep=(ER.dep+i*15)%1440,tmp=Object.assign({},r,{dep,rt,days,dw:days.length});if(!acConflict(tmp,f,r.id)&&!slotCheck(tmp,t,r.id)){ER.dep=dep;ER.rt=rt;return}}toast('No clear time with these days. Try fewer days or round trips.',1)}
-function saveEdit(){const r=S.routes.find(x=>x.id===ER.id);if(!r){ER=null;return render()}const f=S.fleet.find(x=>x.reg===r.reg),t=TY[f.code];if(status(f).air)return toast('Aircraft is airborne. Wait until it lands.',1);
+function saveEdit(){const r=S.routes.find(x=>x.id===ER.id);if(!r){ER=null;return render()}const f=S.fleet.find(x=>x.reg===r.reg),t=TY[f.code];if(status(f).air&&status(f).rid===r.id)return toast('Aircraft is airborne. Wait until it lands.',1);
   const tmp=erTmp(r),e=slotCheck(tmp,t,r.id)||acConflict(tmp,f,r.id);if(e)return toast(e,1);const sn=slotNeeds(tmp,t),sc=slotCost(sn);if(S.cash<sc)return toast('Slots cost '+money(sc),1);
   if(sc>0){LG('Slots').cash-=sc;try{lvSv('slot',sc)}catch(x){}slotsGrant(sn);log('Bought slots for '+r.o+'-'+r.d+': '+money(sc))}
   r.dep=tmp.dep;r.rt=tmp.rt;r.days=tmp.days;r.dw=tmp.dw;if(tmp.deps)r.deps=tmp.deps;else delete r.deps;ER=null;save();toast('Schedule updated: '+r.o+'-'+r.d);render()}
@@ -3889,7 +3889,7 @@ document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');i
     else if(D.es){const r=S.routes.find(x=>x.id==D.es);if(r){ER=ER&&ER.id===r.id?null:{id:r.id,dep:r.dep,rt:r.rt,days:(r.days||ALLD).slice(),cust:r.deps?1:0,dd:r.deps?r.deps.slice():null};RMC=null;render()}}
     else if(D.ewd!=null&&ER){const w=+D.ewd,a=ER.days.slice(),k=a.indexOf(w);if(k>=0){if(a.length>1)a.splice(k,1)}else a.push(w);ER.days=a.sort();render()}
     else if(b.id==='er_x'){ER=null;render()}else if(b.id==='er_ok')saveEdit();else if(b.id==='er_af'&&ER){const r=S.routes.find(x=>x.id===ER.id),f=S.fleet.find(x=>x.reg===r.reg);erAuto(r,f,TY[f.code]);render()}
-    else if(D.rm){const i=S.routes.findIndex(x=>x.id==D.rm);if(i<0)return;const r=S.routes[i],f=S.fleet.find(x=>x.reg===r.reg);if(f&&status(f).air)return toast('Aircraft is airborne on this route. Cancel once it lands.',1);
+    else if(D.rm){const i=S.routes.findIndex(x=>x.id==D.rm);if(i<0)return;const r=S.routes[i],f=S.fleet.find(x=>x.reg===r.reg);if(f&&status(f).air&&status(f).rid===r.id)return toast('Aircraft is airborne on this route. Cancel once it lands.',1);
       if(RMC!==r.id){RMC=r.id;render();return}RMC=null;if(ER&&ER.id===r.id)ER=null;if(RSEL===r.id)RSEL=null;S.routes.splice(i,1);log('Cancelled route '+r.o+'-'+r.d+' ('+r.reg+')');save();toast('Route cancelled');render()}
     else if(D.cab){openCab(+D.cab)}
     else if(D.start){S.homeCC=AP[D.start].cc;const sc=SCN[S.scn||'std'];if(!S.fleet.length&&!S.routes.length){LC='*';S.cash=scCash(S.scn,D.start);S.ledOpen=S.cash;S.ledT=now();S.inv=sc.share||0;S.scnDone=S.scn||'std'}S.hubs=[D.start];S.base=D.start;apq='';tab='ov';save();render()}else if(D.hub)buyHub(D.hub);else if(D.act){S.base=D.act;NR=null;save();render()}
