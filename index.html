@@ -3099,11 +3099,12 @@ function msLegs(){return Math.max(6,S.routes.reduce((a,r)=>a+r.rt*2*(r.days?r.da
 function msSnap(){const s=S.stat;return{n:s.n,ot:s.ot,pax:s.pax,seats:s.seats,rev:s.rev,cost:s.cost,fl:s.fl,canc:s.canc||0}}
 function msDelta(){const s=S.stat,b=S.mis.b;return{n:s.n-b.n,ot:s.ot-b.ot,pax:s.pax-b.pax,seats:s.seats-b.seats,rev:s.rev-b.rev,cost:s.cost-b.cost,fl:s.fl-b.fl,canc:(s.canc||0)-b.canc}}
 function msGen(w){const R=rng(hs('ms'+w)),L=msLegs(),pool=MST.slice().sort(()=>R()-.5).slice(0,3),sc=2+.5*S.fleet.length;
-  return pool.map(k=>{const m={k,ok:0,fail:0,claimed:0,xp:10,rw:Math.round(sc*100)/100};
+  return pool.map(k=>{const m={k,ok:0,fail:0,claimed:0,xp:10,rw:Math.round(sc*100)/100,need:Math.max(6,Math.ceil(.4*L))};
     if(k==='otp')m.tgt=80+Math.floor(R()*11);else if(k==='lf')m.tgt=70+Math.floor(R()*11);else if(k==='fl')m.tgt=Math.max(6,Math.ceil(L*(.6+R()*.2)));
     else if(k==='prof')m.tgt=Math.max(20000,Math.round(L*(1200+R()*1500)/1000)*1000);else if(k==='nocanc')m.tgt=Math.max(6,Math.ceil(L*.6));else{m.tgt=1;m.rw=Math.round(sc*200)/100;m.xp=15}
     return m})}
-function msEval(m,D,w){const L=msLegs(),need=Math.max(6,Math.ceil(.4*L));
+function msLegsAt(w){const t=dayStart(w*7);return Math.max(6,S.routes.reduce((a,r)=>a+((r.created||0)<=t?r.rt*2*(r.days?r.days.length:7):0),0))}
+function msEval(m,D,w){if(m.need==null)m.need=Math.max(6,Math.ceil(.4*msLegsAt(w)));const need=m.need;
   if(m.k==='otp'){const v=D.n?100*D.ot/D.n:0;return{v,p:Math.min(1,D.n>=need?v/m.tgt:D.n/need*.5),ok:D.n>=need&&v>=m.tgt,tx:'On-time '+Math.round(v)+'% of '+m.tgt+'% target, '+Math.min(D.n,need)+' of '+need+' flights needed'}}
   if(m.k==='lf'){const v=D.seats?100*D.pax/D.seats:0;return{v,p:Math.min(1,D.n>=need?v/m.tgt:D.n/need*.5),ok:D.n>=need&&v>=m.tgt,tx:'Load factor '+Math.round(v)+'% of '+m.tgt+'% target, '+Math.min(D.n,need)+' of '+need+' flights needed'}}
   if(m.k==='fl')return{p:Math.min(1,D.fl/m.tgt),ok:D.fl>=m.tgt,tx:D.fl+' of '+m.tgt+' flights flown'};
