@@ -3638,7 +3638,7 @@ function mfBuild(L,r,f,t,cl,n){const cab=smBuild(t,cl,L.id+f.reg),rn=rng(hs('mf'
     if(ct&&ty==='ADT'&&cb.k==='Y'&&pr()<ct.share*1.4)p.corp=ct.co;
     pax.push(p)})));
   try{const ad=pax.filter(p=>p.ty==='ADT'),ids=simPick(key,L.id,Math.min(60,ad.length));ids.forEach((id,i)=>{const B=simBase(id),p=ad[i];p.sn=B.sn;p.gn=B.gn;p.ti=B.ti;p.age=B.age;p.sim=id})}catch(x){}
-  const bt=L.dep-n,ci=Math.max(0,Math.min(1,(86400000-bt)/(86400000-45*60000)));pax.forEach(p=>{const h=rng(hs(L.id+p.seat))();p.st=bt<=0?'BRD':bt>45*60000?(h<ci?'CHK':'BKD'):(h<.03?'NSH':'CHK')});
+  const bt=L.dep-n,ci=Math.max(0,Math.min(1,(86400000-bt)/(86400000-45*60000)));pax.forEach(p=>{const h=rng(hs(L.id+p.seat))(),ns=rng(hs(L.id+p.seat+'ns'))()<(typeof OBR!=='undefined'&&OBR[p.cls]||.05);p.st=bt<=0?(ns?'NSH':'BRD'):bt>45*60000?(h<ci?'CHK':'BKD'):(ns?'NSH':'CHK')});
   const adults=pax.filter(p=>p.ty==='ADT').length,chd=pax.length-adults,inf=pax.filter(p=>p.ssr.indexOf('INF')>=0).length,bags=pax.reduce((a,p)=>a+p.bags,0);
   const cc=(AP[S.base]&&AP[S.base].cc)||'JM',pl=mfPool(cc),cr=rng(hs('cr'+L.id+f.reg)),nmz=()=>mfPick(pl.s,cr).toUpperCase()+'/'+mfPick(cr()<.8?pl.m:pl.f,cr).toUpperCase(),cab_n=Math.max(1,Math.ceil((f.seats||t[3])/50));
   const crew=[['Captain',nmz()],['First officer',nmz()]];for(let i=0;i<cab_n;i++)crew.push([i===0?'Purser':'Cabin crew',nmz()]);
