@@ -764,7 +764,7 @@ function market_(){const out=[],M=mIdx(),r=rng(1000+M*7919);
     const lo=t[17]?Math.max(1,Y0-t[17]):1,hi=t[17]?lo+12:Math.min(14,Y0-2012);if(hi<lo)continue;
     const age=Math.round(lo+r()*(hi-lo)),cond=Math.max(35,Math.min(98,Math.round(98-age*1.1+(r()-.5)*18)));
     const fh=Math.round(age*(t[2]==='Wide'?3600:t[2]==='Regional'?2300:3000)*(0.8+r()*.4)),cyc=Math.round(fh/(t[2]==='Wide'?5.5:t[2]==='Regional'?1.1:1.9));
-    const cdue=Math.max(1,Math.round(r()*t[15])),v=value(t,age,cond)*(cdue<4?0.96:1);
+    const cdue=Math.max(1,Math.round(r()*t[15])),v=value(t,age,cond)*(cdue<4?0.96:1)*(t[23]&&cgConvd(t,age)?1.08:1);
     out.push({id,t,age,cond,fh,cyc,cdue,v:Math.round(v*100)/100,lease:Math.round(lease(v,age)*1000)/1000,year:Y0-age,aFH:Math.round(t[18]*(0.2+0.7*r()))})}});
   return out}
 function addTail(l,how,rg,of){S.uid++;S.fleet.push({lessor:of?of.les.id:'',retFee:of?of.ret:0,reg:rg||reg(),code:l.t[0],age:l.age,cond:l.cond,fh:l.fh,cyc:l.cyc,aFH:l.aFH,cFH:l.cdue*270,mx:null,how,lease:how==='lease'?(of?of.lease:l.lease):0,nextDue:now()+per()})}
@@ -931,7 +931,7 @@ function render0(){
   const tm=t=>(!t[23]||lvLevel()>=t[25])&&(cat==='All'||t[2]===cat)&&mkTyOk(t)&&(!q||(t[0]+' '+t[1]).toLowerCase().includes(q.toLowerCase()))&&(!onlyOK||lim(t,S.base)>0);
   if(!NETOK&&['routes','ap','hubs'].includes(tab)){V.innerHTML='<div class="mut">Loading network data…</div>';return}
   if(tab==='used'){let mo;let L=market_().filter(l=>tm(l.t));L.sort((x,y)=>sort==='price'?x.v-y.v:sort==='age'?x.age-y.age:y.t[3]-x.t[3]);
-    V.innerHTML=filt()+'<div class="mut" style="margin-bottom:6px">'+L.length+' listings · new listings every game month</div>'+L.slice(0,shown).map(l=>{const t=l.t;return '<div class="card"><div class="row"><span><span class="code">'+t[0]+'</span> <b>'+t[1]+'</b></span><span class="badge">'+l.year+'</span></div>'+th(t)+'<div class="mut">'+opTag(t,S.base)+'</div>'+crTag(t)+
+    V.innerHTML=filt()+'<div class="mut" style="margin-bottom:6px">'+L.length+' listings · new listings every game month</div>'+L.slice(0,shown).map(l=>{const t=l.t;return '<div class="card"><div class="row"><span><span class="code">'+t[0]+'</span> <b>'+t[1]+'</b></span><span class="badge">'+l.year+'</span></div>'+th(t)+'<div class="mut">'+opTag(t,S.base)+'</div>'+(t[23]?'<div class="mut" style="font-size:12px">'+cgSrc(l)+'</div>':'')+crTag(t)+
       '<div class="g"><div><small>Price</small><b>'+money(l.v)+'</b></div><div><small>Lease from</small><b>'+((mo=minOffer(l))?money(amtL(mo.lease))+(S.bill==='week'?'/wk':'/mo'):'n/a')+'</b></div><div><small>'+(isCg(t)?'Payload':'Seats')+'</small><b>'+(isCg(t)?t[23]+' t':t[3])+'</b></div><div><small>Age</small><b>'+l.age+' yr</b></div><div><small>Hours / cycles</small><b>'+(l.fh/1000).toFixed(1)+'k / '+(l.cyc/1000).toFixed(1)+'k</b></div><div><small>Condition</small><b class="'+(l.cond<60?'am':'')+'">'+l.cond+'%</b></div></div>'+(typeof tySpec==='function'?tySpec(t):'')+
       '<div class="row"><span class="mut">C-check in '+Math.round(l.cdue*270)+' FH</span><span><button data-buy="'+l.id+'" class="pri">Buy</button> <button data-lease="'+l.id+'">Lease</button></span></div></div>'}).join('')+(L.length?'':'<div class="card empty"><b>No listings match</b>Try another category, or untick "Fits" to see all.</div>')+(L.length>shown?'<button id="more" style="width:100%">Show more</button>':'')||'<div class="mut">No listings match.</div>'}
   else if(tab==='new'){const L=T.filter(t=>!t[17]&&tm(t)).sort((x,y)=>x[13]-y[13]);
@@ -3845,6 +3845,13 @@ const CGCV={B738:['B38F',4.5,60],A321:['A21F',6,70],B752:['B75F',5.5,75],B763:['
 function cgConv(i){const f=S.fleet[i];if(!f)return;const cv=CGCV[f.code];if(!cv)return;const to=TY[cv[0]];if(f.how!=='own')return toast('Only aircraft you own can be converted',1);if(S.routes.some(r=>r.reg===f.reg))return toast('Remove its routes first',1);if(status(f).air)return toast('Wait until it lands',1);if(lvLevel()<to[25])return toast('Freighters unlock at level '+to[25],1);
   if(S.cash<cv[1])return toast('Needs '+money(cv[1]),1);LG('Freighter conversion').cash-=cv[1];const t0=TY[f.code];f.code=cv[0];f.seats=undefined;delete f.cfg;f.cgc={rf:0,dg:0};f.age=f.age;f.mx={kind:'R',until:now()+cv[2]*DAY,from:now(),cost:0,why:'Freighter conversion'};log(f.reg+' sent for conversion from '+t0[1]+' to '+to[1]+', '+cv[2]+' days, '+money(cv[1]));save();toast('Conversion started: '+cv[2]+' days');render()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.cvt!=null&&b.dataset.cvt!=='')cgConv(+b.dataset.cvt)});
+
+/* who is selling a used freighter, and whether it started life as a passenger aircraft */
+const CGSELL=['AerCap','Air Lease Corporation','SMBC Aviation Capital','Avolon','ATSG','AerSale','a cargo airline renewing its fleet','a carrier retiring the type','Aviation Capital Group','a regional freight operator'];
+const CGMOD={B38F:['IAI','Boeing'],A21F:['EFW','Precision Aircraft Solutions'],B75F:['Precision Aircraft Solutions','Boeing'],B76F:['Boeing','IAI'],A33F:['EFW']};
+function cgConvd(t,age){const c=t[0];return c==='B38F'||c==='A21F'||c==='B75F'||((c==='B76F'||c==='A33F')&&age>8)}
+function cgSrc(l){const t=l.t,h=Math.abs(hstr(l.id)),who=CGSELL[h%CGSELL.length],conv=cgConvd(t,l.age),mod=conv?CGMOD[t[0]][(h>>3)%CGMOD[t[0]].length]:'';
+  return 'Offered by '+who+'. '+(conv?'Converted from a passenger aircraft by '+mod+' ('+Math.max(1,l.age-2)+' years after delivery); priced about 8% above a plain passenger aircraft of its age.':'Factory-built freighter.')}
 /* ---------- maintenance depth: spare-parts stock and hangar capacity at your main base ---------- */
 const MXDT={parts:{n:'Spare parts stock',tx:'Rotables and consumables on the shelf. Fewer aircraft-on-ground waits: technical delays are less frequent and shorter.',lv:[2,4,6],set:[1.5,4,9],mo:[.08,.2,.4]},hang:{n:'Hangar capacity',tx:'Your own hangar bays. Scheduled A and C checks finish faster, so aircraft are back in service sooner.',lv:[3,5,7],set:[2,5,12],mo:[.1,.25,.5]}};
 const mxdL=k=>(S.mxd&&S.mxd[k])||0;
