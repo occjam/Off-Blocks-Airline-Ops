@@ -2000,6 +2000,7 @@ function cxCalc(extra){if(typeof NETOK==='undefined'||!NETOK)return null;
     hs.pax/=7;hs.rev/=7;hs.banked/=7;hs.missI=I.length-usedI.size;hs.missO=hs.nO-[...usedO].filter(l=>l.dep>=w0).length;
     hs.top=Object.keys(hs.list).map(k=>{const e=hs.list[k];e.pax/=7;return e}).sort((a,b)=>b.pax-a.pax).slice(0,8);delete hs.list;out.hubs[H]=hs});
   const acc2={};try{new Set(Object.keys(inb).concat(Object.keys(outb))).forEach(H=>{const I=(inb[H]||[]).filter(l=>l.arr>=w0&&l.arr<w1),O=(outb[H]||[]).filter(l=>l.dep<w1);if(typeof scAdd==='function')scAdd(rs,I,O,H,w0,w1,acc2,rr)})}catch(e){}
+  if(acc2.__p){out.alp={};Object.keys(acc2.__p).forEach(k=>{out.alp[k]={i:acc2.__p[k].i/7,o:acc2.__p[k].o/7}})}
   new Set(Object.keys(acc).concat(Object.keys(acc2))).forEach(k=>{const c=cnt[k];if(!c)return;const a=acc[k]||{pax:0,rev:0},b=acc2[k],o={pax:(a.pax+(b?b.pax:0))/c,rev:(a.rev+(b?b.rev:0))/c};if(b){const q=x=>x/c;o.sc={si:q(b.si),so:q(b.so),ai:q(b.ai),ao:q(b.ao),Li:b.si?b.Li/b.si:0,Lo:b.so?b.Lo/b.so:0,Lai:b.ai?b.Lai/b.ai:0,Lao:b.ao?b.Lao/b.ao:0}}out.m[k]=o});
   return out}
 function cxFeed(r,dir){if(!r||window.PLAN)return null;const inS=S.routes.includes(r),c=cxCalc(inS?null:r);const m=c&&c.m[r.id+'|'+dir];return m&&m.pax>.2?m:null}
@@ -3922,15 +3923,15 @@ function scRiv(H){const k=(typeof AIV!=='undefined'?AIV:0)+'|'+(AIC?AIC.length:0
 const scW=(L,al)=>al?cxW(L):(L<SCMCT||L>CXMAX?0:L<=180?1:1-.8*(L-180)/(CXMAX-180));
 /* adds rival-fed passengers to our legs; acc2[routeId|dir] */
 function scAdd(rs,I,O,H,w0,w1,acc2,rr){try{if(!AIC||!AIC.length)return;const R=scRiv(H),combos=[];
-  I.forEach(i=>{R.dep.forEach(d=>{if(d.far===i.o)return;const L=((d.min-cxMin(i.arr))%1440+1440)%1440,al=alIs(d.c),w=scW(L,al);if(w>0)combos.push({l:i,A:i.o,B:d.far,L,w,al,out:1,day:dayIdx(i.arr)})})});
-  O.forEach(j=>{if(j.dep<w0)return;R.arr.forEach(a=>{if(a.far===j.d)return;const L=((cxMin(j.dep)-a.min)%1440+1440)%1440,al=alIs(a.c),w=scW(L,al);if(w>0)combos.push({l:j,A:a.far,B:j.d,L,w,al,out:0,day:dayIdx(j.dep)})})});
+  I.forEach(i=>{R.dep.forEach(d=>{if(d.far===i.o)return;const L=((d.min-cxMin(i.arr))%1440+1440)%1440,al=alIs(d.c),w=scW(L,al);if(w>0)combos.push({l:i,A:i.o,B:d.far,L,w,al,out:1,cid:d.c.id,day:dayIdx(i.arr)})})});
+  O.forEach(j=>{if(j.dep<w0)return;R.arr.forEach(a=>{if(a.far===j.d)return;const L=((cxMin(j.dep)-a.min)%1440+1440)%1440,al=alIs(a.c),w=scW(L,al);if(w>0)combos.push({l:j,A:a.far,B:j.d,L,w,al,out:0,cid:a.c.id,day:dayIdx(j.dep)})})});
   const grp={};combos.forEach(x=>{const k=x.A+'|'+x.B+'|'+x.al+'|'+x.day;(grp[k]=grp[k]||[]).push(x)});
   Object.keys(grp).forEach(k=>{const g=grp[k],x0=g[0],A=x0.A,B=x0.B,p=PAIR[A+'|'+B]||PAIR[B+'|'+A];if(!p)return;const dAB=p[2],dAH=nm(A,H)||nm(H,A),dHB=nm(H,B)||nm(B,H);if(!dAB||!dAH||!dHB||dAB<250)return;
     const det=(dAH+dHB)/dAB,df=det<=1.15?1:det>=1.6?0:Math.pow((1.6-det)/.45,2);if(df<=0)return;
     let riv=x0.al?.85:.4;try{if(aiRivals(A,B).length)riv*=x0.al?.6:.3}catch(e){}riv*=Math.max(.5,1-.12*(typeof aiCxN==='function'?aiCxN(A,B):0));if(rs.some(r=>(r.o===A&&r.d===B)||(r.o===B&&r.d===A)))riv*=.3;
     let W=0;g.forEach(x=>W+=x.w);const flow=p[3]/2*(x0.al?ALCAP:SCCAP)*df*riv*Math.min(1,W/1.5);if(flow<.03)return;const thr=refFare(dAB,A,B)*.95,tot=dAH+dHB;
     g.forEach(x=>{const fl=flow*x.w/W,l=x.l,kk=l.r.id+'|'+l.dir,a=acc2[kk]=acc2[kk]||{pax:0,rev:0,si:0,so:0,ai:0,ao:0,Li:0,Lo:0,Lai:0,Lao:0,ni:0,no:0};
-      const ratio=l.r.fare/rr(l.r),sh=.25+.5*(x.out?dAH:dHB)/tot,rev=x.al?fl*thr*ratio*sh*.95:fl*l.r.fare;a.pax+=fl;a.rev+=rev;
+      const ratio=l.r.fare/rr(l.r),sh=.25+.5*(x.out?dAH:dHB)/tot,rev=x.al?fl*thr*ratio*sh*.95:fl*l.r.fare;a.pax+=fl;a.rev+=rev;if(x.al){const P=(acc2.__p=acc2.__p||{}),q=P[x.cid]=P[x.cid]||{i:0,o:0};if(x.out)q.o+=fl;else q.i+=fl}
       if(x.out){if(x.al){a.ao+=fl;a.Lao+=fl*x.L}else{a.so+=fl;a.Lo+=fl*x.L}}else{if(x.al){a.ai+=fl;a.Lai+=fl*x.L}else{a.si+=fl;a.Li+=fl*x.L}}})})}catch(e){}}
 function scFeedTxt(r,dir){try{const m=cxFeed(r,dir),s=m&&m.sc;if(!s)return'';const p=[];if(s.si+s.so>.2)p.push(Math.round(s.si+s.so)+' self-connecting');if(s.ai+s.ao>.2)p.push(Math.round(s.ai+s.ao)+' from partners');return p.join(', ')}catch(e){return''}}
 /* a late passenger on a separate ticket is rebooked onto the next flight for a change fee */
@@ -3963,7 +3964,7 @@ function alCard(){if(!AIC||!AIC.length)return'';const A=alS(),M=Object.keys(A.m)
   const mine=M.map(id=>(AIC||[]).find(c=>String(c.id)===String(id))).filter(Boolean);
   const cand=(AIC||[]).filter(c=>alOpen(c)&&!A.m[c.id]&&alAt(c)>0).sort((a,b)=>alAt(b)-alAt(a)).slice(0,6);
   let h='<div class="card"><b>Partners and self-connecting passengers</b><div class="mut" style="font-size:12px;margin:4px 0">Passengers also connect between your flights and other airlines. <b>Without a partner</b> they book two separate tickets, which needs a longer layover (2 hours or more), brings fewer passengers, and earns you only your own fare. If either flight is late they miss the connection, and are rebooked on your next flight for a change fee ($'+SCFEE+'). <b>With a partner</b> (interline agreement) tickets are sold through, more passengers connect, you earn a prorated share of the fare, and late passengers are protected. If your flight makes a partner connection late, you pay the partner to rebook them.</div>';
-  if(mine.length)h+='<div style="margin-top:6px"><b>Your partners</b></div>'+mine.map(c=>'<div class="row" style="margin-top:4px"><span>'+c.name+' <span class="mut">'+alAt(c)+' flights/day at your hubs</span></span><button data-alx="'+c.id+'">End</button></div>').join('');
+  if(mine.length)h+='<div style="margin-top:6px"><b>Your partners</b></div>'+mine.map(c=>(()=>{const p=((CXC&&CXC.alp)||{})[c.id]||{i:0,o:0};return'<div style="margin-top:6px"><div class="row"><span>'+c.name+' <span class="mut">'+alAt(c)+' flights/day at your hubs</span></span><button data-alx="'+c.id+'">End</button></div><div class="mut" style="font-size:12px">Sends you about '+Math.round(p.i)+' passengers a day. You send them about '+Math.round(p.o)+' a day.</div></div>'})()).join('');
   h+='<div style="margin-top:8px"><b>Offer a partnership</b> <span class="mut">'+M.length+' of 3</span></div>'+(cand.length?cand.map(c=>'<div class="row" style="margin-top:4px"><span>'+c.name+' <span class="mut">'+alAt(c)+' flights/day at your hubs</span></span><button data-alj="'+c.id+'">'+money(alCost(c))+'</button></div>').join(''):'<div class="mut">No airline flies through your hubs yet.</div>');
   if(S0.mc||S0.sm||S0.af||S0.fee)h+='<div class="row" style="margin-top:8px"><span class="mut">Missed connections rebooked</span><b>'+S0.mc+'</b></div><div class="row"><span class="mut">Change fees earned</span><b class="ok">'+money(S0.fee)+'</b></div><div class="row"><span class="mut">Self-connecting passengers who missed our flights</span><b>'+S0.sm+'</b></div><div class="row"><span class="mut">Partner connections we made late</span><b>'+S0.af+' ('+money(S0.afc)+')</b></div>';
   return h+'</div>'}
