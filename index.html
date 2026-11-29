@@ -1113,7 +1113,7 @@ function candidates(t,f){const out=[];Object.keys(AP).forEach(a=>{if(a===S.base)
 function autoPlan(f,t){NR.cust=0;NR.dd=null;const key=NR.reg+'|'+NR.d+'|'+S.routes.length;NR.autoKey=key;NR.autoMsg='';if(!NR.d||AP[NR.d]==null)return;
   const mk=(dep,rt,days)=>({id:0,reg:f.reg,o:S.base,d:NR.d,dep,rt,dw:days.length,days,fare:100,created:0});
   const g=geom(mk(480,1,ALLD),t);if(!g)return;const others=S.routes.filter(o=>o.reg===f.reg);
-  let from=480,after='';if(others.length){let best=-1;others.forEach(o=>{const og=geom(o,t);if(!og)return;const e=o.dep+o.rt*og.cyc;if(e>best){best=e;after=o.o+'-'+o.d}});if(best>=0)from=Math.ceil(best/15)*15}
+  let from=NR.pref!=null?NR.pref:480,after='';if(others.length){let best=-1;others.forEach(o=>{const og=geom(o,t);if(!og)return;const e=o.dep+o.rt*og.cyc;if(e>best){best=e;after=o.o+'-'+o.d}});if(best>=0)from=Math.ceil(best/15)*15}
   const used=new Set();others.forEach(o=>(o.days||ALLD).forEach(d=>used.add(d)));const free=ALLD.filter(d=>!used.has(d));
   const dayOpts=[ALLD.slice()];if(free.length&&free.length<7)dayOpts.push(free);
   const rts=[...new Set([NR.rt||2,2,1].filter(x=>x<=(NR.rt||2)||x<=2))].filter(x=>x>=1).sort((a,b)=>b-a);
@@ -3916,8 +3916,10 @@ document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');i
     else if(D.es){const r=S.routes.find(x=>x.id==D.es);if(r){ER=ER&&ER.id===r.id?null:{id:r.id,dep:r.dep,rt:r.rt,days:(r.days||ALLD).slice(),cust:r.deps?1:0,dd:r.deps?r.deps.slice():null};RMC=null;render()}}
     else if(D.ewd!=null&&ER){const w=+D.ewd,a=ER.days.slice(),k=a.indexOf(w);if(k>=0){if(a.length>1)a.splice(k,1)}else a.push(w);ER.days=a.sort();render()}
     else if(b.id==='er_x'){ER=null;render()}else if(b.id==='er_ok')saveEdit();else if(b.id==='er_af'&&ER){const r=S.routes.find(x=>x.id===ER.id),f=S.fleet.find(x=>x.reg===r.reg);erAuto(r,f,TY[f.code]);render()}
-    else if(D.aa){const r=S.routes.find(x=>x.id==D.aa);if(!r)return;const idle=S.fleet.filter(x=>!x.mx&&!isCg(TY[x.code])&&!S.routes.some(z=>z.reg===x.reg)&&candidates(TY[x.code],x).some(c=>c[0]===r.d)),step=Math.max(15,Math.round(1440/(2*Math.max(1,r.rt))/15)*15);
-      NR={reg:idle.length?idle[0].reg:null,d:r.d,dep:(r.dep+step)%1440,rt:r.rt,fm:1,days:(r.days||ALLD).slice(),manual:1,aa:r.id};FSEL=null;RSEL=null;tab='routes';render();if(!idle.length)toast('No idle aircraft can fly '+r.o+'-'+r.d+'. Pick one with spare time, or buy or lease in Fleet, Market',1)}
+    else if(D.aa){const r=S.routes.find(x=>x.id==D.aa);if(!r)return;const idle=S.fleet.filter(x=>!x.mx&&!isCg(TY[x.code])&&!S.routes.some(z=>z.reg===x.reg)&&candidates(TY[x.code],x).some(c=>c[0]===r.d));
+      NR={reg:idle.length?idle[0].reg:null,d:r.d,dep:(r.dep+360)%1440,rt:r.rt,fm:1,manual:1,aa:r.id,days:(r.days||ALLD).slice()};
+      try{const f=idle[0];if(f){const t=TY[f.code],ref=refFare(nm(S.base,r.d),S.base,r.d);const L=[];for(let i=0;i<96;i++){const dep=i*15,rr={id:0,reg:f.reg,o:S.base,d:r.d,dep,rt:r.rt,dw:NR.days.length,days:NR.days,fare:Math.round(ref),created:0};if(acConflict(rr,f,0)||slotCheck(rr,t,0))continue;const e=econ(rr,f,t,0,.5),e2=econ(rr,f,t,1,.5),p=(e.rev+e2.rev-e.cost-e2.cost);L.push({dep,p})}const mp=Math.max(...L.map(z=>z.p)),pf=NR.dep,dist=z=>{const d=Math.abs(z.dep-pf)%1440;return Math.min(d,1440-d)},ok=L.filter(z=>z.p>=mp-Math.abs(mp)*.01).sort((x,y)=>dist(x)-dist(y));if(ok.length)NR.dep=ok[0].dep}}catch(x){}
+      FSEL=null;RSEL=null;tab='routes';render();if(!idle.length)toast('No idle aircraft can fly '+r.o+'-'+r.d+'. Pick one with spare time, or buy or lease in Fleet, Market',1)}
     else if(D.rm){const i=S.routes.findIndex(x=>x.id==D.rm);if(i<0)return;const r=S.routes[i],f=S.fleet.find(x=>x.reg===r.reg);if(f&&status(f).air&&status(f).rid===r.id)return toast('Aircraft is airborne on this route. Cancel once it lands.',1);
       if(RMC!==r.id){RMC=r.id;render();return}RMC=null;if(ER&&ER.id===r.id)ER=null;if(RSEL===r.id)RSEL=null;S.routes.splice(i,1);log('Cancelled route '+r.o+'-'+r.d+' ('+r.reg+')');save();toast('Route cancelled');render()}
     else if(D.cab){openCab(+D.cab)}
