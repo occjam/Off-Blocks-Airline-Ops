@@ -3882,7 +3882,7 @@ function rbCx(L,why,adv){try{const{r,f,t,dir,dep}=L;if(!r||!f||isCg(t))return;co
 /* called for every flight that operates: free seats take waiting passengers */
 function rbFill(r,e,dir,dep,L){try{const q=S.rbq;if(!q||!q.length||e.cgT!=null)return;const from=dir?r.d:r.o,to=dir?r.o:r.d,key=pk(r);let tk=0;
   q.forEach(z=>{if(z.pax<=0||z.key!==key||z.from!==from||z.to!==to||z.id===L.id||dep<z.t||dep-z.t>RBW)return;const free=Math.max(0,Math.floor(e.seats-e.pax));const n=Math.min(free,Math.floor(z.pax));if(n<=0)return;
-    e.pax+=n;e.rev+=n*z.rpp*.95;z.pax-=n;z.re=(z.re||0)+n;tk+=n;rbS().re+=n});
+    e.pax+=n;e.rev+=n*z.rpp;z.pax-=n;z.re=(z.re||0)+n;tk+=n;rbS().re+=n});
   if(tk>0)L.rbk=tk}catch(x){}}
 /* after a settle: waiting passengers whose window has passed are lost */
 function rbExpire(n){try{const q=S.rbq;if(!q||!q.length)return;const keep=[];q.forEach(z=>{if(n-z.t<=RBW){keep.push(z);return}
