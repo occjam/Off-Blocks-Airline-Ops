@@ -4176,8 +4176,10 @@ function dvCause(id,r,f,t,dir,depO,arrO,wo){const org=AP[dir?r.d:r.o],dst=AP[dir
   return{why,tg,ft,hold:0,gr,cat}}
 function dvMake(id,r,f,t,dir,depO,arrO,wo){const S0=dvS();if(S0[id])return S0[id];const c=dvCause(id,r,f,t,dir,depO,arrO,wo);if(!c)return null;
   const org=AP[dir?r.d:r.o],dst=AP[dir?r.o:r.d],spd=t[8],tg=AP[c.tg],T0=arrO-depO,tT=depO+c.ft*T0,p=gcPtD(org,dst,c.ft),q={lat:p[0],lon:p[1]},tH=tT+c.hold*MIN;
-  const m1=(gcKm(q,tg)*1.1/spd)*60+25,tL=tH+m1*MIN,tD=tL+c.gr*MIN,m2=(gcKm(tg,dst)*1.1/spd)*60+25,tA=tD+m2*MIN;
-  const st=[{k:'f',a:org.iata,b:c.tg,t0:depO,t1:tL,via:dst.iata,ft:c.ft,tT,tH,hold:c.hold},{k:'g',at:c.tg,t0:tL,t1:tD,why:c.why,cat:c.cat},{k:'f',a:c.tg,b:dst.iata,t0:tD,t1:tA}];let hops=1;
+  const m1=(gcKm(q,tg)*1.1/spd)*60+25,tL=tH+m1*MIN,m2=(gcKm(tg,dst)*1.1/spd)*60+25;let tD=tL+c.gr*MIN,ext=0;
+  try{for(let i=0;i<3&&c.cat!=='unr'&&c.tg!==org.iata;i++){const w=wxOps(dst.iata,t,tD+m2*MIN,id+'hold'+i,0);if(w&&(w.div||w.hold>=30)){tD+=60*MIN;ext+=60}else break}}catch(e){}
+  const tA=tD+m2*MIN;
+  const st=[{k:'f',a:org.iata,b:c.tg,t0:depO,t1:tL,via:dst.iata,ft:c.ft,tT,tH,hold:c.hold},{k:'g',at:c.tg,t0:tL,t1:tD,why:c.why,cat:c.cat,ext,dst:dst.iata},{k:'f',a:c.tg,b:dst.iata,t0:tD,t1:tA}];let hops=1;
   try{const wo2=c.cat==='wx'||c.cat==='tech'?wxOps(dst.iata,t,tA,id+'dv2',0):null;if(wo2&&wo2.div&&wo2.div.code!==c.tg){const a2=dvNear(dst,tA,[c.tg,org.iata],40,900);if(a2){const g2=AP[a2.code],ft2=.93,tT2=tD+ft2*m2*MIN,p2=gcPtD(tg,dst,ft2),m3=(gcKm({lat:p2[0],lon:p2[1]},g2)*1.1/spd)*60+25,tL2=tT2+m3*MIN,tD2=tL2+60*MIN,m4=(gcKm(g2,dst)*1.1/spd)*60+25;
       st.pop();st.push({k:'f',a:c.tg,b:a2.code,t0:tD,t1:tL2,via:dst.iata,ft:ft2,tT:tT2,tH:tT2,hold:0},{k:'g',at:a2.code,t0:tL2,t1:tD2,why:'weather at '+dst.iata+' again',cat:'wx'},{k:'f',a:a2.code,b:dst.iata,t0:tD2,t1:tD2+m4*MIN});hops=2}}}catch(e){}
   let fh=0;st.forEach(x=>{if(x.k==='f')fh+=(x.t1-x.t0)/36e5});
@@ -4191,7 +4193,7 @@ function dvEff(f){const D=S.dvs;if(!D)return null;const n=now();if(!Object.value
   S.routes.filter(r=>r.reg===f.reg).forEach(r=>{const g=geom(r,t);if(!g)return;for(let d=dayIdx(n)-1;d<=dayIdx(n)+1;d++)for(let k=0;k<(opd(r,d)?r.rt:0);k++)for(let dir=0;dir<2;dir++){const dep=dayStart(d)+(rdp(r,g,k)+dir*(g.b+g.turn))*MIN;if(dep<r.created)continue;L.push({lid:r.id+':'+d+':'+k+':'+dir,dep,dur:g.b*MIN,turn:g.turn*MIN})}});
   L.sort((a,b)=>a.dep-b.dep);const M={};let free=-1;L.forEach(l=>{const P=D[l.lid];if(P){free=P.tA+l.turn;return}const s=Math.max(0,free-l.dep);if(s>0){M[l.lid]=s;free=l.dep+s+l.dur+l.turn}else free=l.dep+l.dur+l.turn});return M}
 function dvStat(P,n){const i=P.st.findIndex(x=>n>=x.t0&&n<x.t1);if(i<0)return null;const x=P.st[i],G={wx:'refuelling',tech:'engineers inspecting the aircraft',med:'medical emergency handling',unr:'police and passenger removal'};
-  if(x.k==='g')return{air:0,txt:'Diverted to '+x.at+': '+(G[x.cat]||'on the ground')+' ('+(x.why||P.why)+')',cls:'am'};
+  if(x.k==='g'){const w=x.ext>0&&n>=x.t1-x.ext*MIN;return{air:0,txt:'Diverted to '+x.at+': '+(w?'crew waiting for weather at '+(x.dst||P.dst)+' to improve':(G[x.cat]||'on the ground')+' ('+(x.why||P.why)+')'),cls:'am'}}
   if(i===0)return{air:1,rid:P.rid,txt:(x.b===P.org?'Diverting back to '+x.b:'Diverting to '+x.b)+' ('+P.why+')',cls:'am'};
   return{air:1,rid:P.rid,txt:(x.via?'Diverting again to '+x.b:'Flying on from '+x.a+' to '+x.b+' after diversion'),cls:'am'}}
 function dvText(P,f,nm,ex,trm){const al=AP[P.alt]?AP[P.alt].city:P.alt,ds=AP[P.dst]?AP[P.dst].city:P.dst,late=Math.round((P.tA-P.a0)/MIN),rtb=P.alt===P.org,cost=' The extra fuel, landing fees and passenger care cost about '+usd(ex)+'.';
