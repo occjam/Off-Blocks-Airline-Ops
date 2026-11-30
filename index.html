@@ -2359,7 +2359,7 @@ function plRoutes(){const n=now(),out=[];S.routes.forEach(r=>{const f=S.fleet.fi
   const k=r.rt*PLD(r)*30/7/1e6,sm=g=>((e0.cb?e0.cb[g]||0:0)+(e1.cb?e1.cb[g]||0:0))*k;
   const rev=(e0.rev+e1.rev)*k,fuel=sm('fuel'),crew=sm('crew'),mx=sm('mxr'),apt=sm('land')+sm('nav')+sm('turn'),pax=sm('pxs')+sm('cat'),ovh=sm('ovh'),cost=fuel+crew+mx+apt+pax+ovh,seats=e0.seats+e1.seats;
   const cl=[];if(e0.cls&&e1.cls)CLS.forEach(q=>{const sv=(e0.cls.s[q]||0)+(e1.cls.s[q]||0);if(sv>0)cl.push([q,(e0.cls.p[q]||0)+(e1.cls.p[q]||0),sv])});
-  out.push({r,f,t,cl,rev,fuel,crew,mx,apt,pax,ovh,cost,pl:rev-cost,lf:seats?(e0.pax+e1.pax)/seats:0})});return out}
+  out.push({r,f,t,cl,rev,fuel,crew,mx,apt,pax,ovh,cost,pl:rev-cost,seats,px:e0.pax+e1.pax,lf:seats?(e0.pax+e1.pax)/seats:0})});return out}
 function plRows(x,m){const row=(n,v,c)=>'<tr><td>'+n+'</td><td style="text-align:right;font-family:var(--mono)"'+(c?' class="'+c+'"':'')+'>'+(v<0?'-':'')+m(Math.abs(v))+'</td></tr>',s=x.r.st;
   let h='<table style="width:100%;margin:6px 0">'+row('Revenue',x.rev)+row('Fuel',-x.fuel)+row('Crew',-x.crew)+row('Maintenance reserve',-x.mx)+row('Airport, navigation and turnaround',-x.apt)+row('Passengers and catering',-x.pax)+row('Overhead',-x.ovh)+row('<b>Profit</b>',x.pl,x.pl<0?'rd':'ok')+'</table>';
   h+='<div class="mut">Load factor <b>'+Math.round(x.lf*100)+'%</b> · margin <b>'+(x.rev>0?Math.round(x.pl/x.rev*100):0)+'%</b>'+(s&&s.fl?' · flown so far: '+s.fl+' flights, '+usd(s.rev-s.cost)+' result':'')+'</div>';
@@ -2377,7 +2377,7 @@ function plCard(){const R=plRoutes();if(!R.length)return'';const sc=PLU(),m=v=>m
   const S2=Object.values(byP).map(p=>{const pl=p.xs.reduce((s,x)=>s+x.pl,0),rt=p.xs.reduce((s,x)=>s+x.r.rt,0),lf=Math.min(...p.xs.map(x=>x.lf));return{...p,pl,rt,lf}}).sort((a,b)=>a.pl-b.pl);
   h+='<div class="card"><div class="row"><b>Profit by route</b><span class="mut">per '+u+' · worst first</span></div>'+S2.map(p=>{const fl=p.pl<0?'<span class="badge" style="color:#f87171">Losing</span>':p.lf<.55?'<span class="badge" style="color:#fbbf24">Low loads</span>':'',one=p.xs.length===1;
     return '<details style="border-top:1px solid var(--line);padding:6px 0"><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:8px"><span><span class="code">'+p.o+' - '+p.d+'</span> <span class="mut">'+(one?p.xs[0].r.reg+' · ':p.xs.length+' aircraft · ')+p.rt+'x daily</span> '+fl+'</span><b class="'+col(p.pl)+'">'+fmt(p.pl)+'</b></summary>'+p.xs.map(x=>(one?'':'<div style="margin-top:8px"><b>'+x.r.reg+'</b> <span class="mut">· '+x.r.rt+'x daily · '+fmt(x.pl)+'</span></div>')+plRows(x,m)).join('')+'</details>'}).join('')+'<div class="mut" style="margin-top:6px;font-size:11px">Projected from today&rsquo;s fares, demand and fuel price. Scheduled checks and failures are in the forecast below.</div></div>';
-  return h}
+  h+=plHealth(R,m,u);return h}
 /* cash forecast */
 function fcData(N){const n=now(),P=per(),sc=PLU(),s=structProfit(),ev=Array.from({length:N},()=>[]),fl=[],R=plRoutes();
   const base=s.op*sc,fx=(s.lease+s.hub+s.perm+s.crew+s.inv)*sc;
@@ -2397,6 +2397,25 @@ function fcCard(){if(!S.routes.length&&!S.loans.length&&!(S.orders||[]).length)r
   h+='<table style="width:100%;margin-top:6px"><tr><td>Route profit</td><td style="text-align:right;font-family:var(--mono)">'+(d.base<0?'-':'+')+money(Math.abs(d.base))+' / '+u+'</td></tr><tr><td>Leases, hubs, permits'+(structProfit().inv?', dividends':'')+'</td><td style="text-align:right;font-family:var(--mono)">-'+money(d.fx)+' / '+u+'</td></tr></table>';
   if(big.length)h+='<div class="mut" style="margin-top:6px"><b>Big payments ahead</b></div>'+big.slice(0,8).map(([i,q])=>'<div class="row mut" style="padding:2px 0"><span>'+q[0]+'</span><span>'+(i?'in '+i+' '+u+'s':'this '+u)+' · -'+money(q[1])+'</span></div>').join('');
   return h+'<div class="mut" style="margin-top:6px;font-size:11px">Assumes today&rsquo;s schedule and prices. Checks follow flying hours; failures and accidents are not predicted.</div></div>'}
+
+/* route health check: flags weak routes, the likely cause and a suggested fix */
+function plHealth(R,m,u){try{const bad=[];let ok=0;
+  R.forEach(x=>{const mg=x.rev>0?x.pl/x.rev:-1,lf=x.lf,r=x.r,nm=r.o+'-'+r.d;let cause='',fix='',sev=0;
+    if(x.pl<0){sev=2;
+      if(lf<.5){cause='Flights run mostly empty ('+Math.round(lf*100)+'% full).';const need=Math.max(20,Math.ceil(x.seats/2*lf/.8));fix=(r.rt>1?'Cut to '+(r.rt-1)+' daily, or ':'')+'drop the fare about 10%, or move to an aircraft with roughly '+need+' seats per flight.'}
+      else if(lf>=.8){cause='Planes are full but the fare does not cover costs.';const up=Math.min(60,Math.ceil((x.cost/Math.max(x.rev,1)-1)*100)+8);fix='Raise the fare about '+up+'% (now '+usd(r.fare)+').'}
+      else if(x.fuel>x.rev*.4){cause='Fuel eats '+Math.round(x.fuel/Math.max(x.rev,1)*100)+'% of revenue.';fix='Use a more efficient aircraft, raise the fare about 8%, or cut frequency.'}
+      else{cause='Costs outrun fares at '+Math.round(lf*100)+'% full.';fix='Raise the fare about '+Math.min(40,Math.ceil((x.cost/Math.max(x.rev,1)-1)*100)+5)+'% or cut a frequency.'}}
+    else if(mg<.08||(lf<.55&&x.pl>=0)){sev=1;
+      if(lf<.55){cause='Low loads ('+Math.round(lf*100)+'%) leave a thin margin.';fix='Try a smaller aircraft or a 5% lower fare to fill seats.'}
+      else{cause='Margin is only '+Math.round(mg*100)+'%.';fix='A fare rise of 4-6% would lift profit without losing many seats.'}}
+    if(sev)bad.push({x,nm,cause,fix,sev});else ok++});
+  if(!R.length)return'';
+  bad.sort((a,b)=>b.sev-a.sev||a.x.pl-b.x.pl);
+  let h='<div class="card"><div class="row"><b>Route health check</b><span class="mut">'+ok+' healthy</span></div>';
+  if(!bad.length)return h+'<div class="mut" style="margin-top:6px">No weak routes. Every route is earning a solid margin.</div></div>';
+  h+=bad.slice(0,12).map(b=>{const x=b.x;return'<div style="border-top:1px solid var(--line);padding:6px 0"><div class="row"><span><span class="code">'+b.nm+'</span> <span class="mut">'+x.r.reg+' · '+x.r.rt+'x daily</span> <span class="badge" style="color:'+(b.sev>1?'#f87171':'#fbbf24')+'">'+(b.sev>1?'Losing':'Weak')+'</span></span><b class="'+(x.pl<0?'rd':'ok')+'">'+(x.pl<0?'-':'+')+m(Math.abs(x.pl))+'</b></div><div class="mut" style="font-size:12px;margin-top:3px">'+b.cause+'</div><div style="font-size:12px;margin-top:2px"><b>Fix:</b> '+b.fix+'</div></div>'}).join('');
+  return h+(bad.length>12?'<div class="mut">+'+(bad.length-12)+' more</div>':'')+'</div>'}catch(e){return''}}
 
 /* v0.72 crew: pilots by rating group and cabin crew. Rostering is automatic; what you control is how many people you employ. Flying hours need crew-hours: too few and flights run on overtime, then get cancelled; too many and idle crew still draw pay. */
 const FAMS=[['LTP','Light turboprop','Caravan, Twin Otter, L-410',['C208','DHC6','L410'],0],['E120','EMB-120','EMB-120 Brasilia',['E120'],0],['SF34','Saab 340','Saab 340',['SF34'],0],['DH8','Dash 8','Dash 8-100, -300, Q400',['DH8A','DH8C','DH8D'],0],['ATR','ATR','ATR 42 and ATR 72',['AT42','AT76'],0],['F50','Fokker 50','Fokker 50',['F50'],0],
