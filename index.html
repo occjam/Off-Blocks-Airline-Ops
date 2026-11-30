@@ -2399,7 +2399,10 @@ function fcCard(){if(!S.routes.length&&!S.loans.length&&!(S.orders||[]).length)r
   return h+'<div class="mut" style="margin-top:6px;font-size:11px">Assumes today&rsquo;s schedule and prices. Checks follow flying hours; failures and accidents are not predicted.</div></div>'}
 
 /* route health check: flags weak routes, the likely cause and a suggested fix */
-function plHealth(R,m,u){try{const bad=[];let ok=0;
+function plHealth(R0,m,u){try{const bad=[];let ok=0;const gp={};
+  R0.forEach(x=>{const k=[x.r.o,x.r.d].sort().join('|');(gp[k]=gp[k]||[]).push(x)});
+  const R=Object.values(gp).map(xs=>{if(xs.length===1)return xs[0];const sm=k=>xs.reduce((a,x)=>a+(x[k]||0),0),seats=sm('seats');const m0=xs.slice().sort((a,b)=>a.pl-b.pl)[0];return{...m0,r:{...m0.r,rt:sm0(xs),reg:xs.length+' aircraft',fare:Math.round(xs.reduce((a,x)=>a+x.r.fare,0)/xs.length)},rev:sm('rev'),cost:sm('cost'),fuel:sm('fuel'),pl:sm('pl'),seats,lf:seats?sm('px')/seats:0,px:sm('px'),agg:1}});
+  function sm0(xs){return xs.reduce((a,x)=>a+x.r.rt,0)}
   R.forEach(x=>{const mg=x.rev>0?x.pl/x.rev:-1,lf=x.lf,r=x.r,nm=r.o+'-'+r.d;let cause='',fix='',sev=0;
     if(x.pl<0){sev=2;
       if(lf<.5){cause='Flights run mostly empty ('+Math.round(lf*100)+'% full).';const need=Math.max(20,Math.ceil(x.seats/2*lf/.8));fix=(r.rt>1?'Cut to '+(r.rt-1)+' daily, or ':'')+'drop the fare about 10%, or move to an aircraft with roughly '+need+' seats per flight.'}
