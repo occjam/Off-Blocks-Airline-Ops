@@ -4192,11 +4192,12 @@ function dvTravel(a,b){if(a===b)return{mode:'local',h:.4,cost:0};const km=gcKm(A
   return{mode:'multi',h:5+km/700,cost:4500}}
 /* spare relief pairs come from your real crew pools: pilots and cabin crew above what the flying needs */
 function dvSlack(){try{const c=crState(),u=crUtil();let p=0,cb=0;CRG.forEach(([k])=>{const sp=c.n[k]-(u[k]?u[k].need/crCap(k):0);if(sp>0){if(k[0]==='C'&&k[1]==='_')cb+=sp;else p+=sp}});return Math.floor(Math.min(p/2,cb/2))}catch(e){return 1}}
+function dvHrs(p,t){return(p.hl||[]).filter(x=>x[0]>t-28*864e5).reduce((a,x)=>a+x[1],0)}
 function dvPool(k,t){const C=S.cp||(S.cp={}),T=S.cpT||(S.cpT={}),sl=dvSlack(),want=dvTier(k)==='h'?Math.min(3,sl):(sl>3?1:0);let a=C[k];if(!a)a=C[k]=Array.from({length:want},(_,i)=>({id:k+i,free:0}));if(a.length<want&&(T[k]||0)+72*36e5<=t)a.push({id:k+'r',free:0});return a}
 function dvCrew(gt,td,tL,tD,endT,f){if(dvSlack()<=0)return null;const hub=S.base||(S.hubs&&S.hubs[0])||gt;let best=null;
-  for(const k in AP){if(!dvOwn(k))continue;if(gcKm(AP[k],AP[gt])>4500)continue;const pl=dvPool(k,td),p=pl.find(x=>x.free<=td);if(!p)continue;const tr=dvTravel(k,gt);if(!best||tr.h<best.tr.h)best={k,p,tr,pl}}
+  for(const k in AP){if(!dvOwn(k))continue;if(gcKm(AP[k],AP[gt])>4500)continue;const pl=dvPool(k,td),p=pl.find(x=>x.free<=td&&dvHrs(x,td)<92);if(!p)continue;const tr=dvTravel(k,gt);if(!best||tr.h<best.tr.h)best={k,p,tr,pl}}
   if(!best)return null;const ra=td+best.tr.h*36e5+30*6e4,rest=Math.max(0,ra-tD);if(rest>10*36e5)return null;
-  const bk=dvTravel(gt,hub);best.pl.splice(best.pl.indexOf(best.p),1);(S.cpT||(S.cpT={}))[best.k]=td;dvPool(hub,td).push({id:'o'+Math.round(td/6e4),free:tL+10*36e5+bk.h*36e5});
+  const bk=dvTravel(gt,hub);best.pl.splice(best.pl.indexOf(best.p),1);(S.cpT||(S.cpT={}))[best.k]=td;dvPool(hub,td).push({id:'o'+Math.round(td/6e4),free:tL+10*36e5+bk.h*36e5+(gt===hub?2*36e5:0),hl:[[tL,Math.min(13,Math.max(6,(tL-dvDs(f||{reg:'x'},tL))/36e5))]]});
   const sd=gt+Math.round(td/6e4),sn='rl'+best.p.id+sd,scc=(AP[best.k]&&AP[best.k].cc)||'JM';try{(S.crl=S.crl||[]).unshift({t:td,at:gt,src:best.k,mode:best.tr.mode,h:best.tr.h,cp:dvCrewN(sn,scc).cp});S.crl.length=Math.min(S.crl.length,12)}catch(e){}return{rest,rl:best.k===hub?'hub':'station',rc:best.tr.cost+bk.cost,src:best.k,mode:best.tr.mode,h:best.tr.h,back:bk.mode,bh:bk.h,hub,sn,so:f?'cr'+f.reg+':'+Math.floor(dvDs(f,tL)/36e5):'o'+sd,occ:(AP[S.base]&&AP[S.base].cc)||'JM',scc}}
 function dvMode(m){return({local:'from the same station',own:'on your own flight',rival:'as passengers on a rival airline',ground:'by road',multi:'on connecting flights'})[m]||m}
 function dvCap(k){const q=dvTier(k);return q==='h'?'hub':(q==='p'||q==='s')?'full':dvOwn(k)?'limited':'none'}
@@ -4222,7 +4223,7 @@ function dvMake(id,r,f,t,dir,depO,arrO,wo){const S0=dvS();if(S0[id])return S0[id
   const st=[{k:'f',a:org.iata,b:c.tg,t0:depO,t1:tL,via:dst.iata,ft:c.ft,tT,tH,hold:c.hold},{k:'g',at:c.tg,t0:tL,t1:tD,why:c.why,cat:c.cat,ext,dst:dst.iata},{k:'f',a:c.tg,b:dst.iata,t0:tD,t1:tA}];let hops=1;
   try{const wo2=c.cat==='wx'||c.cat==='tech'?wxOps(dst.iata,t,tA,id+'dv2',0):null;if(wo2&&wo2.div&&wo2.div.code!==c.tg){const a2=dvNear(dst,tA,[c.tg,org.iata],40,900);if(a2){const g2=AP[a2.code],ft2=.93,tT2=tD+ft2*m2*MIN,p2=gcPtD(tg,dst,ft2),m3=(gcKm({lat:p2[0],lon:p2[1]},g2)*1.1/spd)*60+25,tL2=tT2+m3*MIN,tD2=tL2+60*MIN,m4=(gcKm(g2,dst)*1.1/spd)*60+25;
       st.pop();st.push({k:'f',a:c.tg,b:a2.code,t0:tD,t1:tL2,via:dst.iata,ft:ft2,tT:tT2,tH:tT2,hold:0},{k:'g',at:a2.code,t0:tL2,t1:tD2,why:'weather at '+dst.iata+' again',cat:'wx'},{k:'f',a:a2.code,b:dst.iata,t0:tD2,t1:tD2+m4*MIN});hops=2}}}catch(e){}
-  let rest=0,rl='',rc=0,cr=null;if(st[st.length-1].t1-dvDs(f,depO)>13*36e5&&st.length>2){const gt=st[1].at;
+  let rest=0,rl='',rc=0,cr=null;const du0=dvDuty(f,depO);if(st[st.length-1].t1+30*MIN-du0.ds>(dvFdp(du0.ds,du0.sec+1)+1)*36e5&&st.length>2){const gt=st[1].at;
     try{cr=dvCrew(gt,st[0].tT||st[0].t0,st[0].t1,st[1].t1,st[st.length-1].t1,f)}catch(e){cr=null}
     if(cr){rest=cr.rest;rl=cr.rl;rc=cr.rc}else rest=10*36e5;
     st[1].t1+=rest;st[1].rest=rest;st[1].rl=rl;if(cr)cr.tk=st[1].t1;for(let i=2;i<st.length;i++){st[i].t0+=rest;st[i].t1+=rest;if(st[i].tT)st[i].tT+=rest;if(st[i].tH)st[i].tH+=rest}}
@@ -4271,23 +4272,27 @@ function dvLegsOf(f,n){const t=TY[f.code],L=[];S.routes.filter(r=>r.reg===f.reg)
 function dvWl(id){const D=S.dvs;if(!D)return false;for(const k in D){const c=D[k].wl;if(c&&c.indexOf(id)>=0)return true}return false}
 function dvCx(id){const D=S.dvs;if(!D)return false;for(const k in D){const c=D[k].cx;if(c&&c.indexOf(id)>=0)return true}return false}
 /* after a long diversion, flights that could not run within 6 hours of schedule are cancelled */
-function dvCancel(P,f,t){const L=dvLegsOf(f,P.dep),spd=t[8];let free=P.tA,pos=P.dst,started=false,ds=P.rest?P.st[1].t1:dvDs(f,P.dep,L),lastEnd=P.tA;P.fy=[];P.sh={};P.cc=[];P.wl=[];
+function dvCancel(P,f,t){const L=dvLegsOf(f,P.dep),spd=t[8];let free=P.tA,pos=P.dst,started=false,du1=dvDuty(f,P.dep),ds=P.rest?P.st[1].t1:du1.ds,sc=P.rest?1:du1.sec+1,lastEnd=P.tA;P.fy=[];P.sh={};P.cc=[];P.wl=[];
   for(const l of L){if(l.lid===P.id){started=true;free=P.tA+l.turn;continue}if(!started||l.dep<P.dep)continue;if(dvCx(l.lid))continue;
     const lo=AP[l.dir?l.r.d:l.r.o],ld=l.dir?l.r.o:l.r.d;let fm=0;if(lo.iata!==pos)fm=(gcKm(AP[pos],lo)*1.1/spd)*60+25;
     const t0=fm?Math.max(free,l.dep-fm*MIN-45*MIN):free,rdy=t0+fm*MIN;let s=Math.max(0,rdy-l.dep),s0=s,nd=ds,cc=null;
     if(l.dep+s-lastEnd>=10*36e5)nd=l.dep+s;
-    else if(l.dep+s+l.dur-ds>13*36e5){let cr=null;try{cr=dvCrew(lo.iata,Math.max(free,l.dep+s-4*36e5),free,l.dep+s,l.dep+s+l.dur,f)}catch(e){}
+    else if(l.dep+s+l.dur+30*MIN-ds>dvFdp(ds,sc+1)*36e5){let cr=null;try{cr=dvCrew(lo.iata,Math.max(free,l.dep+s-4*36e5),free,l.dep+s,l.dep+s+l.dur,f)}catch(e){}
       if(cr){s+=cr.rest;nd=l.dep+s;cc={lid:l.lid,src:cr.src,mode:cr.mode,h:cr.h,at:lo.iata,sn:cr.sn,t:l.dep+s}}else s+=10*36e5}
-    if(s>6*36e5&&(S.wl||'auto')!=='off'&&l.dur>=45*MIN){P.wl.push(l.lid);ds=0;lastEnd=-1e18;continue}if(s>6*36e5){P.cx.push(l.lid);ds=0;lastEnd=-1e18;if(cc)P.cc.push(Object.assign(cc,{cx:1}));continue}
+    if(s>6*36e5&&(S.wl||'auto')!=='off'&&l.dur>=45*MIN){P.wl.push(l.lid);ds=0;sc=0;lastEnd=-1e18;continue}if(s>6*36e5){P.cx.push(l.lid);ds=0;sc=0;lastEnd=-1e18;if(cc)P.cc.push(Object.assign(cc,{cx:1}));continue}
     if(s===0&&!fm&&!cc)break;
     if(fm)P.fy.push({a:pos,b:lo.iata,t0,t1:rdy,lid:l.lid});if(s>0)P.sh[l.lid]=s;if(cc)P.cc.push(cc);
-    ds=nd;lastEnd=l.dep+s+l.dur;free=lastEnd+l.turn;pos=ld}}
+    sc=nd!==ds?1:sc+1;ds=nd;lastEnd=l.dep+s+l.dur;free=lastEnd+l.turn;pos=ld}}
 
 function dvFerry(f,t,n){const D=S.dvs;if(!D)return null;for(const k in D){const P=D[k];if(P.reg!==f.reg||!P.fy)continue;for(let i=0;i<P.fy.length;i++){const y=P.fy[i];if(n>=y.t0&&n<y.t1){const r0=S.routes.find(q=>q.id===P.rid);if(!r0)return null;return{f,r:Object.assign({},r0,{o:y.a,d:y.b}),t,dir:0,dep:y.t0,arr:y.t1,p:(n-y.t0)/(y.t1-y.t0),lid:P.id+'F'+i,fer:1}}}}return null}
 function dvFerSt(f,n){const D=S.dvs;if(!D)return null;for(const k in D){const P=D[k];if(P.reg!==f.reg||!P.fy)continue;for(const y of P.fy)if(n>=y.t0&&n<y.t1)return{air:1,rid:P.rid,txt:'Ferry flight '+y.a+' to '+y.b+', positioning empty for the next service',cls:'am'}}return null}
 
 /* crew duty: scheduled crews change every 12 hours (phase set per aircraft), so a duty period starts at the block start */
-function dvDs(f,dep,L){const B=12*36e5,ph=(dvH(f.reg)%12)*36e5;return Math.floor((dep-ph)/B)*B+ph}
+function dvFdp(ds,sec){const h=((((ds+LOC)%864e5)+864e5)%864e5)/36e5;let l=h>=5.5&&h<13.5?13:h>=13.5&&h<17?12.5:h>=17&&h<22?12:11;l-=.5*Math.max(0,sec-2);return Math.max(9,l)}
+/* scheduled duty periods: report 60 min before first departure; a crew swaps at a station only when the next flight would break the flight duty limit */
+function dvDuty(f,dep){try{const A=Math.floor(dayIdx(dep)/2)*2-1,L=dvLegsOf(f,dayStart(A+1));let ds=null,sec=0,pe=-1e18,r={ds:dep-36e5,sec:1};for(const l of L){if(l.dep>dep+36e5&&r.ds!=null&&l.dep>dep+864e5)break;const en=l.dep+l.dur+30*MIN;
+    if(ds==null||l.dep-pe>=10*36e5){ds=l.dep-60*MIN;sec=1}else if(en-ds>dvFdp(ds,sec+1)*36e5){ds=l.dep-30*MIN;sec=1}else sec++;pe=l.dep+l.dur;if(l.dep<=dep)r={ds,sec}}return r}catch(e){return{ds:dep-36e5,sec:1}}}
+function dvDs(f,dep){return dvDuty(f,dep).ds}
 
 /* named crew for memos: stable names from a seed */
 const DVF=['Andre','Kemar','Marcus','Devon','Rohan','Omar','Daniel','Chris','Tariq','Lewis','Natalie','Shanice','Kimberly','Alicia','Tanya','Monique','Priya','Sofia','Hannah','Janelle'],DVL=['Brown','Campbell','Reid','Clarke','Grant','Williams','Henry','Morgan','Bailey','Thomas','Patel','Singh','Ramos','Silva','Hall','Wright','Nelson','Stewart','McKenzie','Foster'];
