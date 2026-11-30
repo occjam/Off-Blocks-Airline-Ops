@@ -3889,13 +3889,15 @@ function rbCx(L,why,adv){try{const{r,f,t,dir,dep}=L;if(!r||!f||isCg(t))return;co
   const e=econ(r,f,t,dir,rng(hs(L.id))(),dep);if(!e||!(e.pax>0))return;const from=dir?r.d:r.o,to=dir?r.o:r.d;
   q.push({id:L.id,key:pk(r),from,to,pax:e.pax,p0:e.pax,rpp:e.rev/e.pax,t:dep,why,adv:adv?1:0,r:r.o+'-'+r.d});rbS().cx++;rbS().pax+=e.pax;if(q.length>80)q.shift()}catch(x){}}
 /* called for every flight that operates: free seats take waiting passengers */
+/* Traveller satisfaction hit for disrupted passengers, scaled by how long they waited */
+function rbSat(key,lid,cnt,dl,tx){try{if(cnt<=0)return;const n=now();simPick(key,lid,Math.min(15,cnt)).forEach(id=>{const s=simRec(id,1);s.sat=Math.max(0,s.sat+dl);simEv(s,n,tx);if(s.sat<35&&!s.l){s.l=n;simEv(s,n,'Switched to another airline after repeated problems')}simShare(id,s,dl,n)})}catch(x){}}
 function rbFill(r,e,dir,dep,L){try{const q=S.rbq;if(!q||!q.length||e.cgT!=null)return;const from=dir?r.d:r.o,to=dir?r.o:r.d,key=pk(r);let tk=0;
   q.forEach(z=>{if(z.pax<=0||z.key!==key||z.from!==from||z.to!==to||z.id===L.id||dep<z.t||dep-z.t>RBW)return;const free=Math.max(0,Math.floor(e.seats-e.pax));const n=Math.min(free,Math.floor(z.pax));if(n<=0)return;
-    e.pax+=n;e.rev+=n*z.rpp;z.pax-=n;z.re=(z.re||0)+n;tk+=n;rbS().re+=n;if(z.mc){const S0=scS();S0.fee+=n*(z.fee||0)/1e6;S0.re+=n}});
+    e.pax+=n;e.rev+=n*z.rpp;z.pax-=n;z.re=(z.re||0)+n;tk+=n;rbS().re+=n;{const h=(dep-z.t)/HRMS;rbSat(key,z.id+'rb'+Math.round(dep/HRMS),Math.ceil(n/4),-Math.min(14,(z.adv?1:2)+h*(z.adv?.3:.6)),'Rebooked on '+r.o+'-'+r.d+' after '+(h<1?'under an hour':Math.round(h)+' hour'+(Math.round(h)===1?'':'s'))+' delay'+(z.why?' ('+z.why+')':''))}if(z.mc){const S0=scS();S0.fee+=n*(z.fee||0)/1e6;S0.re+=n}});
   if(tk>0)L.rbk=tk}catch(x){}}
 /* after a settle: waiting passengers whose window has passed are lost */
 function rbExpire(n){try{const q=S.rbq;if(!q||!q.length)return;const keep=[];q.forEach(z=>{if(n-z.t<=RBW){keep.push(z);return}
-    const lost=Math.floor(z.pax),re=z.re||0;if(lost>0&&!z.mc){const c=z.adv?0:lost*(60+25)*ECO()/1e6;if(c>0)LG('Passenger care and refunds').cash-=c;rbS().lost+=lost;rbS().c+=c;if(!z.adv)S.repPen=Math.min(.12,(S.repPen||0)+Math.min(.006,lost/z.p0*.002))}
+    const lost=Math.floor(z.pax),re=z.re||0;if(lost>0&&!z.mc){const c=z.adv?0:lost*(60+25)*ECO()/1e6;if(c>0)LG('Passenger care and refunds').cash-=c;rbS().lost+=lost;rbSat(z.key,z.id+'lost',Math.ceil(lost/3),z.adv?-8:-16,'Could not be rebooked after '+z.r+' disruption');rbS().c+=c;if(!z.adv)S.repPen=Math.min(.12,(S.repPen||0)+Math.min(.006,lost/z.p0*.002))}
     if(z.mc){log('Missed connections on '+z.r+' ('+z.why+'): '+re+' of '+Math.round(z.p0)+' rebooked on later flights'+(z.fee&&re?', change fees '+usd(re*z.fee):'')+(lost>0?', '+lost+' did not travel':''));return}log('Cancelled '+z.r+' ('+z.why+'): '+re+' of '+Math.round(z.p0)+' passengers rebooked on later flights'+(lost>0?', '+lost+' lost ('+(z.adv?'refunded in advance':'refund and care '+money(lost*(60+25)*ECO()/1e6))+')':''))});S.rbq=keep}catch(x){}}
 function rbToggle(id){S.cxl=S.cxl||{};if(S.cxl[id])delete S.cxl[id];else{S.cxl[id]=now()}save();render()}
 function rbPanel(r){try{const n=now(),L=rbFl(r,n+HRMS,n+4*DAY).slice(0,6);if(!L.length)return'';const t0=n;
