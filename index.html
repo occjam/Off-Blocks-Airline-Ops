@@ -4189,8 +4189,10 @@ function dvTravel(a,b){if(a===b)return{mode:'local',h:.4,cost:0};const km=gcKm(A
   if(own)return{mode:'own',h:1.5+fl+.4,cost:0};
   let rv=false;try{rv=typeof AIC!=='undefined'&&AIC&&AIC.some(c=>aiHas(c,a,b))}catch(e){}if(rv)return{mode:'rival',h:2.5+fl+.5,cost:1800};
   return{mode:'multi',h:5+km/700,cost:4500}}
-function dvPool(k,t){const C=S.cp||(S.cp={}),T=S.cpT||(S.cpT={}),want=dvTier(k)==='h'?3:1;let a=C[k];if(!a)a=C[k]=Array.from({length:want},(_,i)=>({id:k+i,free:0}));if(a.length<want&&(T[k]||0)+72*36e5<=t)a.push({id:k+'r',free:0});return a}
-function dvCrew(gt,td,tL,tD,endT){const hub=S.base||(S.hubs&&S.hubs[0])||gt;let best=null;
+/* spare relief pairs come from your real crew pools: pilots and cabin crew above what the flying needs */
+function dvSlack(){try{const c=crState(),u=crUtil();let p=0,cb=0;CRG.forEach(([k])=>{const sp=c.n[k]-(u[k]?u[k].need/crCap(k):0);if(sp>0){if(k[0]==='C'&&k[1]==='_')cb+=sp;else p+=sp}});return Math.floor(Math.min(p/2,cb/2))}catch(e){return 1}}
+function dvPool(k,t){const C=S.cp||(S.cp={}),T=S.cpT||(S.cpT={}),sl=dvSlack(),want=dvTier(k)==='h'?Math.min(3,sl):(sl>3?1:0);let a=C[k];if(!a)a=C[k]=Array.from({length:want},(_,i)=>({id:k+i,free:0}));if(a.length<want&&(T[k]||0)+72*36e5<=t)a.push({id:k+'r',free:0});return a}
+function dvCrew(gt,td,tL,tD,endT){if(dvSlack()<=0)return null;const hub=S.base||(S.hubs&&S.hubs[0])||gt;let best=null;
   for(const k in AP){if(!dvOwn(k))continue;if(gcKm(AP[k],AP[gt])>4500)continue;const pl=dvPool(k,td),p=pl.find(x=>x.free<=td);if(!p)continue;const tr=dvTravel(k,gt);if(!best||tr.h<best.tr.h)best={k,p,tr,pl}}
   if(!best)return null;const ra=td+best.tr.h*36e5+30*6e4,rest=Math.max(0,ra-tD);if(rest>10*36e5)return null;
   const bk=dvTravel(gt,hub);best.pl.splice(best.pl.indexOf(best.p),1);(S.cpT||(S.cpT={}))[best.k]=td;dvPool(hub,td).push({id:'o'+Math.round(td/6e4),free:tL+10*36e5+bk.h*36e5});
@@ -4241,7 +4243,7 @@ function dvMemo(P,f,nm,ex,trm){const al=AP[P.alt]?AP[P.alt].city:P.alt,c=P.cr,M=
   M.push(f.reg+' ('+nm+') '+(P.alt===P.dst?'continued to '+P.dst+' after '+P.why:'diverted to '+P.alt+' ('+P.why+') and '+(trm?'flew on empty; passengers rebooked':'flew on with passengers'))+'. Extra cost about '+usd(ex)+'.');
   if(P.own)M.push('Station support at '+P.alt+(P.hub?': your own hub team and engineers.':': your own '+(({b:'budget',s:'standard',p:'premium'})[P.q]||'local')+' handler, which kept cost and ground time down.'));
   M.push('Ground time at '+P.alt+' about '+Math.round(P.gr)+' minutes'+(P.hops>1?'; second diversion needed':'')+'. Arrived '+Math.round((P.tA-P.a0)/MIN)+' minutes late at '+P.dst+'.');
-  if(P.rest){M.push(c?'Crew duty limit reached. Relief crew dispatched from '+c.src+', travelling '+dvMode(c.mode)+' (about '+Math.round(c.h*10)/10+' h). The original crew rested, then travelled '+dvMode(c.back)+' back to '+c.hub+' (about '+Math.round(c.bh*10)/10+' h). Crew travel cost about '+usd(P.rc)+'.':'Crew duty limit reached and no relief crew could reach the station in time. Passengers stayed in a hotel overnight while the crew rested.')}
+  if(P.rest){M.push(c?'Crew duty limit reached (pilots and cabin crew). Relief flight and cabin crew dispatched from '+c.src+', travelling '+dvMode(c.mode)+' (about '+Math.round(c.h*10)/10+' h). The original flight and cabin crew rested, then travelled '+dvMode(c.back)+' back to '+c.hub+' (about '+Math.round(c.bh*10)/10+' h). Crew travel cost about '+usd(P.rc)+'.':'Crew duty limit reached and no relief crew could reach the station in time. Passengers stayed in a hotel overnight while the crew rested.')}
   (P.cc||[]).forEach(x=>M.push('Later crew change at '+x.at+(x.cx?' with no relief in time, flight cancelled.':': relief from '+x.src+' travelling '+dvMode(x.mode)+'.')));
   if(P.fy&&P.fy.length)M.push('Positioning: '+P.fy.map(y=>y.a+' to '+y.b+' (empty, about '+Math.round((y.t1-y.t0)/36e5*10)/10+' h)').join('; ')+'.');
   if(P.cx&&P.cx.length)M.push(P.cx.length+' later flight'+(P.cx.length>1?'s':'')+' cancelled: the aircraft or crew could not get back within 6 hours. Rebooking and refunds follow the normal cancellation rules.');
