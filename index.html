@@ -984,7 +984,7 @@ function ovView(){const n=now();let rev=0,cost=0,rts=0;
   let h='<div class="row" style="gap:6px;margin-bottom:8px">'+[['book','Bookings'],['crew','Crew'],['log','Finance'],['hubs','Network']].map(x=>'<button data-t="'+x[0]+'" style="flex:1;padding:9px 4px">'+x[1]+'</button>').join('')+'</div><div class="card"><b>Today at a glance</b><div class="g" style="margin-top:6px"><div><small>Profit / day (est.)</small><b class="'+(pf<0?'rd':'ok')+'">'+(rts?money(pf/1e6):'-')+'</b></div><div><small>Revenue / day</small><b>'+(rts?money(rev/1e6):'-')+'</b></div><div><small>Aircraft flying</small><b>'+air+' / '+S.fleet.length+'</b></div><div><small>Routes</small><b>'+S.routes.length+'</b></div><div><small>Load factor</small><b>'+(S.stat.seats?Math.round(st.lf)+'%':'-')+'</b></div><div><small>On-time</small><b>'+Math.round(st.otp)+'%</b></div></div></div>';
   const al=[];if(S.cash<0)al.push(['rd','Cash is negative: '+money(S.cash)+'. Interest and penalties apply.']);else if(rts&&S.cash<Math.max(1,-pf*10/1e6))al.push(['am','Cash is low: '+money(S.cash)+(pf<0?', about '+Math.max(0,Math.floor(S.cash*1e6/-pf))+' days of current losses.':', under $1M. A single bill or cancelled flight could push you negative.')]);
   S.fleet.forEach(f=>{const rs=S.routes.filter(r=>r.reg===f.reg);if(!rs.length&&!(f.mx&&f.mx.until>n))al.push(['am',f.reg+' '+TY[f.code][0]+' has no route. It is earning nothing.']);if(f.cond<55)al.push(['am',f.reg+' condition is '+Math.round(f.cond)+'%. Expect more failures.'])});
-  S.routes.forEach(r=>{const s=r.st;if(s&&s.fl>=6&&s.rev-s.cost<0)al.push(['rd',r.o+'-'+r.d+' ('+r.reg+') is losing money: '+money((s.rev-s.cost)/1e6)])});
+  {const g={};S.routes.forEach(r=>{const s=r.st;if(!s||s.fl<6)return;const q=g[pkk(r)]=g[pkk(r)]||{r,v:0,n:0};q.v+=s.rev-s.cost;q.n++});Object.values(g).forEach(q=>{if(q.v<0)al.push(['rd',q.r.o+'-'+q.r.d+(q.n>1?' ('+q.n+' aircraft)':' ('+q.r.reg+')')+' is losing money: '+money(q.v/1e6)])})}
   try{crAlerts().forEach(a=>al.push(a))}catch(x){}
   try{evAlerts().forEach(a=>al.push(a))}catch(x){}
   try{gnAlerts().forEach(a=>al.push(a))}catch(x){}
@@ -3423,19 +3423,20 @@ function ffCard(r,f,t,g,n){const fl=bkFlights(r,f,t,g,n,BKW*1.2).filter(x=>x.dep
      +'<div class="row" style="gap:4px;margin-top:4px;justify-content:flex-start">'+[[-10,'−10%'],[-5,'−5%'],[5,'+5%'],[10,'+10%']].map(x=>'<button data-ffm="'+L.id+'|'+x[0]+'|'+r.id+'|'+L.dep+'" style="padding:5px 9px">'+x[1]+'</button>').join('')+(m!==1?'<button data-ffm="'+L.id+'|0|'+r.id+'|'+L.dep+'" style="padding:5px 9px">Reset</button>':'')+'</div></div>'});
   return h+'</div>'}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-ffo]');if(b){FFO[b.dataset.ffo]=!FFO[b.dataset.ffo];render();return}
-  b=e.target.closest('[data-spr]');if(b){const [id,v]=b.dataset.spr.split('|'),r=S.routes.find(x=>x.id==id);if(r){r.sp=+v;S.spT=0;if(!+v&&S.ff){for(const k in S.ff){const E=S.ff[k];if(k.split(':')[0]==id&&E.a&&E.dp>now()){ffSet(r,k,E.dp,1,0);E.lock=0;E.a=0}}}
+  b=e.target.closest('[data-spr]');if(b){const [id,v]=b.dataset.spr.split('|'),r=S.routes.find(x=>x.id==id);if(r){S.routes.forEach(x=>{if(pkk(x)===pkk(r))x.sp=+v});S.spT=0;if(!+v&&S.ff){for(const k in S.ff){const E=S.ff[k];if(k.split(':')[0]==id&&E.a&&E.dp>now()){ffSet(r,k,E.dp,1,0);E.lock=0;E.a=0}}}
       save();render()}return}
   b=e.target.closest('[data-ffm]');if(b){const [id,d,rid,dep]=b.dataset.ffm.split('|'),r=S.routes.find(x=>x.id==rid);if(!r)return;if(+dep<now()+BKCL)return toast('Bookings closed at check-in close',1);const cur=ffCur(id),m=+d===0?1:Math.max(.5,Math.min(2,Math.round(cur*(1+d/100)*100)/100));ffSet(r,id,+dep,m,0);save();render()}});
 
 /* ---------- Bookings page: one compact row per upcoming flight; tap for booked seats by class and its fare ---------- */
 let BKX={},BKF='';
+function bkPairs(){const g={};S.routes.forEach(r=>{const k=pkk(r);(g[k]=g[k]||{k,r,n:0}).n++});return Object.values(g)}
 function bkClsFor(r,f,t,L,n){let e;try{e=econ(r,f,t,L.dir,rng(hs(L.id))(),L.dep)}catch(x){return null}if(!e||!e.cls||!e.cls.s)return null;
   const lau=bkLaunch(r,L.dep),sf=lau?1:bkSf(r,L.dep),sh=bkShare(r,L.dep,n),out=[];
   CLS.forEach(k=>{const s=e.cls.s[k]||0;if(s<=0)return;const p=lau?s:Math.min(s,(e.cls.p[k]||0)*sf);out.push({k,s,fin:Math.round(p),now:Math.round(p*sh)})});return out}
 function bkPage(){const n=now();if(!S.routes||!S.routes.length)return'<div class="empty"><b>No bookings yet</b><div class="mut">Start a route and its advance sales appear here.</div></div>';
   let h='<div class="card"><div class="row"><b>Advance sales</b><b>'+usd(S.advA||0)+'</b></div><div class="mut" style="margin-top:4px">Received for flights that have not landed yet. Sales open 24 hours before departure and close at check-in, 45 minutes before.</div>'
-   +'<select id="bk_rt" style="width:100%;margin-top:8px"><option value="">All routes</option>'+S.routes.map(r=>'<option value="'+r.id+'"'+(String(r.id)===BKF?' selected':'')+'>'+r.o+' - '+r.d+' · '+r.reg+'</option>').join('')+'</select></div>';
-  const rows=[];S.routes.forEach(r=>{if(BKF&&String(r.id)!==BKF)return;const f=S.fleet.find(x=>x.reg===r.reg);if(!f||isCg(TY[f.code]))return;const t=TY[f.code],g=geom(r,t);if(!g)return;
+   +'<select id="bk_rt" style="width:100%;margin-top:8px"><option value="">All routes</option>'+bkPairs().map(p=>'<option value="'+p.k+'"'+(p.k===BKF?' selected':'')+'>'+p.r.o+' - '+p.r.d+(p.n>1?' · '+p.n+' aircraft':' · '+p.r.reg)+'</option>').join('')+'</select></div>';
+  const rows=[];S.routes.forEach(r=>{if(BKF&&pkk(r)!==BKF)return;const f=S.fleet.find(x=>x.reg===r.reg);if(!f||isCg(TY[f.code]))return;const t=TY[f.code],g=geom(r,t);if(!g)return;
     bkFlights(r,f,t,g,n,BKW).filter(L=>L.dep>n).forEach(L=>rows.push({r,f,t,g,L}))});
   rows.sort((a,b)=>a.L.dep-b.L.dep);
   if(!rows.length)return h+'<div class="mut" style="margin:10px 0">No flights open for sale in the next 24 hours.</div>';
@@ -3449,7 +3450,7 @@ function bkPage(){const n=now();if(!S.routes||!S.routes.length)return'<div class
        +(lock?'<div class="mut" style="font-size:12px;margin-top:4px">Fares are locked: bookings close at check-in.</div>':'<div class="row" style="gap:4px;margin-top:6px;justify-content:flex-start">'+[[-10,'−10%'],[-5,'−5%'],[5,'+5%'],[10,'+10%']].map(x=>'<button data-ffm="'+L.id+'|'+x[0]+'|'+r.id+'|'+L.dep+'" style="padding:5px 9px">'+x[1]+'</button>').join('')+(m!==1?'<button data-ffm="'+L.id+'|0|'+r.id+'|'+L.dep+'" style="padding:5px 9px">Reset</button>':'')+'</div><div class="mut" style="font-size:12px;margin-top:4px">A fare change only affects seats not yet sold.</div>')}
     h+='</div>'});
   h+='<div class="card"><b>Smart pricing</b><div class="mut" style="margin:4px 0 8px">Raises fares on flights that would sell out and returns them to normal on the rest. Costs 2% of the ticket revenue on flights it prices.</div>'
-    +S.routes.map(r=>{const lv=r.sp|0;return'<div style="margin-top:8px"><div class="mut" style="font-size:12px">'+r.o+' - '+r.d+' · '+r.reg+'</div><div class="row" style="gap:4px;margin-top:3px;justify-content:flex-start">'+FFN.map((x,i)=>'<button data-spr="'+r.id+'|'+i+'"'+(i===lv?' class="pri"':'')+' style="padding:5px 8px">'+x+'</button>').join('')+'</div></div>'}).join('')+'</div>';
+    +bkPairs().map(p=>{const r=p.r,lv=r.sp|0;return'<div style="margin-top:8px"><div class="mut" style="font-size:12px">'+r.o+' - '+r.d+(p.n>1?' · '+p.n+' aircraft':' · '+r.reg)+'</div><div class="row" style="gap:4px;margin-top:3px;justify-content:flex-start">'+FFN.map((x,i)=>'<button data-spr="'+r.id+'|'+i+'"'+(i===lv?' class="pri"':'')+' style="padding:5px 8px">'+x+'</button>').join('')+'</div></div>'}).join('')+'</div>';
   return h}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bkx]');if(!b)return;BKX[b.dataset.bkx]=!BKX[b.dataset.bkx];render()});
 document.addEventListener('change',e=>{if(e.target.id==='bk_rt'){BKF=e.target.value;render()}});
