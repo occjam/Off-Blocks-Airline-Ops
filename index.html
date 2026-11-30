@@ -308,7 +308,7 @@ function wxLayer(){const tms=now(),ppd=MS.proj==='flat'?MS.k:MS.R/57.3,step=Math
 setTimeout(()=>{try{wxLoad();wxApLoad()}catch(e){}},2500);setInterval(()=>{try{wxLoad();wxApLoad()}catch(e){}},120000);
 
 /* weather at the destination: holding, and diversions to a nearby alternate. Applies to own flights. */
-function wxAlt(dst,arr){const A=AP[dst];if(!A)return null;let b=null,bd=9e9;for(const k in AP){const x=AP[k];if(k===dst||x.tier>2||!x.paved)continue;if(Math.abs(x.lat-A.lat)>8||Math.abs(x.lon-A.lon)>10)continue;const d=evKm(A.lat,A.lon,x.lat,x.lon);if(d<bd&&d>40&&d<900&&(typeof evCancelP!=='function'||evCancelP(k,arr)<.9)&&wxSev(k)<2){b=k;bd=d}}return b?{code:b,km:bd}:null}
+function wxAlt(dst,arr){const A=AP[dst];if(!A)return null;let b=null,bd=9e9,bk=0;for(const k in AP){const x=AP[k];if(k===dst||x.tier>2||!x.paved)continue;if(Math.abs(x.lat-A.lat)>8||Math.abs(x.lon-A.lon)>10)continue;const d=evKm(A.lat,A.lon,x.lat,x.lon),sc=d*(typeof dvOwn==='function'&&dvOwn(k)?.6:1);if(sc<bd&&d>40&&d<900&&(typeof evCancelP!=='function'||evCancelP(k,arr)<.9)&&wxSev(k)<2){b=k;bd=sc;bk=d}}return b?{code:b,km:bk}:null}
 function wxOps(dst,t,arr,id,pax){const tn=now(),live=Math.abs(arr-tn)<3*36e5;let s=0;try{s=live?wxSev(dst):(typeof evSev==='function'?evSev(dst,arr):0)}catch(e){}if(s<1)return null;
   const R=rng(hs(id+'wx')),r1=R(),r2=R(),r3=R(),o={s,hold:0,div:null,cost:0,rev:1};
   if(s>=1&&s<1.8){if(r1<.4)o.hold=Math.round(8+r2*14)}else{o.hold=Math.round(15+r2*35)}
@@ -805,7 +805,7 @@ function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes
   {let cw={};try{cw=crCheck(r,f,t,g.b,L.id,e,L.dep)}catch(x){}if(cw.cancel){try{simCancel(r,L,'crew shortage');disS().cn.crew++}catch(x){}log(f.reg+' '+nm+' cancelled: crew shortage');rbCx(L,'crew shortage');rs.canc++;S.stat.canc++;return}if(cw.extra)e.cost+=cw.extra*ECO()}
   let wd=0;try{let wo=wxOps(dir?r.o:r.d,t,arr,L.id,e.pax);const P1=(S.dvs&&S.dvs[L.id])||dvMake(L.id,r,f,t,dir,dep,arr,wo);if(P1&&P1.cat==='wx'&&!(wo&&wo.div))wo={s:3,hold:P1.hold||0,div:{code:P1.alt,km:P1.km},cost:0,rev:1};
   if(wo||P1){const fp=fuelMul(arr),dst=dir?r.o:r.d;let ex=P1?0:t[7]*(wo.hold/60)*fp;wd=P1?0:wo.hold;
-    if(P1){const trm=S.divPol==='term'&&P1.alt!==P1.dst,xh=Math.max(0,P1.fh-(arr-dep)/36e5);ex+=t[7]*xh*fp+t[5]*.9*10*P1.hops+e.pax*(trm?150:P1.cat==='wx'?28:18)+(P1.cat==='tech'?(P1.hub?15000:40000):P1.cat==='wx'?0:8000);wd=Math.round((P1.tA-P1.a0)/MIN);P1.trm=trm?1:0;e.rev*=trm?.55:P1.alt===P1.org?.9:.96;S.repPen=Math.min(.12,(S.repPen||0)+(trm?.006:P1.cat==='tech'?.002:.001));rs.div=(rs.div||0)+1;S.stat.div=(S.stat.div||0)+1;
+    if(P1){const trm=S.divPol==='term'&&P1.alt!==P1.dst,xh=Math.max(0,P1.fh-(arr-dep)/36e5);const ow=P1.own?.55:1;ex+=t[7]*xh*fp+t[5]*.9*10*P1.hops*ow+e.pax*(trm?150:P1.cat==='wx'?28:18)*ow+(P1.cat==='tech'?(P1.hub?15000:40000):P1.cat==='wx'?0:8000);wd=Math.round((P1.tA-P1.a0)/MIN);P1.trm=trm?1:0;e.rev*=trm?.55:P1.alt===P1.org?.9:.96;S.repPen=Math.min(.12,(S.repPen||0)+(trm?.006:P1.cat==='tech'?.002:.001));rs.div=(rs.div||0)+1;S.stat.div=(S.stat.div||0)+1;
       if(P1.cat==='tech'){const u=rng(hs(L.id+'ins'))(),pr=P1.hub?.3:.45;f.cond=Math.max(30,(f.cond==null?100:f.cond)-1);if(u<pr){const d=(1+3*u/pr)*HRMS*(P1.hub?.6:1),c2=t[13]*(.002+.004*u/pr);LG('Unscheduled repairs').cash-=c2;f.mx={kind:'R',until:P1.tA+d,from:P1.tA,cost:c2,why:'Technical fault on '+nm+' (found at inspection)'};const m=f.reg+' technical fault on '+nm+': unscheduled repair for '+fmtD(d)+', cost '+money(c2);log(m);MXQ.push(m)}}
       const X=dvText(P1,f,nm,ex,trm);log(X.log);try{newsAdd('wx',X.title,X.paras,X.note)}catch(x){}}
     else if(wo.hold>=20)log(f.reg+' '+nm+' held '+wo.hold+' min before landing at '+dst+' (weather)');e.cost+=ex*ECO()}}catch(x){}
@@ -4167,22 +4167,24 @@ function rtHead(k,rs,pf,fl){let pl=0,seats=0,px=0,any=0;try{const ids=new Set(rs
 function divCard(){const t=S.divPol==='term';return'<div class="card"><div class="row"><b>If a flight diverts</b><span class="badge">'+(t?'End at alternate':'Continue')+'</span></div><div class="mut" style="margin:4px 0 8px;font-size:12px">Applies when weather closes your destination, including while you are away.</div><div class="bar"><button data-dvp="cont" class="'+(t?'':'on')+'">Continue with passengers</button><button data-dvp="term" class="'+(t?'on':'')+'">End at alternate</button></div><div class="mut" style="margin-top:8px;font-size:12px">'+(t?'Passengers are refunded in part, rebooked and sent on by road. Costs more and hurts reputation more. The aircraft flies on empty.':'The aircraft refuels at the alternate and flies on to the destination with its passengers. Costs the least and the reputation hit is small, but the flight arrives about two hours late.')+'</div></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dvp]');if(!b)return;e.stopPropagation();S.divPol=b.dataset.dvp;save();render()},true);
 
+/* our own stations: hubs and every airport we fly to */
+function dvOwn(k){try{if(S.hubs&&S.hubs.includes(k)||S.base===k)return true;return S.routes.some(r=>r.o===k||r.d===k)}catch(e){return false}}
 /* diversions: causes, staged flight plan, positions, knock-on */
 function dvS(){return S.dvs||(S.dvs={})}
-function dvNear(pt,arr,excl,mn,mx){let b=null,bd=9e9;for(const k in AP){const x=AP[k];if(excl.includes(k)||x.tier>2||!x.paved)continue;const d=gcKm(pt,x);if(d<mn||d>mx)continue;try{if((typeof evCancelP==='function'&&evCancelP(k,arr)>=.9)||wxSev(k)>=2)continue}catch(e){}if(d<bd){b=k;bd=d}}return b?{code:b,km:bd}:null}
+function dvNear(pt,arr,excl,mn,mx){let b=null,bd=9e9,bk=0;for(const k in AP){const x=AP[k];if(excl.includes(k)||x.tier>2||!x.paved)continue;const d=gcKm(pt,x);if(d<mn||d>mx)continue;try{if((typeof evCancelP==='function'&&evCancelP(k,arr)>=.9)||wxSev(k)>=2)continue}catch(e){}const sc=d*(dvOwn(k)?.6:1);if(sc<bd){b=k;bd=sc;bk=d}}return b?{code:b,km:bk}:null}
 function dvCause(id,r,f,t,dir,depO,arrO,wo){const org=AP[dir?r.d:r.o],dst=AP[dir?r.o:r.d];if(!org||!dst)return null;
-  if(wo&&wo.div)return{why:'weather at '+dst.iata,tg:wo.div.code,ft:Math.max(.5,1-45/Math.max(60,gcKm(org,dst))),hold:wo.hold||0,gr:60,cat:'wx'};
+  if(wo&&wo.div){const own=dvOwn(wo.div.code);return{why:'weather at '+dst.iata,tg:wo.div.code,ft:Math.max(.5,1-45/Math.max(60,gcKm(org,dst))),hold:wo.hold||0,gr:own?45:60,cat:'wx',hub:!!(S.hubs&&S.hubs.includes(wo.div.code)),own}}
   const km=gcKm(org,dst);if(km<250)return null;const R=rng(hs(id+'dvx')),r1=R(),r2=R(),c=f.cond==null?100:f.cond,pt=c>=90?.0006:c>=75?.0015:.004;let why,gr,cat;
   if(r1<pt){why='technical fault';gr=150;cat='tech'}else if(r1<pt+.0018){why='medical emergency on board';gr=75;cat='med'}else if(r1<pt+.003){why='unruly passenger';gr=90;cat='unr'}else return null;
   const ft=.12+.76*r2,p=gcPt(org,dst,ft),q={lat:p[0],lon:p[1]},dD=gcKm(q,dst),a=dvNear(q,depO+ft*(arrO-depO),[org.iata,dst.iata],30,1200);let tg=null;
   if(cat==='tech'){if(ft<.35)tg=org.iata;else if(ft>=.7||!a||dD<=a.km)tg=dst.iata;else tg=a.code}
   else{if(!a||dD<=a.km)tg=dst.iata;else tg=a.code}
   if(tg===dst.iata){gr=cat==='tech'?150:cat==='med'?30:45}
-  const hub=!!(S.hubs&&S.hubs.includes(tg));if(hub&&cat==='tech')gr=90;
-  return{why,tg,ft,hold:0,gr,cat,hub}}
+  const hub=!!(S.hubs&&S.hubs.includes(tg)),own=dvOwn(tg);if(own&&tg!==dst.iata){gr=Math.round(gr*.75)}if(hub&&cat==='tech')gr=90;
+  return{why,tg,ft,hold:0,gr,cat,hub,own}}
 function dvMake(id,r,f,t,dir,depO,arrO,wo){const S0=dvS();if(S0[id])return S0[id];const c=dvCause(id,r,f,t,dir,depO,arrO,wo);if(!c)return null;
   const org0=AP[dir?r.d:r.o],dst0=AP[dir?r.o:r.d];
-  if(c.tg===dst0.iata){const tA=arrO+c.gr*MIN,st=[{k:'f',a:org0.iata,b:dst0.iata,t0:depO,t1:arrO},{k:'g',at:dst0.iata,t0:arrO,t1:tA,why:c.why,cat:c.cat,dst:dst0.iata}];return S0[id]={id,reg:f.reg,rid:r.id,org:org0.iata,dst:dst0.iata,alt:dst0.iata,km:0,hold:0,why:c.why,cat:c.cat,gr:c.gr,hub:c.hub,dep:depO,a0:arrO,st,hops:0,fh:(arrO-depO)/36e5,tL:arrO,tD:tA,tA}}
+  if(c.tg===dst0.iata){const tA=arrO+c.gr*MIN,st=[{k:'f',a:org0.iata,b:dst0.iata,t0:depO,t1:arrO},{k:'g',at:dst0.iata,t0:arrO,t1:tA,why:c.why,cat:c.cat,dst:dst0.iata}];return S0[id]={id,reg:f.reg,rid:r.id,org:org0.iata,dst:dst0.iata,alt:dst0.iata,km:0,hold:0,why:c.why,cat:c.cat,gr:c.gr,hub:c.hub,own:c.own,dep:depO,a0:arrO,st,hops:0,fh:(arrO-depO)/36e5,tL:arrO,tD:tA,tA}}
   const org=org0,dst=dst0,spd=t[8],tg=AP[c.tg],T0=arrO-depO,tT=depO+c.ft*T0,p=gcPtD(org,dst,c.ft),q={lat:p[0],lon:p[1]},tH=tT+c.hold*MIN;
   const m1=(gcKm(q,tg)*1.1/spd)*60+25,tL=tH+m1*MIN,m2=(gcKm(tg,dst)*1.1/spd)*60+25;let tD=tL+c.gr*MIN,ext=0;
   try{for(let i=0;i<3&&c.cat!=='unr'&&c.tg!==org.iata;i++){const w=wxOps(dst.iata,t,tD+m2*MIN,id+'hold'+i,0);if(w&&(w.div||w.hold>=30)){tD+=60*MIN;ext+=60}else break}}catch(e){}
@@ -4191,7 +4193,7 @@ function dvMake(id,r,f,t,dir,depO,arrO,wo){const S0=dvS();if(S0[id])return S0[id
   try{const wo2=c.cat==='wx'||c.cat==='tech'?wxOps(dst.iata,t,tA,id+'dv2',0):null;if(wo2&&wo2.div&&wo2.div.code!==c.tg){const a2=dvNear(dst,tA,[c.tg,org.iata],40,900);if(a2){const g2=AP[a2.code],ft2=.93,tT2=tD+ft2*m2*MIN,p2=gcPtD(tg,dst,ft2),m3=(gcKm({lat:p2[0],lon:p2[1]},g2)*1.1/spd)*60+25,tL2=tT2+m3*MIN,tD2=tL2+60*MIN,m4=(gcKm(g2,dst)*1.1/spd)*60+25;
       st.pop();st.push({k:'f',a:c.tg,b:a2.code,t0:tD,t1:tL2,via:dst.iata,ft:ft2,tT:tT2,tH:tT2,hold:0},{k:'g',at:a2.code,t0:tL2,t1:tD2,why:'weather at '+dst.iata+' again',cat:'wx'},{k:'f',a:a2.code,b:dst.iata,t0:tD2,t1:tD2+m4*MIN});hops=2}}}catch(e){}
   let fh=0;st.forEach(x=>{if(x.k==='f')fh+=(x.t1-x.t0)/36e5});
-  return S0[id]={id,reg:f.reg,rid:r.id,org:org.iata,dst:dst.iata,alt:c.tg,km:Math.round(gcKm(q,tg)),hold:c.hold,why:c.why,cat:c.cat,gr:c.gr,hub:c.hub,dep:depO,a0:arrO,st,hops,fh,tL:st[0].t1,tD:st[1].t1,tA:st[st.length-1].t1}}
+  return S0[id]={id,reg:f.reg,rid:r.id,org:org.iata,dst:dst.iata,alt:c.tg,km:Math.round(gcKm(q,tg)),hold:c.hold,why:c.why,cat:c.cat,gr:c.gr,hub:c.hub,own:c.own,dep:depO,a0:arrO,st,hops,fh,tL:st[0].t1,tD:st[1].t1,tA:st[st.length-1].t1}}
 function dvStPos(s,p){const A=AP[s.a],B=AP[s.b],n=s.t0+p*(s.t1-s.t0);if(!s.via)return gcPtD(A,B,p);const V=AP[s.via];if(n<=s.tT)return gcPtD(A,V,s.ft*Math.max(0,(n-s.t0)/Math.max(1,s.tT-s.t0)));const pt=gcPtD(A,V,s.ft);
   if(s.hold>0&&n<=s.tH){const u=(n-s.tT)/Math.max(1,s.tH-s.tT),laps=Math.max(1,Math.round(s.hold/4)),ph=2*Math.PI*laps*u,cl=Math.cos(pt[0]*RAD)||1e-6,vx=(V.lon-pt[1])*cl,vy=V.lat-pt[0],vl=Math.hypot(vx,vy)||1,ux=vx/vl,uy=vy/vl,Ax=14/111.2,By=7/111.2,X=Ax*Math.sin(ph),Y=By*(1-Math.cos(ph));return[pt[0]+uy*X+ux*Y,pt[1]+(ux*X-uy*Y)/cl]}
   const u=Math.min(1,Math.max(0,(n-s.tH)/Math.max(1,s.t1-s.tH)));return[pt[0]+(B.lat-pt[0])*u,pt[1]+(B.lon-pt[1])*u]}
@@ -4211,7 +4213,7 @@ function dvText(P,f,nm,ex,trm){if(P.alt===P.dst){const ds0=AP[P.dst]?AP[P.dst].c
    tech:[(rtb?'returns to '+P.org:'diverts to '+P.alt)+' with a technical fault','reported a technical fault in the air and '+(rtb?'turned back to '+(AP[P.org]?AP[P.org].city:P.org):'diverted to '+al)+'. Engineers inspected the aircraft before it flew on.'],
    med:['diverts to '+P.alt+' for a medical emergency','diverted to '+al+' after a passenger became seriously ill. The passenger was taken to hospital.'],
    unr:['diverts to '+P.alt+' over an unruly passenger','diverted to '+al+' so that police could remove a disruptive passenger.']}[P.cat];
-  return{title:f.reg+' '+H[0],paras:['One of your flights, '+f.reg+' ('+nm+'), '+H[1],(trm?'Passengers were rebooked and sent on by ground transport, and the aircraft flew on empty.':'After '+(P.cat==='tech'?'the inspection':'landing and refuelling')+' the aircraft flew on to '+ds+' with its passengers.')+cost],note:'The flight arrived about '+late+' minutes late'+(P.hops>1?' after a second diversion':'')+', so its next departure is likely to run late too.',log:f.reg+' '+nm+' diverted to '+P.alt+' ('+P.why+'), then '+(trm?'flew on empty':'continued with passengers')+'. Extra cost '+usd(ex)}}
+  return{title:f.reg+' '+H[0],paras:['One of your flights, '+f.reg+' ('+nm+'), '+H[1],(trm?'Passengers were rebooked and sent on by ground transport, and the aircraft flew on empty.':'After '+(P.cat==='tech'?'the inspection':'landing and refuelling')+' the aircraft flew on to '+ds+' with its passengers.')+cost],note:(P.own&&!P.hub?'Your own station at '+P.alt+' handled the aircraft, which kept costs and ground time down. ':'')+'The flight arrived about '+late+' minutes late'+(P.hops>1?' after a second diversion':'')+', so its next departure is likely to run late too.',log:f.reg+' '+nm+' diverted to '+P.alt+' ('+P.why+'), then '+(trm?'flew on empty':'continued with passengers')+'. Extra cost '+usd(ex)}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
