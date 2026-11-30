@@ -4138,6 +4138,12 @@ function rtHead(k,rs,pf,fl){let pl=0,seats=0,px=0,any=0;try{const ids=new Set(rs
  const v=document.getElementById('view');if(v)new MutationObserver(()=>{const p=['log','bank','used','new','les','ads','gnd','riv','loy','sims','hubs','svc','book','cx'].includes(tab);v.classList.toggle('pnl',p)}).observe(v,{childList:true})})();
 (function(){const st=document.createElement('style');st.textContent='.mk .code{color:#f5c542;font-weight:700;letter-spacing:.04em}.mk>.row:first-child b{color:#e8eef5;font-size:15px}.mk .badge{background:#161d27;color:#8a97a6;border-radius:99px;padding:3px 9px}.mk .g>div:first-child b{color:#4ade80;font-size:17px}.mk .g>div{background:#111924}.mk button.pri{min-width:76px}[data-theme=light] .mk .code{color:#b7791f}[data-theme=light] .mk>.row:first-child b{color:#14222e}[data-theme=light] .mk .badge{background:#eef3f7;color:#5b6f81}[data-theme=light] .mk .g>div{background:#eef3f7}[data-theme=light] .mk .g>div:first-child b{color:#15803d}';document.head.appendChild(st);
  const v=document.getElementById('view');if(v)new MutationObserver(()=>{if(['ov','prog'].includes(tab)&&!v.classList.contains('pnl'))v.classList.add('pnl')}).observe(v,{childList:true})})();
+/* remember the page you were on across refresh and reopen */
+(function(){const K='ob_tab',KY='ob_scr';let ready=0;
+ const v=document.getElementById('view');
+ if(v)new MutationObserver(()=>{if(ready)try{localStorage.setItem(K,tab)}catch(e){}}).observe(v,{childList:true});
+ window.addEventListener('scroll',()=>{if(ready)try{localStorage.setItem(KY,String(Math.round(scrollY)))}catch(e){}},{passive:true});
+ setTimeout(()=>{try{const t=localStorage.getItem(K),y=+localStorage.getItem(KY)||0;if(t&&t!==tab&&typeof S!=='undefined'&&S&&S.hubs&&S.hubs.length&&document.getElementById('view')&&document.getElementById('view').innerHTML){tab=t;render();setTimeout(()=>{scrollTo(0,y)},150)}}catch(e){}ready=1},700)})();
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
