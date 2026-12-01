@@ -4619,7 +4619,7 @@ function bkPage(){const n=now();if(!S.routes||!S.routes.length)return'<div class
   return h}
 
 /* ===== new route in steps (v236) ===== */
-(function(){const st=document.createElement('style');st.textContent='.nrs{display:flex;gap:6px;margin:10px 0}.nrs button{flex:1;padding:8px 2px;font-size:12px;position:relative}.nrs button i{display:block;font:700 10px ui-monospace,Menlo,monospace;opacity:.7;font-style:normal}.nrs button b.dot{position:absolute;top:4px;right:6px;width:7px;height:7px;border-radius:50%;background:#fbbf24}.nrf{position:sticky;bottom:78px;z-index:5;background:var(--bg,#0a0f14);border-top:1px solid var(--line,#1f2a37);padding:10px 0 4px;margin-top:12px}.nrn{display:flex;gap:8px;margin-top:12px}.nrn>*{flex:1}';document.head.appendChild(st)})();
+(function(){const st=document.createElement('style');st.textContent='.nrs{display:flex;gap:6px;margin:10px 0}.nrs button{flex:1;padding:8px 2px;font-size:12px;position:relative}.nrs button i{display:block;font:700 10px ui-monospace,Menlo,monospace;opacity:.7;font-style:normal}.nrs button b.dot{position:absolute;top:4px;right:6px;width:7px;height:7px;border-radius:50%;background:#fbbf24}.nrf{border-top:1px solid var(--line,#1f2a37);padding:12px 0 0;margin-top:14px}.nrn{display:flex;gap:8px;margin-top:12px}.nrn>*{flex:1}';document.head.appendChild(st)})();
 function newRouteCard(free){
   if(!free.find(f=>f.reg===NR.reg))NR.reg=(free.find(f=>!S.routes.some(r=>r.reg===f.reg))||free[0]).reg;const f=free.find(x=>x.reg===NR.reg),t=TY[f.code],C=candidates(t,f);
   if(!C.find(c=>c[0]===NR.d))NR.d=C.length?C[0][0]:null;
@@ -4660,7 +4660,8 @@ function newRouteCard(free){
   const bar='<div class="nrs">'+names.map((n,i)=>'<button data-nrs="'+(i+1)+'" class="'+(step===i+1?'on':'')+'"><i>'+(i+1)+'</i>'+n+(i===3&&bad?'<b class="dot"></b>':'')+'</button>').join('')+'</div>';
   const nav='<div class="nrn">'+(step>1?'<button data-nrs="'+(step-1)+'">&lsaquo; '+names[step-2]+'</button>':'<span></span>')+(step<4?'<button class="pri" data-nrs="'+(step+1)+'">'+names[step]+' &rsaquo;</button>':'<span></span>')+'</div>';
   const foot='<div class="nrf"><div class="axc"><div class="axm"><div class="axn" style="font-size:14px">'+S.base+' &rarr; '+NR.d+'</div><div class="axs">'+NR.rt+'x daily &middot; '+(NR.days||ALLD).length+' days</div></div><div class="axr"><div class="pr '+(pro<0?'rd':'ok')+'" style="font-size:15px">'+(pro<0?'-':'+')+usd(Math.abs(pro))+'</div><div class="axs">profit / day</div></div></div><div class="row" style="margin-top:8px;gap:6px"><button id="nr_x" style="flex:none">Cancel</button><button id="nr_now"'+(noR?' disabled':'')+'>Depart ~10 min</button><button id="nr_ok" class="pri"'+(bad?' disabled':'')+'>Start flying</button></div></div>';
-  return'<div class="card" style="border-color:var(--teal)">'+hd+bar+body+nav+foot+'</div>'}
+  const top='<div>'+mkChip(S.base+' → '+NR.d)+mkChip((pro<0?'-':'+')+usd(Math.abs(pro))+' / day',pro<0?'r':'t')+mkChip(NR.rt+'x daily · '+(NR.days||ALLD).length+' days')+'</div>';
+  return'<div class="card" style="border-color:var(--teal)">'+hd+bar+top+'<div style="margin-top:8px">'+body+'</div>'+nav+foot+'</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nrs]');if(!b||!NR)return;e.stopPropagation();NR.step=+b.dataset.nrs;render();try{const c=document.querySelector('.nrs');if(c)c.scrollIntoView({block:'start'})}catch(x){}},true);
 
 /* ---------- events ---------- */
