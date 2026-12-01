@@ -3390,7 +3390,7 @@ function bkLaunchSet(){const fl=(S.stat&&S.stat.fl)||0;if(fl>=BKL)return null;co
   const all=[];S.routes.forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg);if(!f||isCg(TY[f.code]))return;const t=TY[f.code],g=geom(r,t);if(!g)return;bkFlights(r,f,t,g,n,5*DAY).forEach(L=>all.push([L.dep,r.id]))});
   all.sort((a,b)=>a[0]-b[0]);const set=new Set(all.slice(0,BKL-fl).map(x=>x[1]+'|'+x[0]));BKLC={k:key,t:n,set};return set}
 const bkLaunch=(r,dep)=>{const s=bkLaunchSet();return !!(s&&s.has(r.id+'|'+dep))};
-const bkSf=(r,dep)=>{if(bkLaunch(r,dep))return 1;const c=(r.sales!=null?r.sales:r.created)||0,av=Math.max(0,Math.min(BKW,dep-BKCL-c)),x=av/BKW;return .3+.7*Math.pow(x,.7)};
+const bkSf=(r,dep)=>{if(bkLaunch(r,dep))return 1;const c=(r.sales!=null?r.sales:r.created)||0,x=Math.max(0,Math.min(5,(dep-BKCL-c)/DAY))/5;return .6+.4*x};
 const bkB=s=>1-Math.pow(1-Math.max(0,Math.min(1,s)),1.6);
 function bkApply(r,e,dep){if(((S.stat&&S.stat.fl)||0)<BKL){e.bk=1;e.launch=1;if(e.seats>0&&e.pax>0&&e.pax<e.seats){const kp=e.seats/e.pax;e.rev*=kp;if(e.cb)e.cost+=(e.cb.pxs+e.cb.cat)*(kp-1);e.pax=e.seats}return}const k=bkSf(r,dep);e.bk=k;if(k>=.999)return;e.pax=Math.round(e.pax*k);e.rev*=k;e.cxp=Math.round((e.cxp||0)*k);if(e.cb)e.cost-=(e.cb.pxs+e.cb.cat)*(1-k)}
 const BKC={};
@@ -3506,7 +3506,7 @@ document.addEventListener('visibilitychange',()=>{if(!MUSX.ctx)return;if(documen
 setTimeout(audUi,500);
 
 /* advertising campaigns: pay to lift demand on a city pair (all aircraft on it) or the whole network */
-const ADT=[{n:'Social and radio',b:.05,d:7,i:'Short burst'},{n:'Press and online',b:.09,d:14,i:'Two weeks'},{n:'TV and airport displays',b:.15,d:28,i:'Month-long push'}];
+const ADT=[{n:'Social and radio',b:.10,d:7,i:'Short burst'},{n:'Press and online',b:.18,d:14,i:'Two weeks'},{n:'TV and airport displays',b:.30,d:28,i:'Month-long push'}];
 function adPk(a){if(a.pk)return a.pk;if(a.rid==='all')return a.pk='all';const r=(S.routes||[]).find(x=>x.id===a.rid);return r?(a.pk=pk(r)):null}
 function adActs(key,t){t=t==null?now():t;return(S.ads||[]).filter(a=>adPk(a)===key&&t>=a.from&&t<a.to)}
 function adLf(key){try{let p=0,q=0;adPair(key).forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg),t=f&&TY[f.code];if(!t)return;for(let d=0;d<2;d++){const e=econ(r,f,t,d,.5,now());if(e&&e.seats){p+=e.pax*r.rt;q+=e.seats*r.rt}}});return q?p/q:0}catch(e){return 0}}
@@ -4606,8 +4606,8 @@ function bkPage(){const n=now();if(!S.routes||!S.routes.length)return'<div class
   h+='<div class="axh"><h3>Next flights</h3><span>'+Math.min(rows.length,BKF?12:10)+' of '+rows.length+'</span></div>';
   rows.slice(0,BKF?12:10).forEach(({r,f,t,g,L,cl,tot,seats,fin})=>{const open=!!BKX[L.id],pc=seats?Math.round(100*tot/seats):0,q=seats?Math.round(100*fin/seats):0,m=ffCur(L.id),lock=L.dep<n+BKCL,o=L.dir?r.d:r.o,d=L.dir?r.o:r.d,col=q>=90?'var(--teal,#2dd4bf)':q<50?'#f87171':'#fbbf24';
     h+='<div class="card" style="padding:12px"><div class="axc" data-bkx="'+L.id+'" style="cursor:pointer"><div class="axt" style="min-width:50px;height:46px;font-size:13px">'+hhmm(L.dep)+'<small>UTC</small></div><div class="axm"><div class="axn">'+o+' &rarr; '+d+'</div><div class="axs">in '+fmtD(L.dep-n)+' &middot; '+f.reg+'</div></div><div class="axr"><div class="pr">'+tot+'<span class="mut" style="font-size:12px">/'+seats+'</span></div><div class="axs">'+(open?'&#9652;':'&#9662;')+'</div></div></div>'
-     +'<div class="axb" style="margin-top:9px"><i style="width:'+Math.min(100,pc)+'%;background:'+col+'"></i></div><div>'+mkChip('expected '+q+'%',q>=90?'t':q<50?'r':'a')+(m!==1?mkChip('fare '+(m>1?'+':'')+Math.round((m-1)*100)+'%','a'):'')+(lock?mkChip('locked'):mkChip('selling','t'))+'</div>';
-    if(open){h+='<div class="axh" style="margin:12px 0 0"><b style="font-size:13px">By class</b><span>booked &middot; expected at departure</span></div>'
+     +'<div class="axb" style="margin-top:9px"><i style="width:'+Math.min(100,pc)+'%;background:'+col+'"></i></div><div>'+mkChip('expected '+q+'%',q>=90?'t':q<50?'r':'a')+(m!==1?mkChip('fare '+(m>1?'+':'')+Math.round((m-1)*100)+'%','a'):'')+(lock?mkChip('locked'):mkChip('selling','t'))+(adFac(r,L.dep)>1.005?mkChip('marketing +'+Math.round((adFac(r,L.dep)-1)*100)+'% demand','t'):'')+'</div>';
+    if(open){h+=bkWhy(r,f,t,L,n,seats,fin);h+='<div class="axh" style="margin:12px 0 0"><b style="font-size:13px">By class</b><span>booked &middot; expected at departure</span></div>'
        +(cl?cl.map(c=>{const p=Math.round(100*c.now/c.s),qq=Math.round(100*c.fin/c.s);return'<div style="margin-top:8px"><div class="row"><span style="font-size:13px">'+CN[c.k]+'</span><span><b>'+c.now+'</b> <span class="mut" style="font-size:11.5px">/ '+c.s+' &middot; exp '+c.fin+' ('+qq+'%)</span></span></div><div class="axb" style="margin-top:4px"><i style="width:'+Math.min(100,p)+'%;background:var(--'+(qq>=90?'teal':qq<50?'red':'amber')+',#2dd4bf)"></i></div></div>'}).join(''):'<div class="axs">Class detail is not available for this aircraft.</div>')
        +(cl&&typeof smHtml==='function'?'<div class="flb"><button data-smx="'+L.id+'">'+(SMX[L.id]?'Hide seat map':'Seat map')+'</button><button data-mfx="'+L.id+'">'+(MFX[L.id]?'Hide manifest':'Manifest')+'</button></div>'+(MFX[L.id]&&typeof mfHtml==='function'?mfHtml(L,r,f,t,cl,n):'')+(SMX[L.id]?smHtml(L,r,f,t,cl):''):'')
        +'<div class="row" style="margin-top:12px"><span style="font-size:13px">Fare <b>'+usd(Math.round(r.fare*m))+'</b> <span class="mut">'+(m===1?'normal':(m>1?'+':'')+Math.round((m-1)*100)+'%')+'</span></span></div>'
@@ -4671,6 +4671,13 @@ function rtTop(free){const R=S.routes||[];let pl=0,sa=0,px=0;try{plRoutes().forE
   if(R.length)h+='<div class="flh" style="grid-template-columns:repeat(3,1fr)"><div><b>'+n+'</b><small>ROUTES</small></div><div><b class="'+(pl<0?'rd':'ok')+'">'+(pl<0?'-':'+')+money(Math.abs(pl*pu))+'</b><small>RESULT / '+un.toUpperCase()+'</small></div><div><b class="'+(lf!=null&&lf<55?'am':'')+'">'+(lf==null?'-':lf+'%')+'</b><small>AVG LOAD</small></div></div><div>'+mkChip('fuel '+(fu>=0?'+':'')+fu+'% vs baseline',fu>25?'a':fu<-5?'t':'')+(S.hedge&&now()<S.hedge.until?mkChip('hedged '+Math.round(S.hedge.pct*100)+'%','t'):'')+'</div>';
   h+='<button id="nrBtn" class="pri" style="width:100%;margin-top:'+(R.length?'12':'0')+'px;padding:13px;font-size:15px"'+(free.length?'':' disabled')+'>+ Create a new route from '+S.base+'</button>'+(free.length?'':'<div class="axs" style="margin-top:8px">Every aircraft already has a route. Buy or lease another to open a new one.</div>')+(R.length?'<div class="axs" style="margin-top:8px">Tap a route below to see its aircraft and schedule.</div>':'')+'</div>';
   return h}
+
+
+/* ===== why this load (v240) ===== */
+function bkWhy(r,f,t,L,n,seats,fin){try{const pd=pairDemand(r);if(!pd)return'';const se=seas(r,L.dep),ad=adFac(r,L.dep),rp=1-(S.repPen||0),sf=bkLaunch(r,L.dep)?1:bkSf(r,L.dep),base=pd.perFlight,d=nm(r.o,r.d),ref=refFare(d,r.o,r.d),fr=ref?r.fare/ref:1,m=ffCur(L.id);
+  const rows=[['Market demand per flight',Math.round(base)+' pax','Your share of the city pair, split across '+r.rt*(r.days?r.days.length:7)/7+' daily flights'],['Season',(se>=1?'+':'')+Math.round((se-1)*100)+'%',''],['Marketing',ad>1.005?'+'+Math.round((ad-1)*100)+'%':'none','Adds to demand for this city pair'],['Reputation',rp<.999?'-'+Math.round((1-rp)*100)+'%':'no penalty','Delays and cancellations lower it'],['Route awareness',Math.round(sf*100)+'%',sf>=.99?'Established route':'New route still building awareness, full after 5 days'],['Your fare',Math.round(fr*100*m)+'% of market','Higher fares sell fewer seats']];
+  const bad=rows.map(x=>x[1]);
+  return'<div class="axh" style="margin:12px 0 0"><b style="font-size:13px">Why this load</b><span>'+seats+' seats &middot; expected '+fin+'</span></div>'+rows.map(x=>'<div class="cxr" style="margin-top:6px"><span style="flex:1;font-size:12.5px">'+x[0]+(x[2]?'<div class="axs">'+x[2]+'</div>':'')+'</span><b style="font-size:13px;white-space:nowrap">'+x[1]+'</b></div>').join('')}catch(e){return''}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
