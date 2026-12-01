@@ -1081,11 +1081,10 @@ function routesView(){
   const free=S.fleet.slice().concat(pendAc());
   if(NR&&!free.length)NR=null;
   const stp=(ok,t)=>'<div class="mut">'+(ok?'<span class="ok">✓</span> ':'○ ')+t+'</div>';
-  let h=(S.routes.length?'':'<div class="card"><b>Get your first flight up</b>'+stp(true,'Hub: '+S.base)+stp(S.fleet.length>0,'Aircraft: buy or lease one in Fleet, then Market')+stp(false,'Route: pick a destination, set the time and fare')+stp(false,'Depart: use "Depart in ~10 min" to fly right away')+'<div class="row" style="margin-top:8px"><button data-t="used">Used aircraft</button><button data-t="hubs">Buy another hub</button></div></div>')+'<div class="bar"><button id="nrBtn" class="pri"'+(free.length?'':' disabled')+'>New route from '+S.base+'</button></div>'+(free.length?'':'<div class="mut">Every aircraft already has a route. Buy or lease another.</div>');
+  let h=(S.routes.length?'':'<div class="card"><b>Get your first flight up</b>'+stp(true,'Hub: '+S.base)+stp(S.fleet.length>0,'Aircraft: buy or lease one in Fleet, then Market')+stp(false,'Route: pick a destination, set the time and fare')+stp(false,'Start flying: the route runs on the schedule you set')+'<div class="row" style="margin-top:8px"><button data-t="used">Used aircraft</button><button data-t="hubs">Buy another hub</button></div></div>')+rtTop(free);
   if(S.pre&&S.pre.length)h+='<div class="card"><b>Starting after delivery</b>'+S.pre.map((r,i)=>{const o=S.orders.find(x=>x.reg===r.reg),t=o&&TY[o.code];return'<div class="row" style="margin-top:8px"><div><b>'+r.o+'-'+r.d+'</b><div class="mut" style="font-size:12px">'+(t?t[1]+' '+r.reg:r.reg)+' · tickets on sale since '+new Date(r.sales).toISOString().slice(5,10)+'</div></div><div style="text-align:right"><span class="badge cd" data-due="'+r.created+'"></span><div><button data-prc="'+i+'" style="margin-top:4px">Cancel</button></div></div></div>'}).join('')+'<div class="mut" style="font-size:12px;margin-top:8px">Bookings build up now. If delivery slips, the first flights start later.</div></div>';
   if(NR)h+=newRouteCard(free);
   h=mxBanner()+h;
-  if(S.routes.length)h+='<div class="mut" style="margin:6px 0">Fuel today <b>'+(fuelIdx(now())>=1?'+':'')+Math.round((fuelIdx(now())-1)*100)+'%</b> vs baseline'+(S.hedge&&now()<S.hedge.until?' · hedged '+Math.round(S.hedge.pct*100)+'%':'')+' · Tap a route to see its aircraft.</div>';
   const grp={};S.routes.forEach(r=>{if(!S.fleet.find(x=>x.reg===r.reg))return;(grp[r.o+'-'+r.d]=grp[r.o+'-'+r.d]||[]).push(r)});
   if(RGSEL&&!grp[RGSEL])RGSEL=null;
   h+=Object.keys(grp).map(k=>{const rs=grp[k],pf=rs.reduce((a,r)=>a+((r.st||{rev:0,cost:0}).rev-(r.st||{rev:0,cost:0}).cost),0),fl=rs.reduce((a,r)=>a+r.rt,0),open=k===RGSEL;
@@ -4663,6 +4662,15 @@ function newRouteCard(free){
   const top='<div>'+mkChip(S.base+' → '+NR.d)+mkChip((pro<0?'-':'+')+usd(Math.abs(pro))+' / day',pro<0?'r':'t')+mkChip(NR.rt+'x daily · '+(NR.days||ALLD).length+' days')+'</div>';
   return'<div class="card" style="border-color:var(--teal)">'+hd+bar+top+'<div style="margin-top:8px">'+body+'</div>'+nav+foot+'</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nrs]');if(!b||!NR)return;e.stopPropagation();NR.step=+b.dataset.nrs;render();try{const c=document.querySelector('.nrs');if(c)c.scrollIntoView({block:'start'})}catch(x){}},true);
+
+
+/* ===== routes header (v239) ===== */
+function rtTop(free){const R=S.routes||[];let pl=0,sa=0,px=0;try{plRoutes().forEach(x=>{pl+=x.pl;sa+=x.seats;px+=x.px})}catch(e){}
+  const fu=Math.round((fuelIdx(now())-1)*100),lf=sa?Math.round(100*px/sa):null,pu=typeof PLU==='function'?PLU():1,un=S.bill==='week'?'wk':'mo',n=new Set(R.map(r=>r.o+'-'+r.d)).size;
+  let h='<div class="card">';
+  if(R.length)h+='<div class="flh" style="grid-template-columns:repeat(3,1fr)"><div><b>'+n+'</b><small>ROUTES</small></div><div><b class="'+(pl<0?'rd':'ok')+'">'+(pl<0?'-':'+')+money(Math.abs(pl*pu))+'</b><small>RESULT / '+un.toUpperCase()+'</small></div><div><b class="'+(lf!=null&&lf<55?'am':'')+'">'+(lf==null?'-':lf+'%')+'</b><small>AVG LOAD</small></div></div><div>'+mkChip('fuel '+(fu>=0?'+':'')+fu+'% vs baseline',fu>25?'a':fu<-5?'t':'')+(S.hedge&&now()<S.hedge.until?mkChip('hedged '+Math.round(S.hedge.pct*100)+'%','t'):'')+'</div>';
+  h+='<button id="nrBtn" class="pri" style="width:100%;margin-top:'+(R.length?'12':'0')+'px;padding:13px;font-size:15px"'+(free.length?'':' disabled')+'>+ Create a new route from '+S.base+'</button>'+(free.length?'':'<div class="axs" style="margin-top:8px">Every aircraft already has a route. Buy or lease another to open a new one.</div>')+(R.length?'<div class="axs" style="margin-top:8px">Tap a route below to see its aircraft and schedule.</div>':'')+'</div>';
+  return h}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
