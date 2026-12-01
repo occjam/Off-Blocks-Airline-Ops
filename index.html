@@ -4560,6 +4560,10 @@ function lsView(){try{
   else h+=O.map(f=>{const t=TY[f.code],v=lsVal(f),os=lsOffers(f),run=lsRun(f);return'<details class="gnr" style="padding:11px 0"><summary style="cursor:pointer;list-style:none"><div class="axc"><div class="axt" style="min-width:50px;height:46px;font-size:13px">'+f.reg+'</div><div class="axm"><div class="axn" style="font-size:14px">'+t[1]+'</div><div class="axs">'+f.age+' yr'+(run?' &middot; on a route':'')+'</div></div><div class="axr"><div class="pr ok">'+money(v*.9)+'</div><div class="axs">offer</div></div></div></summary>'+(run?'<div>'+mkChip('on a route: remove it first','a')+'</div>':'')+(os.length?os.map(o=>'<div class="cxr" style="margin-top:8px"><span style="flex:1;font-size:12.5px"><b>'+o.les.n+'</b><div class="axs">Rent '+money(amtL(o.lease))+u+' &middot; deposit '+money(o.dep)+'</div></span><button data-lsl="'+f.reg+'|'+o.les.id+'"'+(run?' disabled':'')+'>Sell '+money(v*.9-o.dep)+' net</button></div>').join(''):'<div class="axs" style="margin-top:6px">No lessor will take it right now.</div>')+'</details>'}).join('');
   return h+'</div>'}catch(e){return'<div class="card">Could not load lessors</div>'}}
 
+/* v232: Ground ops live board -> one-line link to the Flight board */
+function gnBoardCard(hub){const B=gnBoard(hub,now());if(!B.L.length)return'';const pc=B.dn?Math.round(100*(B.dn-B.late)/B.dn):null,nx=B.L.find(x=>x.st!=='Departed');
+  return'<div class="card" id="gnboard" data-t="board" style="cursor:pointer"><div class="axc"><div class="axm"><div class="axn">Flight board</div><div class="axs">'+B.dn+' of '+B.L.length+' departed'+(nx?' &middot; next '+hhmm(nx.dep)+' '+nx.to:'')+'</div></div>'+(pc!=null?mkChip(pc+'% on time',pc>=90?'t':pc>=75?'a':'r'):'')+'<span class="mut">&rsaquo;</span></div></div>'}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
