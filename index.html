@@ -56,7 +56,7 @@ button{min-height:40px}.seg button{min-height:36px}
 .empty{text-align:center;padding:22px 12px;color:var(--mut)}.empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
 .nav .ni{position:relative}.dot{position:absolute;top:2px;right:calc(50% - 20px);background:var(--red);color:#fff;border-radius:9px;font:700 10px system-ui;min-width:16px;padding:1px 4px;text-align:center}
 </style></head><body><div id="app">
-<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v0.9 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
+<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v0.9 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
 <div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
 <script>
@@ -962,6 +962,7 @@ function render0(){
   else if(tab==='log')V.innerHTML=moneyHero()+foldAll(financeView(),'fin',/^(Structural profit|Cash forecast)/);
   else if(tab==='bank')V.innerHTML=bankView();
   else if(tab==='stk')V.innerHTML=stkView();
+  else if(tab==='help')V.innerHTML=helpView();
 }
 const hubFx=a=>foreignCC(AP[a].cc)?1.5:1;
 const hubCost=a=>Math.round((6+AP[a].grade*1.2)*TS[AP[a].tier]*10)/10;
@@ -976,7 +977,7 @@ function settingsView(){const sec=(t,b)=>'<div class="card"><b>'+t+'</b><div sty
   sec('Appearance',rw('Theme','<button id="theme">'+(document.documentElement.dataset.theme==='light'?'Light':'Dark')+' · switch</button>'))+
   sec('Account',(S.inv?'<div class="row"><span class="mut">Investor: '+Math.round(S.inv*100)+'% of net profit each game month</span><button data-ac="buyout">Buy out '+money(invBuy())+'</button></div>':'')+'<div class="mut" style="margin-top:-4px">Profiles are saved on this device only.</div><div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap"><button data-ac="out">Switch airline / log out</button><button data-ac="reset">Reset airline</button><button data-ac="delete">Delete airline</button></div>')+
   (typeof mxwCard==='function'?mxwCard():'')+(typeof credCard==='function'?credCard():'')+(typeof audCard==='function'?audCard():'')+(typeof pinCard==='function'?pinCard():'')+(typeof gateCard==='function'?gateCard():'')+
-  (DEV?sec('Developer tools','<div class="mut" style="margin-top:-4px">Developer mode is on. These do not exist for players. <button id="devoff">Turn off</button></div><div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap"><button id="s1h">+1 hour</button><button id="s1d">+1 day</button><button id="topup">+$25M</button><button id="topbig">+$1B</button><button id="dvall">Deliver all orders</button></div>'):'')}
+  (DEV?sec('Developer tools','<div class="mut" style="margin-top:-4px">Developer mode is on. These do not exist for players. <button id="devoff">Turn off</button></div><div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap"><button id="s1h">+1 hour</button><button id="s1d">+1 day</button><button id="topup">+$25M</button><button id="topbig">+$1B</button><button id="dvall">Deliver all orders</button><button data-tu="reset">Reset tutorial</button><button data-tu="doneall">Skip tutorial</button></div>'):'')}
 const SCN={lean:{n:'Lean start',cash:15,d:'About $15M. A tight start for a small fleet of regional or turboprop aircraft. No strings attached.'},std:{n:'Standard',cash:60,d:'About $60M. The recommended balanced start, no strings attached.'},inv:{n:'Investor-backed',cash:150,share:.08,d:'About $150M from an investor, who takes 8% of net profit each game month. You can buy them out later.'},sbx:{n:'Sandbox',cash:1000,d:'About $1,000M with no strings. For experimenting with big fleets and expensive routes.'}};
 const scCash=(k,a)=>Math.round(SCN[k||'std'].cash*rgp(a).cash);
 function startView(){const L=hubList(apq);return '<h3>Set up '+(S.name||'your airline')+'</h3><div class="card"><div class="mut">Airline name</div><input id="ac_nm" value="'+(S.name||'').replace(/"/g,'')+'" maxlength="28" style="width:100%;margin:4px 0 8px">'+liveryUI()+'</div><h3>Starting position</h3>'+Object.keys(SCN).map(k=>{const c=SCN[k],on=(S.scn||'std')===k;return '<div class="card" data-scn="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:9px 12px"><div class="row"><b>'+c.n+'</b><span class="badge">'+(on?'Selected':'$'+c.cash+'M')+'</span></div><div class="mut" style="margin-top:2px">'+c.d+'</div></div>'}).join('')+'<div class="mut" style="margin:4px 0">Starting cash is scaled to your hub&rsquo;s region: start-up costs are higher in North America and Europe than in the Caribbean or Africa.</div><h3>Business model</h3>'+Object.keys(POS).map(k=>{const c=POS[k],on=(S.pos||'hyb')===k;return '<div class="card" data-pos="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:9px 12px"><div class="row"><b>'+c.n+'</b>'+(on?'<span class="badge">Selected</span>':'')+'</div><div class="mut" style="margin-top:2px">'+c.d+'</div></div>'}).join('')+'<h3>Choose your starting hub</h3><div class="mut" style="margin-bottom:6px">Your first hub is free. You can buy more hubs later and run routes from each.</div><div class="bar"><input id="apq" placeholder="Search airport or city" value="'+apq+'"></div>'+
@@ -5046,6 +5047,101 @@ function stkDet(c,px,hh,ho){const T=AIT[c.type];let fl=0;try{fl=maSize(c)}catch(
    +(ho?'<div class="sk-btns" style="grid-template-columns:1fr 1fr"><button class="sk-sell" data-sks="'+q+'|'+Math.min(ho.p,.05)+'">Sell '+Math.round(Math.min(ho.p,.05)*100)+'%</button><button class="sk-sell" data-sks="'+q+'|'+ho.p+'">Sell all</button></div>':'')
    +(ho&&ho.p>=.25&&lvLevel()>=6?'<button class="sk-wide sk-buy" data-skt="'+q+'" style="width:100%;margin-top:8px">Takeover bid · '+money((1-ho.p)*px*1.2)+'</button>':'<div class="mut" style="font-size:11px;margin-top:8px">'+(lvLevel()<6?'Takeovers unlock at level 6.':'Hold 25% or more to bid for the whole company.')+'</div>')+'</div>'}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-skr],[data-skf]');if(!a)return;e.stopPropagation();e.preventDefault();if(a.dataset.skr)STKR=a.dataset.skr;if(a.dataset.skf){STKF=a.dataset.skf;STKN=10}render()},true);
+
+/* ===== tutorials (v264): guided first run, page tips, help library ===== */
+{const st=document.createElement('style');st.textContent=`
+#tcoach{position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9;max-width:560px;margin:0 auto;background:#0b1f24;border:1px solid rgba(45,212,191,.6);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#tcoach .tc-h{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.07em;font-weight:700;color:#2dd4bf;text-transform:uppercase}
+#tcoach .tc-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.1);margin:6px 0 8px;overflow:hidden}#tcoach .tc-bar i{display:block;height:100%;background:#2dd4bf}
+#tcoach .tc-t{font-size:15px;font-weight:700}#tcoach .tc-b{font-size:13px;opacity:.85;margin-top:3px;line-height:1.4}
+#tcoach .tc-btn{display:flex;gap:8px;margin-top:10px}#tcoach button{padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px}
+#tcoach .tc-go{background:rgba(45,212,191,.2);color:#2dd4bf;border:1px solid rgba(45,212,191,.5)}
+#tcoach .tc-mini{padding:0;border:0;background:none;color:#2dd4bf;font-size:12px;font-weight:700}
+body.tuOn #view{padding-bottom:190px}
+.tu-pulse{animation:tupu 1.3s ease-in-out infinite;position:relative;z-index:2}
+@keyframes tupu{0%,100%{box-shadow:0 0 0 0 rgba(45,212,191,.0)}50%{box-shadow:0 0 0 4px rgba(45,212,191,.7)}}
+.tu-tip{border:1px solid rgba(45,212,191,.45)!important;background:linear-gradient(180deg,rgba(45,212,191,.09),transparent)}
+.tu-tip .tt-k{font-size:10px;letter-spacing:.08em;font-weight:800;color:#2dd4bf}
+.hp-d{border:1px solid rgba(255,255,255,.08);border-radius:12px;margin:8px 0;padding:2px 12px;background:rgba(255,255,255,.03)}
+.hp-d summary{padding:12px 0;font-weight:700;font-size:14px;cursor:pointer}
+.hp-d p{margin:0 0 10px;font-size:13px;line-height:1.45;opacity:.88}
+`;document.head.appendChild(st)}
+const TUSTEPS=[
+ {k:'hub',t:'Choose your home hub',b:'Pick the airport you start from below. Your hub sets your first slots, local costs and the routes you can open first.',ok:()=>!!(S.hubs&&S.hubs.length)},
+ {k:'ac',t:'Get your first aircraft',b:'Open Fleet, then Market. You can buy, lease or order one. Leasing keeps your cash, and a used narrowbody is a safe start.',go:'new',ok:()=>S.fleet.length>0||(S.orders||[]).length>0,pu:['[data-t="fleet"]','[data-t="new"]','[data-t="used"]','[data-t="les"]']},
+ {k:'rt',t:'Open your first route',b:'Open Network, then start a new route. Pick an aircraft, a destination, departure times and fares. You see the projected profit before you confirm.',go:'routes',ok:()=>S.routes.length>0,pu:['[data-t="routes"]'],pt:/new route|add route|open route|start a route/i},
+ {k:'fl',t:'Watch it fly',b:'Your flight leaves at its scheduled time. Follow it on the Map. Revenue lands when it arrives, so give it a little time.',go:'map',ok:()=>!!(S.stat&&S.stat.n>0),pu:['[data-t="map"]']},
+ {k:'bk',t:'Check your bookings',b:'Open Network, then Bookings. See how full each flight is and why. Fares, marketing and route age all change it.',go:'book',ok:()=>!!(S.tut.v&&S.tut.v.book),pu:['[data-t="routes"]','[data-t="book"]']},
+ {k:'fn',t:'Read your finances',b:'Open Money to see revenue, costs and profit. A good route earns more than it costs. When it does, add more.',go:'log',ok:()=>!!(S.tut.v&&S.tut.v.log),pu:['[data-t="log"]']}];
+const TIPS={
+ ov:['Your airline at a glance','Cash, fleet and airborne flights sit at the top. Home shows today\'s flights, profit and anything that needs attention. Tap a card to dig in.','Tap the Map tab to see your flights move.'],
+ map:['The live map','See your aircraft, your routes and rivals in real time. Tap an aircraft for its flight, load and a link to its route.','Tap a moving aircraft.'],
+ fleet:['Your aircraft','Each tile shows status, weekly earnings and checks due. Tap one to open it, change its routes or order maintenance.','Open an aircraft.'],
+ new:['The aircraft market','New aircraft cost more and take time to build and deliver. Leasing keeps cash free but adds monthly payments. Compare range, seats and running cost before you commit.','Check range against your longest route.'],
+ used:['Used aircraft','Used aircraft are cheaper and quicker to get, but they are older and need more maintenance. Check age and condition.','Compare two similar aircraft.'],
+ les:['Leasing','A lease keeps cash in the bank. You pay every period and return the aircraft later. Watch the lease bill on your Fleet page.','Compare a lease against buying.'],
+ routes:['Your routes','A route flies one aircraft between your hub and a destination on a schedule you choose. Tap a route to edit times, fares and see its profit.','Open a route and check its profit.'],
+ book:['Bookings','See how full upcoming flights are, and why. Load builds as departure nears and as a route matures. Fares and marketing change it.','Open a flight and read the "Why this load" panel.'],
+ hubs:['Hubs','A hub is where you hold slots and permits. More hubs open more routes but cost upkeep every period.','Check your upkeep before adding a hub.'],
+ gnd:['Ground operations','Handlers, resources and staffing at your airports. Weak ground ops cause delays that hurt on-time performance.','Check any airport marked as needing attention.'],
+ riv:['Competitors','Rival airlines on your routes take passengers and affect fares. Study where they fly and where they are weak.','Open a rival to see their network.'],
+ ads:['Marketing','Campaigns lift bookings over several days and cost money daily. Compare what you spend with the load it adds.','Start small and watch the load.'],
+ plan:['Plan','Projects revenue and costs per route. Use it to find routes that earn less than they cost.','Look for the lowest earning route.'],
+ log:['Finance','Revenue, fuel, crew, maintenance, leases and overheads. Profit is revenue minus costs. Check it often.','Find your biggest cost.'],
+ bank:['Bank and investors','Loans give cash now and cost interest. Investors give cash for a share of profit and may set targets. Raising money fast is easy, repaying it is the hard part.','Read an offer before you accept it.'],
+ stk:['The stock market','Trade shares in rival airlines. Prices follow each airline\'s results, fuel and the market mood. Hold 25% or more to bid for a takeover.','Open an airline and read its profit and fleet.'],
+ prog:['In progress','Aircraft on order, training, research and weekly missions. Missions earn XP and cash, and levels unlock new features.','Claim a finished mission.']};
+const TIPK=Object.keys(TIPS);
+const HELP=[
+ ['Getting started','ov',['Build a profitable airline. Start with one hub, one aircraft and one route, then watch the results and grow.','The game runs in real time. Flights depart and land on the real clock (UTC time is shown at the top). It keeps running while the app is closed, so you can leave and return.']],
+ ['Aircraft: buy, lease or order','fleet,new,used,les',['Buy to own the aircraft and pay in full. Lease for monthly payments and no large upfront cost. Order for a new aircraft built for you, which takes time to deliver.','Maintenance checks keep an aircraft in condition. Skipping them leads to delays and breakdowns.','Aircraft have a range. A route longer than that range cannot be flown.']],
+ ['Routes and schedules','routes,plan',['A route links your hub to a destination. You choose the aircraft, departure time, days per week and round trips per day.','Slots at both airports are bought for you when you open the route, and you can see the cost first. International routes also need landing permits and traffic rights.','Aircraft cannot be in two places at once. The scheduler warns you about conflicts.']],
+ ['Fares','routes',['You set the fare for each cabin class separately. Passengers accept a little more than the standard fare, then demand falls away quickly. Premium cabins tolerate more.','Find the balance by watching load and profit after you change a fare. Changes take time to show in bookings.']],
+ ['Bookings and load factor','book',['Load factor is the share of seats filled. Bookings build as departure nears, and a new route takes a few days to reach its normal level.','The "Why this load" panel shows what is helping or hurting a flight: price, route age, marketing and competition.']],
+ ['Marketing','ads',['Campaigns raise demand for a while and cost money every day. A campaign is worth it only when the extra revenue is larger than its cost.']],
+ ['Hubs, slots and rights','hubs',['A hub is an airport where you operate from. More hubs mean more routes, but each one adds upkeep.','Slots are your permission to use an airport at a given hour. Busy hours cost more.']],
+ ['Ground operations','gnd',['Ground handling, resources and staffing at each airport affect delays. Late turnarounds can make flights late and hurt your on-time performance, which hurts your reputation.']],
+ ['Finance','log',['Costs include fuel, crew, maintenance, leases, airport charges and overheads. Profit is revenue minus all costs.','Compare your routes in Plan. A route that loses money every week should be fixed or closed.']],
+ ['Loans','bank',['A loan gives cash now. You pay interest and repay it over time. Borrow only what a route can pay back.']],
+ ['Investors','bank',['Investors buy a share of your airline. They take their share of net profit every week as dividends. Each type unlocks at a level.','Venture funds and strategic partners set targets. Miss them and you get warnings, then the board takes control and freezes expansion. You can buy any investor back at a premium.','A public listing (IPO) gives you a share price on the stock market.']],
+ ['Stock market','stk',['Rival airlines trade on the market. Their prices follow results, fuel and market mood. You can buy and sell stakes of up to 49%, and collect dividends.','Hold 25% or more of a rival to bid for the whole company. Once you list your own airline, your price affects how much investors will pay you.']],
+ ['Levels and missions','prog,ov',['Earn XP by flying and finishing weekly missions. New levels unlock features such as more hubs, investors and the stock market.']],
+ ['Weather and winds','map',['Live winds change flight times. A headwind makes a flight longer and a tailwind makes it shorter, which affects arrival times and costs.']],
+ ['Competitors','riv',['Rivals fly on your routes and compete for passengers. Their presence changes your load and the fares you can charge.']],
+ ['Backup and credits','tools',['Back up your game to a code or file so you can restore it on another device. Credits list the data sources used.']]];
+function tuInit(){if(!S.tut){const old=(S.routes&&S.routes.length)||(S.fleet&&S.fleet.length);S.tut={on:old?0:1,i:0,tips:{},v:{}};if(old)TIPK.forEach(k=>S.tut.tips[k]=1)}if(!S.tut.v)S.tut.v={};if(!S.tut.tips)S.tut.tips={}}
+function tuStep(){tuInit();const T=S.tut;if(!T.on)return false;let ch=false;
+  while(T.i<TUSTEPS.length&&TUSTEPS[T.i].ok()){T.i++;ch=true;try{xpAdd(5,'tut')}catch(e){}}
+  if(T.i>=TUSTEPS.length){T.on=0;T.done=1;ch=true;try{xpAdd(20,'tut')}catch(e){}toast('Tutorial complete. Fly well!')}return ch}
+let TUMIN=0,HPT='';
+function tuCoach(){let el=document.getElementById('tcoach');const T=S.tut;
+  if(!T||!T.on||T.i>=TUSTEPS.length){if(el)el.remove();document.body.classList.remove('tuOn');return}
+  if(!el){el=document.createElement('div');el.id='tcoach';document.body.appendChild(el)}document.body.classList.toggle('tuOn',!TUMIN);
+  const s=TUSTEPS[T.i],n=TUSTEPS.length;
+  el.innerHTML=TUMIN?'<div class="tc-h"><span>Tutorial · step '+(T.i+1)+' of '+n+'</span><button class="tc-mini" data-tu="max">Show</button></div>'
+   :'<div class="tc-h"><span>Tutorial · step '+(T.i+1)+' of '+n+'</span><button class="tc-mini" data-tu="min">Hide</button></div><div class="tc-bar"><i style="width:'+Math.round(T.i/n*100)+'%"></i></div><div class="tc-t">'+s.t+'</div><div class="tc-b">'+s.b+'</div><div class="tc-btn">'+(s.go?'<button class="tc-go" data-tu="go">Show me</button>':'')+'<button data-tu="skip" style="margin-left:auto;background:none;border:0;opacity:.6">Skip tutorial</button></div>'}
+function tuPulse(){document.querySelectorAll('.tu-pulse').forEach(e=>e.classList.remove('tu-pulse'));const T=S.tut;if(!T||!T.on||T.i>=TUSTEPS.length)return;const s=TUSTEPS[T.i];
+  (s.pu||[]).forEach(q=>document.querySelectorAll(q).forEach(e=>e.classList.add('tu-pulse')));if(s.pt)Array.from(document.querySelectorAll('#view button')).filter(b=>s.pt.test(b.textContent||'')).forEach(e=>e.classList.add('tu-pulse'))}
+function tuTip(){const T=S.tut;if(!T||T.on||!S.hubs||!TIPS[tab]||T.tips[tab])return;const t=TIPS[tab],v=document.getElementById('view');if(!v)return;
+  v.insertAdjacentHTML('afterbegin','<div class="card tu-tip"><div class="tt-k">TIP</div><b>'+t[0]+'</b><div class="mut" style="margin-top:4px;font-size:13px">'+t[1]+'</div><div style="font-size:12px;margin-top:6px;color:#2dd4bf">Try: '+t[2]+'</div><div class="row" style="gap:8px;justify-content:flex-start;margin-top:10px"><button data-tpd="'+tab+'">Got it</button><button data-hp="'+tab+'" style="background:none;border:0;opacity:.7">More help</button></div></div>')}
+function helpView(){const t=HPT||'ov';let h=pbBtn()+'<h3 style="margin:0 0 8px">Help</h3>';
+  h+='<div class="card"><b>Tutorial</b><div class="mut" style="margin-top:4px;font-size:13px">'+(S.tut&&S.tut.on?'In progress: step '+(S.tut.i+1)+' of '+TUSTEPS.length+'.':S.tut&&S.tut.done?'You finished the tutorial.':'Learn the basics step by step.')+'</div><div class="row" style="gap:8px;justify-content:flex-start;margin-top:8px"><button data-tu="replay">'+(S.tut&&S.tut.on?'Continue':'Replay the tutorial')+'</button><button data-tu="tips">Show page tips again</button></div></div>';
+  const here=HELP.filter(x=>x[1].split(',').includes(t)),rest=HELP.filter(x=>!here.includes(x));
+  if(here.length)h+='<div class="mut" style="margin:12px 0 0;font-size:12px;font-weight:700;letter-spacing:.06em">FOR THIS PAGE</div>'+here.map(x=>'<details class="hp-d" open><summary>'+x[0]+'</summary>'+x[2].map(p=>'<p>'+p+'</p>').join('')+'</details>').join('');
+  h+='<div class="mut" style="margin:12px 0 0;font-size:12px;font-weight:700;letter-spacing:.06em">ALL TOPICS</div>'+rest.map(x=>'<details class="hp-d"><summary>'+x[0]+'</summary>'+x[2].map(p=>'<p>'+p+'</p>').join('')+'</details>').join('');return h}
+{const _r=render;render=function(){tuInit();try{if(S.hubs&&!S.tut.v[tab]){S.tut.v[tab]=1;if(S.tut.on)S.tut.tips[tab]=1}}catch(e){}let ch=false;try{ch=tuStep()}catch(e){}const r=_r.apply(this,arguments);if(ch)try{save()}catch(e){}try{if(tab==='help'){const V=document.getElementById('view');if(V)V.innerHTML=helpView()}}catch(e){}try{tuTip();tuCoach();tuPulse()}catch(e){}return r}}
+setInterval(()=>{try{if(!S||!S.tut)return;if(tuStep()){save();render()}else if(S.tut.on)tuPulse()}catch(e){}},2500);
+{const _mc=msCard;msCard=function(){let h='';try{const T=S.tut;if(T&&T.on)h='<div class="card tu-tip"><div class="row"><b>Getting started</b><span class="badge">'+T.i+' of '+TUSTEPS.length+' done</span></div><div class="mut" style="font-size:13px;margin-top:4px">Next: '+TUSTEPS[Math.min(T.i,TUSTEPS.length-1)].t+'. Finishing steps earns XP.</div></div>'}catch(e){}return h+_mc.apply(this,arguments)}}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-tu],[data-tpd],[data-hp]');if(!a)return;const d=a.dataset;if(d.tpd!=null){e.stopPropagation();e.preventDefault();S.tut.tips[d.tpd]=1;save();render();return}
+  if(d.hp!=null){e.stopPropagation();e.preventDefault();HPT=d.hp||tab;tab='help';render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(d.tu){e.stopPropagation();e.preventDefault();const T=S.tut;
+    if(d.tu==='min'){TUMIN=1;tuCoach()}else if(d.tu==='max'){TUMIN=0;tuCoach()}
+    else if(d.tu==='skip'){T.on=0;save();render();toast('Tutorial skipped. You can replay it from Help.')}
+    else if(d.tu==='go'){const s=TUSTEPS[T.i];if(s&&s.go){tab=s.go;render();try{window.scrollTo(0,0)}catch(x){}}}
+    else if(d.tu==='replay'){S.tut={on:1,i:0,tips:S.tut.tips||{},v:{}};tuStep();save();tab='ov';render()}
+    else if(d.tu==='tips'){S.tut.tips={};save();toast('Page tips will show again');}
+    else if(d.tu==='reset'){S.tut={on:1,i:0,tips:{},v:{}};save();toast('Tutorial reset');render()}
+    else if(d.tu==='doneall'){S.tut.on=0;S.tut.done=1;TIPK.forEach(k=>S.tut.tips[k]=1);save();toast('Tutorial skipped');render()}}},true);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
