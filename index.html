@@ -4831,7 +4831,7 @@ function ivSign(ty,p){const T=IVT[ty],o=ivOffer(ty,p),n=now();S.ivs=S.ivs||[];S.
   if(ty==='strat'){i.tg={v:.7,nx:n+14*DAY}}
   if(ty==='pub'){i.tg={nx:n+14*DAY}}
   if(!S.invT){S.invT=n;S.invS=invNet()}
-  const net=o.cash*(1-T.fee);LG('Investor funding').cash+=net;S.ivs.push(i);S.ivCd=n+7*DAY;
+  const net=o.cash*(1-T.fee);LG('Investor funding').cash+=net;S.ivs.push(i);S.ivCd=n+7*DAY;if(ty==='pub')try{stkOwnSeed()}catch(e){}
   log(T.n+' invests '+money(net)+' for '+Math.round(p*100)+'%');toast(T.n+' invests '+money(net)+' for '+Math.round(p*100)+'% of your airline')}
 function ivBuyPrice(i){return i.pct*ivVal()*(i.ty==='pub'?1.25:1.15+.05*(i.str||0))}
 function ivBuy(id){const k=(S.ivs||[]).findIndex(x=>x.id==id);if(k<0)return;const i=S.ivs[k],pr=ivBuyPrice(i);if(S.cash<pr)return toast('Needs '+money(pr)+' to buy back this stake',1);
@@ -4892,7 +4892,7 @@ function stkStep(k,t){const s=stkS();let df=0;try{df=fuelIdx(t)-fuelIdx(t-STEP)}
     x=x+.07*(F-x)+x*((aiHash(c.name+'s'+k)-.5)*2*stkVol(c)+s.mood*.35);x=Math.max(.2,x);s.px[c.name]=x;const h=s.h[c.name]=s.h[c.name]||[];h.push(+x.toFixed(2));if(h.length>120)h.shift()});
   if(s.po||ivHas('pub')){const F=ivVal();if(!s.po){s.po=F;s.poh=[]}s.ownS*=.97;let x=s.po;x=x+.07*(F*(1+s.ownS)-x)+x*((aiHash('own'+k)-.5)*.024+s.mood*.35);s.po=Math.max(.2,x);s.poh.push(+s.po.toFixed(2));if(s.poh.length>120)s.poh.shift()}
   if(s.po&&!ivHas('pub')){s.po=0;s.poh=[]}}
-function stkTick(n){if(!NETOK||!AIC&&!aiBuild())return false;if(!aiBuild())return false;const s=stkS();const cur=Math.floor(n/STEP);if(!s.T)s.T=cur-40;let k=s.T,c0=0;
+function stkTick(n){try{stkOwnSeed()}catch(e){}if(!NETOK||!AIC&&!aiBuild())return false;if(!aiBuild())return false;const s=stkS();const cur=Math.floor(n/STEP);if(!s.T)s.T=cur-40;let k=s.T,c0=0;
   while(k<cur&&c0++<80){k++;stkStep(k,k*STEP)}if(k<cur)k=cur;const ch=k!==s.T;s.T=k;
   if(!s.dvT)s.dvT=n;if(n-s.dvT>=7*DAY){s.dvT=n;let d=0;Object.keys(s.hold).forEach(nm=>{const c=(AIC||[]).find(x=>x.name===nm);if(!c||c.dead||maOwned(c))return;const pf=maProf(c);if(pf>0)d+=s.hold[nm].p*pf*.4});if(d>0){LG('Share dividends').cash+=d;s.dv=d;log('Share dividends '+money(d))}}
   if(ch)save();return ch}
@@ -4918,7 +4918,8 @@ function stkOwn(kind,x){const s=stkS(),i=(S.ivs||[]).find(v=>v.ty==='pub');if(!i
   if(kind==='bb'){x=Math.min(x,i.pct);const cost=x*s.po;if(S.cash<cost)return toast('Needs '+money(cost),1);LG('Share buy-back').cash-=cost;i.pct-=x;s.ownS+=.02;if(i.pct<.005){S.ivs=S.ivs.filter(v=>v!==i);s.po=0;s.poh=[];toast('All public shares bought back. You are private again.')}else toast('Bought back '+Math.round(x*100)+'% of your shares for '+money(cost))}
   else{const cd=(s.fo||0)-now();if(cd>0)return toast('Next offering in '+fmtD(cd),1);x=Math.min(x,IVCAP-invShare());if(x<.005)return toast('Too much already sold',1);const pr=x*s.po*.97*(1-IVT.pub.fee);LG('Share offering').cash+=pr;i.pct+=x;s.ownS-=.03;s.fo=now()+14*DAY;toast('Sold '+Math.round(x*100)+'% in a new offering for '+money(pr))}
   save();render()}
-function stkView(){const s=stkS(),L=lvLevel();
+function stkOwnSeed(){const s=stkS();if(ivHas('pub')&&!s.po){const F=ivVal();s.po=F;s.poh=[];for(let i=0;i<40;i++)s.poh.push(+(F*(1+(aiHash('oh'+i)-.5)*.03)).toFixed(2));s.poh[39]=+F.toFixed(2);save()}}
+function stkView(){stkOwnSeed();const s=stkS(),L=lvLevel();
   if(L<5)return'<div class="card"><b>Stock market</b><div class="mut" style="margin-top:4px">Unlocks at level 5. Trade shares in rival airlines, watch the airline index and, once you list your own airline, manage your share price.</div></div>';
   if(!(AIC&&s.T))return'<div class="card"><b>Stock market</b><div class="mut" style="margin-top:4px">Loading the market…</div></div>';
   const idx=stkIdx(),ic=idx.length?idx[idx.length-1]/idx[Math.max(0,idx.length-9)]-1:0,m=s.mood,mo=m>.03?'Bullish':m<-.03?'Bearish':'Calm',pf=stkHold();
