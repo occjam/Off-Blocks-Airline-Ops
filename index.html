@@ -4770,6 +4770,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cfd],[data
   if(b.dataset.cfb)cmTo(r,k,+v);else{const f=S.fleet.find(x=>x.reg===r.reg),g=geom(r,TY[f.code]),cur=Math.round(r.fare*cMul(k,g.d)*((r.cm||{})[k]||1));cmTo(r,k,cur+ +v)}},true);
 document.addEventListener('change',e=>{const i=e.target.closest('[data-cfi]');if(!i)return;const [id,k]=i.dataset.cfi.split('|'),r=S.routes.find(x=>x.id==id),v=parseFloat(i.value);if(r&&v>0)cmTo(r,k,v)},true);
 
+
+/* ===== always land on Home with fresh data (v250) ===== */
+let HMAWAY=0;
+function goHome(){try{FSEL=null;RSEL=null;RGSEL=null;NR=null;ER=null;MSEL=null;BACKTO=null;NVB=null;apSel=null;q='';shown=25}catch(e){}
+  tab='ov';try{tick()}catch(e){}try{render()}catch(e){}try{window.scrollTo(0,0);const v=document.getElementById('view');if(v)v.scrollTop=0}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){HMAWAY=Date.now();return}if(HMAWAY&&Date.now()-HMAWAY>8000)goHome();HMAWAY=0});
+window.addEventListener('pageshow',e=>{if(e.persisted)goHome()});
+if(tab!=='ov')goHome();
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
