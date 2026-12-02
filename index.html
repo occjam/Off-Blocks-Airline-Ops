@@ -4961,6 +4961,14 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 {let n=0,t0=0;document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.hud .top span.mut');if(!s||e.target.closest('button'))return;const x=Date.now();if(x-t0>4000)n=0;t0=x;n++;
   if(n>=7){n=0;let on=false;try{on=localStorage.getItem('gdev')==='1';if(on)localStorage.removeItem('gdev');else localStorage.setItem('gdev','1')}catch(err){}toast('Developer mode '+(on?'off':'on')+'. Reloading…');setTimeout(()=>location.reload(),700)}})}
 
+/* ===== developer mode unlocks everything (v259) ===== */
+if(DEV){
+  {const _li=lvInfo;lvInfo=function(){const r=_li.apply(this,arguments),l=LVX.length;return Object.assign({},r,{l,lo:LVX[l-1],hi:null,t:LVT[l-1]})}}
+  {const _w=ivWhy;ivWhy=function(ty){if(ivHas(ty))return'Already invested';if(IVCAP-invShare()<IVT[ty].min-1e-9)return'Too much already sold';return''}}
+  lvGrants=function(){return false};
+  {const _o=stkOwn;stkOwn=function(k,x){const s=stkS();s.fo=0;return _o.apply(this,arguments)}}
+}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
