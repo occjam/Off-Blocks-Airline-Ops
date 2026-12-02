@@ -931,9 +931,9 @@ function render0(){
   hud();
   const tabs=[['routes','Routes'],['fleet','Fleet'],['used','Used'],['new','New'],['hubs','Hubs'],['ap','Airports'],['log','Finance'],['more','Tools']];
   const IC={ov:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',routes:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',fleet:'<path d="M2 16l20-5-20-5 3 5-3 5zM5 11h8"/>',market:'<path d="M4 7h16l-1.5 11h-13zM9 7a3 3 0 016 0"/>',net:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',log:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
-  if(tab==='more')tab='ov';const GR=[['ov','Home',['ov','prog'],'ov'],['map','Map',['map'],'map'],['fleet','Fleet',['fleet','mxt','crew','plan','used','new','svc','cargo','les'],'fleet'],['routes','Network',['routes','book','hubs','cx','ap','riv','gnd','ads','loy','sims'],'net'],['log','Money',['log','bank','tools','settings'],'log']];
+  if(tab==='more')tab='ov';const GR=[['ov','Home',['ov','prog'],'ov'],['map','Map',['map'],'map'],['fleet','Fleet',['fleet','mxt','crew','plan','used','new','svc','cargo','les'],'fleet'],['routes','Network',['routes','book','hubs','cx','ap','riv','gnd','ads','loy','sims'],'net'],['log','Money',['log','bank','stk','tools','settings'],'log']];
   $('#tabs').innerHTML=GR.map(g=>{const on=g[2].includes(tab);return'<button class="ni '+(on?'on':'')+'" data-t="'+g[0]+'"><svg viewBox="0 0 24 24">'+IC[g[3]]+'</svg>'+g[1]+'</button>'}).join('');
-  const SG={fleet:[['fleet','Aircraft'],['used','Market'],['mxt','Operations'],['svc','Services']],net:[['routes','Routes'],['hubs','Airports'],['gnd','Ground'],['ads','Marketing'],['riv','Competitors']],fin:[['log','Overview'],['bank','Bank and investors'],['tools','Tools'],['settings','Settings']]},
+  const SG={fleet:[['fleet','Aircraft'],['used','Market'],['mxt','Operations'],['svc','Services']],net:[['routes','Routes'],['hubs','Airports'],['gnd','Ground'],['ads','Marketing'],['riv','Competitors']],fin:[['log','Overview'],['bank','Bank and investors'],['stk','Stocks'],['tools','Tools'],['settings','Settings']]},
     GOF={routes:'net',book:'net',fleet:'fleet',mxt:'fleet',crew:'fleet',plan:'fleet',used:'fleet',new:'fleet',cargo:'fleet',les:'fleet',hubs:'net',cx:'net',ap:'net',riv:'net',gnd:'net',ads:'net',loy:'net',sims:'net',news:'net',board:'net',log:'fin',bank:'fin',tools:'fin',settings:'fin'},sg=SG[GOF[tab]],PRI={book:'routes',ap:'hubs',cx:'riv',loy:'ads',sims:'ads',news:'riv',board:'gnd',new:'used',les:'used',crew:'mxt',plan:'mxt',cargo:'svc'},SUB={routes:[['routes','Routes'],['book','Bookings']],hubs:[['hubs','Hubs'],['ap','Permits & slots']],riv:[['riv','Rivals'],['cx','Connections'],['news','Newsroom']],ads:[['ads','Advertising'],['loy','Loyalty'],['sims','Travellers']],gnd:[['gnd','Operations'],['board','Flight board']],used:[['used','Used'],['new','New orders'],['les','Lessors']],mxt:[['mxt','Maintenance'],['crew','Crew'],['plan','Planner']],svc:[['svc','Services'],['cargo','Cargo']]},act=PRI[tab]||tab,
     sgb=x=>'<div class="seg">'+x.map(y=>'<button data-t="'+y[0]+'" class="'+(act===y[0]?'on':'')+'">'+y[1]+'</button>').join('')+'</div>';
   if(tab==='ov')BACKTO=null;const bkb=(tab==='prog'||(BACKTO==='ov'&&tab!=='ov'))?'<button data-t="ov" data-bk="1" style="background:none;border:0;color:var(--teal);padding:2px 0 8px;font-weight:600">‹ Home</button>':(typeof NVB!=='undefined'&&NVB&&NVB.to===tab&&NVB.from!==tab?'<button data-t="'+NVB.from+'" data-bk="1" style="background:none;border:0;color:var(--teal);padding:2px 0 8px;font-weight:600">‹ Back to '+(BKN[NVB.from]||'previous')+'</button>':'');
@@ -961,6 +961,7 @@ function render0(){
   else if(tab==='ap')V.innerHTML=airportsView();
   else if(tab==='log')V.innerHTML=moneyHero()+foldAll(financeView(),'fin',/^(Structural profit|Cash forecast)/);
   else if(tab==='bank')V.innerHTML=bankView();
+  else if(tab==='stk')V.innerHTML=stkView();
 }
 const hubFx=a=>foreignCC(AP[a].cc)?1.5:1;
 const hubCost=a=>Math.round((6+AP[a].grade*1.2)*TS[AP[a].tier]*10)/10;
@@ -1032,7 +1033,7 @@ function ipcUpd(){const e=document.getElementById('ipc');if(!e)return;const L=pr
 function bookView(){let h='';try{h+=bkPage()}catch(x){h+='<div class="mut">Bookings could not load.</div>'}return h}
 function morePage(){const T=(t,n,d)=>'<button data-t="'+t+'" class="card" style="text-align:left;display:block;width:100%;margin:0"><b>'+n+'</b><div class="mut" style="font-size:12px;margin-top:2px">'+d+'</div></button>',G=(n,a)=>'<div class="mut" style="margin:12px 0 6px;font-weight:600">'+n+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+a.join('')+'</div>';
   return G('Network',[T('hubs','Hubs','Your bases, buy or sell'),T('cx','Connections','Feeder traffic between hubs'),T('ap','Airports','Runways, slots, rights'),T('riv','Rivals','Competing airlines'),T('gnd','Ground ops','Stands, ramp, check-in'),T('mxt','Maintenance','Checks, repairs, spares')])
-   +G('Money',[T('log','Finance','Profit, ledger, forecast'),T('bank','Bank and investors','Loans and funding rounds')])
+   +G('Money',[T('log','Finance','Profit, ledger, forecast'),T('bank','Bank and investors','Loans and funding rounds'),T('stk','Stock market','Shares, prices, takeovers')])
    +G('Game',[T('prog','In progress','Orders, training, research'),T('settings','Settings','Theme, music, PIN, tests'),T('tools','Tools and backup','Reference tools and saves')])}
 function moreView(){const L=[['Aircraft catalog','All 95 types with runway grades, ground profiles and maintenance','https://claude.ai/artifact/WKW2tRHmyN3iWDXKoRd7FW'],['Airport database','4,007 airports, runway grades, weight limits and sector check','https://claude.ai/artifact/Hpgr94ve1uKYZRZRVzCKpx'],['Cabin configurator','Layouts and seat counts by type','https://claude.ai/artifact/E2NA9ZVE7hz6VzQ9549zQh'],['Pricing sandbox','Test fares against an AI competitor','https://claude.ai/artifact/NpniLbBzxpDzHXAQZMLT8f'],['Demand explorer','Population-based route demand','https://claude.ai/artifact/8UpK7xbDhgNJDEfwEFqPVM'],['Ground ops sim','Turnaround and crew prototype for MBJ','https://claude.ai/artifact/Jg7sJnnhPouuQEPu4Hqice']];
   return (typeof bkCard==='function'?bkCard():'')+'<div class="mut" style="margin:10px 0 6px">Reference tools. They run separately and do not change your game.</div>'+L.map(l=>'<a href="'+l[2]+'" target="_blank" rel="noopener" style="color:var(--teal)" style="text-decoration:none;color:inherit"><div class="card"><b>'+l[0]+'</b><div class="mut">'+l[1]+'</div></div></a>').join('')+'<div class="card"><b>Credits</b><div class="mut">Boeing 737 MAX 8 render is based on "Boeing 737 MAX 8" (https://skfb.ly/pwRzN) by Dlourine, licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Livery added by this project.<br>C919 render is based on "C919 B" by juarturo (https://sketchfab.com/3d-models), licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Livery added by this project.<br>This work is based on "Fokker 50 klm" (https://sketchfab.com/3d-models/fokker-50-klm-5a88c652a06243f18724a2270a1645bc) by zairiqzairiq (https://sketchfab.com/zairiqzairiq) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Repainted by this project.<br>Cessna 208: "Cessna 208" (https://sketchfab.com/3d-models/cessna-208-2759f3b519904924bb09d02bd961a308) by Dave Love SketchFab (https://sketchfab.com/Tyler_Dave), CC-BY-4.0. L410: "L410" (https://sketchfab.com/3d-models/l410-51a8372f36d845f4a15324207b817b4a) by manilov.ap (https://sketchfab.com/manilov.ap), CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Repainted by this project.<br>Tu-154: "Tu154" (https://sketchfab.com/manilov.ap) by manilov.ap, CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Repainted by this project.<br>Most airliner renders (737, 747, 767, 777, 787, A300/A320/A330/A340/A350/A380 families, CSeries, CRJ, E-Jets, Dash 8, ATR, Saab 340, Twin Otter) are based on FSLTL traffic base models by FAIB, TFS and other freeware creators, used as private placeholders; liveries added by this project.</div></div>'}
@@ -4876,6 +4877,76 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   if(a.dataset.ivy){const ty=a.dataset.ivy,w=ivWhy(ty);if(w)return toast(w,1);const p=Math.max(IVT[ty].min,Math.min(ivMaxPct(ty),(IVO&&IVO.p)||IVT[ty].min));ivSign(ty,p);IVO=null;save();render();return}
   if(a.dataset.ivb){ivBuy(a.dataset.ivb)}},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='iv_p'&&IVO){IVO.p=+e.target.value/100;const el=document.getElementById('iv_pv');if(el)el.innerHTML=ivPv(IVO.ty,IVO.p)}});
+
+/* ===== stock market (v256): rival tickers, portfolio, own listing, takeovers ===== */
+const STEP=3*36e5;let STKSEL=null,STKN=10;
+const stkS=()=>S.stk=S.stk||{T:0,px:{},h:{},hold:{},mood:0,po:0,poh:[],ownS:0,dvT:0,fo:0,dv:0};
+function stkTk(c){if(c._tk)return c._tk;const w=c.name.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean);let t=(w.length>1?w.map(x=>x[0]).join(''):w[0].slice(0,3)).toUpperCase().slice(0,4);const used=new Set((AIC||[]).filter(x=>x._tk).map(x=>x._tk));let k=t,i=2;while(used.has(k))k=t.slice(0,3)+(i++);return c._tk=k}
+function stkFair(c){if(c.dead)return .2;const gr=c.stage==='start'?1.3:c.stage==='grow'?1.15:1;return Math.max(1.5,maVal(c)*gr*(.85+.3*aiHash(c.name+'q')))}
+const stkVol=c=>c.type==='lcc'?.016:c.type==='reg'?.013:.011;
+const stkListed=c=>!c.dead&&!maOwned(c);
+function stkMoodNow(){const s=S.stk;return s?s.mood:0}
+function stkStep(k,t){const s=stkS();let df=0;try{df=fuelIdx(t)-fuelIdx(t-STEP)}catch(e){}
+  s.mood=Math.max(-.12,Math.min(.12,s.mood*.92+(aiHash('m'+k)-.5)*.018-df*.2));
+  (AIC||[]).forEach(c=>{if(maOwned(c)&&!s.px[c.name])return;const F=stkFair(c);let x=s.px[c.name];if(!x){x=F*(.9+.2*aiHash(c.name+'i'));s.h[c.name]=[]}
+    x=x+.07*(F-x)+x*((aiHash(c.name+'s'+k)-.5)*2*stkVol(c)+s.mood*.35);x=Math.max(.2,x);s.px[c.name]=x;const h=s.h[c.name]=s.h[c.name]||[];h.push(+x.toFixed(2));if(h.length>120)h.shift()});
+  if(s.po||ivHas('pub')){const F=ivVal();if(!s.po){s.po=F;s.poh=[]}s.ownS*=.97;let x=s.po;x=x+.07*(F*(1+s.ownS)-x)+x*((aiHash('own'+k)-.5)*.024+s.mood*.35);s.po=Math.max(.2,x);s.poh.push(+s.po.toFixed(2));if(s.poh.length>120)s.poh.shift()}
+  if(s.po&&!ivHas('pub')){s.po=0;s.poh=[]}}
+function stkTick(n){if(!NETOK||!AIC&&!aiBuild())return false;if(!aiBuild())return false;const s=stkS();const cur=Math.floor(n/STEP);if(!s.T)s.T=cur-40;let k=s.T,c0=0;
+  while(k<cur&&c0++<80){k++;stkStep(k,k*STEP)}if(k<cur)k=cur;const ch=k!==s.T;s.T=k;
+  if(!s.dvT)s.dvT=n;if(n-s.dvT>=7*DAY){s.dvT=n;let d=0;Object.keys(s.hold).forEach(nm=>{const c=(AIC||[]).find(x=>x.name===nm);if(!c||c.dead||maOwned(c))return;const pf=maProf(c);if(pf>0)d+=s.hold[nm].p*pf*.4});if(d>0){LG('Share dividends').cash+=d;s.dv=d;log('Share dividends '+money(d))}}
+  if(ch)save();return ch}
+{const _tk=tick;tick=function(){const r=_tk.apply(this,arguments);try{stkTick(now())}catch(e){}return r}}
+{const _m=ivMiss;ivMiss=function(i){try{stkS().ownS-=.07}catch(e){}return _m.apply(this,arguments)};const _t=ivMet;ivMet=function(i){try{stkS().ownS+=.04}catch(e){}return _t.apply(this,arguments)};
+ const _w=ivWeek;ivWeek=function(){let m=1;try{const s=S.stk;if(s&&s.po)m=Math.max(.85,Math.min(1.2,s.po/ivVal()))}catch(e){}return _w()*m}}
+const stkChg=h=>{if(!h||h.length<9)return 0;return h[h.length-1]/h[h.length-9]-1};
+const stkPct=x=>(x>=0?'+':'')+(x*100).toFixed(1)+'%';
+function stkSvg(a,H,col){if(!a||a.length<2)return'';const W=300,lo=Math.min(...a),hi=Math.max(...a),r=hi-lo||1,xy=a.map((v,i)=>(i*W/(a.length-1)).toFixed(1)+','+(H-2-(v-lo)/r*(H-4)).toFixed(1)).join(' ');
+  return'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="width:100%;height:'+H+'px;display:block"><polyline points="'+xy+'" fill="none" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
+const stkCol=a=>a&&a.length>9&&a[a.length-1]<a[a.length-9]?'#f87171':'var(--teal)';
+function stkIdx(){const s=stkS(),L=40,ser=new Array(L).fill(0);let n=0;(AIC||[]).forEach(c=>{const h=s.h[c.name];if(!h||h.length<L||!stkListed(c))return;n++;const b=h[h.length-L];for(let i=0;i<L;i++)ser[i]+=h[h.length-L+i]/b});return n?ser.map(v=>v/n*100):[]}
+function stkHold(){const s=stkS();let v=0,c=0;Object.keys(s.hold).forEach(nm=>{const p=s.px[nm]||0;v+=s.hold[nm].p*p;c+=s.hold[nm].c});return{v,c}}
+function stkBuy(nm,p){const s=stkS(),c=(AIC||[]).find(x=>x.name===nm);if(!c||!stkListed(c))return;if(lvLevel()<5)return toast('Reach level 5 to trade shares',1);
+  const h=s.hold[nm]||{p:0,c:0},mx=Math.max(0,.49-h.p);p=Math.min(p,mx);if(p<.0049)return toast('You already hold the maximum 49%. Make a takeover bid instead.',1);
+  const cost=p*s.px[nm]*1.005;if(S.cash<cost)return toast('Needs '+money(cost),1);LG('Share purchases').cash-=cost;h.p+=p;h.c+=cost;s.hold[nm]=h;toast('Bought '+Math.round(p*100)+'% of '+c.name+' for '+money(cost));save();render()}
+function stkSell(nm,p){const s=stkS(),h=s.hold[nm];if(!h)return;p=Math.min(p,h.p);const px=s.px[nm]||0,pr=p*px*.995,cb=h.c*(p/h.p);LG('Share sales').cash+=pr;h.p-=p;h.c-=cb;if(h.p<.0005)delete s.hold[nm];toast('Sold '+Math.round(p*100)+'% for '+money(pr)+' ('+(pr>=cb?'gain ':'loss ')+money(Math.abs(pr-cb))+')');save();render()}
+function stkBid(nm){const s=stkS(),c=(AIC||[]).find(x=>x.name===nm),h=s.hold[nm];if(!c||!h||h.p<.25)return toast('Hold at least 25% to bid',1);if(lvLevel()<6)return toast('Reach level 6 for takeovers',1);
+  const price=(1-h.p)*s.px[nm]*1.2;if(S.cash<price)return toast('Needs '+money(price),1);const M=maS();LG('Acquisitions').cash-=price;M.own[c.name]={t:now(),price:price+h.c,integ:8,last:0};delete s.hold[nm];
+  try{newsAdd('mkt',S.name+' takes over '+c.name,[S.name+' has completed a takeover of '+c.name+' after building a large stake in the open market.','The carrier keeps flying as a subsidiary while the companies are integrated over eight weeks.'],'')}catch(e){}
+  log('Takeover of '+c.name+' for '+usdM(price));try{xpAdd(25,'ma')}catch(e){}save();render()}
+function stkOwn(kind,x){const s=stkS(),i=(S.ivs||[]).find(v=>v.ty==='pub');if(!i||!s.po)return;
+  if(kind==='bb'){x=Math.min(x,i.pct);const cost=x*s.po;if(S.cash<cost)return toast('Needs '+money(cost),1);LG('Share buy-back').cash-=cost;i.pct-=x;s.ownS+=.02;if(i.pct<.005){S.ivs=S.ivs.filter(v=>v!==i);s.po=0;s.poh=[];toast('All public shares bought back. You are private again.')}else toast('Bought back '+Math.round(x*100)+'% of your shares for '+money(cost))}
+  else{const cd=(s.fo||0)-now();if(cd>0)return toast('Next offering in '+fmtD(cd),1);x=Math.min(x,IVCAP-invShare());if(x<.005)return toast('Too much already sold',1);const pr=x*s.po*.97*(1-IVT.pub.fee);LG('Share offering').cash+=pr;i.pct+=x;s.ownS-=.03;s.fo=now()+14*DAY;toast('Sold '+Math.round(x*100)+'% in a new offering for '+money(pr))}
+  save();render()}
+function stkView(){const s=stkS(),L=lvLevel();
+  if(L<5)return'<div class="card"><b>Stock market</b><div class="mut" style="margin-top:4px">Unlocks at level 5. Trade shares in rival airlines, watch the airline index and, once you list your own airline, manage your share price.</div></div>';
+  if(!(AIC&&s.T))return'<div class="card"><b>Stock market</b><div class="mut" style="margin-top:4px">Loading the market…</div></div>';
+  const idx=stkIdx(),ic=idx.length?idx[idx.length-1]/idx[Math.max(0,idx.length-9)]-1:0,m=s.mood,mo=m>.03?'Bullish':m<-.03?'Bearish':'Calm',pf=stkHold();
+  let h='<div class="card"><div class="row"><b>Airline index</b><span class="badge">'+(idx.length?idx[idx.length-1].toFixed(1):'-')+'  '+stkPct(ic)+' 24h</span></div><div style="margin:6px 0">'+stkSvg(idx,52,stkCol(idx))+'</div><div class="g"><div><small>Market mood</small><b>'+mo+'</b></div><div><small>Fuel</small><b>'+Math.round((fuelIdx(now())-1)*100)+'%</b></div><div><small>Airlines listed</small><b>'+(AIC||[]).filter(stkListed).length+'</b></div></div></div>';
+  h+='<div class="card"><div class="row"><b>Your portfolio</b><span class="badge">'+money(pf.v)+'</span></div><div class="g"><div><small>Invested</small><b>'+money(pf.c)+'</b></div><div><small>Gain</small><b class="'+(pf.v-pf.c<0?'rd':'ok')+'">'+(pf.v-pf.c<0?'-':'+')+money(Math.abs(pf.v-pf.c))+'</b></div><div><small>Last dividends</small><b>'+(s.dv?money(s.dv):'-')+'</b></div></div></div>';
+  const pub=(S.ivs||[]).find(v=>v.ty==='pub');
+  if(s.po&&pub){const c=stkChg(s.poh),o=STKSEL==='__own';h+='<div class="card"><div class="row"><b>'+S.name+' (your airline)</b><span class="badge">$'+s.po.toFixed(2)+'  '+stkPct(c)+'</span></div><div style="margin:6px 0">'+stkSvg(s.poh,60,stkCol(s.poh))+'</div><div class="g"><div><small>Market value</small><b>'+money(s.po)+'</b></div><div><small>Public float</small><b>'+Math.round(pub.pct*100)+'%</b></div><div><small>All investors</small><b>'+Math.round(invShare()*100)+'%</b></div></div>'
+    +'<div class="mut" style="font-size:12px;margin:6px 0 4px">A strong price makes new funding rounds cheaper. Buying back shares lifts confidence. A new offering raises cash but pushes the price down.</div><div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap"><button data-skown="bb|0.02">Buy back 2% · '+money(.02*s.po)+'</button><button data-skown="bb|0.05">Buy back 5% · '+money(.05*s.po)+'</button><button data-skown="fo|0.03">Offer 3% more</button></div></div>'}
+  else h+='<div class="card"><b>'+S.name+'</b><div class="mut" style="margin-top:4px">Private. List your airline through a public listing under Bank and investors (level 8) to get a share price here.</div></div>';
+  const rows=(AIC||[]).filter(c=>stkListed(c)&&s.px[c.name]).sort((a,b)=>s.px[b.name]-s.px[a.name]),sh=rows.slice(0,STKN);
+  h+='<h3>Airlines on the market</h3>';
+  sh.forEach(c=>{const px=s.px[c.name],hh=s.h[c.name]||[],ch=stkChg(hh),o=STKSEL===c.name,ho=s.hold[c.name];
+    h+='<div class="card" style="padding:10px"><div class="row" data-sk="'+c.name.replace(/"/g,'&quot;')+'" style="cursor:pointer"><div><b>'+stkTk(c)+'</b> <span class="mut" style="font-size:12px">'+c.name+'</span>'+(ho?'<div class="mut" style="font-size:11px">You hold '+Math.round(ho.p*100)+'%</div>':'')+'</div><div style="text-align:right"><b>$'+px.toFixed(2)+'</b><div class="'+(ch<0?'rd':'ok')+'" style="font-size:12px">'+stkPct(ch)+'</div></div></div>'+(o?stkDet(c,px,hh,ho):'<div style="margin-top:4px">'+stkSvg(hh.slice(-40),26,stkCol(hh.slice(-40)))+'</div>')+'</div>'});
+  if(rows.length>STKN)h+='<button data-skm="1" style="width:100%">Show more airlines ('+(rows.length-STKN)+' more)</button>';return h}
+function stkDet(c,px,hh,ho){const s=stkS(),T=AIT[c.type];let fl=0;try{fl=maSize(c)}catch(e){}
+  const bt=p=>'<button data-skb="'+c.name.replace(/"/g,'&quot;')+'|'+p+'">Buy '+Math.round(p*100)+'% · '+money(p*px*1.005)+'</button>';
+  return'<div style="margin:6px 0">'+stkSvg(hh,70,stkCol(hh))+'</div><div class="g"><div><small>Market value</small><b>'+money(px)+'</b></div><div><small>Profit last week</small><b class="'+((c.mprof||0)<0?'rd':'ok')+'">'+((c.mprof||0)<0?'-':'+')+money(Math.abs((c.mprof||0)*.23))+'</b></div><div><small>Fleet / routes</small><b>'+fl+' / '+c.rt.length+'</b></div></div><div class="mut" style="font-size:12px;margin:4px 0">'+T.n+' carrier, '+(STG[c.stage]?STG[c.stage].n.toLowerCase():'')+'. Shares pay dividends from profit. Prices follow results, fuel and the market mood.</div>'
+   +(ho?'<div style="font-size:13px;margin-bottom:4px">You hold '+Math.round(ho.p*100)+'% worth '+money(ho.p*px)+' (paid '+money(ho.c)+')</div>':'')
+   +'<div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap">'+bt(.01)+bt(.05)+bt(.1)+(ho?'<button data-sks="'+c.name.replace(/"/g,'&quot;')+'|'+Math.min(ho.p,.05)+'">Sell '+Math.round(Math.min(ho.p,.05)*100)+'%</button><button data-sks="'+c.name.replace(/"/g,'&quot;')+'|'+ho.p+'">Sell all</button>':'')+'</div>'
+   +(ho&&ho.p>=.25&&lvLevel()>=6?'<button data-skt="'+c.name.replace(/"/g,'&quot;')+'" style="margin-top:6px;width:100%">Takeover bid · '+money((1-ho.p)*px*1.2)+'</button>':'<div class="mut" style="font-size:11px;margin-top:6px">'+(lvLevel()<6?'Takeovers unlock at level 6.':'Hold 25% or more to bid for the whole company.')+'</div>')}
+{const _bv2=bankView}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-sk],[data-skb],[data-sks],[data-skt],[data-skm],[data-skown]');if(!a)return;e.stopPropagation();e.preventDefault();const d=a.dataset;
+  if(d.sk!=null){STKSEL=STKSEL===d.sk?null:d.sk;render();return}
+  if(d.skm){STKN+=15;render();return}
+  if(d.skb){const [n,p]=d.skb.split('|');stkBuy(n,+p);return}
+  if(d.sks){const [n,p]=d.sks.split('|');stkSell(n,+p);return}
+  if(d.skt){stkBid(d.skt);return}
+  if(d.skown){const [k,x]=d.skown.split('|');stkOwn(k,+x)}},true);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
