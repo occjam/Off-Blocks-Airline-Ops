@@ -4970,6 +4970,83 @@ if(DEV){
   {const _o=stkOwn;stkOwn=function(k,x){const s=stkS();s.fo=0;return _o.apply(this,arguments)}}
 }
 
+/* ===== stock market redesign (v263) ===== */
+{const st=document.createElement('style');st.textContent=`
+.sk-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.sk-big{font-size:32px;font-weight:700;letter-spacing:-.5px;line-height:1.05}
+.sk-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.sk-pill.up{background:rgba(45,212,191,.16);color:#2dd4bf}.sk-pill.dn{background:rgba(248,113,113,.16);color:#f87171}
+.sk-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.sk-chip{padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:transparent;font-size:12px;font-weight:600;color:inherit;opacity:.75}
+.sk-chip.on{background:rgba(45,212,191,.16);border-color:rgba(45,212,191,.5);color:#2dd4bf;opacity:1}
+.sk-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sk-st>div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px}
+.sk-st small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-bottom:2px}
+.sk-st b{font-size:14px}
+.sk-lbl{display:flex;justify-content:space-between;font-size:11px;opacity:.55;margin-top:2px}
+.sk-row{display:grid;grid-template-columns:40px minmax(0,1fr) 74px auto;gap:10px;align-items:center;padding:11px 2px;border-top:1px solid rgba(255,255,255,.06);cursor:pointer}
+.sk-row:first-child{border-top:0}
+.sk-av{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;letter-spacing:.02em}
+.sk-nm{font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-px{text-align:right}.sk-px b{display:block;font-size:15px}
+.sk-det{padding:4px 0 12px;border-top:1px solid rgba(255,255,255,.06)}
+.sk-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sk-btns button,.sk-wide{padding:10px 4px;border-radius:12px;font-weight:700;font-size:13px}
+.sk-buy{background:rgba(45,212,191,.18)!important;color:#2dd4bf!important;border:1px solid rgba(45,212,191,.45)!important}
+.sk-sell{background:rgba(248,113,113,.14)!important;color:#f87171!important;border:1px solid rgba(248,113,113,.4)!important}
+.sk-own{border:1px solid rgba(45,212,191,.55)!important;background:linear-gradient(180deg,rgba(45,212,191,.08),transparent 60%)}
+.sk-tag{font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:6px;background:#2dd4bf;color:#04201c;margin-left:6px;vertical-align:middle}
+.sk-hold{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.06);cursor:pointer;font-size:13px}
+`;document.head.appendChild(st)}
+let STKR='5d',STKF='top',SKG=0;
+function stkArea(a,H,col,fill){if(!a||a.length<2)return'';SKG++;const W=300,lo=Math.min(...a),hi=Math.max(...a),r=(hi-lo)||1,pad=H*.12,pts=a.map((v,i)=>[+(i*W/(a.length-1)).toFixed(1),+(H-pad-(v-lo)/r*(H-pad*2)).toFixed(1)]),ln=pts.map(p=>p.join(',')).join(' '),id='skg'+SKG,c=col==='dn'?'#f87171':'#2dd4bf';
+  return'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="width:100%;height:'+H+'px;display:block"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity="'+(fill?'.35':'.25')+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs><polygon points="0,'+H+' '+ln+' '+W+','+H+'" fill="url(#'+id+')"/><polyline points="'+ln+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'}
+const stkDir=a=>a&&a.length>1&&a[a.length-1]<a[0]?'dn':'up';
+const stkPill=x=>'<span class="sk-pill '+(x<0?'dn':'up')+'">'+(x<0?'▼ ':'▲ ')+Math.abs(x*100).toFixed(1)+'%</span>';
+const stkSlice=a=>{if(!a)return[];return STKR==='24h'?a.slice(-9):STKR==='5d'?a.slice(-40):a};
+const stkHue=nm=>Math.round(aiHash(nm+'hue')*360);
+const stkAv=(c)=>{const h=stkHue(c.name);return'<div class="sk-av" style="background:hsl('+h+',45%,26%);color:hsl('+h+',85%,82%)">'+stkTk(c)+'</div>'};
+function stkIdx2(){const s=stkS();let L=STKR==='24h'?9:STKR==='5d'?40:120;const arr=(AIC||[]).filter(c=>stkListed(c)&&s.h[c.name]);if(STKR==='all'){L=Math.min(...arr.map(c=>s.h[c.name].length),120)}
+  const ser=new Array(L).fill(0);let n=0;arr.forEach(c=>{const h=s.h[c.name];if(h.length<L)return;n++;const b=h[h.length-L];for(let i=0;i<L;i++)ser[i]+=h[h.length-L+i]/b});return n?ser.map(v=>v/n*100):[]}
+const stkRng=()=>'<div class="sk-chips">'+[['24h','24h'],['5d','5 days'],['all','All']].map(([k,l])=>'<button class="sk-chip'+(STKR===k?' on':'')+'" data-skr="'+k+'">'+l+'</button>').join('')+'</div>';
+function stkOwnCard(s,pub){const a=stkSlice(s.poh),c=a.length>1?a[a.length-1]/a[0]-1:0,lo=Math.min(...a),hi=Math.max(...a);
+  return'<div class="card sk-own"><div class="sk-hero"><div><div class="mut" style="font-size:12px">'+S.name+'<span class="sk-tag">YOU</span></div><div class="sk-big">$'+s.po.toFixed(2)+'</div></div>'+stkPill(c)+'</div>'
+  +'<div style="margin-top:8px">'+stkArea(a,90,stkDir(a),1)+'</div><div class="sk-lbl"><span>Low $'+lo.toFixed(2)+'</span><span>High $'+hi.toFixed(2)+'</span></div>'
+  +'<div class="sk-st"><div><small>Market value</small><b>'+money(s.po)+'</b></div><div><small>Public float</small><b>'+Math.round(pub.pct*100)+'%</b></div><div><small>All investors</small><b>'+Math.round(invShare()*100)+'%</b></div></div>'
+  +'<div class="mut" style="font-size:12px;margin:10px 0 0">A strong price makes funding rounds cheaper. Buying back shares lifts confidence. A new offering raises cash but pushes the price down.</div>'
+  +'<div class="sk-btns"><button class="sk-buy" data-skown="bb|0.02">Buy back 2%<br><small>'+money(.02*s.po)+'</small></button><button class="sk-buy" data-skown="bb|0.05">Buy back 5%<br><small>'+money(.05*s.po)+'</small></button><button class="sk-sell" data-skown="fo|0.03">Offer 3%<br><small>raise cash</small></button></div></div>'}
+function stkView(){stkOwnSeed();const s=stkS(),L=lvLevel();
+  if(L<5)return'<div class="card"><b>Stock market</b><div class="mut" style="margin-top:4px">Unlocks at level 5. Trade shares in rival airlines, watch the airline index and, once you list your own airline, manage your share price.</div></div>';
+  if(!(AIC&&s.T))return'<div class="card"><b>Stock market</b><div class="mut" style="margin-top:4px">Loading the market…</div></div>';
+  const idx=stkIdx2(),ic=idx.length>1?idx[idx.length-1]/idx[0]-1:0,m=s.mood,mo=m>.03?'Bullish':m<-.03?'Bearish':'Calm',pf=stkHold(),listed=(AIC||[]).filter(stkListed).length;
+  let h='<div class="card"><div class="mut" style="font-size:12px;font-weight:600">AIRLINE INDEX</div><div class="sk-hero"><div class="sk-big">'+(idx.length?idx[idx.length-1].toFixed(1):'-')+'</div>'+stkPill(ic)+'</div>'+stkRng()
+    +'<div style="margin-top:6px">'+stkArea(idx,110,stkDir(idx),1)+'</div><div class="sk-lbl"><span>'+(STKR==='24h'?'24 hours ago':STKR==='5d'?'5 days ago':'Start')+'</span><span>Now</span></div>'
+    +'<div class="sk-st"><div><small>Market mood</small><b>'+mo+'</b></div><div><small>Fuel</small><b>'+Math.round((fuelIdx(now())-1)*100)+'%</b></div><div><small>Airlines</small><b>'+listed+'</b></div></div></div>';
+  const pub=(S.ivs||[]).find(v=>v.ty==='pub');
+  if(s.po&&pub)h+=stkOwnCard(s,pub);else h+='<div class="card"><b>'+S.name+'</b><div class="mut" style="margin-top:4px">Private. List your airline through a public listing under Bank and investors (level 8) to get a share price here.</div></div>';
+  const hk=Object.keys(s.hold),gain=pf.v-pf.c;
+  h+='<div class="card"><div class="sk-hero"><div><div class="mut" style="font-size:12px;font-weight:600">YOUR PORTFOLIO</div><div class="sk-big">'+money(pf.v)+'</div></div>'+(pf.c?stkPill(gain/pf.c):'')+'</div><div class="sk-st"><div><small>Invested</small><b>'+money(pf.c)+'</b></div><div><small>Gain</small><b class="'+(gain<0?'rd':'ok')+'">'+(gain<0?'-':'+')+money(Math.abs(gain))+'</b></div><div><small>Last dividends</small><b>'+(s.dv?money(s.dv):'-')+'</b></div></div>'
+    +hk.map(nm=>{const c=(AIC||[]).find(x=>x.name===nm);if(!c)return'';const ho=s.hold[nm],v=ho.p*(s.px[nm]||0),g=v-ho.c;return'<div class="sk-hold" data-sk="'+nm.replace(/"/g,'&quot;')+'"><span><b>'+stkTk(c)+'</b> <span class="mut">'+Math.round(ho.p*100)+'% stake</span></span><span>'+money(v)+' <span class="'+(g<0?'rd':'ok')+'" style="font-size:12px">'+(g<0?'-':'+')+money(Math.abs(g))+'</span></span></div>'}).join('')+'</div>';
+  let rows=(AIC||[]).filter(c=>stkListed(c)&&s.px[c.name]);
+  const ch=c=>stkChg(s.h[c.name]);
+  if(STKF==='gain')rows.sort((a,b)=>ch(b)-ch(a));else if(STKF==='lose')rows.sort((a,b)=>ch(a)-ch(b));else if(STKF==='held')rows=rows.filter(c=>s.hold[c.name]).sort((a,b)=>s.px[b.name]-s.px[a.name]);else rows.sort((a,b)=>s.px[b.name]-s.px[a.name]);
+  const sh=rows.slice(0,STKN);
+  h+='<h3 style="margin:16px 0 0">Airlines on the market</h3><div class="sk-chips">'+[['top','Top value'],['gain','Gainers'],['lose','Losers'],['held','Held']].map(([k,l])=>'<button class="sk-chip'+(STKF===k?' on':'')+'" data-skf="'+k+'">'+l+'</button>').join('')+'</div><div class="card" style="padding:4px 12px;margin-top:8px">';
+  if(!sh.length)h+='<div class="mut" style="padding:14px 0">'+(STKF==='held'?'You do not hold any shares yet.':'No airlines to show.')+'</div>';
+  sh.forEach(c=>{const px=s.px[c.name],hh=s.h[c.name]||[],cg=stkChg(hh),o=STKSEL===c.name,ho=s.hold[c.name],q=c.name.replace(/"/g,'&quot;'),sp=hh.slice(-40);
+    h+='<div class="sk-row" data-sk="'+q+'">'+stkAv(c)+'<div style="min-width:0"><b style="font-size:14px">'+stkTk(c)+'</b>'+(ho?' <span class="sk-pill up" style="padding:0 6px;font-size:10px">'+Math.round(ho.p*100)+'%</span>':'')+'<div class="sk-nm">'+c.name+'</div></div><div>'+stkArea(sp,30,stkDir(sp.slice(-9)))+'</div><div class="sk-px"><b>$'+px.toFixed(2)+'</b><span class="'+(cg<0?'rd':'ok')+'" style="font-size:12px;font-weight:600">'+stkPct(cg)+'</span></div></div>'+(o?stkDet(c,px,hh,ho):'')});
+  h+='</div>';if(rows.length>STKN)h+='<button data-skm="1" class="sk-chip" style="width:100%;padding:10px;margin-top:8px">Show more airlines ('+(rows.length-STKN)+' more)</button>';return h}
+function stkDet(c,px,hh,ho){const T=AIT[c.type];let fl=0;try{fl=maSize(c)}catch(e){}const a=stkSlice(hh),lo=Math.min(...a),hi=Math.max(...a),q=c.name.replace(/"/g,'&quot;'),pr=(c.mprof||0)*.23;
+  const bt=p=>'<button class="sk-buy" data-skb="'+q+'|'+p+'">Buy '+Math.round(p*100)+'%<br><small>'+money(p*px*1.005)+'</small></button>';
+  return'<div class="sk-det">'+stkRng()+'<div style="margin-top:6px">'+stkArea(a,120,stkDir(a),1)+'</div><div class="sk-lbl"><span>Low $'+lo.toFixed(2)+'</span><span>High $'+hi.toFixed(2)+'</span></div>'
+   +'<div class="sk-st"><div><small>Market value</small><b>'+money(px)+'</b></div><div><small>Profit / week</small><b class="'+(pr<0?'rd':'ok')+'">'+(pr<0?'-':'+')+money(Math.abs(pr))+'</b></div><div><small>Fleet · routes</small><b>'+fl+' · '+c.rt.length+'</b></div></div>'
+   +'<div class="mut" style="font-size:12px;margin:8px 0 0">'+T.n+' carrier'+(STG[c.stage]?', '+STG[c.stage].n.toLowerCase():'')+'. Pays dividends from profit. Price follows results, fuel and market mood.</div>'
+   +(ho?'<div class="sk-st" style="grid-template-columns:1fr 1fr"><div><small>Your stake</small><b>'+Math.round(ho.p*100)+'% · '+money(ho.p*px)+'</b></div><div><small>Gain</small><b class="'+(ho.p*px<ho.c?'rd':'ok')+'">'+(ho.p*px<ho.c?'-':'+')+money(Math.abs(ho.p*px-ho.c))+'</b></div></div>':'')
+   +'<div class="sk-btns">'+bt(.01)+bt(.05)+bt(.1)+'</div>'
+   +(ho?'<div class="sk-btns" style="grid-template-columns:1fr 1fr"><button class="sk-sell" data-sks="'+q+'|'+Math.min(ho.p,.05)+'">Sell '+Math.round(Math.min(ho.p,.05)*100)+'%</button><button class="sk-sell" data-sks="'+q+'|'+ho.p+'">Sell all</button></div>':'')
+   +(ho&&ho.p>=.25&&lvLevel()>=6?'<button class="sk-wide sk-buy" data-skt="'+q+'" style="width:100%;margin-top:8px">Takeover bid · '+money((1-ho.p)*px*1.2)+'</button>':'<div class="mut" style="font-size:11px;margin-top:8px">'+(lvLevel()<6?'Takeovers unlock at level 6.':'Hold 25% or more to bid for the whole company.')+'</div>')+'</div>'}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-skr],[data-skf]');if(!a)return;e.stopPropagation();e.preventDefault();if(a.dataset.skr)STKR=a.dataset.skr;if(a.dataset.skf){STKF=a.dataset.skf;STKN=10}render()},true);
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
