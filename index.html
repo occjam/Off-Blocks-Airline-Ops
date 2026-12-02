@@ -5147,6 +5147,47 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
     else if(d.tu==='reset'){S.tut={on:1,i:0,tips:{},v:{}};save();toast('Tutorial reset');render()}
     else if(d.tu==='doneall'){S.tut.on=0;S.tut.done=1;TIPK.forEach(k=>S.tut.tips[k]=1);save();toast('Tutorial skipped');render()}}},true);
 
+/* ---------- B39M detail: stars, lock banner and live seat map (v267) ---------- */
+const B9CC={Y:'#2dd4bf',PY:'#60a5fa',J:'#fbbf24',F:'#f472b6'};
+function b9Stars(t){const P=Object.values(TY).filter(x=>x[2]===t[2]&&!x[23]);
+  const pc=(v,f,hi)=>{const a=P.map(f);const lo=Math.min(...a),mx=Math.max(...a);if(mx===lo)return .5;const q=(v-lo)/(mx-lo);return hi?q:1-q};
+  const rg=pc(t[9],x=>x[9],1),ef=pc(t[7]/(t[3]*t[8]),x=>x[7]/(x[3]*x[8]),0),ag=1;
+  const raw=1+4*(rg*.4+ef*.4+ag*.2),s=Math.round(raw*2)/2;
+  return{s,rg,ef,ag}}
+function b9StarRow(s){return'<span style="position:relative;display:inline-block;font-size:20px;letter-spacing:2px;line-height:1"><span style="color:#2b3b4a">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span style="position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;width:'+(s/5*100)+'%;color:#f2b01e">&#9733;&#9733;&#9733;&#9733;&#9733;</span></span>'}
+function b9Bar(l,v,tx){return'<div style="margin:8px 0"><div class="row" style="font-size:13px"><span class="mut">'+l+'</span><span>'+tx+'</span></div><div style="height:7px;border-radius:4px;background:var(--line);margin-top:4px"><div style="height:7px;border-radius:4px;background:var(--teal);width:'+Math.round(v*100)+'%"></div></div></div>'}
+function b9Map(t,c,w){
+  const CX=162,hw=80,GAP=2.5,rows=[];let no=1;
+  [['F',4,[2,2],26,24,'ACDF',26],['J',4,[2,2],22,24,'ACDF',22],['PY',6,[3,3],15,20,'ABCDEF',15],['Y',6,[3,3],12.5,20,'ABCDEF',12.5]].forEach(a=>{const k=a[0],n=c[k]|0;if(n<=0)return;const per=a[1],nr=Math.ceil(n/per);for(let i=0;i<nr;i++){const m=i<nr-1?per:n-per*(nr-1);rows.push({k,m,per,lay:a[2],pitch:a[3],w:a[4],L:a[5],no:no++,first:i===0})}});
+  if(!rows.length)return'';
+  const yrows=rows.filter(r=>r.k==='Y'||r.k==='PY');let ex=[];if(yrows.length>=8){const base=yrows[Math.round(yrows.length*.45)].no;ex=[base,base+1]}
+  const xs=(lay,wd)=>{const n=lay[0]+lay[1],ai=lay.length>1?(2*hw-10-n*wd-(n-2)*GAP)/1:0,tot=n*wd+(n-2)*GAP+ai;let x=CX-tot/2,o=[];lay.forEach(g=>{for(let k=0;k<g;k++){o.push(x);x+=wd+(k<g-1?GAP:0)}x+=ai});return o};
+  let y=76,o='',lastLay=null,ey0=null,ey1=null;
+  o+='<rect x="'+(CX-40)+'" y="'+y+'" width="36" height="12" rx="4" fill="var(--line)"/><text x="'+(CX-22)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">Galley</text><rect x="'+(CX+6)+'" y="'+y+'" width="34" height="12" rx="4" fill="var(--line)"/><text x="'+(CX+23)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">Lav</text>';y+=22;
+  rows.forEach(r=>{
+    if(lastLay!==r.L){if(lastLay)y+=6;const X=xs(r.lay,r.w);r.L.split('').forEach((l,i)=>{o+='<text x="'+(X[i]+r.w/2).toFixed(1)+'" y="'+(y+8)+'" font-size="8" font-weight="600" text-anchor="middle" fill="#8aa0b4">'+l+'</text>'});y+=14;lastLay=r.L}
+    const isEx=ex.indexOf(r.no)>=0,h=r.k==='Y'?11:r.k==='PY'?12:r.k==='J'?19:21,X=xs(r.lay,r.w),order=r.per===4?[0,3,1,2]:[0,5,1,4,2,3],use=order.slice(0,r.m);
+    if(isEx){if(ey0==null)ey0=y;y+=3}
+    X.forEach((x,i)=>{if(use.indexOf(i)<0)return;o+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+r.w+'" height="'+h+'" rx="3.5" fill="'+B9CC[r.k]+'"/><rect x="'+(x+1.5).toFixed(1)+'" y="'+(y+h-3.5).toFixed(1)+'" width="'+(r.w-3)+'" height="2.5" rx="1.2" fill="#000" opacity=".18"/>'});
+    o+='<text x="'+CX+'" y="'+(y+h/2+3).toFixed(1)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">'+r.no+'</text><rect x="'+(CX-hw+2)+'" y="'+(y+h/2-2.5).toFixed(1)+'" width="2" height="5" rx="1" fill="#3a4f63"/><rect x="'+(CX+hw-4)+'" y="'+(y+h/2-2.5).toFixed(1)+'" width="2" height="5" rx="1" fill="#3a4f63"/>';
+    if(isEx){o+='<rect x="'+(CX-hw-3)+'" y="'+(y-1)+'" width="5" height="'+(h+2)+'" rx="2.5" fill="#4aa37a"/><rect x="'+(CX+hw-2)+'" y="'+(y-1)+'" width="5" height="'+(h+2)+'" rx="2.5" fill="#4aa37a"/>';ey1=y+h;y+=3}
+    y+=r.pitch});
+  y+=8;o+='<rect x="'+(CX-52)+'" y="'+y+'" width="30" height="12" rx="4" fill="var(--line)"/><text x="'+(CX-37)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">Galley</text><rect x="'+(CX-18)+'" y="'+y+'" width="34" height="12" rx="4" fill="var(--line)"/><text x="'+(CX-1)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">Lav</text><rect x="'+(CX+22)+'" y="'+y+'" width="30" height="12" rx="4" fill="var(--line)"/><text x="'+(CX+37)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">Lav</text>';
+  const tot=y+46,wa=ey0!=null?ey0-8:Math.round(tot*.42),wb=ey1!=null?ey1+10:wa+52;
+  let bg='<path d="M'+(CX+hw)+' '+wa+' L316 '+(wa+72)+' L316 '+(wa+90)+' L'+(CX+hw)+' '+wb+'Z" fill="#17283a" stroke="#2a3f55"/><path d="M'+(CX-hw)+' '+wa+' L8 '+(wa+72)+' L8 '+(wa+90)+' L'+(CX-hw)+' '+wb+'Z" fill="#17283a" stroke="#2a3f55"/><rect x="'+(CX+hw+40)+'" y="'+(wa+40)+'" width="16" height="34" rx="8" fill="#1e3247" stroke="#2a3f55"/><rect x="'+(CX-hw-56)+'" y="'+(wa+40)+'" width="16" height="34" rx="8" fill="#1e3247" stroke="#2a3f55"/>';
+  [1,-1].forEach(s=>{bg+='<path d="M'+(CX+s*14)+' '+(tot-26)+' L'+(CX+s*66)+' '+(tot-2)+' L'+(CX+s*66)+' '+(tot+9)+' L'+(CX+s*10)+' '+(tot-10)+'Z" fill="#17283a" stroke="#2a3f55"/>'});
+  bg+='<path d="M'+CX+' 6 C'+(CX+hw*.6)+' 6 '+(CX+hw)+' 36 '+(CX+hw)+' 74 L'+(CX+hw)+' '+(tot-60)+' C'+(CX+hw)+' '+(tot-24)+' '+(CX+16)+' '+tot+' '+CX+' '+tot+' C'+(CX-16)+' '+tot+' '+(CX-hw)+' '+(tot-24)+' '+(CX-hw)+' '+(tot-60)+' L'+(CX-hw)+' 74 C'+(CX-hw)+' 36 '+(CX-hw*.6)+' 6 '+CX+' 6Z" fill="#0f1c2a" stroke="#3a4f63" stroke-width="2"/><path d="M'+(CX-17)+' 24 Q'+CX+' 14 '+(CX+17)+' 24 L'+(CX+13)+' 38 L'+(CX-13)+' 38Z" fill="#1e3247"/>';
+  return'<svg viewBox="0 0 324 '+(tot+24)+'" style="display:block;width:100%;max-width:'+(w||320)+'px;margin:0 auto" role="img" aria-label="Top-down cabin seat map">'+bg+o+'</svg>'}
+function b9Legend(c){return'<div style="margin-top:6px">'+CLS.filter(k=>c[k]>0).map(k=>'<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 10px 3px 0;font-size:12px" class="mut"><i style="width:12px;height:12px;border-radius:3px;background:'+B9CC[k]+';display:inline-block"></i>'+CN[k]+' '+c[k]+'</span>').join('')+'<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 0;font-size:12px" class="mut"><i style="width:12px;height:12px;border-radius:3px;background:#4aa37a;display:inline-block"></i>Exit row, extra legroom</span></div>'}
+function b9Page(t){const s=b9Stars(t),I=lvInfo(),lock=typeof lvHas==='function'&&!lvHas('narrowbody');
+  let h='';
+  if(lock)h+='<div class="card" style="border-color:#f0cf86;background:rgba(240,207,134,.08)"><b>Unlocks at Level 2.</b> <span class="mut">Narrowbody aircraft open at Level 2. You have '+I.x+' of '+(LVX[1])+' XP. Fly routes and run your airline to earn XP.</span></div>';
+  h+='<div class="card"><div class="row"><b>Rating</b><span>'+b9StarRow(s.s)+' <b>'+s.s.toFixed(1)+'</b></span></div><div class="mut" style="font-size:12px">Built from real figures, each compared with other narrowbodies: range, fuel burn per seat-mile and age.</div>'+b9Bar('Range',s.rg,t[9].toLocaleString()+' nm')+b9Bar('Fuel efficiency',s.ef,Math.round(s.ef*100)+'th percentile')+b9Bar('Age',s.ag,'New')+'</div>';
+  return h}
+function b9Seat(t){const c=cDef(t);return'<div class="card"><b>Cabin layout</b><div class="mut" style="font-size:12px;margin-bottom:8px">Standard '+cTxt(c)+'. Choose your own mix when you order or refit and this map redraws.</div>'+b9Map(t,c)+b9Legend(c)+'</div>'}
+{const _a=avOpen;avOpen=function(c,ph,own){_a.apply(this,arguments);if(c!=='B39M')return;try{const t=TY.B39M,ov=document.getElementById('ov');if(!ov)return;const x=ov.querySelector('#ov_x');if(x)x.textContent='‹ Back';const card=ov.querySelector('.in > .card');if(card)card.insertAdjacentHTML('afterend',b9Page(t));ov.querySelector('.in').insertAdjacentHTML('beforeend',b9Seat(t))}catch(e){}}}
+{const _d=drawCab;drawCab=function(){_d.apply(this,arguments);if(!CAB)return;try{const q=cabCalc();if(q.t[0]!=='B39M')return;const el=document.getElementById('cab'),bar=el.querySelector('div[style*="height:18px"]');if(!bar)return;bar.insertAdjacentHTML('afterend','<div style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px">'+b9Map(q.t,CAB.c,230)+b9Legend(CAB.c)+'</div>')}catch(e){}}}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
