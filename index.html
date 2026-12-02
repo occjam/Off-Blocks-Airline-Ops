@@ -5147,46 +5147,70 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
     else if(d.tu==='reset'){S.tut={on:1,i:0,tips:{},v:{}};save();toast('Tutorial reset');render()}
     else if(d.tu==='doneall'){S.tut.on=0;S.tut.done=1;TIPK.forEach(k=>S.tut.tips[k]=1);save();toast('Tutorial skipped');render()}}},true);
 
-/* ---------- B39M detail: stars, lock banner and live seat map (v267) ---------- */
-const B9CC={Y:'#2dd4bf',PY:'#60a5fa',J:'#fbbf24',F:'#f472b6'};
-function b9Stars(t){const P=Object.values(TY).filter(x=>x[2]===t[2]&&!x[23]);
-  const pc=(v,f,hi)=>{const a=P.map(f);const lo=Math.min(...a),mx=Math.max(...a);if(mx===lo)return .5;const q=(v-lo)/(mx-lo);return hi?q:1-q};
-  const rg=pc(t[9],x=>x[9],1),ef=pc(t[7]/(t[3]*t[8]),x=>x[7]/(x[3]*x[8]),0),ag=1;
-  const raw=1+4*(rg*.4+ef*.4+ag*.2),s=Math.round(raw*2)/2;
-  return{s,rg,ef,ag}}
-function b9StarRow(s){return'<span style="position:relative;display:inline-block;font-size:20px;letter-spacing:2px;line-height:1"><span style="color:#2b3b4a">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span style="position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;width:'+(s/5*100)+'%;color:#f2b01e">&#9733;&#9733;&#9733;&#9733;&#9733;</span></span>'}
-function b9Bar(l,v,tx){return'<div style="margin:8px 0"><div class="row" style="font-size:13px"><span class="mut">'+l+'</span><span>'+tx+'</span></div><div style="height:7px;border-radius:4px;background:var(--line);margin-top:4px"><div style="height:7px;border-radius:4px;background:var(--teal);width:'+Math.round(v*100)+'%"></div></div></div>'}
-function b9Map(t,c,w){
-  const CX=162,hw=80,GAP=2.5,rows=[];let no=1;
-  [['F',4,[2,2],26,24,'ACDF',26],['J',4,[2,2],22,24,'ACDF',22],['PY',6,[3,3],15,20,'ABCDEF',15],['Y',6,[3,3],12.5,20,'ABCDEF',12.5]].forEach(a=>{const k=a[0],n=c[k]|0;if(n<=0)return;const per=a[1],nr=Math.ceil(n/per);for(let i=0;i<nr;i++){const m=i<nr-1?per:n-per*(nr-1);rows.push({k,m,per,lay:a[2],pitch:a[3],w:a[4],L:a[5],no:no++,first:i===0})}});
+/* ---------- aircraft detail: stars, lock banner and live seat map for every passenger type (v268) ---------- */
+const ACC={Y:'#2dd4bf',PY:'#60a5fa',J:'#fbbf24',F:'#f472b6'},AC4=['B744','B748','A388','A343','A346'];
+function acStars(t){const P=Object.values(TY).filter(x=>x[2]===t[2]&&!x[23]);
+  const pc=(v,f,hi)=>{const a=P.map(f),lo=Math.min(...a),mx=Math.max(...a);if(mx===lo)return .5;const q=(v-lo)/(mx-lo);return hi?q:1-q};
+  const rg=pc(t[9],x=>x[9],1),ef=pc(t[7]/(t[3]*t[8]),x=>x[7]/(x[3]*x[8]),0),ag=1,raw=1+4*(rg*.4+ef*.4+ag*.2);
+  return{s:Math.round(raw*2)/2,rg,ef,ag}}
+function acStarRow(s){return'<span style="position:relative;display:inline-block;font-size:20px;letter-spacing:2px;line-height:1"><span style="color:#2b3b4a">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span style="position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;width:'+(s/5*100)+'%;color:#f2b01e">&#9733;&#9733;&#9733;&#9733;&#9733;</span></span>'}
+function acBar(l,v,tx){return'<div style="margin:8px 0"><div class="row" style="font-size:13px"><span class="mut">'+l+'</span><span>'+tx+'</span></div><div style="height:7px;border-radius:4px;background:var(--line);margin-top:4px"><div style="height:7px;border-radius:4px;background:var(--teal);width:'+Math.round(v*100)+'%"></div></div></div>'}
+/* layout rules by size class */
+function acGeo(t){const sz=t[2],n=t[3],tiny=sz==='Regional'&&n<=20,prop=t[8]<=260;
+  if(tiny)return{hw:28,Y:[1,1],J:[1,1],tiny:1,prop:1,eng:n<=9?1:2,sc:1.7,cap:16};
+  if(sz==='Regional')return{hw:56,Y:[2,2],J:[1,1],prop:prop,eng:2,sc:1.15,cap:19};
+  if(sz==='Narrow')return{hw:80,Y:[3,3],PY:[3,3],J:[2,2],eng:2,sc:1,cap:20,jl:'ACDF'};
+  if(sz==='Mid')return{hw:96,Y:[2,3,2],PY:[2,3,2],J:[2,2],eng:2,sc:1,cap:20};
+  const big=n>=340,b78=/^B78/.test(t[0]);return{hw:big?112:104,Y:big?[3,4,3]:b78?[3,3,3]:[2,4,2],PY:[2,4,2],J:[2,2,2],F:[1,2,1],eng:AC4.indexOf(t[0])>=0?4:2,sc:1,cap:19}}
+function acMap(t,c,w){
+  const G=acGeo(t),CX=162,hw=G.hw,GAP=2.5,SC=G.sc,LET='ABCDEFGHJK';
+  const fit=(lay,cap)=>{const n=lay.reduce((a,b)=>a+b,0),ng=lay.length;return Math.max(8,Math.min(cap,Math.floor((2*hw-10-(ng-1)*(G.tiny?6:10)-(n-ng)*GAP)/n)))};
+  const xs=(lay,wd)=>{const n=lay.reduce((a,b)=>a+b,0),ng=lay.length,ai=ng>1?(2*hw-10-n*wd-(n-ng)*GAP)/(ng-1):0,tot=n*wd+(n-ng)*GAP+ai*(ng-1);let x=CX-tot/2,o=[];lay.forEach(g=>{for(let k=0;k<g;k++){o.push(x);x+=wd+(k<g-1?GAP:0)}x+=ai});return o};
+  const defs=[['F',G.F,26*SC,21*SC,26],['J',G.J,22*SC,19*SC,24],['PY',G.PY||G.Y,15*SC,12*SC,G.cap+2],['Y',G.Y,12.5*SC,11*SC,G.cap]],rows=[];let no=1;
+  defs.forEach(d=>{const k=d[0],n=c[k]|0;if(n<=0||!d[1])return;const per=d[1].reduce((a,b)=>a+b,0),nr=Math.ceil(n/per);for(let i=0;i<nr;i++)rows.push({k,m:i<nr-1?per:n-per*(nr-1),per,lay:d[1],pitch:d[2],h:d[3],w:fit(d[1],d[4]),no:no++,sig:k+d[1].join('')})});
   if(!rows.length)return'';
-  const yrows=rows.filter(r=>r.k==='Y'||r.k==='PY');let ex=[];if(yrows.length>=8){const base=yrows[Math.round(yrows.length*.45)].no;ex=[base,base+1]}
-  const xs=(lay,wd)=>{const n=lay[0]+lay[1],ai=lay.length>1?(2*hw-10-n*wd-(n-2)*GAP)/1:0,tot=n*wd+(n-2)*GAP+ai;let x=CX-tot/2,o=[];lay.forEach(g=>{for(let k=0;k<g;k++){o.push(x);x+=wd+(k<g-1?GAP:0)}x+=ai});return o};
-  let y=76,o='',lastLay=null,ey0=null,ey1=null;
-  o+='<rect x="'+(CX-40)+'" y="'+y+'" width="36" height="12" rx="4" fill="var(--line)"/><text x="'+(CX-22)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">Galley</text><rect x="'+(CX+6)+'" y="'+y+'" width="34" height="12" rx="4" fill="var(--line)"/><text x="'+(CX+23)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">Lav</text>';y+=22;
+  const yr=rows.filter(r=>r.k==='Y'||r.k==='PY'),ex=[];
+  if(yr.length>=8){const a=yr[Math.round(yr.length*.45)].no;ex.push(a,a+1);if(G.hw>=96&&yr.length>=20){ex.push(yr[Math.round(yr.length*.12)].no,yr[Math.round(yr.length*.85)].no)}}
+  const lab=(lay,k)=>{const n=lay.reduce((a,b)=>a+b,0);return(G.jl&&k==='J'&&n===4)?G.jl:LET.slice(0,n)};
+  let y=G.tiny?92:76,o='',last=null,ey0=null,ey1=null;
+  if(!G.tiny){const bk=(x,wd,l)=>'<rect x="'+x+'" y="'+y+'" width="'+wd+'" height="12" rx="4" fill="var(--line)"/><text x="'+(x+wd/2)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">'+l+'</text>';o+=bk(CX-40,36,'Galley')+bk(CX+6,34,'Lav');y+=22}
   rows.forEach(r=>{
-    if(lastLay!==r.L){if(lastLay)y+=6;const X=xs(r.lay,r.w);r.L.split('').forEach((l,i)=>{o+='<text x="'+(X[i]+r.w/2).toFixed(1)+'" y="'+(y+8)+'" font-size="8" font-weight="600" text-anchor="middle" fill="#8aa0b4">'+l+'</text>'});y+=14;lastLay=r.L}
-    const isEx=ex.indexOf(r.no)>=0,h=r.k==='Y'?11:r.k==='PY'?12:r.k==='J'?19:21,X=xs(r.lay,r.w),order=r.per===4?[0,3,1,2]:[0,5,1,4,2,3],use=order.slice(0,r.m);
+    if(last!==r.sig){if(last)y+=6;const X=xs(r.lay,r.w),L=lab(r.lay,r.k);X.forEach((x,i)=>{o+='<text x="'+(x+r.w/2).toFixed(1)+'" y="'+(y+8)+'" font-size="8" font-weight="600" text-anchor="middle" fill="#8aa0b4">'+L[i]+'</text>'});y+=14;last=r.sig}
+    const isEx=ex.indexOf(r.no)>=0,X=xs(r.lay,r.w),ord=X.map((x,i)=>i).sort((a,b)=>Math.abs(X[b]+r.w/2-CX)-Math.abs(X[a]+r.w/2-CX)),use=ord.slice(0,r.m);
     if(isEx){if(ey0==null)ey0=y;y+=3}
-    X.forEach((x,i)=>{if(use.indexOf(i)<0)return;o+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+r.w+'" height="'+h+'" rx="3.5" fill="'+B9CC[r.k]+'"/><rect x="'+(x+1.5).toFixed(1)+'" y="'+(y+h-3.5).toFixed(1)+'" width="'+(r.w-3)+'" height="2.5" rx="1.2" fill="#000" opacity=".18"/>'});
-    o+='<text x="'+CX+'" y="'+(y+h/2+3).toFixed(1)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">'+r.no+'</text><rect x="'+(CX-hw+2)+'" y="'+(y+h/2-2.5).toFixed(1)+'" width="2" height="5" rx="1" fill="#3a4f63"/><rect x="'+(CX+hw-4)+'" y="'+(y+h/2-2.5).toFixed(1)+'" width="2" height="5" rx="1" fill="#3a4f63"/>';
-    if(isEx){o+='<rect x="'+(CX-hw-3)+'" y="'+(y-1)+'" width="5" height="'+(h+2)+'" rx="2.5" fill="#4aa37a"/><rect x="'+(CX+hw-2)+'" y="'+(y-1)+'" width="5" height="'+(h+2)+'" rx="2.5" fill="#4aa37a"/>';ey1=y+h;y+=3}
+    X.forEach((x,i)=>{if(use.indexOf(i)<0)return;o+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+r.w+'" height="'+r.h+'" rx="3.5" fill="'+ACC[r.k]+'"/><rect x="'+(x+1.5).toFixed(1)+'" y="'+(y+r.h-3.5).toFixed(1)+'" width="'+(r.w-3)+'" height="2.5" rx="1.2" fill="#000" opacity=".18"/>'});
+    if(!G.tiny)o+='<text x="'+CX+'" y="'+(y+r.h/2+3).toFixed(1)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">'+r.no+'</text>';
+    o+='<rect x="'+(CX-hw+2)+'" y="'+(y+r.h/2-2.5).toFixed(1)+'" width="2" height="5" rx="1" fill="#3a4f63"/><rect x="'+(CX+hw-4)+'" y="'+(y+r.h/2-2.5).toFixed(1)+'" width="2" height="5" rx="1" fill="#3a4f63"/>';
+    if(isEx){o+='<rect x="'+(CX-hw-3)+'" y="'+(y-1)+'" width="5" height="'+(r.h+2)+'" rx="2.5" fill="#4aa37a"/><rect x="'+(CX+hw-2)+'" y="'+(y-1)+'" width="5" height="'+(r.h+2)+'" rx="2.5" fill="#4aa37a"/>';ey1=y+r.h;y+=3}
     y+=r.pitch});
-  y+=8;o+='<rect x="'+(CX-52)+'" y="'+y+'" width="30" height="12" rx="4" fill="var(--line)"/><text x="'+(CX-37)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">Galley</text><rect x="'+(CX-18)+'" y="'+y+'" width="34" height="12" rx="4" fill="var(--line)"/><text x="'+(CX-1)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">Lav</text><rect x="'+(CX+22)+'" y="'+y+'" width="30" height="12" rx="4" fill="var(--line)"/><text x="'+(CX+37)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">Lav</text>';
+  if(G.tiny){const tot=y+34;return acDraw(t,G,o,tot,Math.round(92+(tot-92)*.1),Math.round(92+(tot-92)*.1)+46,w)}
+  y+=8;const bk=(x,wd,l)=>'<rect x="'+x+'" y="'+y+'" width="'+wd+'" height="12" rx="4" fill="var(--line)"/><text x="'+(x+wd/2)+'" y="'+(y+9)+'" font-size="8" text-anchor="middle" fill="#8aa0b4">'+l+'</text>';
+  o+=bk(CX-52,30,'Galley')+bk(CX-18,34,'Lav')+bk(CX+22,30,'Lav');
   const tot=y+46,wa=ey0!=null?ey0-8:Math.round(tot*.42),wb=ey1!=null?ey1+10:wa+52;
-  let bg='<path d="M'+(CX+hw)+' '+wa+' L316 '+(wa+72)+' L316 '+(wa+90)+' L'+(CX+hw)+' '+wb+'Z" fill="#17283a" stroke="#2a3f55"/><path d="M'+(CX-hw)+' '+wa+' L8 '+(wa+72)+' L8 '+(wa+90)+' L'+(CX-hw)+' '+wb+'Z" fill="#17283a" stroke="#2a3f55"/><rect x="'+(CX+hw+40)+'" y="'+(wa+40)+'" width="16" height="34" rx="8" fill="#1e3247" stroke="#2a3f55"/><rect x="'+(CX-hw-56)+'" y="'+(wa+40)+'" width="16" height="34" rx="8" fill="#1e3247" stroke="#2a3f55"/>';
-  [1,-1].forEach(s=>{bg+='<path d="M'+(CX+s*14)+' '+(tot-26)+' L'+(CX+s*66)+' '+(tot-2)+' L'+(CX+s*66)+' '+(tot+9)+' L'+(CX+s*10)+' '+(tot-10)+'Z" fill="#17283a" stroke="#2a3f55"/>'});
-  bg+='<path d="M'+CX+' 6 C'+(CX+hw*.6)+' 6 '+(CX+hw)+' 36 '+(CX+hw)+' 74 L'+(CX+hw)+' '+(tot-60)+' C'+(CX+hw)+' '+(tot-24)+' '+(CX+16)+' '+tot+' '+CX+' '+tot+' C'+(CX-16)+' '+tot+' '+(CX-hw)+' '+(tot-24)+' '+(CX-hw)+' '+(tot-60)+' L'+(CX-hw)+' 74 C'+(CX-hw)+' 36 '+(CX-hw*.6)+' 6 '+CX+' 6Z" fill="#0f1c2a" stroke="#3a4f63" stroke-width="2"/><path d="M'+(CX-17)+' 24 Q'+CX+' 14 '+(CX+17)+' 24 L'+(CX+13)+' 38 L'+(CX-13)+' 38Z" fill="#1e3247"/>';
+  return acDraw(t,G,o,tot,wa,wb,w)}
+function acDraw(t,G,o,tot,wa,wb,w){
+  const CX=162,hw=G.hw,half=Math.round(hw+(154-hw)*Math.max(.25,Math.min(1,(t[21]-12)/24))),S='#2a3f55',F='#17283a',E='#1e3247';let bg='';
+  const eng=(x,y)=>'<rect x="'+(x-8)+'" y="'+y+'" width="16" height="34" rx="8" fill="'+E+'" stroke="'+S+'"/>',prp=(x,y)=>'<rect x="'+(x-22)+'" y="'+(y-3)+'" width="44" height="4" rx="2" fill="#9fb0bf" opacity=".7"/>';
+  if(G.prop){const chord=G.tiny?44:34,y0=wa;bg+='<rect x="'+(CX-half)+'" y="'+y0+'" width="'+(2*half)+'" height="'+chord+'" rx="7" fill="'+F+'" stroke="'+S+'"/>';
+    if(G.tiny)bg+='<path d="M'+(CX-hw)+' '+(y0+chord)+' L'+(CX-half*.6)+' '+(y0+chord+36)+' M'+(CX+hw)+' '+(y0+chord)+' L'+(CX+half*.6)+' '+(y0+chord+36)+'" stroke="'+S+'" stroke-width="2"/>';
+    if(G.eng===2){[.55,-.55].forEach(s=>{const x=CX+s*half;bg+='<rect x="'+(x-7)+'" y="'+(y0-14)+'" width="14" height="'+(chord+10)+'" rx="7" fill="'+E+'" stroke="'+S+'"/>'+prp(x,y0-14)})}}
+  else{const tipY=wa+Math.round(70*(half-hw)/74),tc=18;
+    bg+='<path d="M'+(CX+hw)+' '+wa+' L'+(CX+half)+' '+tipY+' L'+(CX+half)+' '+(tipY+tc)+' L'+(CX+hw)+' '+wb+'Z" fill="'+F+'" stroke="'+S+'"/><path d="M'+(CX-hw)+' '+wa+' L'+(CX-half)+' '+tipY+' L'+(CX-half)+' '+(tipY+tc)+' L'+(CX-hw)+' '+wb+'Z" fill="'+F+'" stroke="'+S+'"/>';
+    const ex=G.eng===4?[.42,.74]:[.45];ex.forEach(f=>{[1,-1].forEach(s=>{const x=CX+s*(hw+(half-hw)*f);bg+=eng(x,wa+(tipY-wa)*f+6)})})}
+  const tw=G.tiny?60:Math.round(48+hw*.3);[1,-1].forEach(s=>{bg+='<path d="M'+(CX+s*(hw>40?14:8))+' '+(tot-26)+' L'+(CX+s*tw)+' '+(tot-2)+' L'+(CX+s*tw)+' '+(tot+9)+' L'+(CX+s*(hw>40?10:6))+' '+(tot-10)+'Z" fill="'+F+'" stroke="'+S+'"/>'});
+  const nose=G.tiny?40:6,sd=G.tiny?Math.round(hw*1.8):74,tp=G.tiny?60:tot-60;
+  bg+='<path d="M'+CX+' '+nose+' C'+(CX+hw*.6)+' '+nose+' '+(CX+hw)+' '+(nose+30)+' '+(CX+hw)+' '+(nose+sd-(G.tiny?14:0))+' L'+(CX+hw)+' '+(tot-(G.tiny?70:60))+' C'+(CX+hw)+' '+(tot-24)+' '+(CX+(G.tiny?4:16))+' '+tot+' '+CX+' '+tot+' C'+(CX-(G.tiny?4:16))+' '+tot+' '+(CX-hw)+' '+(tot-24)+' '+(CX-hw)+' '+(tot-(G.tiny?70:60))+' L'+(CX-hw)+' '+(nose+sd-(G.tiny?14:0))+' C'+(CX-hw)+' '+(nose+30)+' '+(CX-hw*.6)+' '+nose+' '+CX+' '+nose+'Z" fill="#0f1c2a" stroke="#3a4f63" stroke-width="2"/>';
+  if(G.tiny&&G.eng===1)bg+='<ellipse cx="'+CX+'" cy="'+(nose-4)+'" rx="3" ry="8" fill="#9fb0bf"/><rect x="'+(CX-44)+'" y="'+(nose-6)+'" width="88" height="4" rx="2" fill="#9fb0bf" opacity=".7"/>';
+  if(G.tiny)bg+='<rect x="'+(CX-12)+'" y="'+(nose+30)+'" width="10" height="16" rx="4" fill="'+E+'"/><rect x="'+(CX+2)+'" y="'+(nose+30)+'" width="10" height="16" rx="4" fill="'+E+'"/>';
+  else bg+='<path d="M'+(CX-17)+' 24 Q'+CX+' 14 '+(CX+17)+' 24 L'+(CX+13)+' 38 L'+(CX-13)+' 38Z" fill="'+E+'"/>';
   return'<svg viewBox="0 0 324 '+(tot+24)+'" style="display:block;width:100%;max-width:'+(w||320)+'px;margin:0 auto" role="img" aria-label="Top-down cabin seat map">'+bg+o+'</svg>'}
-function b9Legend(c){return'<div style="margin-top:6px">'+CLS.filter(k=>c[k]>0).map(k=>'<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 10px 3px 0;font-size:12px" class="mut"><i style="width:12px;height:12px;border-radius:3px;background:'+B9CC[k]+';display:inline-block"></i>'+CN[k]+' '+c[k]+'</span>').join('')+'<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 0;font-size:12px" class="mut"><i style="width:12px;height:12px;border-radius:3px;background:#4aa37a;display:inline-block"></i>Exit row, extra legroom</span></div>'}
-function b9Page(t){const s=b9Stars(t),I=lvInfo(),lock=typeof lvHas==='function'&&!lvHas('narrowbody');
-  let h='';
-  if(lock)h+='<div class="card" style="border-color:#f0cf86;background:rgba(240,207,134,.08)"><b>Unlocks at Level 2.</b> <span class="mut">Narrowbody aircraft open at Level 2. You have '+I.x+' of '+(LVX[1])+' XP. Fly routes and run your airline to earn XP.</span></div>';
-  h+='<div class="card"><div class="row"><b>Rating</b><span>'+b9StarRow(s.s)+' <b>'+s.s.toFixed(1)+'</b></span></div><div class="mut" style="font-size:12px">Built from real figures, each compared with other narrowbodies: range, fuel burn per seat-mile and age.</div>'+b9Bar('Range',s.rg,t[9].toLocaleString()+' nm')+b9Bar('Fuel efficiency',s.ef,Math.round(s.ef*100)+'th percentile')+b9Bar('Age',s.ag,'New')+'</div>';
-  return h}
-function b9Seat(t){const c=cDef(t);return'<div class="card"><b>Cabin layout</b><div class="mut" style="font-size:12px;margin-bottom:8px">Standard '+cTxt(c)+'. Choose your own mix when you order or refit and this map redraws.</div>'+b9Map(t,c)+b9Legend(c)+'</div>'}
-{const _a=avOpen;avOpen=function(c,ph,own){_a.apply(this,arguments);if(c!=='B39M')return;try{const t=TY.B39M,ov=document.getElementById('ov');if(!ov)return;const x=ov.querySelector('#ov_x');if(x)x.textContent='‹ Back';const card=ov.querySelector('.in > .card');if(card)card.insertAdjacentHTML('afterend',b9Page(t));ov.querySelector('.in').insertAdjacentHTML('beforeend',b9Seat(t))}catch(e){}}}
-{const _d=drawCab;drawCab=function(){_d.apply(this,arguments);if(!CAB)return;try{const q=cabCalc();if(q.t[0]!=='B39M')return;const el=document.getElementById('cab'),bar=el.querySelector('div[style*="height:18px"]');if(!bar)return;bar.insertAdjacentHTML('afterend','<div style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px">'+b9Map(q.t,CAB.c,230)+b9Legend(CAB.c)+'</div>')}catch(e){}}}
+function acLegend(c){return'<div style="margin-top:6px">'+CLS.filter(k=>c[k]>0).map(k=>'<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 10px 3px 0;font-size:12px" class="mut"><i style="width:12px;height:12px;border-radius:3px;background:'+ACC[k]+';display:inline-block"></i>'+CN[k]+' '+c[k]+'</span>').join('')+'<span style="display:inline-flex;align-items:center;gap:5px;margin:3px 0;font-size:12px" class="mut"><i style="width:12px;height:12px;border-radius:3px;background:#4aa37a;display:inline-block"></i>Exit row, extra legroom</span></div>'}
+function acLock(t){const nm=t[2]==='Narrow'?'narrowbody':t[2]==='Mid'?'mid-size':t[2]==='Wide'?'widebody':null;if(!nm)return'';const u=LVU.find(a=>a[1].toLowerCase().includes(nm));if(!u||lvLevel()>=u[0])return'';const I=lvInfo();return'<div class="card" style="border-color:#f0cf86;background:rgba(240,207,134,.08)"><b>Unlocks at Level '+u[0]+'.</b> <span class="mut">'+({Narrow:'Narrowbody',Mid:'Mid-size',Wide:'Widebody'})[t[2]]+' aircraft open at Level '+u[0]+' ('+LVX[u[0]-1]+' XP). You have '+I.x+' XP. Fly routes and run your airline to earn XP.</span></div>'}
+function acPage(t){const s=acStars(t),cl=({Regional:'regional aircraft',Narrow:'narrowbodies',Mid:'mid-size aircraft',Wide:'widebodies'})[t[2]]||'its class';
+  return acLock(t)+'<div class="card"><div class="row"><b>Rating</b><span>'+acStarRow(s.s)+' <b>'+s.s.toFixed(1)+'</b></span></div><div class="mut" style="font-size:12px">Built from real figures, each compared with other '+cl+': range, fuel burn per seat-mile and age.</div>'+acBar('Range',s.rg,t[9].toLocaleString()+' nm')+acBar('Fuel efficiency',s.ef,Math.round(s.ef*100)+'th percentile')+acBar('Age',s.ag,'New')+'</div>'}
+function acSeat(t){const c=cDef(t);return'<div class="card"><b>Cabin layout</b><div class="mut" style="font-size:12px;margin-bottom:8px">Standard '+cTxt(c)+'. Choose your own mix when you order or refit and this map redraws.</div>'+acMap(t,c)+acLegend(c)+'</div>'}
+{const _a=avOpen;avOpen=function(c,ph,own){_a.apply(this,arguments);const t=TY[c];if(!t||t[23])return;try{const ov=document.getElementById('ov');if(!ov)return;const x=ov.querySelector('#ov_x');if(x)x.textContent='‹ Back';const card=ov.querySelector('.in > .card');if(card)card.insertAdjacentHTML('afterend',acPage(t));ov.querySelector('.in').insertAdjacentHTML('beforeend',acSeat(t))}catch(e){}}}
+{const _d=drawCab;drawCab=function(){_d.apply(this,arguments);if(!CAB)return;try{const q=cabCalc();if(q.t[23])return;const el=document.getElementById('cab'),bar=el.querySelector('div[style*="height:18px"]');if(!bar)return;bar.insertAdjacentHTML('afterend','<div style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px">'+acMap(q.t,CAB.c,230)+acLegend(CAB.c)+'</div>')}catch(e){}}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
