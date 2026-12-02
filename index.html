@@ -4948,6 +4948,15 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   if(d.skt){stkBid(d.skt);return}
   if(d.skown){const [k,x]=d.skown.split('|');stkOwn(k,+x)}},true);
 
+/* ===== back button for Money pages (v257) ===== */
+let PBH=[],PBL='ov',PBSK=0;
+{const _r=render;render=function(){if(tab!==PBL){if(!PBSK&&PBL&&PBL!==tab){PBH.push(PBL);if(PBH.length>25)PBH.shift()}PBSK=0;PBL=tab}if(tab==='ov')PBH=[];return _r.apply(this,arguments)}}
+const PBN=Object.assign({bank:'Bank and investors',stk:'Stocks',log:'Finance',fleet:'Fleet',map:'Map',settings:'Settings',tools:'Tools',ov:'Home'},typeof BKN!=='undefined'?BKN:{});
+function pbBtn(){let p=PBH.length?PBH[PBH.length-1]:'ov';if(p===tab)p='ov';return'<button data-pb="1" style="background:none;border:0;color:var(--teal);padding:2px 0 8px;font-weight:600">‹ Back to '+(PBN[p]||'previous')+'</button>'}
+{const _s=stkView;stkView=function(){return pbBtn()+_s.apply(this,arguments)};const _b=bankView;bankView=function(){return pbBtn()+_b.apply(this,arguments)}}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-pb]');if(!a)return;e.stopPropagation();e.preventDefault();
+  let p=PBH.pop()||'ov';if(p===tab)p=PBH.pop()||'ov';PBSK=1;tab=p;try{window.scrollTo(0,0)}catch(x){}render()},true);
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
