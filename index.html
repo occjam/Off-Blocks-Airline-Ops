@@ -4781,6 +4781,18 @@ if(tab!=='ov')goHome();
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;e.stopPropagation();const reg=b.dataset.fo;FSEL=reg;const rs=S.routes.filter(r=>r.reg===reg);if(rs.length&&!rs.some(r=>r.id===RSEL))RSEL=rs[0].id;FLF='all';render();setTimeout(()=>{const c=document.querySelector('[data-fs="'+reg+'"]');if(c)c.scrollIntoView({block:'start'})},50)},true);
 
+
+/* ===== stable numbers: wait for live winds before showing Home (v252) ===== */
+let HWAIT=0;
+function wxFresh(){return !!(WX.live&&WX.g&&Date.now()-WX.gt<3*36e5)}
+function hwStart(){try{wxLoad()}catch(e){}if(!wxFresh())HWAIT=Date.now()+4500}
+const _rn_hw=render;
+render=function(){if(tab==='ov'&&HWAIT&&Date.now()<HWAIT&&!wxFresh()){const v=document.getElementById('view');if(v&&!/hwl/.test(v.innerHTML))v.innerHTML='<div class="card hwl" style="text-align:center;padding:26px 14px"><b>Loading live weather and winds</b><div class="mut" style="margin-top:6px;font-size:12.5px">So today\'s times and profit are right the first time.</div></div>';return}return _rn_hw.apply(this,arguments)};
+setInterval(()=>{if(HWAIT&&(wxFresh()||Date.now()>=HWAIT)){HWAIT=0;try{render()}catch(e){}}},300);
+const _gh_hw=goHome;
+goHome=function(){hwStart();return _gh_hw.apply(this,arguments)};
+hwStart();
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
