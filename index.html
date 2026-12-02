@@ -5057,7 +5057,10 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 #tcoach .tc-btn{display:flex;gap:8px;margin-top:10px}#tcoach button{padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px}
 #tcoach .tc-go{background:rgba(45,212,191,.2);color:#2dd4bf;border:1px solid rgba(45,212,191,.5)}
 #tcoach .tc-mini{padding:0;border:0;background:none;color:#2dd4bf;font-size:12px;font-weight:700}
-body.tuOn #view{padding-bottom:190px}
+body.tuOn #view{padding-bottom:200px}
+#tcoach.min{left:50%;right:auto;transform:translateX(-50%);width:auto;max-width:94%;padding:6px 8px 6px 12px;border-radius:999px;bottom:calc(70px + env(safe-area-inset-bottom));box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#tcoach.min .tc-h{gap:10px;white-space:nowrap}#tcoach.min .tc-h b{font-weight:700;text-transform:none;letter-spacing:0;color:#e8f1ef;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+#tcoach.min .tc-mini{background:rgba(45,212,191,.2);border-radius:999px;padding:5px 12px}
 .tu-pulse{animation:tupu 1.3s ease-in-out infinite;position:relative;z-index:2}
 @keyframes tupu{0%,100%{box-shadow:0 0 0 0 rgba(45,212,191,.0)}50%{box-shadow:0 0 0 4px rgba(45,212,191,.7)}}
 .tu-tip{border:1px solid rgba(45,212,191,.45)!important;background:linear-gradient(180deg,rgba(45,212,191,.09),transparent)}
@@ -5113,12 +5116,12 @@ function tuInit(){if(!S.tut){const old=(S.routes&&S.routes.length)||(S.fleet&&S.
 function tuStep(){tuInit();const T=S.tut;if(!T.on||T.rp)return false;let ch=false;
   while(T.i<TUSTEPS.length&&TUSTEPS[T.i].ok()){T.i++;ch=true;try{xpAdd(5,'tut')}catch(e){}}
   if(T.i>=TUSTEPS.length){T.on=0;T.done=1;ch=true;try{xpAdd(20,'tut')}catch(e){}toast('Tutorial complete. Fly well!')}return ch}
-let TUMIN=0,HPT='';
+let TUMIN=0,HPT='',TUSEEN=-1,TUTM=0;
 function tuCoach(){let el=document.getElementById('tcoach');const T=S.tut;
   if(!T||!T.on||T.i>=TUSTEPS.length){if(el)el.remove();document.body.classList.remove('tuOn');return}
-  if(!el){el=document.createElement('div');el.id='tcoach';document.body.appendChild(el)}document.body.classList.toggle('tuOn',!TUMIN);
+  if(!el){el=document.createElement('div');el.id='tcoach';document.body.appendChild(el)}document.body.classList.toggle('tuOn',!TUMIN);el.className=TUMIN?'min':'';if(TUSEEN!==T.i){TUSEEN=T.i;TUMIN=0;el.className='';document.body.classList.add('tuOn');clearTimeout(TUTM);TUTM=setTimeout(()=>{TUMIN=1;tuCoach()},9000)}
   const s=TUSTEPS[T.i],n=TUSTEPS.length;
-  el.innerHTML=TUMIN?'<div class="tc-h"><span>Tutorial · step '+(T.i+1)+' of '+n+'</span><button class="tc-mini" data-tu="max">Show</button></div>'
+  el.innerHTML=TUMIN?'<div class="tc-h"><span>Step '+(T.i+1)+'/'+n+'</span><b>'+s.t+'</b><button class="tc-mini" data-tu="max">Show</button></div>'
    :'<div class="tc-h"><span>Tutorial · step '+(T.i+1)+' of '+n+'</span><button class="tc-mini" data-tu="min">Hide</button></div><div class="tc-bar"><i style="width:'+Math.round(T.i/n*100)+'%"></i></div><div class="tc-t">'+s.t+'</div><div class="tc-b">'+s.b+'</div><div class="tc-btn">'+(s.go?'<button class="tc-go" data-tu="go">Show me</button>':'')+(T.rp?'<button class="tc-go" data-tu="next">'+(T.i>=n-1?'Finish':'Next')+'</button>':'')+'<button data-tu="skip" style="margin-left:auto;background:none;border:0;opacity:.6">Skip tutorial</button></div>'}
 function tuPulse(){document.querySelectorAll('.tu-pulse').forEach(e=>e.classList.remove('tu-pulse'));const T=S.tut;if(!T||!T.on||T.i>=TUSTEPS.length)return;const s=TUSTEPS[T.i];
   (s.pu||[]).forEach(q=>document.querySelectorAll(q).forEach(e=>e.classList.add('tu-pulse')));if(s.pt)Array.from(document.querySelectorAll('#view button')).filter(b=>s.pt.test(b.textContent||'')).forEach(e=>e.classList.add('tu-pulse'))}
@@ -5135,7 +5138,7 @@ setInterval(()=>{try{if(!S||!S.tut)return;if(tuStep()){save();render()}else if(S
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-tu],[data-tpd],[data-hp]');if(!a)return;const d=a.dataset;if(d.tpd!=null){e.stopPropagation();e.preventDefault();S.tut.tips[d.tpd]=1;save();render();return}
   if(d.hp!=null){e.stopPropagation();e.preventDefault();HPT=d.hp||tab;tab='help';render();try{window.scrollTo(0,0)}catch(x){}return}
   if(d.tu){e.stopPropagation();e.preventDefault();const T=S.tut;
-    if(d.tu==='min'){TUMIN=1;tuCoach()}else if(d.tu==='max'){TUMIN=0;tuCoach()}
+    if(d.tu==='min'){TUMIN=1;clearTimeout(TUTM);tuCoach()}else if(d.tu==='max'){TUMIN=0;clearTimeout(TUTM);TUTM=setTimeout(()=>{TUMIN=1;tuCoach()},15000);tuCoach()}
     else if(d.tu==='skip'){T.on=0;save();render();toast('Tutorial skipped. You can replay it from Help.')}
     else if(d.tu==='go'){const s=TUSTEPS[T.i];if(s&&s.go){tab=s.go;render();try{window.scrollTo(0,0)}catch(x){}}}
     else if(d.tu==='next'){T.i++;if(T.i>=TUSTEPS.length){T.on=0;T.rp=0;T.done=1;toast('Tutorial finished')}save();render()}
