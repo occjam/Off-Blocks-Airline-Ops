@@ -5322,6 +5322,20 @@ loginView=function(msg){
 /* ---------- settings: privacy and terms (v274) ---------- */
 {const _s2=settingsView;settingsView=function(){return _s2.apply(this,arguments)+'<div class="card"><b>Privacy and terms</b><div class="mut" style="font-size:13px;margin:6px 0 10px">How your data is used and the rules of play.</div><div style="display:flex;gap:10px"><a class="badge" href="privacy.html" target="_blank" rel="noopener" style="padding:10px 14px;text-decoration:none">Privacy policy</a><a class="badge" href="terms.html" target="_blank" rel="noopener" style="padding:10px 14px;text-decoration:none">Terms</a></div></div>'}}
 
+/* ---------- leaderboard (v276) ---------- */
+const lbM=n=>{n=+n||0;return n>=1000?'$'+(n/1000).toFixed(2)+'B':'$'+n.toFixed(1)+'M'};
+async function lbOpen(){
+  const esc=x=>String(x).replace(/</g,'&lt;'),hd='<button data-ac="x" style="background:none;border:0;color:var(--teal);padding:2px 0 8px;font-weight:600">&lsaquo; Back</button><h2 style="margin:0 0 2px">Leaderboard</h2><div class="mut" style="font-size:13px;margin-bottom:10px">Ranked by net worth: cash plus fleet value.</div>';
+  AO(hd+'<div class="mut" style="padding:20px 0;text-align:center">Loading&hellip;</div>');
+  try{if(CL.ses)await clPush(1)}catch(e){}
+  let rows;try{rows=await clApi('board?select=user_id,airline,level,net_worth&order=net_worth.desc&limit=50')}catch(e){AO(hd+'<div class="warn">Could not load the leaderboard. Check your connection and try again.</div><button data-cl="lb" style="margin-top:8px">Retry</button>');return}
+  const me=CL.ses&&CL.ses.uid,i=(rows||[]).findIndex(r=>r.user_id===me);
+  AO(hd+(rows&&rows.length?rows.map((r,k)=>'<div class="card" style="margin:6px 0;'+(r.user_id===me?'border-color:var(--teal)':'')+'"><div class="row"><div style="display:flex;gap:12px;align-items:center"><b style="min-width:26px;color:'+(k<3?'var(--teal)':'inherit')+'">'+(k+1)+'</b><div><b>'+esc(r.airline||'Airline')+(r.user_id===me?' <span class="badge">You</span>':'')+'</b><div class="mut" style="font-size:12px">Level '+r.level+'</div></div></div><b>'+lbM(r.net_worth)+'</b></div></div>').join(''):'<div class="mut">No airlines on the board yet.</div>')+(i<0&&rows&&rows.length&&me?'<div class="mut" style="font-size:12px;text-align:center;margin-top:8px">Your airline is outside the top 50.</div>':''));
+}
+{const _c=clCard;clCard=function(){const h=_c.apply(this,arguments);return CL.ses?h+'<div class="card" id="lbc"><div class="row"><div><b>Leaderboard</b><div class="mut" style="font-size:13px">See how your airline ranks.</div></div><button class="pri" data-cl="lb">Open</button></div></div>':h}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cl="lb"]');if(b){e.preventDefault();lbOpen()}},true);
+{const _u3=clUi;clUi=function(){const o=document.getElementById('lbc');if(o)o.remove();_u3.apply(this,arguments)}}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
