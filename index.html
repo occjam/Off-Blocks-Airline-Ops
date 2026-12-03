@@ -5249,6 +5249,59 @@ function acOwn(c,f){try{const t=TY[c],ov=document.getElementById('ov');if(!ov)re
 {const _s=acSeat;acSeat=function(t){if(!ACF)return _s(t);const c=cfgOf(ACF);return'<div class="card"><b>Your cabin</b><div class="mut" style="font-size:12px;margin-bottom:8px">'+cTxt(c)+'. Change it from the aircraft in your fleet and this map follows.</div>'+acMap(t,c)+acLegend(c)+'</div>'}}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-av][data-own]');if(!a)return;const row=a.closest('.card'),fs=row&&row.querySelector('[data-fs]');if(!fs)return;const f=S.fleet.find(x=>x.reg===fs.dataset.fs);if(f)ACLX={age:f.age,cond:f.cond,fh:f.fh,cyc:f.cyc,cdue:f.cFH/270,aFH:f.aFH,year:Y0-f.age,own:f}},true);
 
+/* ---------- cloud account (v272): Google sign-in, cloud saves, leaderboard row ---------- */
+const CLU='https://ihrqoxwprercmlirtyms.supabase.co',CLK='sb_publishable_d-LZH_nw6uayY9ji39KYtA_BmgjrcY_';
+const CL={ses:null,list:null,conf:null,msg:'',busy:0,last:0};
+try{CL.ses=JSON.parse(localStorage.getItem('gom_sb')||'null')}catch(e){}
+function clJwt(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(e){return{}}}
+(function(){try{const h=location.hash;if(h.indexOf('access_token=')<0)return;const p=new URLSearchParams(h.slice(1)),at=p.get('access_token'),rt=p.get('refresh_token');if(!at)return;const j=clJwt(at);CL.ses={at,rt,exp:(j.exp||0)*1000,email:j.email||'',uid:j.sub||''};localStorage.setItem('gom_sb',JSON.stringify(CL.ses));history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
+const clSv=()=>{try{CL.ses?localStorage.setItem('gom_sb',JSON.stringify(CL.ses)):localStorage.removeItem('gom_sb')}catch(e){}};
+async function clTok(){const s=CL.ses;if(!s)return null;if(s.exp-Date.now()>60000)return s.at;if(!s.rt){CL.ses=null;clSv();return null}
+  try{const r=await fetch(CLU+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CLK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})});if(!r.ok)throw 0;const d=await r.json(),j=clJwt(d.access_token);CL.ses={at:d.access_token,rt:d.refresh_token,exp:(j.exp||0)*1000,email:j.email||s.email,uid:j.sub||s.uid};clSv();return CL.ses.at}catch(e){if(!navigator.onLine)return s.at;CL.ses=null;clSv();return null}}
+async function clApi(path,opt){const t=await clTok();if(!t)throw new Error('Signed out');const o=opt||{};const r=await fetch(CLU+'/rest/v1/'+path,{method:o.method||'GET',headers:Object.assign({apikey:CLK,Authorization:'Bearer '+t,'Content-Type':'application/json'},o.h||{}),body:o.body?JSON.stringify(o.body):undefined});if(!r.ok)throw new Error('Cloud error '+r.status);const x=await r.text();return x?JSON.parse(x):null}
+function clSignIn(){const to=location.origin+location.pathname;location.href=CLU+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(to)}
+function clOut(){CL.ses=null;CL.list=null;CL.conf=null;clSv();CL.msg='Signed out.';clUi()}
+const clPf=()=>PR.find(p=>p.id===CUR);
+const clWorth=()=>{try{return Math.round((S.cash+S.fleet.reduce((a,f)=>a+value(TY[f.code],f.age,f.cond)*.92,0))*10)/10}catch(e){return 0}};
+async function clList(){const l=await clApi('saves?select=slot,airline,saved_at,device&order=saved_at.desc');CL.list=l||[];return CL.list}
+async function clPush(force){const p=clPf();if(!p||!CL.ses||CL.busy)return;CL.busy=1;
+  try{const l=await clList();if(!p.cid){p.cid=(crypto.randomUUID?crypto.randomUUID():'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));prSave()}
+    const r=l.find(x=>x.slot===p.cid);
+    if(r&&!force&&p.cs&&r.saved_at!==p.cs){CL.conf=r;CL.msg='';return}
+    if(r&&!force&&!p.cs){CL.conf=r;CL.msg='';return}
+    CL.conf=null;save();
+    const out=await clApi('saves?on_conflict=user_id,slot',{method:'POST',h:{Prefer:'resolution=merge-duplicates,return=representation'},body:{user_id:CL.ses.uid,slot:p.cid,airline:S.name||'',data:S,saved_at:new Date().toISOString(),device:(/Android/i.test(navigator.userAgent)?'Android':/iPhone|iPad/i.test(navigator.userAgent)?'iOS':'Web')}});
+    p.cs=out&&out[0]?out[0].saved_at:'';prSave();CL.last=Date.now();CL.msg='Synced just now.';
+    try{await clApi('board?on_conflict=user_id',{method:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:CL.ses.uid,airline:S.name||'',level:lvLevel(),net_worth:clWorth(),updated_at:new Date().toISOString()}})}catch(e){}
+    await clList()}
+  catch(e){CL.msg='Sync failed: '+(e.message||'offline')}
+  finally{CL.busy=0;clUi()}}
+async function clRestore(slot,mk){try{const t=await clApi('saves?select=slot,airline,data,saved_at&slot=eq.'+encodeURIComponent(slot));if(!t||!t[0])throw new Error('Not found');const r=t[0];RLD=1;let p=PR.find(x=>x.cid===slot);
+    if(!p){const i='p'+Date.now().toString(36);p={id:i,name:r.airline||'Airline',k:'gom2_'+i,pin:0,cid:slot};PR.push(p)}
+    p.cs=r.saved_at;prSave();localStorage.setItem(p.k,JSON.stringify(r.data));localStorage.setItem('gom_cur',p.id);try{sessionStorage.removeItem('gom_lo')}catch(e){}location.reload()}
+  catch(e){CL.msg='Restore failed: '+(e.message||'error');clUi()}}
+const clAgo=s=>{const m=Math.round((Date.now()-new Date(s))/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+function clCard(){const s=CL.ses,p=clPf(),esc=x=>String(x).replace(/</g,'&lt;');
+  if(!s)return'<div class="card" id="clc"><b>Cloud save</b><div class="mut" style="margin:6px 0 10px;font-size:13px">Sign in with Google to back up your airline online and carry it to other devices. The save on this device stays yours; nothing is replaced without asking.</div><button class="pri" data-cl="in">Sign in with Google</button>'+(CL.msg?'<div class="mut" style="margin-top:8px">'+esc(CL.msg)+'</div>':'')+'</div>';
+  let h='<div class="card" id="clc"><div class="row"><b>Cloud save</b><span class="mut" style="font-size:12px">'+esc(s.email||'Signed in')+'</span></div>';
+  if(CL.conf&&p){h+='<div class="warn" style="margin:8px 0"><b>The cloud has a different save for this airline</b><div style="font-size:13px;margin-top:4px">Saved '+clAgo(CL.conf.saved_at)+(CL.conf.device?' on '+esc(CL.conf.device):'')+'. Choose which one to keep.</div><div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap;margin-top:8px"><button data-cl="use">Use the cloud save</button><button data-cl="keep">Keep this device</button></div></div>'}
+  else h+='<div class="mut" style="margin:6px 0;font-size:13px">'+esc(CL.msg||(p&&p.cs?'Backed up to the cloud.':'Not backed up yet.'))+'</div>';
+  h+='<div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap"><button class="pri" data-cl="sync"'+(CL.busy?' disabled':'')+'>'+(CL.busy?'Syncing...':'Sync now')+'</button><button data-cl="out">Sign out</button></div>';
+  const oth=(CL.list||[]).filter(x=>!PR.find(q=>q.cid===x.slot));
+  if(oth.length)h+='<div class="mut" style="margin:10px 0 4px">Other airlines in your cloud</div>'+oth.map(x=>'<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span>'+esc(x.airline||'Airline')+' <span class="mut" style="font-size:12px">'+clAgo(x.saved_at)+'</span></span><button data-cl="rs|'+x.slot+'">Restore</button></div>').join('');
+  return h+'</div>'}
+function clUi(){const c=document.getElementById('clc');if(c){c.outerHTML=clCard()}const a=document.getElementById('clL');if(a)a.outerHTML=clLogin()}
+function clLogin(){const s=CL.ses;if(!s)return'<div class="card" id="clL"><b>Restore from the cloud</b><div class="mut" style="margin:6px 0 10px;font-size:13px">Playing on a new device? Sign in with Google to bring your airlines back.</div><button data-cl="in">Sign in with Google</button></div>';
+  const oth=(CL.list||[]);return'<div class="card" id="clL"><div class="row"><b>Your cloud airlines</b><span class="mut" style="font-size:12px">'+String(s.email||'').replace(/</g,'&lt;')+'</span></div>'+(oth.length?oth.map(x=>'<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><span>'+String(x.airline||'Airline').replace(/</g,'&lt;')+' <span class="mut" style="font-size:12px">'+clAgo(x.saved_at)+'</span></span><button data-cl="rs|'+x.slot+'">Restore</button></div>').join(''):'<div class="mut" style="margin-top:6px">'+(CL.list?'No airlines saved yet.':'Loading...')+'</div>')+'<div style="margin-top:8px"><button data-cl="out">Sign out</button></div></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;e.stopPropagation();const[k,id]=b.dataset.cl.split('|');
+  if(k==='in')clSignIn();else if(k==='out')clOut();else if(k==='sync')clPush(false);else if(k==='keep')clPush(true);else if(k==='use'&&CL.conf)clRestore(CL.conf.slot);else if(k==='rs')clRestore(id)},true);
+{const _s=settingsView;settingsView=function(){return clCard()+_s.apply(this,arguments)}}
+{const _l=loginView;loginView=function(m){_l.apply(this,arguments);try{const o=document.getElementById('acov');if(o&&!document.getElementById('clL')){const w=o.firstElementChild||o;w.insertAdjacentHTML('beforeend',clLogin());if(CL.ses&&!CL.list)clList().then(clUi).catch(()=>{CL.list=[];clUi()})}}catch(e){}}}
+setInterval(()=>{if(document.hidden||!CL.ses||!CUR||CL.conf||RLD)return;if(Date.now()-CL.last>180000)clPush(false)},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&CL.ses&&CUR&&!CL.conf&&!RLD&&Date.now()-CL.last>60000)clPush(false)});
+if(CL.ses&&CUR&&!LOCKED)setTimeout(()=>clPush(false),4000);
+else if(CL.ses&&!CUR)setTimeout(()=>{clList().then(clUi).catch(()=>{})},500);
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
