@@ -5236,10 +5236,18 @@ let ACL=null,ACLID=null;
 {const _m=acMx;acMx=function(t){if(!ACL)return _m(t);const l=ACL,cl=cint(t),cr=Math.round(l.cdue*270),ar=l.aFH;
   const bar=(p,tx)=>'<div style="height:7px;border-radius:4px;background:var(--line);margin:3px 0 8px"><div style="height:7px;border-radius:4px;background:'+(p<.15?'#fbbf24':'var(--teal)')+';width:'+Math.round(Math.max(0,Math.min(1,p))*100)+'%"></div></div>';
   return'<div class="card"><b>Condition and history</b><table style="margin-top:6px"><tr><td>Built</td><td>'+l.year+' ('+l.age+' yr)</td></tr><tr><td>Flight hours</td><td>'+l.fh.toLocaleString()+' h</td></tr><tr><td>Cycles</td><td>'+l.cyc.toLocaleString()+'</td></tr><tr><td>Condition</td><td class="'+(l.cond<60?'am':'')+'">'+l.cond+'%</td></tr></table><div class="mut" style="margin-top:8px;font-size:12px">A-check due in '+ar.toLocaleString()+' of '+t[18].toLocaleString()+' flight h</div>'+bar(ar/t[18])+'<div class="mut" style="font-size:12px">C-check due in '+cr.toLocaleString()+' of '+cl.toLocaleString()+' flight h</div>'+bar(cr/cl)+'</div>'+_m(t)}}
-{const _a=avOpen;avOpen=function(c,ph,own){ACL=null;if(ACLID){try{ACL=market_().find(x=>x.id===ACLID&&x.t[0]===c)||null}catch(e){}}ACLID=null;try{return _a.apply(this,arguments)}finally{ACL=null}}}
+let ACLX=null,ACF=null;
+{const _a=avOpen;avOpen=function(c,ph,own){ACL=ACLX||null;ACF=ACL&&ACL.own||null;ACLX=null;if(!ACL&&ACLID){try{ACL=market_().find(x=>x.id===ACLID&&x.t[0]===c)||null}catch(e){}}ACLID=null;try{const r=_a.apply(this,arguments);if(ACF)acOwn(c,ACF);return r}finally{ACL=null;ACF=null}}}
 {const _u=mkU;mkU=function(l){return _u(l).replace('data-av="'+l.t[0]+'"','data-av="'+l.t[0]+'" data-avu="'+l.id+'"')}}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-avu]');if(a)ACLID=a.dataset.avu},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-b9u]');if(!b||b.disabled)return;const[k,id]=b.dataset.b9u.split('|');avClose();try{openDeal('used',id,k)}catch(x){toast('Could not open',1)}});
+
+/* ---------- owned aircraft detail (v271) ---------- */
+function acOwn(c,f){try{const t=TY[c],ov=document.getElementById('ov');if(!ov)return;const lz=f.how==='lease'||f.lease>0,L=f.lessor&&typeof LESM!=='undefined'&&LESM[f.lessor];
+  const h='<div class="card"><div class="row"><b>Your aircraft</b><span class="code">'+f.reg+'</span></div><table style="margin-top:6px"><tr><td>Status</td><td>'+(lz?'Leased':'Owned')+'</td></tr>'+(lz?'<tr><td>Lessor</td><td>'+(L?L.n:'Lessor')+'</td></tr><tr><td>Lease payment</td><td>'+money(amtL(f.lease))+(S.bill==='week'?' / week':' / month')+'</td></tr><tr><td>Return fee</td><td>'+money(f.retFee||0)+'</td></tr>':'<tr><td>Resale value now</td><td>about '+money(value(t,f.age,f.cond)*.92)+'</td></tr>')+'<tr><td>Seats</td><td>'+(f.seats||t[3])+'</td></tr></table></div>';
+  const cards=[...ov.querySelectorAll('.in > .card')],cond=cards.find(x=>x.textContent.startsWith('Condition and history'));if(cond)cond.insertAdjacentHTML('beforebegin',h)}catch(e){}}
+{const _s=acSeat;acSeat=function(t){if(!ACF)return _s(t);const c=cfgOf(ACF);return'<div class="card"><b>Your cabin</b><div class="mut" style="font-size:12px;margin-bottom:8px">'+cTxt(c)+'. Change it from the aircraft in your fleet and this map follows.</div>'+acMap(t,c)+acLegend(c)+'</div>'}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-av][data-own]');if(!a)return;const row=a.closest('.card'),fs=row&&row.querySelector('[data-fs]');if(!fs)return;const f=S.fleet.find(x=>x.reg===fs.dataset.fs);if(f)ACLX={age:f.age,cond:f.cond,fh:f.fh,cyc:f.cyc,cdue:f.cFH/270,aFH:f.aFH,year:Y0-f.age,own:f}},true);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
