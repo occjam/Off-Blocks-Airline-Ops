@@ -5319,6 +5319,9 @@ loginView=function(msg){
   AO(h)};
 {const _u=clUi;clUi=function(){_u();if(document.getElementById('lgw')&&!CUR)loginView()}}
 
+/* ---------- settings: privacy and terms (v274) ---------- */
+{const _s2=settingsView;settingsView=function(){return _s2.apply(this,arguments)+'<div class="card"><b>Privacy and terms</b><div class="mut" style="font-size:13px;margin:6px 0 10px">How your data is used and the rules of play.</div><div style="display:flex;gap:10px"><a class="badge" href="privacy.html" target="_blank" rel="noopener" style="padding:10px 14px;text-decoration:none">Privacy policy</a><a class="badge" href="terms.html" target="_blank" rel="noopener" style="padding:10px 14px;text-decoration:none">Terms</a></div></div>'}}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
