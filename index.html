@@ -4716,7 +4716,7 @@ let MNC={t:0,m:{}};
 function mapRt(){const n=Date.now();if(n-MNC.t<15000)return MNC.m;MNC.t=n;const m={};try{plRoutes().forEach(x=>{m[x.r.id]={pl:x.pl,lf:x.seats?x.px/x.seats:null}})}catch(e){}return MNC.m=m}
 function mapNet(){try{const M=mapRt(),seen=new Set();let s='';
   for(const r of S.routes){const o=AP[r.o],d=AP[r.d];if(!o||!d)continue;const k=[r.o,r.d].sort().join('-');if(seen.has(k))continue;seen.add(k);if(seen.size>40)break;
-    const x=M[r.id],col=!x?'#8b98a9':x.pl<0?'#f87171':x.lf!=null&&x.lf<.55?'#fbbf24':'#4ade80',sel=MSEL&&MSEL.fl&&MFK[MSEL.fl]&&MFK[MSEL.fl].r.id===r.id;
+    const x=M[r.id],col=!x?'#8b98a9':x.pl<0?'#f87171':x.lf!=null&&x.lf<.55?'#fbbf24':'#4ade80',sel=MSEL&&MSEL.fl&&MFK[MSEL.fl]&&MFK[MSEL.fl].r.id===r.id;if(!sel)continue;
     s+='<path d="'+routeLine(o,d,50)+'" fill="none" stroke="'+col+'" stroke-opacity="'+(sel?.95:.5)+'" stroke-width="'+(sel?2.4:1.6)+'" stroke-linecap="round"/>'}
   return s}catch(e){return''}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mo],[data-mob]');if(!b)return;e.stopPropagation();
@@ -5404,6 +5404,9 @@ function rmInit(){if(!rmSize())return;rmFit();rmList();rmInfo();const c=document
   document.getElementById('rmzi').onclick=()=>rmZoom(1.5);document.getElementById('rmzo').onclick=()=>rmZoom(1/1.5);document.getElementById('rmfit').onclick=()=>{RM.sel=null;rmFit();rmInfo();rmList()}}
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-rm]');if(!r||tab!=='rmap')return;const id=+r.dataset.rm;RM.sel=RM.sel===id?null:id;if(RM.sel)rmFit(RM.sel);else rmFit();rmInfo();rmList();const m=document.getElementById('rmc');if(m&&RM.sel)m.scrollIntoView({block:'center',behavior:'smooth'})});
 window.addEventListener('resize',()=>{if(tab==='rmap'&&document.getElementById('rmc')){rmSize();rmDraw()}});
+
+/* live map: network lines live on the Route map now (v280) */
+{const _mv=mapView;mapView=function(){return _mv.apply(this,arguments).replace(/<div style="position:absolute;left:8px;bottom:8px;[^>]*><span><b style="color:#4ade80">[\s\S]*?<\/div>/,'')}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
