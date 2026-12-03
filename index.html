@@ -55,7 +55,7 @@ button{min-height:40px}.seg button{min-height:36px}
 [data-theme=light] .ov{background:var(--bg)}[data-theme=light] .warn{background:#fff6e0;color:#7a5410}
 .empty{text-align:center;padding:22px 12px;color:var(--mut)}.empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
 .nav .ni{position:relative}.dot{position:absolute;top:2px;right:calc(50% - 20px);background:var(--red);color:#fff;border-radius:9px;font:700 10px system-ui;min-width:16px;padding:1px 4px;text-align:center}
-</style></head><body><div id="app">
+#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 70% at 50% 0%,#12433f 0%,#0b1015 65%);color:#e8eef4;transition:opacity .45s}#splash.out{opacity:0;pointer-events:none}#splash img{border-radius:28px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:spIn .7s ease-out both}#splash b{font-size:34px;margin-top:18px;letter-spacing:.01em}#splash span{color:#2dd4bf;font-weight:600;margin-top:4px;font-size:16px}#splash i{display:block;width:120px;height:3px;margin-top:28px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#splash i:after{content:"";display:block;height:100%;width:40%;background:#2dd4bf;border-radius:3px;animation:spBar 1.1s ease-in-out infinite}@keyframes spIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}@keyframes spBar{0%{margin-left:-40%}100%{margin-left:100%}}</style></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
 <div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v0.9 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
 <div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
@@ -5308,7 +5308,7 @@ function wlG(){return'<span style="font-weight:700;font-size:16px;background:lin
 loginView=function(msg){
   const s=CL.ses,esc=x=>String(x).replace(/</g,'&lt;'),cloud=(CL.list||[]).filter(x=>!PR.find(q=>q.cid===x.slot)),first=!PR.length&&!cloud.length;
   if(s&&!CL.list&&!CL.ldg){CL.ldg=1;clList().then(()=>{CL.ldg=0;loginView()}).catch(()=>{CL.ldg=0;CL.list=[];loginView()})}
-  let h='<div id="lgw" style="text-align:center;padding:14px 0 6px">'+wlPlane()+'<h1 style="margin:6px 0 2px;font-size:30px">Off Blocks</h1><div class="mut" style="font-size:14px">Build and run your own airline.</div></div>';
+  let h='<div id="lgw" style="text-align:center;padding:10px 0 0"><img src="icons/icon-192.png" width="72" height="72" alt="" style="border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.45)"><h1 style="margin:10px 0 2px;font-size:32px">Off Blocks</h1><div style="font-size:15px;color:var(--teal);font-weight:600">Airline Ops</div><div class="mut" style="font-size:14px;margin-top:2px">Build and run your own airline.</div><img class="wlJet" src="img/B38M_side.webp" alt="" style="width:86%;max-width:340px;margin:10px auto 0;display:block"></div>';
   if(msg)h+='<div class="warn" style="margin:8px 0">'+msg+'</div>';
   if(PR.length)h+='<div class="mut" style="margin:14px 2px 6px;font-size:12px;letter-spacing:.06em">YOUR AIRLINES</div>'+PR.map(p=>'<div class="card" data-ac="in|'+p.id+'" style="cursor:pointer"><div class="row"><div><b>'+esc(p.name)+'</b><div class="mut" style="font-size:12px">'+(p.cid?'Backed up online':'This device only')+'</div></div><span class="badge">'+(p.pin?'PIN':'Continue')+' &rsaquo;</span></div></div>').join('');
   if(cloud.length)h+='<div class="mut" style="margin:14px 2px 6px;font-size:12px;letter-spacing:.06em">SAVED IN YOUR CLOUD</div>'+cloud.map(x=>'<div class="card"><div class="row"><div><b>'+esc(x.airline||'Airline')+'</b><div class="mut" style="font-size:12px">Saved '+clAgo(x.saved_at)+'</div></div><button class="pri" data-cl="rs|'+x.slot+'">Restore</button></div></div>').join('');
@@ -5316,7 +5316,7 @@ loginView=function(msg){
   else h+='<div class="row" style="margin:12px 2px 2px;font-size:13px"><span class="mut">Signed in as '+esc(s.email||'your account')+'</span><button data-cl="out">Sign out</button></div>';
   h+='<div class="card" style="margin-top:8px"><b>'+(PR.length||cloud.length?'Start another airline':'Start your airline')+'</b><input id="ac_n" placeholder="Airline name" maxlength="28" autocomplete="off" style="width:100%;margin:8px 0 6px"><input id="ac_p" placeholder="4-digit PIN (optional)" inputmode="numeric" maxlength="4" style="width:100%;margin-bottom:8px"><button class="pri" data-ac="new" style="width:100%;min-height:46px">Create and set up</button><div class="mut" style="font-size:12px;margin-top:8px">'+(s?'Your airline will back up to your account automatically.':'Guest airlines stay on this device. You can sign in later from Settings to back them up.')+'</div></div>';
   h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v0.9</div>';
-  AO(h)};
+  AO(h);wlBg()};
 {const _u=clUi;clUi=function(){_u();if(document.getElementById('lgw')&&!CUR)loginView()}}
 
 /* ---------- settings: privacy and terms (v274) ---------- */
@@ -5335,6 +5335,18 @@ async function lbOpen(){
 {const _c=clCard;clCard=function(){const h=_c.apply(this,arguments);return CL.ses?h+'<div class="card" id="lbc"><div class="row"><div><b>Leaderboard</b><div class="mut" style="font-size:13px">See how your airline ranks.</div></div><button class="pri" data-cl="lb">Open</button></div></div>':h}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cl="lb"]');if(b){e.preventDefault();lbOpen()}},true);
 {const _u3=clUi;clUi=function(){const o=document.getElementById('lbc');if(o)o.remove();_u3.apply(this,arguments)}}
+
+function wlBg(){const o=document.getElementById('acov');if(!o)return;
+  const arcs="<svg xmlns='http://www.w3.org/2000/svg' width='440' height='520' viewBox='0 0 440 520' fill='none' stroke='%232dd4bf' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='2 7' opacity='.35'><path d='M-20 120 Q160 -30 330 70 T470 40'/><path d='M-30 230 Q140 70 300 170 T480 150'/><path d='M10 360 Q180 210 360 300 T480 270'/></svg>";
+  o.style.background="url(\"data:image/svg+xml,"+arcs.replace(/#/g,'%23')+"\") top center/cover no-repeat,radial-gradient(120% 60% at 50% 0%,#12433f 0%,rgba(18,67,63,0) 70%),var(--bg)";
+  if(!document.getElementById('wlcss')){const s=document.createElement('style');s.id='wlcss';s.textContent='@keyframes wlIn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}.wlJet{animation:wlIn .9s ease-out both;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}';document.head.appendChild(s)}}
+
+/* ---------- splash (v277) ---------- */
+(function(){const sp=document.getElementById('splash');if(!sp)return;const t0=window.__t0||Date.now();let done=0;
+  const go=()=>{if(done)return;done=1;sp.classList.add('out');setTimeout(()=>sp.remove(),450)};
+  const ready=()=>setTimeout(go,Math.max(0,1100-(Date.now()-t0)));
+  if(document.readyState==='complete')ready();else window.addEventListener('load',ready);
+  setTimeout(go,4000)})();
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
