@@ -5302,6 +5302,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&CL.ses&&CU
 if(CL.ses&&CUR&&!LOCKED)setTimeout(()=>clPush(false),4000);
 else if(CL.ses&&!CUR)setTimeout(()=>{clList().then(clUi).catch(()=>{})},500);
 
+/* ---------- welcome and login page (v273) ---------- */
+function wlPlane(){return'<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-6 18-3-7-9-3z"/><path d="M21 3L12 14"/></svg>'}
+function wlG(){return'<span style="font-weight:700;font-size:16px;background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);-webkit-background-clip:text;background-clip:text;color:transparent;margin-right:8px">G</span>'}
+loginView=function(msg){
+  const s=CL.ses,esc=x=>String(x).replace(/</g,'&lt;'),cloud=(CL.list||[]).filter(x=>!PR.find(q=>q.cid===x.slot)),first=!PR.length&&!cloud.length;
+  if(s&&!CL.list&&!CL.ldg){CL.ldg=1;clList().then(()=>{CL.ldg=0;loginView()}).catch(()=>{CL.ldg=0;CL.list=[];loginView()})}
+  let h='<div id="lgw" style="text-align:center;padding:14px 0 6px">'+wlPlane()+'<h1 style="margin:6px 0 2px;font-size:30px">Off Blocks</h1><div class="mut" style="font-size:14px">Build and run your own airline.</div></div>';
+  if(msg)h+='<div class="warn" style="margin:8px 0">'+msg+'</div>';
+  if(PR.length)h+='<div class="mut" style="margin:14px 2px 6px;font-size:12px;letter-spacing:.06em">YOUR AIRLINES</div>'+PR.map(p=>'<div class="card" data-ac="in|'+p.id+'" style="cursor:pointer"><div class="row"><div><b>'+esc(p.name)+'</b><div class="mut" style="font-size:12px">'+(p.cid?'Backed up online':'This device only')+'</div></div><span class="badge">'+(p.pin?'PIN':'Continue')+' &rsaquo;</span></div></div>').join('');
+  if(cloud.length)h+='<div class="mut" style="margin:14px 2px 6px;font-size:12px;letter-spacing:.06em">SAVED IN YOUR CLOUD</div>'+cloud.map(x=>'<div class="card"><div class="row"><div><b>'+esc(x.airline||'Airline')+'</b><div class="mut" style="font-size:12px">Saved '+clAgo(x.saved_at)+'</div></div><button class="pri" data-cl="rs|'+x.slot+'">Restore</button></div></div>').join('');
+  if(!s)h+='<div class="card" style="margin-top:14px"><b>'+(first?'Save your progress online':'Sign in to restore or back up')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">Sign in once to keep your airline safe and carry it to any device.</div><button class="pri" data-cl="in" style="width:100%;min-height:46px">'+wlG()+'Continue with Google</button></div><div class="mut" style="text-align:center;margin:10px 0 2px;font-size:12px">or play as a guest</div>';
+  else h+='<div class="row" style="margin:12px 2px 2px;font-size:13px"><span class="mut">Signed in as '+esc(s.email||'your account')+'</span><button data-cl="out">Sign out</button></div>';
+  h+='<div class="card" style="margin-top:8px"><b>'+(PR.length||cloud.length?'Start another airline':'Start your airline')+'</b><input id="ac_n" placeholder="Airline name" maxlength="28" autocomplete="off" style="width:100%;margin:8px 0 6px"><input id="ac_p" placeholder="4-digit PIN (optional)" inputmode="numeric" maxlength="4" style="width:100%;margin-bottom:8px"><button class="pri" data-ac="new" style="width:100%;min-height:46px">Create and set up</button><div class="mut" style="font-size:12px;margin-top:8px">'+(s?'Your airline will back up to your account automatically.':'Guest airlines stay on this device. You can sign in later from Settings to back them up.')+'</div></div>';
+  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v0.9</div>';
+  AO(h)};
+{const _u=clUi;clUi=function(){_u();if(document.getElementById('lgw')&&!CUR)loginView()}}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
