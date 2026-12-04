@@ -4632,10 +4632,17 @@ function bkPage(){const n=now();if(!S.routes||!S.routes.length)return'<div class
 
 /* ===== new route in steps (v236) ===== */
 (function(){const st=document.createElement('style');st.textContent='.nrs{display:flex;gap:6px;margin:10px 0}.nrs button{flex:1;padding:8px 2px;font-size:12px;position:relative}.nrs button i{display:block;font:700 10px ui-monospace,Menlo,monospace;opacity:.7;font-style:normal}.nrs button b.dot{position:absolute;top:4px;right:6px;width:7px;height:7px;border-radius:50%;background:#fbbf24}.nrf{border-top:1px solid var(--line,#1f2a37);padding:12px 0 0;margin-top:14px}.nrn{display:flex;gap:8px;margin-top:12px}.nrn>*{flex:1}';document.head.appendChild(st)})();
+function aaSug(f,t){const r0=S.routes.find(x=>x.id===NR.aa);if(!r0)return;NR.aaMsg='';const ref=refFare(nm(S.base,NR.d),S.base,NR.d),pf=(r0.dep+360)%1440,dist=z=>{const d=Math.abs(z-pf)%1440;return Math.min(d,1440-d)};
+  const used=new Set();S.routes.filter(o=>o.reg===f.reg).forEach(o=>(o.days||ALLD).forEach(d=>used.add(d)));const fd=ALLD.filter(d=>!used.has(d)),opts=[(r0.days||ALLD).slice()];if(fd.length&&fd.length<7)opts.push(fd);
+  const rts=[...new Set([r0.rt,2,1])].filter(x=>x>=1&&x<=r0.rt);
+  for(const days of opts)for(const rt of rts){const L=[];for(let i=0;i<96;i++){const dep=i*15,rr={id:0,reg:f.reg,o:S.base,d:NR.d,dep,rt,dw:days.length,days,fare:Math.round(ref*NR.fm),created:0};if(acConflict(rr,f,0)||slotCheck(rr,t,0))continue;try{const e=econ(rr,f,t,0,.5),e2=econ(rr,f,t,1,.5);L.push({dep,p:e.rev+e2.rev-e.cost-e2.cost})}catch(x){L.push({dep,p:0})}}
+    if(L.length){const mp=Math.max(...L.map(z=>z.p)),ok=L.filter(z=>z.p>=mp-Math.abs(mp)*.01).sort((x,y)=>dist(x.dep)-dist(y.dep))[0];NR.dep=ok.dep;NR.rt=rt;NR.days=days.slice();NR.dw=days.length;NR.aaMsg='Time chosen to fit around '+f.reg+"'s other flights."+(rt<r0.rt?' Round trips reduced to '+rt+' so it fits.':'')+(days.length<7?' Only on days it is free.':'');return}}
+  NR.aaMsg='';NR.dep=pf}
 function newRouteCard(free){
   if(!free.find(f=>f.reg===NR.reg))NR.reg=(free.find(f=>!S.routes.some(r=>r.reg===f.reg))||free[0]).reg;const f=free.find(x=>x.reg===NR.reg),t=TY[f.code],C=candidates(t,f);
   if(!C.find(c=>c[0]===NR.d))NR.d=C.length?C[0][0]:null;
   if(NR.d&&!NR.manual&&NR.autoKey!==NR.reg+'|'+NR.d+'|'+S.routes.length)autoPlan(f,t);
+  if(NR.aa&&NR.d&&NR.aaKey!==NR.reg+'|'+NR.d){NR.aaKey=NR.reg+'|'+NR.d;aaSug(f,t)}
   const step=NR.step||1;
   let hd='<div class="axh" style="margin:0"><b style="font-size:16px">'+(NR.aa?'Add aircraft to '+S.base+'-'+NR.d:'New route')+'</b></div>'+(NR.aa?'<div class="axs">A second aircraft on the same city pair adds frequencies. Demand is shared, so watch load factors. The departure time is offset from your existing flights.</div>':'');
   if(!C.length)return'<div class="card" style="border-color:var(--teal)">'+hd+'<div class="mut rd" style="margin-top:8px">No reachable destinations with demand from '+S.base+' for this type.</div><div style="margin-top:8px"><button id="nr_x">Close</button></div></div>';
@@ -4652,6 +4659,8 @@ function newRouteCard(free){
   /* step 2 */
   let s2='<span class="lab">First departure (UTC)</span><div class="bar" style="margin:0"><select id="nr_h">'+[...Array(24).keys()].map(x=>'<option value="'+x+'"'+(x===Math.floor(NR.dep/60)?' selected':'')+'>'+String(x).padStart(2,'0')+'</option>').join('')+'</select><select id="nr_m">'+[0,15,30,45].map(x=>'<option value="'+x+'"'+(x===NR.dep%60?' selected':'')+'>'+String(x).padStart(2,'0')+'</option>').join('')+'</select><select id="nr_rt">'+[1,2,3,4,5,6].map(x=>'<option value="'+x+'"'+(x===NR.rt?' selected':'')+'>'+x+' round trip'+(x>1?'s':'')+' / day</option>').join('')+'</select></div>'+turnsUI(NR,'nr',r)+'<span class="lab">Days</span><div class="bar" style="margin:0">'+WD.map((w,x)=>'<button data-wd="'+x+'" class="'+((NR.days||ALLD).includes(x)?'on':'')+'">'+w+'</button>').join('')+'</div>';
   if(NR.autoMsg&&!NR.manual)s2+='<div class="axs" style="margin-top:6px">'+NR.autoMsg+'</div>';
+  if(NR.aa&&NR.aaMsg&&!slot)s2+='<div class="axs" style="margin-top:6px">'+NR.aaMsg+'</div>';
+  if(slot)s2+='<div class="axs rd" style="margin-top:8px;color:#f87171"><b>This time does not work.</b> '+slot+'</div>';
   s2+='<div class="mut" style="margin-top:8px;font-size:12px">Departures from '+S.base+' (local): '+(typeof tdHint==='function'?tdHint({o:S.base,d:NR.d,dep:NR.dep,rt:NR.rt,reg:NR.reg}).replace(/<[^>]*>/g,''):'')+'</div>';
   /* step 3 */
   let s3='';
