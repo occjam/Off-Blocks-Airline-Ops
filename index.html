@@ -2101,7 +2101,7 @@ document.addEventListener('click',e=>{if(e.target.id==='automx'){S.autoMx=!S.aut
 
 function mxBusy(x,a,b){const t=TY[x.code];for(const r of S.routes){if(r.reg!==x.reg)continue;const g=geom(r,t);if(!g)continue;for(let d=dayIdx(a)-1;d<=dayIdx(b);d++){if(!opd(r,d))continue;for(let k=0;k<r.rt;k++)for(let dir=0;dir<2;dir++){const s=dayStart(d)+(rdp(r,g,k)+dir*(g.b+g.turn))*MIN,e=s+(g.b+30)*MIN;if(s-30*MIN<b&&e>a)return true}}}return false}
 function mxSpare(L){const {r,f,t,g,dep,arr}=L;if(S.rec===false)return null;let best=null;const need=f.seats||t[3];
-  for(const x of S.fleet){if(x===f)continue;const tx=TY[x.code];if(!tx)continue;if(!!tx[23]!==!!t[23])continue;if(x.mx&&x.mx.until>dep)continue;if(tx[9]<g.d*1.05)continue;if((x.seats||tx[3])<need*.6)continue;let gr=false;try{gr=mxRisk(x,tx).ground}catch(e){}if(gr)continue;
+  for(const x of S.fleet){if(x===f)continue;const tx=TY[x.code];if(!tx)continue;if(!!tx[23]!==!!t[23])continue;if(x.mx&&x.mx.until>dep)continue;if(Object.values(S.dvs||{}).some(P=>P.reg===x.reg&&P.tA>dep-30*MIN&&P.dep<dep))continue;if(tx[9]<g.d*1.05)continue;if((x.seats||tx[3])<need*.6)continue;let gr=false;try{gr=mxRisk(x,tx).ground}catch(e){}if(gr)continue;
     const gx=geom(r,tx)||g,dly=Math.round(75+rng(hs(L.id+'rc'))()*75+(L.dir?gx.b:0));if(mxBusy(x,dep+dly*MIN,dep+dly*MIN+gx.b*MIN))continue;
     const sc=Math.abs((x.seats||tx[3])-need)+(S.routes.some(q=>q.reg===x.reg)?60:0);if(!best||sc<best.sc)best={f:x,dly,sc}}
   return best}
