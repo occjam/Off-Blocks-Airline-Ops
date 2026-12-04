@@ -411,7 +411,8 @@ const capOf=a=>AP[a].cap+(S.apx[a]?S.apx[a].capAdd:0);
 const land=a=>AP[a].land*Math.pow(1.02,reviews())*(S.apx[a]?S.apx[a].mult:1);
 const psc=a=>AP[a].psc*Math.pow(1.02,reviews())*(S.apx[a]?S.apx[a].mult:1);
 const OCC=[.2,.15,.1,.1,.15,.3,.6,.75,.8,.7,.55,.5,.5,.5,.55,.6,.7,.8,.75,.6,.5,.4,.3,.25];
-const aiUse=(a,h)=>OCC[h]*capOf(a)*({1:.85,2:.6,3:.35}[AP[a].tier]);
+const SOCC=OCC.reduce((x,y)=>x+y,0);
+const aiUse=(a,h)=>{try{return aiMov(a)*OCC[h]/SOCC}catch(e){return 0}};
 const nm=(a,b)=>{const p=PAIR[a+'|'+b];return p?p[2]:null};
 /* ---------- world fare model: one-way economy ticket incl. taxes, USD, 2026 ----------
    Anchors: Jamaica market (MBJ-MIA ~$310, MBJ-GCM ~$175), BTS US domestic (~$275-310 one-way),
@@ -1989,11 +1990,11 @@ function aiPos(a,n){const t=(n/60000)%1440,tt=(t-a.dep+1440)%1440;return Math.mi
 
 /* ---------- airport capacity, landing permits and slots for carriers that expand after the start ---------- */
 let AIMV={v:-1,m:{}};
-function aiMov(a){if(AIMV.v!==AIV){AIMV={v:AIV,m:{}};AIC.forEach(c=>{if(c.dead)return;c.rt.concat((c.pend||[]).map(p=>p.r)).forEach(r=>{AIMV.m[r.o]=(AIMV.m[r.o]||0)+2*r.f;AIMV.m[r.d]=(AIMV.m[r.d]||0)+2*r.f})})}return AIMV.m[a]||0}
+function aiMov(a){if(typeof AIC==='undefined'||!AIC)return 0;if(AIMV.v!==AIV){AIMV={v:AIV,m:{}};AIC.forEach(c=>{if(c.dead)return;c.rt.concat((c.pend||[]).map(p=>p.r)).forEach(r=>{AIMV.m[r.o]=(AIMV.m[r.o]||0)+2*r.f;AIMV.m[r.d]=(AIMV.m[r.d]||0)+2*r.f})})}return AIMV.m[a]||0}
 const aiBudget=a=>{let t=0;for(let h=0;h<24;h++)t+=aiUse(a,h);return t};
 function aiGate(c,r){try{if(!AP[r.o]||!AP[r.d])return true;c.perm=c.perm||new Set(c.rt.concat((c.pend||[]).map(p=>p.r)).flatMap(x=>[x.o,x.d]).concat(c.hubs||[]));
   const ends=[r.o,r.d];
-  for(const a of ends){if(aiMov(a)+2*r.f>Math.max(aiBudget(a)*1.25,6))return false}
+  for(const a of ends){const u=usage(a);for(let h=0;h<24;h++){if((aiMov(a)+2*r.f)*OCC[h]/SOCC+u[h]>capOf(a)+1e-9)return false}}
   let fee=0;for(const a of ends){if(!c.perm.has(a))fee+=rightsCost(a);if(coord(a))fee+=2*r.f*slotPrice(12)*.1}
   if(fee>0){if(c.cash<fee*3)return false;c.cash-=fee}
   ends.forEach(a=>c.perm.add(a));return true}catch(e){return true}}
