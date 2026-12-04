@@ -494,7 +494,7 @@ function pairDemand(r){let pa=null;const fleetOf=x=>S.fleet.find(f=>f.reg===x.re
   let fr=0,sd=0,fa=0;rs.forEach(x=>{const f=fleetOf(x);if(!f)return;const w=wkf(x);fr+=w;sd+=w*(f.seats||TY[f.code][3]);fa+=w*x.fare});
   if(!fr)return null;const d=nm(r.o,r.d),p=PAIR[r.o+'|'+r.d],bf=d>3000?2.0:1,pd_=p[3]*bf,pool=pd_/2/0.66,ref=refFare(d,r.o,r.d),tax=psc(r.o);
   const cs=d>3000?260:150,cf=Math.max(1,Math.min(12,Math.round((pd_/2)/(cs*0.8))));
-  const cps=aiComps(r.o,r.d,ref,tax),rf=cps.reduce((x,c)=>x+c.freq,0),oth=Math.max(cf-rf,Math.round(cf*(cps.length?.1:.25)));if(oth>0)cps.push({fare:ref+tax,freq:oth,otp:rivOtp(cps),seats:cs,brand:0});
+  const cps=aiComps(r.o,r.d,ref,tax),rf=cps.reduce((x,c)=>x+c.freq,0);/* only named, visible airlines compete: no hidden filler competitor */
   let myd=null;try{myd=tdOwn(rs,r.o)}catch(e){}const D=market(pool,ref+tax,{fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand+(typeof loyBonus==='function'?loyBonus(r.o,r.d)+ctBonus(r.o,r.d):0)+(typeof svBrand==='function'?svBrand(rs):0),deps:myd},cps);
   return{perFlight:D[0]/fr,share:D[0],pool,ref,cf,cs}}
 function geom(r,t){const d=nm(r.o,r.d);if(d==null)return null;const b=blockMin(d,t),turn=t[20];return{d,b,turn,cyc:2*b+2*turn}}
@@ -1882,7 +1882,7 @@ function aiPair(o,d){const p=PAIR[o+'|'+d];if(!p)return null;const k=o<d?o+'|'+d
   const ops=[],ids=[];(AIX[k]||[]).forEach(x=>{const T=AIT[x.c.type];ops.push({fare:ref*x.r.fm+tax,freq:x.r.f,otp:T.otp,seats:aiSeats(x.c,TY[x.r.code]),brand:T.brand});ids.push(x.c.id+'|'+x.r.o)});
   let fr=0,sd=0,fa=0;S.routes.filter(r=>(r.o===o&&r.d===d)||(r.o===d&&r.d===o)).forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg);if(!f)return;const w=wkf(r);fr+=w;sd+=w*(f.seats||TY[f.code][3]);fa+=w*r.fare});
   if(fr){ops.push({fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand+(typeof loyBonus==='function'?loyBonus(o,d)+ctBonus(o,d)+svBrandPair(o,d):0)});ids.push('me')}
-  const rf=ops.reduce((x,c)=>x+c.freq,0)-(fr||0),oth=Math.max(cf-rf,Math.round(cf*(AIX[k]?.1:.25)));if(oth>0){ops.push({fare:ref+tax,freq:oth,otp:rivOtp(ops.slice(0,ops.length-(fr?1:0))),seats:cs,brand:0});ids.push('oth')}
+  /* only named, visible airlines compete: no hidden filler competitor */
   if(!ops.length)return null;const D=market(pool,ref+tax,ops[0],ops.slice(1)),out={ref,tax};ids.forEach((id,i)=>out[id]=D[i]);out.me=out.me||0;return out}
 /* connecting itineraries through rival hubs: carriers with a hub and several spokes carry A-hub-B passengers, shared between everyone who offers the connection (and the player) */
 const AICQ={lcc:.3,full:1,reg:.65};
