@@ -1921,7 +1921,7 @@ function aiReact(c){if(!AIPP||(typeof maOwned==='function'&&maOwned(c)))return;c
     if(pp.f>r.f&&r.f<T.maxf&&r.mp>-.03&&c.cash>aiLease(TY[r.code])*6&&aiHash(c.name+k+'f'+c.age)<.35*st*PC/.3*.5){r.f++;h=Math.min(100,h+1);if(c.age-(r._rf||-99)>=6){r._rf=c.age;aiLog(c.name+' added flights on '+r.o+'-'+r.d+' to compete with you',[c.name+' now runs '+r.f+' round trip'+(r.f>1?'s':'')+' a day on '+r.o+'-'+r.d+', against about '+pp.f.toFixed(1)+' on your side.','More departures make an airline more attractive to passengers who value convenience, so it can take share without cutting fares.'],'Your share of '+r.o+'-'+r.d+' is under pressure. Adding a frequency or improving your on-time record would help.')}}});
   if(c.age-(c._rxe||-99)>=8&&c.rt.length>0){const p=({lcc:.12,full:.07,reg:.03}[c.type]||.05)*Math.min(1,PC/.3*.6)*(1+h/50),cs=Object.values(AIPP).filter(a=>a.pl>.05&&!aiHas(c,a.o,a.d)).sort((x,y)=>y.pl-x.pl).slice(0,4);
     for(const a of cs){const hub=c.hubs.includes(a.o)?a.o:c.hubs.includes(a.d)?a.d:null;if(!hub)continue;const oth=hub===a.o?a.d:a.o,dd=nm(hub,oth);if(dd==null||dd>T.maxd||trTier(AP[hub].cc,AP[oth].cc)==='blocked')continue;
-      if(aiHash(c.name+a.o+a.d+'e'+c.age)<p&&c.cash>10){const r=aiMk(c,hub,oth,0);if(!r)continue;aiOrderAc(c,r);c.cash-=aiLease(TY[r.code])*3*aiNeed(r);c._rxe=c.age;h=Math.min(100,h+8);aiLog(c.name+' is launching '+hub+'-'+oth+' to challenge your route',[c.name+' is moving into '+hub+'-'+oth+', a market where you earn strong profits. It has a hub at '+(AP[hub]?AP[hub].city:hub)+' and has ordered aircraft for the new service.','Newcomers usually open with introductory fares to win share quickly.'],'Your '+a.o+'-'+a.d+' profit will come under pressure once the new service starts. Consider locking in loyal demand with frequency, or being ready to match fares.');break}}}
+      if(aiHash(c.name+a.o+a.d+'e'+c.age)<p&&c.cash>10){const r=aiMk(c,hub,oth,0);if(!r||!aiGate(c,r))continue;aiOrderAc(c,r);c.cash-=aiLease(TY[r.code])*3*aiNeed(r);c._rxe=c.age;h=Math.min(100,h+8);aiLog(c.name+' is launching '+hub+'-'+oth+' to challenge your route',[c.name+' is moving into '+hub+'-'+oth+', a market where you earn strong profits. It has a hub at '+(AP[hub]?AP[hub].city:hub)+' and has ordered aircraft for the new service.','Newcomers usually open with introductory fares to win share quickly.'],'Your '+a.o+'-'+a.d+' profit will come under pressure once the new service starts. Consider locking in loyal demand with frequency, or being ready to match fares.');break}}}
   H[c.id]=h*.97}
 function aiMonth(c,cache){if(c.dead)return;c.age++;const T=AIT[c.type];let rev=0,cost=0,need=0;
   c.rt.forEach(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o;if(!(k in cache))cache[k]=aiPair(r.o<r.d?r.o:r.d,r.o<r.d?r.d:r.o);const pr=cache[k]?Object.assign({},cache[k]):null;
@@ -1942,7 +1942,7 @@ function aiMonth(c,cache){if(c.dead)return;c.age++;const T=AIT[c.type];let rev=0
   const S_=STG[c.stage]||STG.est,prof=c.mprof>0,gap=T.fleet*(c.stage==='est'?1.2:c.stage==='grow'?1.6:2.4);
   if((prof||c.rt.length<4)&&c.cash>Math.max(10,need*1.2)&&need<gap*(1+c.age/180)&&(c.rt.length<4||aiHash(c.name+'ex'+c.age)<Math.min(1,(c.stage==='start'?.3:c.stage==='grow'?.25:.15)*PC/.3*.6))){const n=1;let added=0;const cs=c.cands=c.cands&&c.cands.k===c.hubs.join()?c.cands:{k:c.hubs.join(),l:aiCands(c)};
     const sc=cs.l.filter(x=>!aiHas(c,x[0],x[1])).map(x=>{const k=x[0]<x[1]?x[0]+'|'+x[1]:x[1]+'|'+x[0],rf=(AIX[k]||[]).reduce((a,y)=>a+y.r.f,0),meF=S.routes.some(z=>(z.o===x[0]&&z.d===x[1])||(z.o===x[1]&&z.d===x[0]));return[x[0],x[1],x[2]/(1+rf+(meF?2:0))*(.7+.6*aiHash(c.name+x[0]+x[1]+c.age))*(x[3]&&c.type==='full'?2.2:1)]}).sort((a,b)=>b[2]-a[2]);
-    for(const [h,a] of sc){if(added>=n)break;const r=aiMk(c,h,a,0);if(!r)continue;aiOrderAc(c,r);c.cash-=aiLease(TY[r.code])*3*aiNeed(r);added++;if(c.stage==='start'&&c.rt.length>=8&&c.age>10){c.stage='grow';aiLog(c.name+' is growing: '+c.rt.length+' routes')}if(c.stage==='grow'&&c.rt.length>=20&&c.age>40){c.stage='est';aiLog(c.name+' is now an established carrier')}}
+    for(const [h,a] of sc){if(added>=n)break;const r=aiMk(c,h,a,0);if(!r||!aiGate(c,r))continue;aiOrderAc(c,r);c.cash-=aiLease(TY[r.code])*3*aiNeed(r);added++;if(c.stage==='start'&&c.rt.length>=8&&c.age>10){c.stage='grow';aiLog(c.name+' is growing: '+c.rt.length+' routes')}if(c.stage==='grow'&&c.rt.length>=20&&c.age>40){c.stage='est';aiLog(c.name+' is now an established carrier')}}
     if(added&&c.rt.length%10===0)aiLog(c.name+' now flies '+c.rt.length+' routes')}
   if(prof&&c.cash>60&&c.age%(PC<.4?26:13)===0&&c.hubs.length<4){const ST=c._st;/* new hub: next-best airport in its region */const reg=c.reg;const cand=Object.keys(AP).filter(a=>AP[a].tier<=2&&AP[a].pop&&!c.hubs.includes(a)&&!HOMEAP[a]&&(reg==='HOME'?TRN(AP[a].cc)===TRN(AP[c.hubs[0]].cc):wreg(AP[a].cc)===reg)).sort((x,y)=>AP[y].pop-AP[x].pop)[0];if(cand){c.hubs=c.hubs.concat(cand);c.cash-=8;aiLog(c.name+' opened a new hub at '+cand+' ('+AP[cand].city+')')}}
   if(c.rt.length===0&&c.cash<=10)c.cash=-99;
@@ -1986,6 +1986,17 @@ function aiActive(n){if(!aiBuild())return[];const mi=Math.floor(n/60000);if(AIA.
     [[r.o,r.d,m,0],[r.d,r.o,(m+bm+50)%1440,1]].forEach(([o,d,m0,dir])=>{for(const sh of [0,1440]){const ds=aiDis(c,r.o+r.d+k+dir,dy-(sh?1:0),o);if(ds.s===2)break;const md=(m0+ds.dm)%1440,bmd=Math.max(20,bm+(typeof wxAdj==='function'?wxAdj(o,d,TY[r.code],r.nm,n):0)),t=tod+sh-md;if(t>=0&&t<bmd){L.push({key:c.id+'|'+r.o+r.d+k+dir,c,r,o,d,dep:md,bm:bmd,p:t/bm,code:r.code,dis:ds,sched:m0});break}}})}})});
   return AIA.L=L}
 function aiPos(a,n){const t=(n/60000)%1440,tt=(t-a.dep+1440)%1440;return Math.min(.999,Math.max(0,tt/a.bm))}
+
+/* ---------- airport capacity, landing permits and slots for carriers that expand after the start ---------- */
+let AIMV={v:-1,m:{}};
+function aiMov(a){if(AIMV.v!==AIV){AIMV={v:AIV,m:{}};AIC.forEach(c=>{if(c.dead)return;c.rt.concat((c.pend||[]).map(p=>p.r)).forEach(r=>{AIMV.m[r.o]=(AIMV.m[r.o]||0)+2*r.f;AIMV.m[r.d]=(AIMV.m[r.d]||0)+2*r.f})})}return AIMV.m[a]||0}
+const aiBudget=a=>{let t=0;for(let h=0;h<24;h++)t+=aiUse(a,h);return t};
+function aiGate(c,r){try{if(!AP[r.o]||!AP[r.d])return true;c.perm=c.perm||new Set(c.rt.concat((c.pend||[]).map(p=>p.r)).flatMap(x=>[x.o,x.d]).concat(c.hubs||[]));
+  const ends=[r.o,r.d];
+  for(const a of ends){if(aiMov(a)+2*r.f>Math.max(aiBudget(a)*1.25,6))return false}
+  let fee=0;for(const a of ends){if(!c.perm.has(a))fee+=rightsCost(a);if(coord(a))fee+=2*r.f*slotPrice(12)*.1}
+  if(fee>0){if(c.cash<fee*3)return false;c.cash-=fee}
+  ends.forEach(a=>c.perm.add(a));return true}catch(e){return true}}
 
 /* ---------- connecting flights and hub banks ---------- */
 const CXMCT=50,CXMAX=240,CXCAP=.12;let CXC=null;
