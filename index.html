@@ -470,7 +470,10 @@ const seasTxt=(o,a)=>{const k=seasKey(o,a),m0=new Date(now()+LOC).getUTCMonth(),
 /* ---------- aircraft physics ---------- */
 function lim(t,a){const r=t[11];if(!t[12]&&!AP[a].paved)return 0;const e=eff(a);const L=e>=r?1:Math.sqrt(e/r);return L>=0.9?L:0}
 function opTag(t,a){const L=lim(t,a);return L>=1?'<span class="ok">Full ops at '+a+'</span>':L>0?'<span class="am">Restricted: '+Math.round(L*100)+'% MTOW at '+a+'</span>':'<span class="rd">Cannot operate at '+a+'</span>'}
-const blockMin=(d,t)=>Math.round(d*1.05/t[8]*60+24);
+const blockAct=(d,t)=>Math.round(d*1.05/t[8]*60+24);
+/* published block = flying time plus schedule padding (a few minutes, more on short sectors), so a delay up to the padding can be made up in the air */
+const schedPad=a=>Math.min(20,Math.round(5+.07*a));
+const blockMin=(d,t)=>{const a=blockAct(d,t);return a+schedPad(a)};
 function seatsAt(t,a,d,seats){const L=lim(t,a);if(!L)return 0;const blk=blockMin(d,t)/60,fuel=t[7]*(blk+1)/1000;const maxTow=L*t[5];
   if(t[6]+seats*0.1+fuel<=maxTow)return seats;return Math.max(0,Math.floor((maxTow-t[6]-fuel)/0.1))}
 /* ---------- demand (3-segment logit vs AI competitor) ---------- */
@@ -498,7 +501,7 @@ function pairDemand(r){let pa=null;const fleetOf=x=>S.fleet.find(f=>f.reg===x.re
   const cps=aiComps(r.o,r.d,ref,tax),rf=cps.reduce((x,c)=>x+c.freq,0);/* only named, visible airlines compete: no hidden filler competitor */
   let myd=null;try{myd=tdOwn(rs,r.o)}catch(e){}const D=market(pool,ref+tax,{fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand+(typeof loyBonus==='function'?loyBonus(r.o,r.d)+ctBonus(r.o,r.d):0)+(typeof svBrand==='function'?svBrand(rs):0),deps:myd},cps);
   return{perFlight:D[0]/fr,share:D[0],pool,ref,cf,cs}}
-function geom(r,t){const d=nm(r.o,r.d);if(d==null)return null;const b=blockMin(d,t),turn=t[20];return{d,b,turn,cyc:2*b+2*turn}}
+function geom(r,t){const d=nm(r.o,r.d);if(d==null)return null;const b=blockMin(d,t),turn=t[20],ab=blockAct(d,t);return{d,b,turn,cyc:2*b+2*turn,ab,pad:b-ab}}
 const rdp=(r,g,k)=>r.deps&&r.deps[k]!=null?r.deps[k]:r.dep+k*g.cyc;
 function xDeps(X,r){if(!X||!X.cust||X.rt<2)return undefined;const f=S.fleet.find(x=>x.reg===r.reg),g=f&&geom(r,TY[f.code]);if(!g)return undefined;return Array.from({length:X.rt},(_,k)=>k===0?X.dep:(X.dd&&X.dd[k]!=null?X.dd[k]:X.dep+k*g.cyc))}
 function turnsUI(X,pre,r){if(!X||X.rt<2)return'';const dp=xDeps(X,r),f=S.fleet.find(x=>x.reg===r.reg),g=f&&geom(r,TY[f.code]);let h='<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap;justify-content:flex-start"><button data-tc="'+pre+'|t">'+(X.cust?'Back to back':'Choose each departure')+'</button>'+(X.cust?'<button data-tc="'+pre+'|sp">Spread evenly</button>':'')+'</div>';
@@ -511,7 +514,7 @@ const PSN=()=>POS[S.pos||'hyb'];
 const CREW={Regional:1300,Narrow:1800,Mid:1900,Wide:2200},MXR={Regional:600,Narrow:900,Mid:950,Wide:1250},TURNF={Regional:2600,Narrow:2600,Mid:3200,Wide:4200};
 /* economy speed: flights are real-time, so flight revenue and running costs are scaled up (default x12, about a 2-month payback on a new narrowbody). Lease, slot, upkeep and purchase prices are not scaled. */
 const ECO=()=>S.eco||12;
-function econ(r,f,t,dir,rand,at){const o=dir?r.d:r.o,dd=dir?r.o:r.d,g=geom(r,t);let wA=0;try{if(g)wA=wxLeg(r,t,g,dir,dayStart(dayIdx(at!=null?at:now())))||0}catch(e){}const blk=g?(g.b+wA)/60:0;
+function econ(r,f,t,dir,rand,at){const o=dir?r.d:r.o,dd=dir?r.o:r.d,g=geom(r,t);let wA=0;try{if(g)wA=wxLeg(r,t,g,dir,dayStart(dayIdx(at!=null?at:now())))||0}catch(e){}const blk=g?((g.ab||g.b)+wA)/60:0;
   if(isCg(t)&&g)return econCg(r,f,t,dir,rand,at,g,blk);
   const seats=seatsAt(t,o,g.d,f.seats||t[3]);const pd=pairDemand(r);if(!pd||!seats)return{pax:0,seats,rev:0,cost:0,g};
   const sf=seas(r,at),yf=typeof tfYield==='function'?tfYield(r,g,dir):1,sl=cSell(r,f,t,g.d,seats,Math.round(pd.perFlight*sf*(0.92+0.16*rand)*(1-(S.repPen||0))*adFac(r,at)*(1+.5*(yf-1)))),px0=sl.pax;
@@ -819,15 +822,15 @@ function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes
   let od=0;try{const A=dir?r.d:r.o,B=dir?r.o:r.d,hb=S.hubs||[];if(!hb.includes(A))od=osLeg(A,dep,e,L.id,e.pax,1);if(!hb.includes(B))osLeg(B,dep,e,L.id,e.pax,0);if(od>=15)log(f.reg+' '+nm+' delayed '+od+' min by the handler at '+A+'. SLA credit '+usd(osSt(A).lc||0))}catch(x){}
   let gk=0;try{if(dep-(f.lastArr||0)>4*HRMS)f.carry=0;gk=Math.max(0,Math.round((f.carry||0)-.33*(g.turn||40)));if(gk>0){e.cost+=gk*55*ECO();if(gk>=20)log(f.reg+' '+nm+' departs '+gk+' min late: knock-on from the previous flight')}}catch(x){}
   let ax=0,tc=0,dt=0;try{ax=disAtc(dir?r.o:r.d,arr,L.id);tc=disTech(f,L.id,dep);if(tc>=30&&disSwap(f,nm)){tc=Math.min(tc,20);e.cost+=15000*ECO()}dt=disDuty(f,t,g,dep,L.id,gk);if(dt>0)log(f.reg+' '+nm+' delayed '+dt+' min: crew reached duty limit');if(ax>=20)log(f.reg+' '+nm+' held '+ax+' min by air traffic control flow restrictions');if(tc>=30)log(f.reg+' '+nm+' delayed '+tc+' min: technical fault');if(tc>0)e.cost+=tc*40*ECO();disTally({wx:Math.min(wd,90),atc:ax,tech:tc,gnd:gd,crew:od+dt+(rcv?rcv.dly:0),knock:gk})}catch(x){}
-  try{if(S.ins==='full')e.cost+=140;else if(S.ins==='basic')e.cost+=45;const dl=(wd||0)+gk;if(dl>=180&&e.pax>0){const rt=dl>=360?300:dl>=240?200:120,cm=e.pax*rt;e.cost+=cm;log(f.reg+' '+nm+' delayed about '+Math.round(dl/60*10)/10+' h: passenger compensation '+usd(cm))}}catch(x){}const gt=Math.min(150,gd+gk+od+ax+tc+dt+Math.min(wd,90)+(rcv?rcv.dly:0));try{scFeeder(r,e,dir,gt,L)}catch(x){}f.carry=Math.max(0,gt-5)+Math.max(0,wd-90);f.lastArr=arr;
+  try{if(S.ins==='full')e.cost+=140;else if(S.ins==='basic')e.cost+=45;const dl=(wd||0)+gk;if(dl>=180&&e.pax>0){const rt=dl>=360?300:dl>=240?200:120,cm=e.pax*rt;e.cost+=cm;log(f.reg+' '+nm+' delayed about '+Math.round(dl/60*10)/10+' h: passenger compensation '+usd(cm))}}catch(x){}const gt0=Math.min(150,gd+gk+od+ax+tc+dt+Math.min(wd,90)+(rcv?rcv.dly:0)),gt=Math.max(0,gt0-(g.pad||0));try{scFeeder(r,e,dir,gt,L)}catch(x){}f.carry=Math.max(0,gt-5)+Math.max(0,wd-90);f.lastArr=arr;
   log(f.reg+' '+nm+' landed '+hhmm(arr)+': '+(e.cgT!=null?e.cgT.toFixed(1)+'/'+e.cgCap.toFixed(1)+' t cargo':e.pax+'/'+e.seats+' pax')+', revenue '+usd(e.rev)+', cost '+usd(e.cost)+', result '+usd(e.rev-e.cost));
   try{S.sav=S.sav||{};S.sav.step=(S.sav.step||0)+(e.stepSave||0)/1e6;const lf=lvM('fuel');if(lf<1&&e.cb)S.sav.fuel=(S.sav.fuel||0)+e.cb.fuel*(1/lf-1)/1e6}catch(x){}
   LG('*').cash+=(e.rev-e.cost)/1e6;ledFl(e);rs.rev+=e.rev;rs.cost+=e.cost;rs.fl++;if(e.cgT==null){rs.pax+=e.pax;rs.seats+=e.seats}else{rs.ct=(rs.ct||0)+e.cgT;rs.cc=(rs.cc||0)+e.cgCap;S.cg=S.cg||{ag:{},tot:{t:0,rev:0}};S.cg.tot.t+=e.cgT;S.cg.tot.rev+=e.rev}
   S.stat.rev+=e.rev;S.stat.cost+=e.cost;S.stat.fl++;if(e.cgT==null){S.stat.pax+=e.pax;S.stat.seats+=e.seats}
   const fp=(1-t[16])*.35*(1+(100-f.cond)/60)*(1+f.age/40)*(1+3*k.x),fr=rng(hs(L.id+'f'))(),fail=fr<fp;
   if(!isCg(t))try{simSettle(r,L,e,gt,arr)}catch(x){}
-  const p=(1-t[16])+(1-f.cond/100)*0.05;if(!e.rtb){S.stat.n++;if(!fail&&gt<15&&rng(hs(L.id+'d'))()>=p)S.stat.ot++}try{if(!fail&&gt<5){let wa=0;try{wa=wxLeg(r,t,g,dir,dayStart(dayIdx(arr)))||0}catch(x){}const nz=Math.round((rng(hs(L.id+'e'))()-.5)*14),net=Math.round(wa)+nz;if(net<=-5){S.stat.er=(S.stat.er||0)+1;S.stat.em=(S.stat.em||0)-net}}}catch(x){}
-  const hrs=g.b/60;f.fh+=hrs;f.cyc++;f.aFH-=hrs;f.cFH-=hrs;f.cond=Math.max(30,f.cond-0.01);
+  const p=(1-t[16])+(1-f.cond/100)*0.05;if(!e.rtb){S.stat.n++;if(!fail&&gt<15&&rng(hs(L.id+'d'))()>=p)S.stat.ot++}try{if(!fail&&gt<5){let wa=0;try{wa=wxLeg(r,t,g,dir,dayStart(dayIdx(arr)))||0}catch(x){}const nz=Math.round((rng(hs(L.id+'e'))()-.5)*14),net=Math.round(wa)+nz-Math.round(.45*Math.max(0,(g.pad||0)-gt0));if(net<=-5){S.stat.er=(S.stat.er||0)+1;S.stat.em=(S.stat.em||0)-net}}}catch(x){}
+  const hrs=(g.ab||g.b)/60;f.fh+=hrs;f.cyc++;f.aFH-=hrs;f.cFH-=hrs;f.cond=Math.max(30,f.cond-0.01);
   if(fail){const sv=fr/fp,u=rng(hs(L.id+'u'))();
     if(sv<.7){const c=t[13]*(.0002+.0003*u);LG('Unscheduled repairs').cash-=c;log(f.reg+' '+nm+': minor technical snag, delay and repair '+money(c))}
     else if(sv<.92){const d=(1+3*u)*HRMS,c=t[13]*(.002+.004*u);LG('Unscheduled repairs').cash-=c;f.cond=Math.max(30,f.cond-1);f.mx={kind:'R',until:arr+d,from:arr,cost:c,why:'Technical failure on '+nm+' (minor system fault)'};const m=f.reg+' failure on '+nm+': unscheduled repair for '+fmtD(d)+', cost '+money(c);log(m);MXQ.push(m)}
