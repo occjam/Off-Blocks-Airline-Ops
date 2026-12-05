@@ -5720,6 +5720,26 @@ document.addEventListener('click',e=>{if(e.target.closest('details,summary'))ret
 function rtTrend(r){try{const l=r.st&&r.st.l;if(!l||l.length<4)return'';const h=Math.floor(l.length/2),o=l.slice(0,h),n=l.slice(h),av=a=>a.reduce((x,y)=>x+y,0)/a.length,avg=av(l),tr=av(n)>av(o)?'improving':'getting worse';
  return' · last '+l.length+' flights avg '+(avg<0?'-':'+')+money(Math.abs(avg)/1e6)+', '+tr}catch(e){return''}}
 
+/* page unlocks by level (new games only; saves with routes/fleet before this version are exempt) */
+const PGL={ads:2,plan:2,gnd:2,crew:2,svc:2,board:2,bank:2,loy:3,sims:3,cx:3,news:3,les:3,riv:4,cargo:5,stk:5};
+const PGN={ads:'Marketing',plan:'Planner',gnd:'Ground',crew:'Crew',svc:'Services',board:'Flight board',bank:'Bank',loy:'Loyalty',sims:'Travellers',cx:'Connections',news:'Newsroom',les:'Lessors',riv:'Competitors',cargo:'Cargo',stk:'Stocks'};
+LVU.push([2,'Pages: Marketing, Planner, Ground, Crew, Services, Flight board, Bank'],[3,'Pages: Loyalty, Travellers, Connections, Newsroom, Lessors'],[4,'Page: Competitors'],[5,'Pages: Cargo, Stocks']);
+function pgLocked(k){if(DEV||!PGL[k])return 0;if(S.nogate===undefined)S.nogate=((S.routes&&S.routes.length)||(S.fleet&&S.fleet.length))?1:0;return S.nogate?0:(lvLevel()<PGL[k]?PGL[k]:0)}
+{const _pr=render;render=function(){const r=_pr.apply(this,arguments);try{
+  const n=pgLocked(tab),v=document.getElementById('view');
+  if(n&&v){const x=S.xp||0,need=Math.max(0,LVX[n-1]-x);v.innerHTML='<div class="card"><h3>'+PGN[tab]+' unlocks at Level '+n+'</h3><div class="mut" style="margin:6px 0">You are Level '+lvLevel()+' ('+LVT[lvLevel()-1]+'). '+need+' more XP to go.</div><div class="mut">Earn XP by opening routes to new airports (+5 each), flying on time, and finishing the weekly missions.</div><button data-t="prog" style="margin-top:10px;width:100%">See my progress</button></div>'}
+  document.querySelectorAll('.seg [data-t],.qa [data-t]').forEach(b=>{const k=b.dataset.t,l=pgLocked(k);if(!l)return;if(b.closest('.qa'))b.style.display='none';else if(!b.dataset.lk){b.dataset.lk=1;b.style.opacity='.55';b.insertAdjacentText('beforeend',' L'+l)}})
+ }catch(e){}return r}}
+
+/* first-steps XP: first aircraft, first route, first profitable day (+10 each; existing saves are marked done silently) */
+{const _lt=lvTick;lvTick=function(n){let ch=_lt.apply(this,arguments);try{
+  if(!S.fs){S.fs=((S.routes&&S.routes.length)||(S.fleet&&S.fleet.length))?{a:1,r:1,p:1}:{}}
+  const F=S.fs,say=(k,t)=>{F[k]=1;xpAdd(10,'first');toast('First steps: '+t+' (+10 XP)');ch=true};
+  if(!F.a&&S.fleet.length)say('a','first aircraft');
+  if(!F.r&&S.routes.length)say('r','first route opened');
+  if(!F.p&&S.stat&&S.stat.fl>=3&&S.stat.rev>S.stat.cost)say('p','first profitable flying');
+ }catch(e){}return ch}}
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
   const sn=e.target.closest('[data-scn]');if(sn){S.scn=sn.dataset.scn;save();render();return}
