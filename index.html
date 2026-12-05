@@ -5685,6 +5685,16 @@ function nmCardHtml(attr,k,c,on,svg){const g=svg.replace(/<path (?!fill)/g,'<pat
   if(op!=='chr')sec+='<h3>Network model</h3>'+Object.keys(NETM).filter(k=>k!=='isl'||op==='pax').map(k=>nmCardHtml('data-net',k,NETM[k],net===k,NETSVG[k])).join('');
   return h.replace('<h3>Business model</h3>',sec+'<h3>Business model</h3>')}}
 nmApply();
+/* setup wizard: one section per page, picking a card advances */
+let WZI=0;
+{const _sv=startView;startView=function(){const h=_sv.apply(this,arguments);const parts=h.split('<h3>').filter(x=>x.trim()).map(x=>'<h3>'+x);
+  const n=parts.length;if(WZI>=n)WZI=n-1;if(WZI<0)WZI=0;const last=WZI===n-1;
+  const dots='<div style="display:flex;gap:5px;margin:2px 0 8px">'+parts.map((_,i)=>'<span style="flex:1;height:4px;border-radius:2px;background:'+(i<=WZI?'var(--teal)':'var(--line,#2a3a4a)')+'"></span>').join('')+'</div><div class="mut" style="margin-bottom:4px">Step '+(WZI+1)+' of '+n+'</div>';
+  const nav='<div style="display:flex;gap:8px;margin:10px 0">'+(WZI>0?'<button data-wz="-1" style="flex:1">Back</button>':'')+(last?'':'<button class="pri" data-wz="1" style="flex:2">Next</button>')+'</div>';
+  return dots+parts[WZI]+nav+'<div style="height:190px"></div>'}}
+document.addEventListener('click',e=>{if(e.target.closest('details,summary'))return;
+  const b=e.target.closest('[data-wz]');if(b){e.preventDefault();WZI+=+b.dataset.wz;render();window.scrollTo(0,0);return}
+  if(e.target.closest('[data-scn],[data-pos],[data-op],[data-net]')){WZI++;render();window.scrollTo(0,0)}});
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
