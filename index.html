@@ -5212,7 +5212,7 @@ const HELP=[
  ['Weather and winds','map',['Live winds change flight times. A headwind makes a flight longer and a tailwind makes it shorter, which affects arrival times and costs.']],
  ['Competitors','riv',['Rivals fly on your routes and compete for passengers. Their presence changes your load and the fares you can charge.']],
  ['Backup and credits','tools',['Back up your game to a code or file so you can restore it on another device. Credits list the data sources used.']]];
-function tuInit(){if(!S.tut){const old=(S.routes&&S.routes.length)||(S.fleet&&S.fleet.length);S.tut={on:old?0:1,i:0,tips:{},v:{}};if(old)TIPK.forEach(k=>S.tut.tips[k]=1)}if(!S.tut.v)S.tut.v={};if(!S.tut.tips)S.tut.tips={}}
+function tuInit(){if(!S.tut){const old=(S.routes&&S.routes.length)||(S.fleet&&S.fleet.length);S.tut={on:old?0:1,i:0,tips:{},v:{}};if(old)TIPK.forEach(k=>S.tut.tips[k]=1)}if(!S.tut.v)S.tut.v={};if(!S.tut.tips)S.tut.tips={};if(!DEV&&S.tut.on){S.tut.on=0;S.tut.done=1}if(!DEV)TIPK.forEach(k=>S.tut.tips[k]=1)}
 function tuStep(){tuInit();const T=S.tut;if(!T.on||T.rp)return false;let ch=false;
   while(T.i<TUSTEPS.length&&TUSTEPS[T.i].ok()){T.i++;ch=true;try{xpAdd(5,'tut')}catch(e){}}
   if(T.i>=TUSTEPS.length){T.on=0;T.done=1;ch=true;try{xpAdd(20,'tut')}catch(e){}toast('Tutorial complete. Fly well!')}return ch}
@@ -5685,6 +5685,21 @@ function nmCardHtml(attr,k,c,on,svg){const g=svg.replace(/<path (?!fill)/g,'<pat
   if(op!=='chr')sec+='<h3>Network model</h3>'+Object.keys(NETM).filter(k=>k!=='isl'||op==='pax').map(k=>nmCardHtml(k==='hub'||DEV?'data-net':'data-soon',k,NETM[k],net===k,NETSVG[k])).join('');
   return h.replace('<h3>Business model</h3>',sec+'<h3>Business model</h3>')}}
 nmApply();
+/* richer business-model cards (pax only) */
+{const BMX={lcc:{im:'B38M',tg:'Cheapest seats, fastest turns',m:[['Fares',1],['Ancillaries',5],['Cost per pax',1],['Premium appeal',1]],ch:['Bag & seat fees','Lean crews','Point-sale savings']},
+ hyb:{im:'A21N',tg:'A balanced product and cost base',m:[['Fares',3],['Ancillaries',3],['Cost per pax',3],['Premium appeal',3]],ch:['Recommended','No extremes']},
+ full:{im:'B789',tg:'Premium product, premium costs',m:[['Fares',5],['Ancillaries',2],['Cost per pax',5],['Premium appeal',5]],ch:['Meals & cabins','Wins business travellers','Needs frequency']}};
+ const dots=n=>'<span style="display:inline-flex;gap:3px">'+[1,2,3,4,5].map(i=>'<i style="width:9px;height:9px;border-radius:50%;background:'+(i<=n?'var(--teal)':'var(--line,#2a3a4a)')+'"></i>').join('')+'</span>';
+ const _w=startView;startView=function(){let h=_w.apply(this,arguments);if((S.op||'pax')!=='pax')return h;
+  const cur=S.pos||'hyb';
+  const cards='<h3>Business model</h3><div class="mut" style="margin-bottom:8px">Sets your product, pricing power and cost per passenger. You can change it later in Settings.</div>'+Object.keys(POS).map(k=>{const c=POS[k],x=BMX[k],on=cur===k;
+   return'<div class="card" data-pos="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:10px 12px"><div class="row"><b>'+c.n+'</b>'+(on?'<span class="badge">Selected</span>':'')+'</div>'+
+   '<img src="img/'+x.im+'_side.webp" alt="" style="width:100%;max-height:70px;object-fit:contain;margin:4px 0" onerror="this.style.display=\'none\'"><div style="margin:2px 0 6px">'+x.tg+'</div>'+
+   '<div style="display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center" class="mut">'+x.m.map(r=>'<span>'+r[0]+'</span>'+dots(r[1])).join('')+'</div>'+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+x.ch.map(t=>'<span class="badge">'+t+'</span>').join('')+'</div>'+
+   '<details style="margin-top:6px" onclick="event.stopPropagation()"><summary class="mut" style="cursor:pointer">Details</summary><div class="mut" style="margin-top:4px">'+c.d+'</div></details></div>'}).join('');
+  return h.replace(/<h3>Business model<\/h3>[\s\S]*?(?=<h3>Choose your starting hub)/,cards)}}
+
 /* setup wizard: one section per page, picking a card advances */
 let WZI=0;
 {const _sv=startView;startView=function(){const h=_sv.apply(this,arguments);const parts=h.split('<h3>').filter(x=>x.trim()).map(x=>'<h3>'+x).filter(x=>(S.op||'pax')==='pax'||!x.startsWith('<h3>Business model'));if((S.op||'pax')!=='pax')S.pos='hyb';
