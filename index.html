@@ -810,7 +810,7 @@ function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes
   {let cw={};try{cw=crCheck(r,f,t,g.b,L.id,e,L.dep)}catch(x){}if(cw.cancel){try{simCancel(r,L,'crew shortage');disS().cn.crew++}catch(x){}log(f.reg+' '+nm+' cancelled: crew shortage');rbCx(L,'crew shortage');rs.canc++;S.stat.canc++;return}if(cw.extra)e.cost+=cw.extra*ECO()}
   let wd=0;try{let wo=wxOps(dir?r.o:r.d,t,arr,L.id,e.pax);const P1=(S.dvs&&S.dvs[L.id])||dvMake(L.id,r,f,t,dir,dep,arr,wo);if(P1&&P1.cat==='wx'&&!(wo&&wo.div))wo={s:3,hold:P1.hold||0,div:{code:P1.alt,km:P1.km},cost:0,rev:1};
   if(wo||P1){const fp=fuelMul(arr),dst=dir?r.o:r.d;let ex=P1?0:t[7]*(wo.hold/60)*fp;wd=P1?0:wo.hold;
-    if(P1){const trm=S.divPol==='term'&&P1.alt!==P1.dst,xh=Math.max(0,P1.fh-(arr-dep)/36e5);const ow=P1.own?({h:.45,p:.5,s:.55,b:.6})[P1.q]||.55:1;ex+=t[7]*xh*fp+t[5]*.9*10*P1.hops*ow+e.pax*(trm?150:P1.cat==='wx'?28:18)*ow+(P1.cat==='tech'?({hub:15000,full:25000,limited:40000})[P1.cap]||60000:P1.cat==='wx'?0:8000);wd=Math.round((P1.tA-P1.a0)/MIN);if(P1.rest){if(P1.rl)ex+=e.pax*35+P1.rc;else{ex+=e.pax*95+9000;S.repPen=Math.min(.12,(S.repPen||0)+.003)}}if(P1.fy)P1.fy.forEach(y=>{ex+=t[7]*(y.t1-y.t0)/36e5*fp+t[5]*9});P1.trm=trm?1:0;e.rev*=trm?.55:P1.alt===P1.org?.9:.96;S.repPen=Math.min(.12,(S.repPen||0)+(trm?.006:P1.cat==='tech'?.002:.001));rs.div=(rs.div||0)+1;S.stat.div=(S.stat.div||0)+1;
+    if(P1){const trm=S.divPol==='term'&&P1.alt!==P1.dst,xh=Math.max(0,P1.fh-(arr-dep)/36e5);const ow=P1.own?({h:.45,p:.5,s:.55,b:.6})[P1.q]||.55:1;ex+=t[7]*xh*fp+t[5]*.9*10*P1.hops*ow+e.pax*(trm||P1.rtb?150:P1.cat==='wx'?28:18)*ow+(P1.cat==='tech'?({hub:15000,full:25000,limited:40000})[P1.cap]||60000:P1.cat==='wx'?0:8000);wd=Math.round((P1.tA-P1.a0)/MIN);if(P1.rest){if(P1.rl)ex+=e.pax*35+P1.rc;else{ex+=e.pax*95+9000;S.repPen=Math.min(.12,(S.repPen||0)+.003)}}if(P1.fy)P1.fy.forEach(y=>{ex+=t[7]*(y.t1-y.t0)/36e5*fp+t[5]*9});P1.trm=trm?1:0;if(P1.rtb){e.rtb=1;e.rev=0;rs.canc++;S.stat.canc++;try{simCancel(r,L,'technical fault, returned to '+P1.org)}catch(x){}}else e.rev*=trm?.55:P1.alt===P1.org?.9:.96;S.repPen=Math.min(.12,(S.repPen||0)+(trm?.006:P1.cat==='tech'?.002:.001));rs.div=(rs.div||0)+1;S.stat.div=(S.stat.div||0)+1;
       if(P1.cat==='tech'){const u=rng(hs(L.id+'ins'))(),pr=P1.hub?.3:P1.cap==='none'?.55:.45;f.cond=Math.max(30,(f.cond==null?100:f.cond)-1);if(u<pr){const d=(1+3*u/pr)*HRMS*(P1.hub?.6:1),c2=t[13]*(.002+.004*u/pr);LG('Unscheduled repairs').cash-=c2;{const cv=S.ins==='full'?.9:S.ins==='basic'?.5:0;if(cv)LG('Insurance claims').cash+=c2*cv;if(S.ins==='full')LG('Insurance claims').cash+=d/HRMS/24*.012}f.mx={kind:'R',until:P1.tA+d,from:P1.tA,cost:c2,why:'Technical fault on '+nm+' (found at inspection)'};const m=f.reg+' technical fault on '+nm+': unscheduled repair for '+fmtD(d)+', cost '+money(c2);log(m);MXQ.push(m)}}
       const X=dvText(P1,f,nm,ex,trm);log(X.log);try{newsAdd('wx',X.title,X.paras,X.note)}catch(x){}try{memoAdd(X.memo.h,X.memo.paras)}catch(x){}}
     else if(wo.hold>=20)log(f.reg+' '+nm+' held '+wo.hold+' min before landing at '+dst+' (weather)');e.cost+=ex*ECO()}}catch(x){}
@@ -826,7 +826,7 @@ function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes
   S.stat.rev+=e.rev;S.stat.cost+=e.cost;S.stat.fl++;if(e.cgT==null){S.stat.pax+=e.pax;S.stat.seats+=e.seats}
   const fp=(1-t[16])*.35*(1+(100-f.cond)/60)*(1+f.age/40)*(1+3*k.x),fr=rng(hs(L.id+'f'))(),fail=fr<fp;
   if(!isCg(t))try{simSettle(r,L,e,gt,arr)}catch(x){}
-  const p=(1-t[16])+(1-f.cond/100)*0.05;S.stat.n++;if(!fail&&gt<15&&rng(hs(L.id+'d'))()>=p)S.stat.ot++;try{if(!fail&&gt<5){let wa=0;try{wa=wxLeg(r,t,g,dir,dayStart(dayIdx(arr)))||0}catch(x){}const nz=Math.round((rng(hs(L.id+'e'))()-.5)*14),net=Math.round(wa)+nz;if(net<=-5){S.stat.er=(S.stat.er||0)+1;S.stat.em=(S.stat.em||0)-net}}}catch(x){}
+  const p=(1-t[16])+(1-f.cond/100)*0.05;if(!e.rtb){S.stat.n++;if(!fail&&gt<15&&rng(hs(L.id+'d'))()>=p)S.stat.ot++}try{if(!fail&&gt<5){let wa=0;try{wa=wxLeg(r,t,g,dir,dayStart(dayIdx(arr)))||0}catch(x){}const nz=Math.round((rng(hs(L.id+'e'))()-.5)*14),net=Math.round(wa)+nz;if(net<=-5){S.stat.er=(S.stat.er||0)+1;S.stat.em=(S.stat.em||0)-net}}}catch(x){}
   const hrs=g.b/60;f.fh+=hrs;f.cyc++;f.aFH-=hrs;f.cFH-=hrs;f.cond=Math.max(30,f.cond-0.01);
   if(fail){const sv=fr/fp,u=rng(hs(L.id+'u'))();
     if(sv<.7){const c=t[13]*(.0002+.0003*u);LG('Unscheduled repairs').cash-=c;log(f.reg+' '+nm+': minor technical snag, delay and repair '+money(c))}
@@ -1922,10 +1922,10 @@ const aiHeat=c=>((aiSt().heat||{})[c.id])||0,aiHeatTxt=h=>h<12?'Calm':h<35?'Wary
 function aiReact(c){if(!AIPP||(typeof maOwned==='function'&&maOwned(c)))return;const T=AIT[c.type],PC=S.aiPace||.6,A=aiSt(),H=A.heat||(A.heat={});let h=H[c.id]||0;const st={lcc:1.3,full:.8,reg:.5}[c.type]||.8;
   c.rt.forEach(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o,pp=AIPP[k];if(!pp)return;
     if(r.lf<.82&&pp.ratio<r.fm*.94){h=Math.min(100,h+3);const fl=T.fm*T.floor*(h>50?.9:1);if(r.fm>fl*1.01&&(r.mp>=-.02||h>60)){r.fm=Math.max(fl,r.fm*(1-.04*st));if(c.age-(r._rx||-99)>=6){r._rx=c.age;aiLog(c.name+' matched your fares on '+r.o+'-'+r.d,[c.name+' has cut its fares on '+r.o+'-'+r.d+' after losing passengers to you. Its average fare there is now about '+Math.round(r.fm*100)+'% of the market reference price, against roughly '+Math.round(pp.ratio*100)+'% on your flights.','Rivalry level with you: '+aiHeatTxt(h)+'. Carriers stop matching when the route stops covering its costs.'],'Expect your load factor on '+r.o+'-'+r.d+' to soften. Check your fare in Routes, or compete on frequency instead of price.')}}}
-    if(pp.f>r.f&&r.f<T.maxf&&r.mp>-.03&&c.cash>aiLease(TY[r.code])*6&&aiHash(c.name+k+'f'+c.age)<.35*st*PC/.3*.5){r.f++;h=Math.min(100,h+1);if(c.age-(r._rf||-99)>=6){r._rf=c.age;aiLog(c.name+' added flights on '+r.o+'-'+r.d+' to compete with you',[c.name+' now runs '+r.f+' round trip'+(r.f>1?'s':'')+' a day on '+r.o+'-'+r.d+', against about '+pp.f.toFixed(1)+' on your side.','More departures make an airline more attractive to passengers who value convenience, so it can take share without cutting fares.'],'Your share of '+r.o+'-'+r.d+' is under pressure. Adding a frequency or improving your on-time record would help.')}}});
+    if(pp.f>r.f&&r.f<T.maxf&&aiRoom(c)&&r.mp>-.03&&c.cash>aiLease(TY[r.code])*6&&aiHash(c.name+k+'f'+c.age)<.35*st*PC/.3*.5){r.f++;h=Math.min(100,h+1);if(c.age-(r._rf||-99)>=6){r._rf=c.age;aiLog(c.name+' added flights on '+r.o+'-'+r.d+' to compete with you',[c.name+' now runs '+r.f+' round trip'+(r.f>1?'s':'')+' a day on '+r.o+'-'+r.d+', against about '+pp.f.toFixed(1)+' on your side.','More departures make an airline more attractive to passengers who value convenience, so it can take share without cutting fares.'],'Your share of '+r.o+'-'+r.d+' is under pressure. Adding a frequency or improving your on-time record would help.')}}});
   if(c.age-(c._rxe||-99)>=8&&c.rt.length>0){const p=({lcc:.12,full:.07,reg:.03}[c.type]||.05)*Math.min(1,PC/.3*.6)*(1+h/50),cs=Object.values(AIPP).filter(a=>a.pl>.05&&!aiHas(c,a.o,a.d)).sort((x,y)=>y.pl-x.pl).slice(0,4);
     for(const a of cs){const hub=c.hubs.includes(a.o)?a.o:c.hubs.includes(a.d)?a.d:null;if(!hub)continue;const oth=hub===a.o?a.d:a.o,dd=nm(hub,oth);if(dd==null||dd>T.maxd||trTier(AP[hub].cc,AP[oth].cc)==='blocked')continue;
-      if(aiHash(c.name+a.o+a.d+'e'+c.age)<p&&c.cash>10){const r=aiMk(c,hub,oth,0);if(!r||!aiGate(c,r))continue;aiOrderAc(c,r);c.cash-=aiLease(TY[r.code])*3*aiNeed(r);c._rxe=c.age;h=Math.min(100,h+8);aiLog(c.name+' is launching '+hub+'-'+oth+' to challenge your route',[c.name+' is moving into '+hub+'-'+oth+', a market where you earn strong profits. It has a hub at '+(AP[hub]?AP[hub].city:hub)+' and has ordered aircraft for the new service.','Newcomers usually open with introductory fares to win share quickly.'],'Your '+a.o+'-'+a.d+' profit will come under pressure once the new service starts. Consider locking in loyal demand with frequency, or being ready to match fares.');break}}}
+      if(aiRoom(c)&&aiHash(c.name+a.o+a.d+'e'+c.age)<p&&c.cash>10){const r=aiMk(c,hub,oth,0);if(!r||!aiGate(c,r))continue;aiOrderAc(c,r);c.cash-=aiLease(TY[r.code])*3*aiNeed(r);c._rxe=c.age;h=Math.min(100,h+8);aiLog(c.name+' is launching '+hub+'-'+oth+' to challenge your route',[c.name+' is moving into '+hub+'-'+oth+', a market where you earn strong profits. It has a hub at '+(AP[hub]?AP[hub].city:hub)+' and has ordered aircraft for the new service.','Newcomers usually open with introductory fares to win share quickly.'],'Your '+a.o+'-'+a.d+' profit will come under pressure once the new service starts. Consider locking in loyal demand with frequency, or being ready to match fares.');break}}}
   H[c.id]=h*.97}
 function aiMonth(c,cache){if(c.dead)return;c.age++;const T=AIT[c.type];let rev=0,cost=0,need=0;
   c.rt.forEach(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o;if(!(k in cache))cache[k]=aiPair(r.o<r.d?r.o:r.d,r.o<r.d?r.d:r.o);const pr=cache[k]?Object.assign({},cache[k]):null;
@@ -1937,14 +1937,14 @@ function aiMonth(c,cache){if(c.dead)return;c.age++;const T=AIT[c.type];let rev=0
     if(r.mp>0&&r._e&&r._e.rev>0&&r.mp/r._e.rev>.14)r.fm=Math.max(T.fm*T.floor,r.fm*.97);
     if(r.mp<0&&r.lf>.75)r.fm=Math.min(T.fm*T.cap,r.fm*1.03);else if(r.lf<.62)r.fm=Math.max(T.fm*T.floor/.82*.82,r.fm*.97);else if(r.lf>.88)r.fm=Math.min(T.fm*Math.min(1.3,T.cap),r.fm*1.02);
     if(meF&&c.type==='lcc'&&pr&&pr.me>0&&pr.me>r.f*aiSeats(c,TY[r.code])*.25)r.fm=Math.max(T.fm*T.floor,r.fm*.97);
-    if(r.lf>.85&&r.mp>0&&r.f<T.maxf&&c.cash>aiLease(TY[r.code])*6)r.f++;else if(r.lf<.5&&r.f>1&&r.age>2)r.f--;
+    if(r.lf>.85&&r.mp>0&&r.f<T.maxf&&aiRoom(c)&&c.cash>aiLease(TY[r.code])*6)r.f++;else if(r.lf<.5&&r.f>1&&r.age>2)r.f--;
     if(r.mp<0&&r.age>=3)r.neg++;else r.neg=0});
   try{aiReact(c)}catch(e){}
   const PC=S.aiPace||.6,dn=PC<.4?8:PC<.8?5:3,worst=c.rt.filter(r=>r.neg>=dn).sort((a,b)=>a.mp-b.mp)[0];
   if(worst&&c.rt.length>2&&c.age-(c.ld||-99)>=(PC<.4?10:PC<.8?6:3)){c.ld=c.age;c.rt=c.rt.filter(r=>r!==worst);aiLog(c.name+' dropped '+worst.o+'-'+worst.d+' after weeks of losses')}
   /* expansion */
   const S_=STG[c.stage]||STG.est,prof=c.mprof>0,gap=T.fleet*(c.stage==='est'?1.2:c.stage==='grow'?1.6:2.4);
-  if((prof||c.rt.length<4)&&c.cash>Math.max(10,need*1.2)&&need<gap*(1+c.age/180)&&(c.rt.length<4||aiHash(c.name+'ex'+c.age)<Math.min(1,(c.stage==='start'?.3:c.stage==='grow'?.25:.15)*PC/.3*.6))){const n=1;let added=0;const cs=c.cands=c.cands&&c.cands.k===c.hubs.join()?c.cands:{k:c.hubs.join(),l:aiCands(c)};
+  if((prof||c.rt.length<4)&&c.cash>Math.max(10,need*1.2)&&(c.rt.length<4||aiRoom(c))&&need<gap*(1+c.age/180)&&(c.rt.length<4||aiHash(c.name+'ex'+c.age)<Math.min(1,(c.stage==='start'?.3:c.stage==='grow'?.25:.15)*PC/.3*.6))){const n=1;let added=0;const cs=c.cands=c.cands&&c.cands.k===c.hubs.join()?c.cands:{k:c.hubs.join(),l:aiCands(c)};
     const sc=cs.l.filter(x=>!aiHas(c,x[0],x[1])).map(x=>{const k=x[0]<x[1]?x[0]+'|'+x[1]:x[1]+'|'+x[0],rf=(AIX[k]||[]).reduce((a,y)=>a+y.r.f,0),meF=S.routes.some(z=>(z.o===x[0]&&z.d===x[1])||(z.o===x[1]&&z.d===x[0]));return[x[0],x[1],x[2]/(1+rf+(meF?2:0))*(.7+.6*aiHash(c.name+x[0]+x[1]+c.age))*(x[3]&&c.type==='full'?2.2:1)]}).sort((a,b)=>b[2]-a[2]);
     for(const [h,a] of sc){if(added>=n)break;const r=aiMk(c,h,a,0);if(!r||!aiGate(c,r))continue;aiOrderAc(c,r);c.cash-=aiLease(TY[r.code])*3*aiNeed(r);added++;if(c.stage==='start'&&c.rt.length>=8&&c.age>10){c.stage='grow';aiLog(c.name+' is growing: '+c.rt.length+' routes')}if(c.stage==='grow'&&c.rt.length>=20&&c.age>40){c.stage='est';aiLog(c.name+' is now an established carrier')}}
     if(added&&c.rt.length%10===0)aiLog(c.name+' now flies '+c.rt.length+' routes')}
@@ -2001,6 +2001,12 @@ function aiGate(c,r){try{if(!AP[r.o]||!AP[r.d])return true;c.perm=c.perm||new Se
   let fee=0;for(const a of ends){if(!c.perm.has(a))fee+=rightsCost(a);if(coord(a))fee+=2*r.f*slotPrice(12)*.1}
   if(fee>0){if(c.cash<fee*3)return false;c.cash-=fee}
   ends.forEach(a=>c.perm.add(a));return true}catch(e){return true}}
+
+/* profit estimate for a carrier that has not had its first monthly close yet, so share price and takeover value do not start artificially low */
+function aiEst(c){if(c._pe!=null)return c._pe;let v=0;try{const cache={};let rev=0,cost=0,need=0;c.rt.forEach(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o;if(!(k in cache))cache[k]=aiPair(r.o<r.d?r.o:r.d,r.o<r.d?r.d:r.o);const pr=cache[k]?Object.assign({},cache[k]):null;const e=aiRoute(c,r,pr);rev+=e.rev;cost+=e.cost;need+=e.need});v=rev-cost-(.25+.03*need)}catch(e){v=0}if(!isFinite(v))v=0;c._pe=v;return v}
+
+/* growth governor: a carrier can grow its fleet by about 3.5% a month on top of its starting size (small cushion of 1.5 aircraft) */
+function aiRoom(c){try{const A=aiSt(),B=A.b0||(A.b0={});let b=B[c.name];if(!b){b=B[c.name]=[Math.max(1,maSize(c)),c.age]}return maSize(c)<=b[0]*(1+.035*(c.age-b[1]))+1.5}catch(e){return true}}
 
 /* ---------- connecting flights and hub banks ---------- */
 const CXMCT=50,CXMAX=240,CXCAP=.12;let CXC=null;
@@ -3228,7 +3234,7 @@ function lvCard(){const I=lvInfo(),p=I.hi?Math.round(100*(I.x-I.lo)/(I.hi-I.lo))
 const maS=()=>S.ma=S.ma||{own:{},cool:{}};
 const maOwned=c=>!!(S.ma&&S.ma.own&&S.ma.own[c.name]);
 function maFleetV(c){let v=0;try{aiFleet(c).forEach(([k,q])=>{v+=value(TY[k],8,80)*q})}catch(e){}return v}
-const maProf=c=>(c.mprof||0)*.23;
+const maProf=c=>(c.mprof!=null?c.mprof:aiEst(c))*.23;
 function maVal(c){return Math.max(3,30*Math.max(0,maProf(c))+.12*maFleetV(c))}
 function maLow(c){return !c.dead&&!maOwned(c)&&maProf(c)<.2}
 function maAsk(c){return Math.round(maVal(c)*(maProf(c)<0?.5:.65)*10)/10}
@@ -4315,7 +4321,7 @@ function dvLegsOf(f,n){const t=TY[f.code],L=[];S.routes.filter(r=>r.reg===f.reg)
 function dvWl(id){const D=S.dvs;if(!D)return false;for(const k in D){const c=D[k].wl;if(c&&c.indexOf(id)>=0)return true}return false}
 function dvCx(id){const D=S.dvs;if(!D)return false;for(const k in D){const c=D[k].cx;if(c&&c.indexOf(id)>=0)return true}return false}
 /* after a long diversion, flights that could not run within 6 hours of schedule are cancelled */
-function dvCancel(P,f,t){const L=dvLegsOf(f,P.dep),spd=t[8];let free=P.tA,pos=P.dst,started=false,du1=dvDuty(f,P.dep),ds=P.rest?P.st[1].t1:du1.ds,sc=P.rest?1:du1.sec+1,lastEnd=P.tA;P.fy=[];P.sh={};P.cc=[];P.wl=[];
+function dvCancel(P,f,t){const L=dvLegsOf(f,P.dep),spd=t[8];let free=P.tA,pos=P.rtb?P.org:P.dst,started=false,du1=dvDuty(f,P.dep),ds=P.rtb?0:P.rest?P.st[1].t1:du1.ds,sc=P.rtb?0:P.rest?1:du1.sec+1,lastEnd=P.rtb?-1e18:P.tA;P.fy=[];P.sh={};P.cc=[];P.wl=[];
   for(const l of L){if(l.lid===P.id){started=true;free=P.tA+l.turn;continue}if(!started||l.dep<P.dep)continue;if(dvCx(l.lid))continue;
     const lo=AP[l.dir?l.r.d:l.r.o],ld=l.dir?l.r.o:l.r.d;let fm=0;if(lo.iata!==pos)fm=(gcKm(AP[pos],lo)*1.1/spd)*60+25;
     const t0=fm?Math.max(free,l.dep-fm*MIN-45*MIN):free,rdy=t0+fm*MIN;let s=Math.max(0,rdy-l.dep),s0=s,nd=ds,cc=null;
@@ -4356,6 +4362,23 @@ function wlCard(){const v=S.wl||'auto';return'<div class="card"><div class="row"
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wl]');if(!b)return;e.stopPropagation();S.wl=b.dataset.wl;save();render()},true);
 
 function dvWlFl(f,t,n){const D=S.dvs;if(!D||!Object.values(D).some(P=>P.reg===f.reg&&P.wl&&P.wl.length))return null;for(const l of dvLegsOf(f,n)){if(!dvWl(l.lid))continue;const a=l.dep+180*MIN,b=a+l.dur;if(n>=a&&n<b)return{f:Object.assign({},f,{reg:'WL-'+f.reg}),r:l.r,t,dir:l.dir,dep:a,arr:b,p:(n-a)/(b-a),lid:l.lid+'w',rec:f.reg,rdl:180,rwhy:'wet lease'}}return null}
+
+/* return to base: a technical fault found early in the flight turns the aircraft back; passengers are rebooked, the aircraft stays at the origin after inspection and the rest of that round trip is cancelled */
+const _dvMakeRtb=dvMake;dvMake=function(id,r,f,t,dir,depO,arrO,wo){const had=!!(S.dvs&&S.dvs[id]);let P=_dvMakeRtb.apply(this,arguments);
+  try{if(P&&!had&&!P.rtb&&P.cat==='tech'&&P.alt===P.org&&P.alt!==P.dst&&P.st.length>=3){
+    P.st=P.st.slice(0,2);P.rtb=1;P.rest=0;P.rl='';P.rc=0;P.cr=null;P.hops=0;P.tL=P.st[0].t1;P.tD=P.st[1].t1;P.tA=P.tD;P.fh=(P.st[0].t1-P.st[0].t0)/36e5;
+    const m=String(id).split(':');P.cx=[];if(m.length===4&&m[3]==='0')P.cx.push(m[0]+':'+m[1]+':'+m[2]+':1');
+    try{dvCancel(P,f,t)}catch(e){}}}catch(e){}
+  return P};
+
+const _dvTextRtb=dvText;dvText=function(P,f,nm,ex,trm){const X=_dvTextRtb.apply(this,arguments);if(!P.rtb)return X;
+  const o=AP[P.org]?AP[P.org].city:P.org,ds=AP[P.dst]?AP[P.dst].city:P.dst,n=P.cx.length;
+  const M=[f.reg+' ('+nm+') turned back to '+P.org+' with a technical fault. Flight cancelled, passengers rebooked. Extra cost about '+usd(ex)+'.',
+    'Engineers inspect the aircraft at '+P.org+'; it stays there and is back in service about '+Math.round((P.tA-P.st[0].t1)/MIN)+' minutes after landing.',
+    n?'The return flight from '+ds+' was cancelled. Later flights run as scheduled unless the aircraft is still on the ground.':'Later flights run as scheduled unless the aircraft is still on the ground.'];
+  X.title=f.reg+' returns to '+P.org+' with a technical fault';X.paras=['One of your flights, '+f.reg+' ('+nm+'), reported a technical fault soon after departure and turned back to '+o+'. The flight was cancelled and passengers were rebooked.','Engineers are inspecting the aircraft. '+(n?'Its return flight from '+ds+' is also cancelled.':'')];
+  X.note='The aircraft stays at '+P.org+' after the inspection.';X.log=f.reg+' '+nm+' returned to '+P.org+' (technical fault): flight cancelled'+(n?', return flight cancelled':'')+'. Extra cost '+usd(ex);X.memo={h:'OCC memo: '+f.reg+' returned to '+P.org,paras:M};return X};
+const _dvStatRtb=dvStat;dvStat=function(P,n){const x=_dvStatRtb.apply(this,arguments);if(x&&P&&P.rtb&&x.txt)x.txt=x.txt.replace(/^Diverted to /,'Returned to ');return x};
 /* ---- airports tab: hubs and permits & slots ---- */
 (function(){const st=document.createElement('style');st.textContent='.axc{display:flex;gap:11px;align-items:center}.axt{min-width:54px;height:54px;border-radius:12px;background:linear-gradient(145deg,rgba(45,212,191,.22),rgba(45,212,191,.06));border:1px solid rgba(45,212,191,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 17px ui-monospace,Menlo,monospace;color:var(--teal,#2dd4bf);letter-spacing:.5px}.axt small{font:600 9px system-ui;color:var(--mut,#8a97a6);letter-spacing:.8px;margin-top:1px}.axt.me{background:linear-gradient(145deg,rgba(251,191,36,.25),rgba(251,191,36,.06));border-color:rgba(251,191,36,.45);color:#fbbf24}.axm{flex:1;min-width:0}.axn{font-size:15.5px;font-weight:650;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.axs{font-size:11.5px;color:var(--mut,#8a97a6);margin-top:1px}.axp{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:99px;border:1px solid var(--line,#1f2a37);background:rgba(255,255,255,.03);margin:5px 5px 0 0;color:var(--mut,#8a97a6)}.axp b{color:var(--tx,#e6edf3);font-weight:650}.axp.t{border-color:rgba(45,212,191,.4);color:var(--teal,#2dd4bf)}.axp.a{border-color:rgba(251,191,36,.45);color:#fbbf24}.axp.r{border-color:rgba(248,113,113,.45);color:#f87171}.axb{height:6px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;display:flex;margin-top:8px}.axb i{display:block;height:100%}.axb .o{background:#6b7a8c}.axb .y{background:var(--teal,#2dd4bf)}.axl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut,#8a97a6);margin-top:3px}.axr{text-align:right;flex:none}.axr .pr{font:650 14px ui-monospace,Menlo,monospace}.axr button{margin-top:5px}.axc2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.axc2 div{background:rgba(255,255,255,.035);border-radius:9px;padding:6px 4px;text-align:center}.axc2 b{display:block;font:650 14px ui-monospace,Menlo,monospace}.axc2 small{font-size:9.5px;color:var(--mut,#8a97a6);letter-spacing:.4px}.axh{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}.axh h3{margin:0}.axh span{font-size:11px;color:var(--mut,#8a97a6)}';document.head.appendChild(st)})();
 function axUse(a){let own=0,ai=0;try{usage(a).forEach(c=>own+=c);for(let h=0;h<24;h++)ai+=aiUse(a,h)}catch(e){}const cap=Math.max(1,capOf(a)*24);return{own,ai,cap,po:Math.min(100,own/cap*100),pa:Math.min(100-Math.min(100,own/cap*100),ai/cap*100)}}
