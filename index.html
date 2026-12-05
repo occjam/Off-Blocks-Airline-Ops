@@ -5607,7 +5607,8 @@ const HCAP0=HUBCAP.slice();
 function NM(){if(S.net==='cgo'){S.op='cgo';S.net='hub'}const op=S.op||'pax';let b=op==='chr'?CHM:(NETM[S.net||'hub']||NETM.hub);if(op==='cgo'&&b.maxKm)b=NETM.hub;return op==='pax'?b:Object.assign({},b,op==='cgo'?{cg:1}:{chr:1,acmi:1})}
 function nmApply(){const h=NM().hubs||HCAP0;h.forEach((v,i)=>{HUBCAP[i]=v})}
 const BIZJ=['BE35','C25B','E55P','C56X','GLF4','GLF6'];
-function nmType(t){const M=NM(),L=lvLevel();if(BIZJ.includes(t[0]))return !!M.chr;if(M.maxKm)return !t[23]&&(t[2]==='Regional'||(t[2]==='Narrow'&&L>=6));if(M.chr)return !!t[23]||t[2]==='Regional'||t[2]==='Narrow'||L>=5;if(M.cg)return !!t[23]||L>=3;return true}
+const ISLONLY=['C208','B190','L410'];
+function nmType(t){const M=NM(),L=lvLevel();if(BIZJ.includes(t[0]))return !!M.chr;if(ISLONLY.includes(t[0]))return !!(M.maxKm||M.chr);if(M.maxKm)return !t[23]&&(t[2]==='Regional'||(t[2]==='Narrow'&&L>=6));if(M.chr)return !!t[23]||t[2]==='Regional'||t[2]==='Narrow'||L>=5;if(M.cg)return !!t[23]||L>=3;return true}
 {const _m=market_;market_=function(){return _m.apply(this,arguments).filter(l=>nmType(l.t))}}
 {const _g=geom;geom=function(r,t){const g=_g.apply(this,arguments),m=NM().turn;if(g&&m&&m!==1){g.turn=Math.max(25,Math.round(g.turn*m));g.cyc=2*g.b+2*g.turn}return g}}
 {const _c=cxFeed;cxFeed=function(r,dir){const m=_c.apply(this,arguments),f=NM().feed;if(!m||f==null||f===1)return m;if(f<=0)return null;return Object.assign({},m,{pax:m.pax*f,rev:m.rev*f})}}
