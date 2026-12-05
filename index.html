@@ -853,7 +853,7 @@ function completeNext(id){if(!DEV)return;const r=S.routes.find(x=>x.id==id),f=r&
 function tick(){const n=now();let ch=false,lp=0;const lg=[];
   S.fleet.forEach(f=>{if(f.how!=='lease')return;if(!f.nextDue)f.nextDue=n+per();let k=0;while(f.nextDue<=n&&k++<60){LG('Lease payments').cash-=amtL(f.lease);f.nextDue+=per();ch=true;lp+=amtL(f.lease)}});
   if(lp>0){log('Lease payments '+money(lp));lg.push('Lease paid '+money(lp))}
-  try{if(S.fleet.length){if(!S.ohDue)S.ohDue=n+per();let k=0;while(S.ohDue<=n&&k++<60){const v=S.fleet.reduce((a,f)=>a+value(TY[f.code],f.age,f.cond),0),c=ECO()*(0.03+v*0.0042)*(per()/(7*DAYM));LG('Overheads: staff, insurance, admin').cash-=c;const vo=S.fleet.reduce((q,f)=>q+(f.how==='lease'?0:value(TY[f.code],f.age,f.cond)),0),dp=ECO()*vo*0.0050*(per()/(30*DAYM));if(dp>0){LG('Depreciation and financing (owned aircraft)').cash-=dp;lg.push('Depreciation '+money(dp))}S.ohDue+=per();ch=true;lg.push('Overheads '+money(c))}}else S.ohDue=0}catch(e){}
+  try{if(S.fleet.length){if(!S.ohDue)S.ohDue=n+per();let k=0;while(S.ohDue<=n&&k++<60){const v=S.fleet.reduce((a,f)=>a+value(TY[f.code],f.age,f.cond),0),c=ECO()*(0.03+v*0.0021)*(per()/(7*DAYM));LG('Overheads: staff, insurance, admin').cash-=c;const vo=S.fleet.reduce((q,f)=>q+(f.how==='lease'?0:value(TY[f.code],f.age,f.cond)),0),dp=ECO()*vo*0.0050*(per()/(30*DAYM));if(dp>0){LG('Depreciation and financing (owned aircraft)').cash-=dp;lg.push('Depreciation '+money(dp))}S.ohDue+=per();ch=true;lg.push('Overheads '+money(c))}}else S.ohDue=0}catch(e){}
   if(loanTick(n,lg))ch=true;
   try{if(crTick(n))ch=true}catch(e){}
   try{if(gnTick(n))ch=true}catch(e){}
@@ -2294,7 +2294,14 @@ function cashSvg(B){if(B.length<2)return'';const W=340,H1=70,P=6,v=B.map(b=>b.ca
   const pts=B.map((b,i)=>(P+i*(W-2*P)/(B.length-1)).toFixed(1)+','+(H1-6-(b.cash-lo)/sp*(H1-14)).toFixed(1));
   return '<svg viewBox="0 0 '+W+' '+H1+'" style="width:100%;display:block"><polyline points="'+pts.join(' ')+'" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linejoin="round"/><circle cx="'+pts[pts.length-1].split(',')[0]+'" cy="'+pts[pts.length-1].split(',')[1]+'" r="3.5" fill="var(--teal)"/></svg><div class="row mut" style="font-size:11px"><span>Low '+money(lo)+'</span><span>High '+money(hi)+'</span></div>'}
 const FN={fuel:'Fuel',crew:'Crew',mxr:'Maintenance reserve',land:'Landing fees',nav:'Navigation fees',pxs:'Passenger services',cat:'Premium catering',turn:'Turnaround handling',ovh:'Sales and distribution (18%)'};
-function ledFl(e){if(e.cgT!=null&&e.cb){const l=S.led,ad=(k,v)=>{if(v)l[k]=(l[k]||0)+v};ad('Revenue: Cargo',e.rev);Object.keys(FN).forEach(k=>ad('Cost: '+FN[k],-e.cb[k]));return}if(!e.cb||!e.cls)return;const l=S.led,ad=(k,v)=>{if(v)l[k]=(l[k]||0)+v};CLS.forEach(k=>ad('Revenue: '+CN[k],e.cls.rvc[k]*e.rm));Object.keys(FN).forEach(k=>ad('Cost: '+FN[k],-e.cb[k]));if(e.ab)Object.keys(SVLB).forEach(k=>ad('Revenue: '+SVLB[k],e.ab[k]))}
+function ledFl(e){const l=S.led,ad=(k,v)=>{if(v)l[k]=(l[k]||0)+v};
+  if(e.cgT!=null&&e.cb){ad('Revenue: Cargo',e.rev);Object.keys(FN).forEach(k=>ad('Cost: '+FN[k],-e.cb[k]));const rs=e.cost-Object.keys(FN).reduce((a,k)=>a+(e.cb[k]||0),0);ad('Cost: Delays, compensation and adjustments',-rs);return}
+  if(!e.cb||!e.cls)return;
+  const ab=e.ab?Object.keys(SVLB).reduce((a,k)=>a+(e.ab[k]||0),0):0,rv=CLS.reduce((a,k)=>a+(e.cls.rvc[k]||0)*e.rm,0),sc=rv>0?(e.rev-ab)/rv:1;
+  CLS.forEach(k=>ad('Revenue: '+CN[k],(e.cls.rvc[k]||0)*e.rm*sc));
+  Object.keys(FN).forEach(k=>ad('Cost: '+FN[k],-e.cb[k]));
+  const rs=e.cost-Object.keys(FN).reduce((a,k)=>a+(e.cb[k]||0),0);ad('Cost: Delays, compensation and adjustments',-rs);
+  if(e.ab)Object.keys(SVLB).forEach(k=>ad('Revenue: '+SVLB[k],e.ab[k]))}
 function ledView(){const l=S.led||{},R=Object.keys(l).filter(k=>k.startsWith('Revenue: ')),C=Object.keys(l).filter(k=>k.startsWith('Cost: ')),O=Object.keys(l).filter(k=>!k.startsWith('Revenue: ')&&!k.startsWith('Cost: '));
   const sum=a=>a.reduce((x,k)=>x+l[k],0),row=(n,v,b)=>'<tr><td>'+(b?'<b>'+n+'</b>':n)+'</td><td style="text-align:right;font-family:var(--mono)" class="'+(v<0?'rd':'')+'">'+(b?'<b>':'')+usd(v)+(b?'</b>':'')+'</td></tr>';
   const rv=sum(R),cs=sum(C),ot=sum(O),op=S.ledOpen*1e6,cl=S.cash*1e6,net=rv+cs+ot,diff=cl-op-net;
