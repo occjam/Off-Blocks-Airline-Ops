@@ -4802,6 +4802,7 @@ function newRouteCard(free){
   let hd='<div class="axh" style="margin:0"><b style="font-size:16px">'+(NR.aa?'Add aircraft to '+S.base+'-'+NR.d:'New route')+'</b></div>'+(NR.aa?'<div class="axs">A second aircraft on the same city pair adds frequencies. Demand is shared, so watch load factors. The departure time is offset from your existing flights.</div>':'');
   if(!C.length)return'<div class="card" style="border-color:var(--teal)">'+hd+'<div class="mut rd" style="margin-top:8px">No reachable destinations with demand from '+S.base+' for this type.</div><div style="margin-top:8px"><button id="nr_x">Close</button></div></div>';
   const qq=(NR.q||'').trim().toLowerCase(),CF=qq?C.filter(c=>c[0].toLowerCase().includes(qq)||AP[c[0]].city.toLowerCase().includes(qq)):C;
+  if(!NR.aa&&CF.length&&!CF.some(c=>c[0]===NR.d)){NR.d=CF.slice().sort((x,y)=>x[1]-y[1])[0][0];NR.manual=0;NR.autoKey=null}
   const d=nm(S.base,NR.d),ref=isCg(t)?cgRef100(d,S.base,NR.d):refFare(d,S.base,NR.d);if(NR.fm==null)NR.fm=1;
   const r={id:0,reg:NR.reg,o:S.base,d:NR.d,dep:NR.dep,rt:NR.rt,dw:ndw(),days:(NR.days||ALLD).slice(),fare:Math.round(ref*NR.fm),created:0};r.deps=xDeps(NR,r);const g=geom(r,t);
   const e=econ(r,f,t,0,.5),e2=econ(r,f,t,1,.5),slot=slotCheck(r,t,0)||acConflict(r,f,0),rev=(e.rev+e2.rev)*wkf(r),cost=(e.cost+e2.cost)*wkf(r);
