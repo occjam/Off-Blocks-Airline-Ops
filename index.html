@@ -4787,8 +4787,8 @@ function bkPage(){const n=now();if(!S.routes||!S.routes.length)return'<div class
        +'<div class="row" style="margin-top:12px"><span style="font-size:13px">Fare <b>'+usd(Math.round(r.fare*m))+'</b> <span class="mut">'+(m===1?'normal':(m>1?'+':'')+Math.round((m-1)*100)+'%')+'</span></span></div>'
        +(lock?'<div class="axs" style="margin-top:4px">Fares are locked: bookings close at check-in.</div>':'<div class="flb" style="flex-wrap:wrap">'+[[-10,'-10%'],[-5,'-5%'],[5,'+5%'],[10,'+10%']].map(x=>'<button data-ffm="'+L.id+'|'+x[0]+'|'+r.id+'|'+L.dep+'">'+x[1]+'</button>').join('')+(m!==1?'<button data-ffm="'+L.id+'|0|'+r.id+'|'+L.dep+'">Reset</button>':'')+'</div><div class="axs" style="margin-top:6px">A fare change only affects seats not yet sold.</div>')}
     h+='</div>'});
-  h+='<div class="card"><div class="axh" style="margin:0 0 2px"><b>Smart pricing</b><span>2% fee</span></div><div class="axs">Raises fares on flights that would sell out and returns them to normal on the rest. Costs 2% of the ticket revenue on flights it prices.</div>'
-    +bkPairs().map(p=>{const r=p.r,lv=r.sp|0;return'<div class="gnr"><div class="row"><b class="code">'+r.o+' - '+r.d+'</b><span class="mut" style="font-size:11.5px">'+(p.n>1?p.n+' aircraft':r.reg)+'</span></div><div class="flb" style="margin-top:8px">'+FFN.map((x,i)=>'<button data-spr="'+r.id+'|'+i+'"'+(i===lv?' class="pri"':'')+' style="padding:7px 4px">'+x+'</button>').join('')+'</div></div>'}).join('')+'</div>';
+  h+='<details class="card" id="sp_d"'+(window._spo?' open':'')+'><summary style="list-style:none;cursor:pointer"><div class="axh" style="margin:0"><b>Smart pricing &#9662;</b><span>2% fee &middot; '+bkPairs().filter(p=>(p.r.sp|0)>0).length+' on</span></div></summary><div class="axs" style="margin-top:4px">Raises fares on flights that would sell out and returns them to normal on the rest. Costs 2% of the ticket revenue on flights it prices.</div>'
+    +bkPairs().map(p=>{const r=p.r,lv=r.sp|0;return'<div class="gnr"><div class="row"><b class="code">'+r.o+' - '+r.d+'</b><span class="mut" style="font-size:11.5px">'+(p.n>1?p.n+' aircraft':r.reg)+'</span></div><div class="flb" style="margin-top:8px">'+FFN.map((x,i)=>'<button data-spr="'+r.id+'|'+i+'"'+(i===lv?' class="pri"':'')+' style="padding:7px 4px">'+x+'</button>').join('')+'</div></div>'}).join('')+'</details>';
   return h}
 
 /* ===== new route in steps (v236) ===== */
@@ -5671,7 +5671,7 @@ function aaInfo(f,t){const g=geom({o:S.base,d:NR.d},t),need=g?g.cyc:0,rs=S.route
 /* drag the new flight (or the selected flight in the timetable) along the week bars */
 (function(){const st=document.createElement('style');st.textContent='.ttb{touch-action:pan-y;user-select:none;-webkit-user-select:none}.ttc .ttb{height:24px}.ttb.dragging{outline:1px solid var(--teal)}';document.head.appendChild(st);
   let G=null,RAF=0,PM=-1;
-  const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');const nrLive=m=>{NR.dep=m;NR.manual=1;const h=$('#nr_h'),mi=$('#nr_m'),l=$('#nr_dl'),sl=$('#nr_ds');if(h)h.value=Math.floor(m/60);if(mi)mi.value=m%60;if(l)l.textContent=hm(m)+' UTC';if(sl)sl.value=m};window.nrLive=nrLive;
+  const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');const nrLive=m=>{NR.dep=m;NR.manual=1;const h=$('#nr_h'),mi=$('#nr_m'),l=$('#nr_dl'),sl=$('#nr_ds');if(h)h.value=Math.floor(m/60);if(mi)mi.value=m%60;if(l)l.textContent=hm(m)+' UTC';if(sl)sl.value=m;if(window.nrTl)window.nrTl(m)};window.nrLive=nrLive;
   const apply=m=>{if(G.kind==='nr'&&typeof NR!=='undefined'&&NR){nrLive(m)}
     else if(G.kind==='tt'&&TT&&TT.open){const f=S.fleet.find(x=>x.reg===TT.reg),r=S.routes.find(x=>x.id===TT.sel);if(!f||!r)return;ttSet(r,m);ttNorm(r);const sl=$('#tt_s');if(sl)sl.value=ttVal(r);ttLive()}};
   document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.ttb[data-ttb]');if(!b){return}const kind=b.dataset.ttb;if(kind==='tt'&&!(TT&&TT.open&&TT.sel!=null))return;if(kind==='nr'&&!(typeof NR!=='undefined'&&NR))return;
@@ -5684,11 +5684,13 @@ function aaInfo(f,t){const g=geom({o:S.base,d:NR.d},t),need=g?g.cyc:0,rs=S.route
   document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
   document.addEventListener('click',e=>{if(window._ttDrag&&Date.now()-window._ttDrag<400&&e.target.closest&&e.target.closest('[data-ttb]')){e.stopPropagation();e.preventDefault()}},true);
   /* hint text */
-  const _tm=ttMini;ttMini=function(){const r=_tm.apply(this,arguments),d=(typeof NR!=='undefined'&&NR)?NR.dep:0,sl=(typeof NR!=='undefined'&&NR)?'<div style="margin:8px 0 2px"><div class="row"><span class="lab">Slide departure time</span><b id="nr_dl">'+hm(d)+' UTC</b></div><input type="range" id="nr_ds" min="0" max="1425" step="15" value="'+d+'" style="width:100%;margin:4px 0"></div>':'';return sl+r.replace('Tap a row to place the new flight.','Drag along any row, or tap, to place the new flight.')};
+  const _tm=ttMini;let _ta=null;window.nrTl=m=>{const el=$('#nr_tl');if(!el||!_ta)return;const r2=Object.assign({},_ta[1],{dep:m});try{el.innerHTML=_tm(_ta[0],r2,_ta[2])}catch(x){}};ttMini=function(){_ta=Array.prototype.slice.call(arguments);const r=_tm.apply(this,arguments),d=(typeof NR!=='undefined'&&NR)?NR.dep:0,sl=(typeof NR!=='undefined'&&NR)?'<div style="margin:8px 0 2px"><div class="row"><span class="lab">Slide departure time</span><b id="nr_dl">'+hm(d)+' UTC</b></div><input type="range" id="nr_ds" min="0" max="1425" step="15" value="'+d+'" style="width:100%;margin:4px 0"></div>':'';return sl+'<div id="nr_tl">'+r.replace('Tap a row to place the new flight.','Drag along any row, or tap, to place the new flight.')+'</div>'};
 })();
 
 document.addEventListener('input',function(e){if(e.target.id==='nr_ds'&&typeof NR!=='undefined'&&NR)nrLive(+e.target.value)},true);
 document.addEventListener('change',function(e){if(e.target.id==='nr_ds'&&typeof NR!=='undefined'&&NR){nrLive(+e.target.value);render()}},true);
+
+document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='sp_d')window._spo=e.target.open},true);
 
 /* ---------- airline type (passenger, cargo, charter) and network model (hub, point to point, focus cities, island hopper) ---------- */
 const NETSVG={hub:'<circle cx="30" cy="22" r="5"/><circle cx="8" cy="8" r="2.5"/><circle cx="52" cy="8" r="2.5"/><circle cx="8" cy="36" r="2.5"/><circle cx="52" cy="36" r="2.5"/><circle cx="30" cy="4" r="2.5"/><path d="M30 22L8 8M30 22L52 8M30 22L8 36M30 22L52 36M30 22L30 4"/>',
