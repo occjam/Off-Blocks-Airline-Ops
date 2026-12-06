@@ -1881,14 +1881,33 @@ function aiBuild(){if(!NETOK)return false;const home=(typeof opHome==='function'
   if(homeSmall)Object.keys(byReg).forEach(r=>{const k=byReg[r].filter(a=>TRN(AP[a].cc)!==home);if(k.length>=3)byReg[r]=k});
   HOMEAP={};if(homeSmall)Object.keys(AP).forEach(a=>{if(TRN(AP[a].cc)===home)HOMEAP[a]=1});
   const top=l=>(l||[]).sort((x,y)=>(ST[y]||0)-(ST[x]||0));const A0=aiSt();
+  /* each new game gets its own seed, so the rival set differs between games; saves that already have rivals keep theirs */
+  if(S.aiSeed===undefined)S.aiSeed=(A0.c&&Object.keys(A0.c).length)?'':Math.random().toString(36).slice(2,8);
+  const SD=S.aiSeed||'',hs=q=>aiHash(SD+'|'+q),usedN=new Set(['Sunshine Air']);
+  const NMP0={lcc:['Sunbeam Air','Tradewind Jet','Pelican Air','Coral Budget','Breeze Air','Zephyr Express','Reef Jet','Mango Air'],full:['Meridian Caribbean','Palm Crown Airways','Atlas Airways','Horizon Atlantic','Royal Isles Air','Summit Airways','Blue Mountain Airways'],reg:['Coastline Connect','Archipelago Link','Harbor Regional','Trailwind Express','Isle Link Air','Cay Hopper','Lagoon Air']};
+  const NMP={CAR:NMP0,CAM:NMP0,
+   SAM:{lcc:['Condor Sur Express','Pampero Jet','Cordillera Low Fare','Amazonia Saver','Tango Air','Altiplano Budget','Rio Jet'],full:['Austral Meridian','Libertador Airways','Southern Cross Sur','Cielo Andino','Gran Sur Airlines','Ipanema Airways'],reg:['Patagonia Link','Selva Regional','Pacifico Connect','Llanos Air','Gaucho Regional','Altiplano Link']},
+   NAM:{lcc:['Maple Budget Air','Liberty Saver','Great Lakes Jet','Frontier Plains Air','Stateline Express','Cactus Air','Lone Star Saver'],full:['Heartland Airways','Pioneer Continental','Capitol Airlines','Eagle Atlantic','Golden Gate Airways','Northern Star Airlines'],reg:['Mesa Regional','Timberline Connect','Great Plains Air','Bayou Link','Cascade Regional','Appalachian Air']},
+   EUR:{lcc:['Baltic Saver','Iberia Sol Jet','Danube Budget','Aegean Low Fare','Rhine Express','Fjord Jet','Adria Air'],full:['Hanseatic Airways','Continental Europa','Atlantic Meridian','Royal Alpine Air','Helvetia Wings','Latin Crown Airways'],reg:['Pyrenees Link','Tatra Regional','Nordkapp Connect','Celtic Air','Apennine Regional','Carpathian Link']},
+   ME:{lcc:['Falcon Saver','Dune Jet','Red Sea Budget','Mirage Low Fare','Souk Air','Najm Express'],full:['Arabian Crown Airways','Sapphire Gulf Air','Pearl Airways','Palm Meridian Air','Royal Oasis Airlines'],reg:['Wadi Regional','Levant Link','Caravan Connect','Mesopotamia Air','Sinai Regional']},
+   AFR:{lcc:['Kilimanjaro Jet','Sahel Saver','Zambezi Budget','Baobab Air','Serengeti Express','Cape Low Fare'],full:['Ubuntu Airways','Savanna Meridian','Nile Crown Air','Atlas Africa Airways','Great Rift Airlines'],reg:['Kalahari Regional','Congo Link','Okavango Connect','Highveld Air','Swahili Coast Regional']},
+   ASIA:{lcc:['Lotus Saver','Monsoon Jet','Mekong Budget','Orchid Low Fare','Banyan Air','Typhoon Express','Sakura Saver'],full:['Dragon Meridian','Jade Crown Airways','Silk Road Airlines','Golden Pagoda Air','Eastern Phoenix Airways'],reg:['Himalaya Regional','Strait Link','Bamboo Connect','Kyushu Air','Spice Isles Regional']},
+   OCE:{lcc:['Kiwi Saver','Coral Sea Jet','Boomerang Budget','Reef Low Fare','Pacific Saver Air','Wattle Express'],full:['Southern Aurora Airways','Tasman Crown','Pacifica Airways','Austral Meridian Air','Aoraki Airlines'],reg:['Outback Link','Fiji Island Connect','Bluff Regional','Kimberley Air','Coral Isle Regional']},
+   GEN:{lcc:['Planet Saver','Globe Jet','Worldwide Budget'],full:['Meridian World Airways','Intercontinental Air'],reg:['Regional Link','Local Connect']}};
   const add=(name,type,hubs,reg,stage)=>{if(!hubs.length)return;const c={id:AIC.length,name,type,hubs,reg,stage,cash:0,age:0,dead:0,rt:[]};const sv=A0.c[name];
     if(sv&&sv!==1){c.cash=sv.cash;c.age=sv.age;c.dead=sv.dead;c.replaced=sv.rep;c.stage=sv.stage;c.hubs=sv.hubs;c.rt=sv.rt.map(([o,d,f,code,fm,age,neg])=>{const p=PAIR[o+'|'+d],t=TY[code];return{o,d,f,nm:p?p[2]:0,code,fm,age,neg,mp:0,lf:0,bm:t&&p?blockMin(p[2],t):60}}).filter(r=>r.nm&&TY[r.code]);c.pend=(sv.pd||[]).map(([o,d,f,code,fm,fs,due,fk,n,kind])=>{const p=PAIR[o+'|'+d],t=TY[code];if(!p||!t)return null;const F=FAC[fk]||FAC.TLS;return{r:{o,d,f,nm:p[2],code,fm,age:0,neg:0,mp:0,lf:0,bm:blockMin(p[2],t)},fs,due,n,kind,from:[fk,F[0],F[1],F[2]]}}).filter(Boolean)}
     else{const S_=STG[stage];c.age=S_.age;aiNetwork(c,S_.sc,S_.age);c._new=1;A0.c[name]=1}AIC.push(c)};
-  const stageOf=(n,t)=>{if(t==='full')return'est';const h=aiHash(n);return h<.3?'start':h<.65?'grow':'est'};
-  if(AP.MIA)add('Sunshine Air','lcc',['MIA','FLL'].filter(a=>AP[a]),'NAM','est');
-  Object.keys(AIR).sort((x,y)=>(y==='NAM'?2:y==='EUR'?1:0)-(x==='NAM'?2:x==='EUR'?1:0)).forEach(rg=>{const L=top(byReg[rg]);if(!L||L.length<3)return;AIR[rg].forEach(([n,t])=>{const hubs=t==='full'?[L[0],L[2]]:t==='lcc'?[L[1],L[3]||L[0]]:[L[4]||L[1],L[5]||L[2]];add(n,t,[...new Set(hubs)],rg,stageOf(n,t))})});
+  const stageOf=(n,t)=>{if(t==='full')return'est';const h=aiHash(n+SD);return h<.3?'start':h<.65?'grow':'est'};
+  const pickAlt=(k,alts)=>SD?alts[Math.floor(hs('x'+k)*alts.length)]:alts[0];
+  if(AP.MIA){let sh=pickAlt('sun',[['MIA','FLL'],['MCO','TPA'],['ATL','MIA'],['FLL','MCO']]).filter(a=>AP[a]);if(!sh.length)sh=['MIA'];add('Sunshine Air','lcc',sh,'NAM',SD?stageOf('Sunshine Air','lcc'):'est')}
+  Object.keys(AIR).sort((x,y)=>(y==='NAM'?2:y==='EUR'?1:0)-(x==='NAM'?2:x==='EUR'?1:0)).forEach(rg=>{const L=top(byReg[rg]);if(!L||L.length<3)return;AIR[rg].forEach(([n,t])=>{let hubs=t==='full'?[L[0],L[2]]:t==='lcc'?[L[1],L[3]||L[0]]:[L[4]||L[1],L[5]||L[2]],nn=n;
+    if(SD){const mx=Math.min(L.length,t==='full'?4:t==='lcc'?6:8),lo=t==='reg'?2:0,pk=j=>L[lo+Math.floor(hs(rg+t+j)*Math.max(1,mx-lo))]||L[0],a1=pk(1);let b1=pk(2);if(b1===a1)b1=L[(L.indexOf(a1)+1)%mx]||a1;hubs=[a1,b1];
+      if(NMP[rg]&&hs(rg+t+'nm')<.7){const P=NMP[rg][t],c1=P[Math.floor(hs(rg+t+'n')*P.length)];if(!usedN.has(c1))nn=c1}}
+    usedN.add(nn);add(nn,t,[...new Set(hubs)],rg,stageOf(nn,t))})});
   if(home&&byCC[home]&&!homeSmall){const L=top(byCC[home]);if(L.length){add(home+' National Airways','full',L.slice(0,2),'HOME','est');if(L.length>1)add(home+' Regional Air','reg',L.slice(0,3),'HOME','grow')}}
-  [['Pacific Meridian Airlines','full','NAM',['LAX','ATL']],['Great Lakes Express','lcc','NAM',['DFW','EWR']],['Atlantic Continental','full','EUR',['CDG','AMS']],['Sunline Europe','lcc','EUR',['MAD','BCN']],['Gulf Crown Airways','full','ME',['DXB','DOH']],['Strait Pacific Airways','full','ASIA',['SIN','HKG']],['Sakura Wings','full','ASIA',['NRT','ICN']],['Himal Air','full','ASIA',['DEL','BOM']],['Orient Saver','lcc','ASIA',['CAN','SZX']]].forEach(([n,t,rg,hb])=>{const h=hb.filter(a=>AP[a]);if(h.length)add(n,t,h,rg,t==='full'?'est':stageOf(n,t))});
+  [['Pacific Meridian Airlines','full','NAM',[['LAX','ATL'],['SEA','DEN'],['SFO','ORD'],['LAX','DFW']]],['Great Lakes Express','lcc','NAM',[['DFW','EWR'],['DEN','LAS'],['ORD','BOS'],['PHX','SEA']]],['Atlantic Continental','full','EUR',[['CDG','AMS'],['FRA','ZRH'],['LHR','MAD'],['MUC','VIE']]],['Sunline Europe','lcc','EUR',[['MAD','BCN'],['LGW','DUB'],['FCO','MXP'],['ATH','LIS']]],['Gulf Crown Airways','full','ME',[['DXB','DOH'],['AUH','RUH'],['DOH','JED'],['DXB','KWI']]],['Strait Pacific Airways','full','ASIA',[['SIN','HKG'],['BKK','KUL'],['SIN','CGK'],['MNL','TPE']]],['Sakura Wings','full','ASIA',[['NRT','ICN'],['KIX','HND'],['ICN','TPE'],['HND','FUK']]],['Himal Air','full','ASIA',[['DEL','BOM'],['BLR','MAA'],['DEL','DXB'],['BOM','HYD']]],['Orient Saver','lcc','ASIA',[['CAN','SZX'],['CTU','PVG'],['HGH','PEK'],['XIY','CKG']]]].forEach(([n0,t,rg,alts])=>{let n=n0,h=pickAlt(n0,alts).filter(a=>AP[a]);if(!h.length)h=alts[0].filter(a=>AP[a]);if(!h.length)return;
+    if(SD&&NMP[rg]&&hs(n0+'nm')<.6){const P=NMP[rg][t],c1=P[Math.floor(hs(n0+'n')*P.length)];if(!usedN.has(c1))n=c1}
+    usedN.add(n);add(n,t,h,rg,t==='full'?'est':stageOf(n,t))});
   A0.x.forEach(x=>add(x.name,x.type,x.hubs,x.reg,'start'));
   if(AIC.some(c=>c._new)){aiSettle(4,3);{const cache={};AIC.forEach(c=>{if(!c._new)return;const keep=c.rt.filter(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o;if(!(k in cache))cache[k]=aiPair(r.o<r.d?r.o:r.d,r.o<r.d?r.d:r.o);const e=aiRoute(c,r,cache[k]);return e.prof>=-.1*e.rev});if(keep.length>=2)c.rt=keep})}aiSettle(3,3);{const cache={};AIC.forEach(c=>{if(!c._new)return;const keep=c.rt.filter(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o;if(!(k in cache))cache[k]=aiPair(r.o<r.d?r.o:r.d,r.o<r.d?r.d:r.o);const e=aiRoute(c,r,cache[k]);return e.lf>=.5&&e.prof>=-.05*e.rev});if(keep.length>=2)c.rt=keep})}aiSettle(2,3);aiIndex();{const cache={};AIC.forEach(c=>{if(!c._new)return;const keep=c.rt.filter(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o;if(!(k in cache))cache[k]=aiPair(r.o<r.d?r.o:r.d,r.o<r.d?r.d:r.o);const e=aiRoute(c,r,Object.assign({},cache[k]));return e.lf>=.45&&e.prof>=-.05*e.rev});if(keep.length>=2)c.rt=keep})}aiIndex();AIC.forEach(c=>{if(c._new){c.cash=(c.stage==='start'?12+7:STG[c.stage].cash)*c.rt.reduce((x,r)=>x+aiNeed(r),0)+(c.stage==='start'?0:3);delete c._new}aiSnap(c)})}
   aiIndex();{const cache={};let ch=0;AIC.forEach(c=>{if(c.dead||c.age!==STG[c.stage].age)return;const ev=c.rt.map(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o;if(!(k in cache))cache[k]=aiPair(r.o<r.d?r.o:r.d,r.o<r.d?r.d:r.o);if(!cache[k])return[r,9,9];const e=aiRoute(c,r,Object.assign({},cache[k]));return[r,e.lf>=.45&&e.prof>=-.05*e.rev?1:0,e.prof/Math.max(.01,e.rev)]});let keep=ev.filter(x=>x[1]).map(x=>x[0]);if(keep.length<3)keep=ev.slice().sort((a,b)=>b[2]-a[2]).slice(0,Math.min(3,ev.length)).map(x=>x[0]);if(keep.length<c.rt.length){c.rt=keep;ch=1;aiSnap(c)}});if(ch)aiIndex()}
@@ -1951,6 +1970,16 @@ function aiReact(c){if(!AIPP||(typeof maOwned==='function'&&maOwned(c)))return;c
     for(const a of cs){const hub=c.hubs.includes(a.o)?a.o:c.hubs.includes(a.d)?a.d:null;if(!hub)continue;const oth=hub===a.o?a.d:a.o,dd=nm(hub,oth);if(dd==null||dd>T.maxd||trTier(AP[hub].cc,AP[oth].cc)==='blocked')continue;
       if(aiRoom(c)&&aiHash(c.name+a.o+a.d+'e'+c.age)<p&&c.cash>10){const r=aiMk(c,hub,oth,0);if(!r||!aiGate(c,r))continue;aiOrderAc(c,r);c.cash-=aiLease(TY[r.code])*3*aiNeed(r);c._rxe=c.age;h=Math.min(100,h+8);aiLog(c.name+' is launching '+hub+'-'+oth+' to challenge your route',[c.name+' is moving into '+hub+'-'+oth+', a market where you earn strong profits. It has a hub at '+(AP[hub]?AP[hub].city:hub)+' and has ordered aircraft for the new service.','Newcomers usually open with introductory fares to win share quickly.'],'Your '+a.o+'-'+a.d+' profit will come under pressure once the new service starts. Consider locking in loyal demand with frequency, or being ready to match fares.');break}}}
   H[c.id]=h*.97}
+/* strategic secondary hub: scores each airport on how well it connects to the existing network, local demand, and how contested it already is */
+function aiHubPick(c,reg){let best=null,bs=-1;
+  Object.keys(AP).forEach(a=>{if(AP[a].tier>2||!AP[a].pop||c.hubs.includes(a)||HOMEAP[a])return;
+    if(reg==='HOME'?TRN(AP[a].cc)!==TRN(AP[c.hubs[0]].cc):wreg(AP[a].cc)!==reg)return;
+    let dem=0,dmin=1e9;c.hubs.forEach(h=>{const p=PAIR[h+'|'+a]||PAIR[a+'|'+h];if(p){dem+=p[3];dmin=Math.min(dmin,p[2])}});
+    if(dem<=0||dmin<250)return;
+    let net=0;c.rt.forEach(r=>{if(r.o===a||r.d===a)net++});
+    const riv=AIC.filter(x=>x!==c&&!x.dead&&x.hubs.includes(a)).length;
+    const sc=(Math.log(AP[a].pop+2)*2+Math.sqrt(dem)/12+net*1.5)*(riv>=2?.45:riv?.7:1.15)*(.8+.4*aiHash(c.name+a+c.age));
+    if(sc>bs){bs=sc;best=a}});return best}
 function aiMonth(c,cache){if(c.dead)return;c.age++;const T=AIT[c.type];let rev=0,cost=0,need=0;
   c.rt.forEach(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o;if(!(k in cache))cache[k]=aiPair(r.o<r.d?r.o:r.d,r.o<r.d?r.d:r.o);const pr=cache[k]?Object.assign({},cache[k]):null;
     if(pr&&r.o>r.d){/* ids use origin airport of the route; same carriers keyed by r.o */}
@@ -1972,7 +2001,7 @@ function aiMonth(c,cache){if(c.dead)return;c.age++;const T=AIT[c.type];let rev=0
     const sc=cs.l.filter(x=>!aiHas(c,x[0],x[1])).map(x=>{const k=x[0]<x[1]?x[0]+'|'+x[1]:x[1]+'|'+x[0],rf=(AIX[k]||[]).reduce((a,y)=>a+y.r.f,0),meF=S.routes.some(z=>(z.o===x[0]&&z.d===x[1])||(z.o===x[1]&&z.d===x[0]));return[x[0],x[1],x[2]/(1+rf+(meF?2:0))*(.7+.6*aiHash(c.name+x[0]+x[1]+c.age))*(x[3]&&c.type==='full'?2.2:1)]}).sort((a,b)=>b[2]-a[2]);
     for(const [h,a] of sc){if(added>=n)break;const r=aiMk(c,h,a,0);if(!r||!aiGate(c,r))continue;aiOrderAc(c,r);c.cash-=aiLease(TY[r.code])*3*aiNeed(r);added++;if(c.stage==='start'&&c.rt.length>=8&&c.age>10){c.stage='grow';aiLog(c.name+' is growing: '+c.rt.length+' routes')}if(c.stage==='grow'&&c.rt.length>=20&&c.age>40){c.stage='est';aiLog(c.name+' is now an established carrier')}}
     if(added&&c.rt.length%10===0)aiLog(c.name+' now flies '+c.rt.length+' routes')}
-  if(prof&&c.cash>60&&c.age%(PC<.4?26:13)===0&&c.hubs.length<4){const ST=c._st;/* new hub: next-best airport in its region */const reg=c.reg;const cand=Object.keys(AP).filter(a=>AP[a].tier<=2&&AP[a].pop&&!c.hubs.includes(a)&&!HOMEAP[a]&&(reg==='HOME'?TRN(AP[a].cc)===TRN(AP[c.hubs[0]].cc):wreg(AP[a].cc)===reg)).sort((x,y)=>AP[y].pop-AP[x].pop)[0];if(cand){c.hubs=c.hubs.concat(cand);c.cash-=8;aiLog(c.name+' opened a new hub at '+cand+' ('+AP[cand].city+')')}}
+  if(prof&&c.cash>60&&c.age%(PC<.4?26:13)===0&&c.hubs.length<(c.type==='reg'?3:4)){const ST=c._st;/* new hub: next-best airport in its region */const reg=c.reg;const cand=aiHubPick(c,reg);if(cand){c.hubs=c.hubs.concat(cand);c.cash-=8;aiLog(c.name+' opened a new hub at '+cand+' ('+AP[cand].city+')')}}
   if(c.rt.length===0&&c.cash<=10)c.cash=-99;
   if(c.cash<-8-need*.4){c.dead=c.age;c.rt=[];aiLog(c.name+' ceased operations')}}
 function aiStep(){const cache={};try{AIPP=aiPlayerPairs()}catch(e){AIPP=null}AIC.forEach(c=>aiMonth(c,cache));const A=aiSt();A.M++;
@@ -5768,6 +5797,96 @@ function pgLocked(k){if(DEV||!PGL[k])return 0;if(S.nogate===undefined)S.nogate=(
 
 /* custom livery colour picker */
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-lvcol]');if(!i)return;S.lv=Object.assign({},LV());S.lv[i.dataset.lvcol]=i.value;S.livery=S.lv.c1;save();render()});
+/* ---------- AI consolidation, and offers made to the player ---------- */
+const mh=s=>{s=String(s);return aiHash(s.split('').reverse().join('')+'~'+s)};
+const mnaS=()=>{const M=maS();M.off=M.off||[];return M};
+const mnaLive=()=>AIC.filter(c=>!c.dead&&!maOwned(c));
+/* ---- competition regulator: reviews every deal; can clear it, clear it with route divestments, or block it ---- */
+const mnaKey=(o,d)=>o<d?o+'|'+d:d+'|'+o;
+function mnaFreq(x){const m={};if(x&&x.isP){try{const P=aiPlayerPairs();Object.keys(P).forEach(k=>m[k]=P[k].f)}catch(e){}}else if(x)x.rt.forEach(r=>{const k=mnaKey(r.o,r.d);m[k]=(m[k]||0)+r.f});return m}
+function mnaRegName(x){const h=x&&(x.isP?(S.hubs||[])[0]:x.hubs[0]),cc=h&&AP[h]?AP[h].cc:'',g=typeof wreg==='function'?wreg(cc):'';return g==='NAM'?'The US Justice Department':g==='EUR'?'The European Commission':'The competition regulator'}
+function mnaReview(b,t,failing){const fb=mnaFreq(b),ft=mnaFreq(t),P=aiPlayerPairs?(()=>{try{return aiPlayerPairs()}catch(e){return{}}})():{},drop=new Set(),why=[];let mono=0,conc=0,hubDom=0;
+  Object.keys(fb).forEach(k=>{if(!(k in ft))return;const ops=(AIX[k]||[]).map(x=>x.c),n=new Set(ops.map(c=>c.name)).size+(P[k]?1:0),tot=(AIX[k]||[]).reduce((a,x)=>a+x.r.f,0)+(P[k]?P[k].f:0)||1,sh=(fb[k]+ft[k])/tot,after=Math.max(1,n-1);
+    if(after<=1){mono++;drop.add(k);if(why.length<2)why.push('would leave '+k.replace('|','-')+' with a single airline')}else if(after===2&&sh>=.7){conc++;drop.add(k);if(why.length<2)why.push('would give the combined airline '+Math.round(sh*100)+'% of '+k.replace('|','-'))}});
+  const hb=b.isP?(S.hubs||[]):b.hubs,ht=t.isP?(S.hubs||[]):t.hubs;
+  hb.filter(h=>ht.includes(h)).forEach(h=>{let me=0,all=0;const cnt=c=>c.rt.reduce((a,r)=>a+((r.o===h||r.d===h)?r.f:0),0);AIC.forEach(c=>{if(!c.dead)all+=cnt(c)});
+    [b,t].forEach(x=>{if(!x.isP)me+=cnt(x)});if(b.isP||t.isP){try{const pp=aiPlayerPairs();Object.keys(pp).forEach(k=>{if(k.split('|').includes(h)){me+=pp[k].f;all+=pp[k].f}})}catch(e){}}
+    if(all>0&&me/all>=.5){hubDom++;if(why.length<3)why.push('combined share at '+h+' would be '+Math.round(me/all*100)+'%')}});
+  let regPt=0;{const rg=b.isP?null:b.reg;if(rg){const live=AIC.filter(c=>!c.dead&&c.reg===rg),tot=live.reduce((a,c)=>a+c.rt.length,0)||1,me=(b.rt?b.rt.length:0)+(t.rt?t.rt.length:0);if(me/tot>=.4){regPt=2;if(why.length<3)why.push('combined carrier would run '+Math.round(me/tot*100)+'% of the region\'s routes')}}}
+  let score=3*mono+conc+3*hubDom+regPt;const j=mh('rv'+b.name+t.name+(aiSt().M||0));if(score>=3&&score<=6)score+=j<.35?-1:j>.7?1:0;
+  const lim=failing?9:5,v=score>=lim?'block':score>=2?'rem':'ok';return{v,score,why,drop,reg:mnaRegName(b)}}
+/* a buyer takes over a target's best routes and hubs; the target ceases to exist as a separate carrier */
+function aiMerge(b,c,why,rv){
+  const keep=c.rt.slice().sort((x,y)=>(y.mp||0)-(x.mp||0)).filter(r=>!aiHas(b,r.o,r.d)&&!(rv&&rv.drop.has(mnaKey(r.o,r.d)))).slice(0,10);
+  keep.forEach(r=>b.rt.push(Object.assign({},r,{neg:0,age:Math.min(r.age||0,12)})));
+  const hubsGot=[];c.hubs.forEach(h=>{if(b.hubs.length<4&&!b.hubs.includes(h)){b.hubs.push(h);hubsGot.push(h)}});
+  const p=Math.round(maVal(c)*(why==='sale'?.5:1.1)*10)/10;b.cash=Math.max(0,b.cash-p*.5);
+  c.dead=Math.max(1,c.age||1);c.rt=[];c.pend=[];c.merged=b.name;
+  const A=aiSt();A.mn=A.mn||{last:0,n:0};A.mn.n++;
+  const hs=hubsGot.length?' It also gains a hub'+(hubsGot.length>1?'s':'')+' at '+hubsGot.join(', ')+'.':'';
+  const hd=why==='sale'?b.name+' rescues '+c.name:b.name+' acquires '+c.name;
+  const body=why==='sale'?[c.name+' was close to running out of cash. '+b.name+' stepped in and took over its best '+keep.length+' route'+(keep.length===1?'':'s')+'.'+hs,'Without a rescue the carrier would have ceased operations.']:[b.name+' has bought '+c.name+', a smaller carrier in the same region, and folded '+keep.length+' route'+(keep.length===1?'':'s')+' into its own network.'+hs,'The region now has one fewer independent airline until a new start-up appears.'];
+  if(rv&&rv.v==='rem'&&rv.drop.size)body.push(rv.reg+' cleared the deal on condition that overlapping routes ('+[...rv.drop].slice(0,3).map(k=>k.replace('|','-')).join(', ')+(rv.drop.size>3?' and more':'')+') are divested.');
+  newsAdd('mkt',hd,body,'Expect '+b.name+' to be a stronger competitor on shared routes.');aiLog(hd);
+  aiSnap(c);aiSnap(b);AIK='';try{aiIndex()}catch(e){}}
+const mnaBlk=(b,t)=>{const A=aiSt();A.mn=A.mn||{last:-99,n:0};const k=(b.isP?'P':b.name)+'>'+(t.isP?'P':t.name);return A.mn.blk&&A.mn.blk[k]!=null&&A.M-A.mn.blk[k]<104};
+function mnaBlock(b,t,rv){const A=aiSt();A.mn=A.mn||{last:-99,n:0};A.mn.blk=A.mn.blk||{};A.mn.blk[(b.isP?'P':b.name)+'>'+(t.isP?'P':t.name)]=A.M;
+  newsAdd('mkt',rv.reg+' blocks '+b.name+"'s acquisition of "+t.name,[rv.reg+' has stopped '+b.name+' from acquiring '+t.name+': the deal '+(rv.why.length?rv.why.join('; '):'would reduce competition too far')+'.','The two carriers stay independent. A new attempt is unlikely for at least two years.'],b.name+' and '+t.name+' keep competing.');try{aiLog('Regulators block '+b.name+' and '+t.name)}catch(e){}A.mn.last=A.M}
+function mnaAI(){const A=aiSt();A.mn=A.mn||{last:-99,n:0};if(A.M<6||A.M-A.mn.last<3)return;
+  const live=mnaLive(),SD=S.aiSeed||'',rich=(b,c)=>b!==c&&b.reg===c.reg&&(b.mprof||0)>0&&b.rt.length>=6&&b.cash>Math.max(15,maVal(c)*.9);
+  const weak=live.filter(c=>c.age>8&&c.cash<2&&(c.mprof||0)<0&&c.rt.length>0).sort((x,y)=>x.cash-y.cash)[0];
+  if(weak){const b=live.filter(x=>rich(x,weak)).sort((x,y)=>y.cash-x.cash)[0];if(b&&!mnaBlk(b,weak)){const rv=mnaReview(b,weak,true);if(rv.v==='block')mnaBlock(b,weak,rv);else aiMerge(b,weak,'sale',rv);A.mn.last=A.M;return}}
+  if(A.M-A.mn.last<8||mh(SD+'mna'+A.M)>.22)return;
+  const bs=live.filter(c=>c.stage==='est'&&c.cash>35&&c.rt.length>=14);if(!bs.length)return;
+  const b=bs[Math.floor(mh(SD+'mb'+A.M)*bs.length)];
+  const ts=live.filter(c=>c!==b&&c.reg===b.reg&&c.stage!=='est'&&c.rt.length<=10&&c.age>12&&c.rt.length>=2&&b.cash>maVal(c)*1.3);
+  if(ts.length){const t=ts[Math.floor(mh(SD+'mt'+A.M)*ts.length)];if(mnaBlk(b,t))return;const rv=mnaReview(b,t,false);if(rv.v==='block')mnaBlock(b,t,rv);else aiMerge(b,t,'buy',rv);A.mn.last=A.M}}
+/* weekly: rivals may approach the player */
+function mnaVal(){let fl=0;S.fleet.forEach(f=>{const t=TY[f.code];if(t&&f.how==='own')fl+=value(t,f.age||8,f.cond||80)});
+  const w=typeof actWin==='function'?actWin():null,wk=w&&w.hrs>=24?(w.rev-w.cost)*168/w.hrs:0;
+  return Math.max(5,Math.round((S.cash+fl*.9-debtOf()+Math.max(0,wk)*26)*10)/10)}
+function mnaOffers(){const M=mnaS(),n=now(),wk=Math.floor(n/(7*DAY));M.off=M.off.filter(o=>o.exp>n);
+  if(lvLevel()<6||M.off.length>=2||wk-(M.cd||0)<4||!S.routes||!S.routes.length)return;
+  const SD=S.aiSeed||'';if(mh(SD+'off'+wk)>.14)return;
+  const ok=aiHeat?mnaLive().filter(c=>aiHeat(c)<65&&c.rt.length>=4):[];if(!ok.length)return;
+  const pick=(l,k)=>l[Math.floor(mh(SD+k+wk)*l.length)],r=mh(SD+'k'+wk),subs=Object.keys(M.own||{}).map(nm=>AIC.find(x=>x.name===nm)).filter(Boolean);
+  let o=null;
+  if(subs.length&&r<.35){const sc=pick(subs,'s'),b=ok.filter(x=>x.reg===sc.reg&&x!==sc).sort((x,y)=>y.cash-x.cash)[0];if(b)o={kind:'sub',from:b.name,cid:b.id,sub:sc.name,amt:Math.round(maVal(sc)*1.2*10)/10}}
+  if(!o&&lvLevel()>=7&&r>=.35&&r<.6){const bs=ok.filter(x=>x.stage==='est'&&x.rt.length>=15);if(bs.length){const b=pick(bs,'b');o={kind:'bid',from:b.name,cid:b.id,amt:Math.round(mnaVal()*1.3*10)/10}}}
+  if(!o){const mine=S.fleet.length,ps=ok.filter(x=>{const z=maSize(x);return z>=mine*.4&&z<=mine*2.5&&x.rt.length>=4});if(ps.length){const c=pick(ps,'m');o={kind:'merge',from:c.name,cid:c.id,share:.2}}}
+  if(o){const PL={isP:1,name:S.name,hubs:S.hubs||[],rt:[]},bb=AIC.find(x=>x.id===o.cid),rv=o.kind==='sub'?mnaReview(bb,AIC.find(x=>x.name===o.sub),false):o.kind==='bid'?mnaReview(bb,PL,false):mnaReview(PL,bb,false);if(rv.v==='block')o=null}
+  if(!o)return;o.id=wk+'|'+o.kind;o.t=n;o.exp=n+5*DAY;M.off.push(o);M.cd=wk;
+  const hd={sub:o.from+' offers to buy '+o.sub,bid:o.from+' makes a takeover bid for '+S.name,merge:o.from+' proposes a merger with '+S.name}[o.kind];
+  newsAdd('mkt',hd,['Open the Competitors page to review the offer. It expires in 5 days.'],'You can accept or decline.');try{toast('New offer: '+hd)}catch(e){}save()}
+{const _s=aiStep;aiStep=function(){try{mnaAI()}catch(e){}_s();try{mnaOffers()}catch(e){}}}
+function mnaOfferHtml(){const M=S.ma&&S.ma.off;if(!M||!M.length)return'';const n=now();
+  return M.filter(o=>o.exp>n).map(o=>{const d=Math.max(1,Math.ceil((o.exp-n)/DAY));let h='',x='';
+    if(o.kind==='sub'){h=o.from+' wants to buy '+o.sub;x='Offer '+money(o.amt)+'. You sell the subsidiary and it competes with you again.'}
+    else if(o.kind==='merge'){const sh=Math.round((o.share||.2)*100);h='Merger proposal from '+o.from;x='You keep control and absorb its fleet, routes and hubs over 8 weeks. In return its owners take '+sh+'% of your net profit until you buy them out.'}
+    else{h='Takeover bid from '+o.from;x='Offer '+money(o.amt)+' for the whole airline. You can start a new airline with the proceeds.'}
+    return'<div class="card" style="border-color:var(--amber,#f59e0b)"><div class="row"><b>'+h+'</b><span class="badge">'+d+'d left</span></div><div class="mut" style="font-size:12px;margin:4px 0 8px">'+x+'</div><div class="bar"><button class="pri" data-mno="'+o.id+'|y">'+(o.kind==='bid'?'Review':'Accept')+'</button> <button data-mno="'+o.id+'|n">Decline</button></div></div>'}).join('')}
+{const _rv=rivView;rivView=function(){let h='';try{h=mnaOfferHtml()}catch(e){}return h+_rv()}}
+function mnaTakeover(o){const lg=lgPeek()+Math.min(o.amt,0);AO('<h3>Sell '+(S.name||'your airline')+'?</h3><div class="mut" style="margin:6px 0 10px">'+o.from+' offers '+money(o.amt)+'. If you accept, this airline is closed: its aircraft, routes and staff pass to '+o.from+', and your save ends. You keep the money and can use it to start a new airline (up to $200M of it becomes starting capital; this cannot be undone).</div><div class="row" style="gap:6px;justify-content:flex-start"><button class="pri" data-mno="'+o.id+'|sell">Accept '+money(o.amt)+'</button><button data-ac="x">Cancel</button></div>')}
+function lgPeek(){try{return(JSON.parse(localStorage.getItem('ob_legacy')||'[]')).reduce((a,x)=>a+x.amt,0)}catch(e){return 0}}
+function lgTake(){try{const v=lgPeek(),use=Math.min(200,v);if(!v)return 0;const c=+(localStorage.getItem('ob_career')||0)+v;localStorage.setItem('ob_career',String(c));localStorage.removeItem('ob_legacy');return use}catch(e){return 0}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mno]');if(!b)return;const [id0,id1,act]=b.dataset.mno.split('|'),id=id0+'|'+id1,M=mnaS(),o=M.off.find(x=>x.id===id);if(!o){toast('That offer has expired',1);render();return}
+  const wk=Math.floor(now()/(7*DAY));
+  if(act==='n'){M.off=M.off.filter(x=>x!==o);M.cd=wk;if(o.kind==='bid'){const H=aiSt().heat;if(H)H[o.cid]=Math.min(100,(H[o.cid]||0)+10)}save();render();return}
+  if(o.kind==='bid'&&act==='y'){mnaTakeover(o);return}
+  if(o.kind==='sub'){const sc=AIC.find(x=>x.name===o.sub);if(!sc||!M.own[o.sub]){M.off=M.off.filter(x=>x!==o);render();return}LG('Acquisitions').cash+=o.amt;delete M.own[o.sub];M.off=M.off.filter(x=>x!==o);newsAdd('mkt',S.name+' sells '+o.sub+' to '+o.from,[S.name+' has sold '+o.sub+' for '+usdM(o.amt)+'.'],'The airline returns to independent operation.');log('Sold '+o.sub+' to '+o.from+' for '+usdM(o.amt));save();toast('Sold '+o.sub+' for '+money(o.amt));render();return}
+  if(o.kind==='merge'){const c=AIC.find(x=>x.id===o.cid);if(!c||c.dead||maOwned(c)){M.off=M.off.filter(x=>x!==o);render();return}
+    M.own[c.name]={t:now(),price:0,integ:8,last:0};S.inv=Math.min(.5,(S.inv||0)+(o.share||.2));S.invLast=S.invLast||0;const H=aiSt().heat;if(H)H[c.id]=0;M.off=M.off.filter(x=>x!==o);
+    newsAdd('mkt',S.name+' merges with '+c.name,[S.name+' and '+c.name+' have agreed to combine. '+c.name+' becomes a subsidiary and is absorbed over the next eight weeks. Its owners receive '+Math.round((o.share||.2)*100)+'% of net profit until bought out.'],'Expect reduced profit during integration.');log('Merged with '+c.name);xpAdd(30,'ma');save();toast('Merged with '+c.name);render();return}
+  if(act==='sell'){const lg=JSON.parse(localStorage.getItem('ob_legacy')||'[]');lg.push({amt:o.amt,name:S.name,from:o.from,t:now()});try{localStorage.setItem('ob_legacy',JSON.stringify(lg));localStorage.removeItem(SK)}catch(e){}location.reload()}});
+/* setup page shows the legacy fund */
+{const _sv=startView;startView=function(){let h=_sv.apply(this,arguments);const v=lgPeek();if(v)h='<div class="card" style="border-color:var(--grn,#34d399)"><b>Legacy fund '+money(v)+'</b><div class="mut" style="font-size:12px">From selling your previous airline. Up to '+money(Math.min(200,v))+' is added to your starting cash.</div></div>'+h;return h}}
+
+/* player-initiated acquisitions go through the same review */
+{const _md=maDo;maDo=function(c,kind){const M=maS(),PL={isP:1,name:S.name,hubs:S.hubs||[],rt:[]};
+  if(mnaBlk(PL,c)){toast('Regulators blocked this deal recently. Try again in a year or two',1);return}
+  const rv=mnaReview(PL,c,maLow(c));if(rv.v==='block'){mnaBlock(PL,c,rv);toast(rv.reg+' has blocked the deal',1);save();render();return}
+  const had=!!M.own[c.name];_md(c,kind);
+  if(!had&&M.own[c.name]&&rv.v==='rem'&&rv.drop.size){c.rt=c.rt.filter(r=>!rv.drop.has(mnaKey(r.o,r.d)));try{aiSnap(c)}catch(e){}toast('Cleared with conditions: '+rv.drop.size+' overlapping route'+(rv.drop.size>1?'s':'')+' divested')}}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
@@ -5797,7 +5916,7 @@ document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');i
     else if(D.rm){const i=S.routes.findIndex(x=>x.id==D.rm);if(i<0)return;const r=S.routes[i],f=S.fleet.find(x=>x.reg===r.reg);if(f&&status(f).air&&status(f).rid===r.id)return toast('Aircraft is airborne on this route. Cancel once it lands.',1);
       if(RMC!==r.id){RMC=r.id;render();return}RMC=null;if(ER&&ER.id===r.id)ER=null;if(RSEL===r.id)RSEL=null;S.routes.splice(i,1);log('Cancelled route '+r.o+'-'+r.d+' ('+r.reg+')');save();toast('Route cancelled');render()}
     else if(D.cab){openCab(+D.cab)}
-    else if(D.start){S.homeCC=AP[D.start].cc;const sc=SCN[S.scn||'std'];if(!S.fleet.length&&!S.routes.length){LC='*';S.cash=scCash(S.scn,D.start);S.ledOpen=S.cash;S.ledT=now();S.inv=sc.share||0;S.scnDone=S.scn||'std'}S.hubs=[D.start];S.base=D.start;apq='';tab='ov';save();render()}else if(D.hub)buyHub(D.hub);else if(D.act){S.base=D.act;NR=null;save();render()}
+    else if(D.start){S.homeCC=AP[D.start].cc;const sc=SCN[S.scn||'std'];if(!S.fleet.length&&!S.routes.length){LC='*';S.cash=scCash(S.scn,D.start)+(typeof lgTake==='function'?lgTake():0);S.ledOpen=S.cash;S.ledT=now();S.inv=sc.share||0;S.scnDone=S.scn||'std'}S.hubs=[D.start];S.base=D.start;apq='';tab='ov';save();render()}else if(D.hub)buyHub(D.hub);else if(D.act){S.base=D.act;NR=null;save();render()}
     else if(D.proj){const [a,k]=D.proj.split('|');fundProject(a,k)}else if(D.apc){apSel=null;render()}
     else if(b.id==='ok'){onlyOK=!onlyOK;render()}else if(b.id==='more'){shown+=25;render()}
     else if(b.id==='devoff'){try{localStorage.removeItem('gdev')}catch(e){}location.href=location.pathname}else if(b.id==='s1h'&&DEV){S.skew+=HRMS;tick();render()}else if(b.id==='s1d'&&DEV){S.skew+=DAY;tick();render()}else if(b.id==='dvall'&&DEV){const k=S.orders.length;S.orders.forEach(o=>{o.due=now();if(o.fs)o.fs=Math.min(o.fs,now())});save();try{tick()}catch(e){}render();toast(k?'Delivered '+k+' order'+(k>1?'s':''):'No orders waiting')}else if(b.id==='topbig'&&DEV){LG('Top-up (dev)').cash+=1000;save();render()}else if(b.id==='topup'&&DEV){LG('Top-up (cheat)').cash+=25;save();render()}
