@@ -1785,7 +1785,8 @@ function pickCanvas(){const cv=$('#pmc'),sv=$('#pm');if(!cv||!sv||!PV)return;con
 
 /* ---------- landing permits at non-hub airports ---------- */
 const hasRights=a=>DEV||(S.hubs||[]).includes(a)||(S.rights&&S.rights[a]!=null);
-const rightsCost=a=>Math.max(.3,Math.round(hubCost(a)*.08*10*(typeof lvM==='function'?lvM('perm'):1))/10);
+const rightsCost=a=>Math.max(.2,Math.round(hubCost(a)*.08*10*(typeof lvM==='function'?lvM('perm'):1)*((typeof lvLevel==='function'&&lvLevel()<=2)?.5:1))/10);
+const rightsBase=a=>Math.max(.3,Math.round(hubCost(a)*.08*10)/10);
 const upkeepTxt=c=>money(amt(c*.0025))+(S.bill==='week'?'/wk':'/mo');
 function buyRights(a){if(hasRights(a))return;const c=rightsCost(a);if(S.cash<c)return toast('Needs '+money(c),1);LG('Landing permits').cash-=c;try{lvSv('perm',c)}catch(e){}S.rights=S.rights||{};S.rightsDue=S.rightsDue||{};S.rights[a]=c;S.rightsDue[a]=now()+per();log('Bought landing permit at '+a+' for '+money(c));save();toast('Landing permit bought: '+a);render()}
 function dropRights(a){if(S.routes.some(r=>r.o===a||r.d===a))return toast('Remove its routes first',1);const v=S.rights[a]*.5;LG('Landing permits').cash+=v;delete S.rights[a];delete S.rightsDue[a];log('Surrendered landing permit at '+a+' for '+money(v));save();toast('Permit surrendered at '+a+': '+money(v));render()}
@@ -1967,7 +1968,7 @@ function aiCxAll(){const key=aiCxKey();if(AICK.o&&AICK.o.key===key)return AICK.o
 function aiCx(c,r){let pax=0,rev=0;const R=aiCxAll().r;[[r.o,r.d],[r.d,r.o]].forEach(([H,far])=>{if(!c.hubs.includes(H))return;const a=R[c.id+'|'+far+'|'+H];if(a){pax+=a.pax;rev+=a.rev}});return pax>.05?{pax,rev}:null}
 const aiCxN=(A,B)=>{try{return aiCxAll().n[A<B?A+'|'+B:B+'|'+A]||0}catch(e){return 0}};
 /* economics of one rival route, per month */
-function aiRoute(c,r,pr){const T=AIT[c.type],t=TY[r.code],seats=aiSeats(c,t),blk=aiBlk(r.nm,t),cat=t[2],rg=rgp(r.o),rgd=rgp(r.d),fuel=fuelMul(now());
+function aiRoute(c,r,pr){const T=AIT[c.type],t=TY[r.code],seats=aiSeats(c,t),blk=aiBlk(r.nm,t),cat=t[2],rg=rgp(r.o),rgd=rgp(r.d),fuel=fuelIdx(now());
   const D=pr?pr[c.id+'|'+r.o]||0:0,px0=Math.min(seats*.97,D/Math.max(1,r.f)),cxo=aiCx(c,r),cxp=cxo?Math.max(0,Math.min(seats*.97-px0,cxo.pax/Math.max(1,r.f))):0,pax=px0+cxp,lf=pax/seats,fare=pr?pr.ref*r.fm:0;
   const rev=px0*(fare*(c.type==='full'?(r.nm<1500?1.2:r.nm<3500?1.4:1.6):1)*(T.feed||1)+T.anc)+cxp*((cxo?cxo.rev/cxo.pax*r.fm:0)+T.anc),cost=t[7]*blk*fuel*rg.fuel+CREW[cat]*blk*rg.crew*T.crew+MXR[cat]*blk*rg.mx+(land(r.d)*t[5]*(.5)+land(r.o)*t[5]*.5+.5*t[5]*r.nm/100+T.pxs*pax+T.cat*pax+TURNF[cat]*rg.crew)*(T.ce||1)+rev*T.ovh;
   const lt=(100-T.otp)/100,rv=rev*(1-lt*.09),cs=cost*(1+lt*.12),legs=2*r.f*30,need=aiNeed(r),prof=(rv-cs)*legs/1e6-need*aiLease(t);return{lf,rev:rv*legs/1e6,cost:cs*legs/1e6+need*aiLease(t),prof,need,pax}}
@@ -2070,7 +2071,7 @@ const aiBudget=a=>{let t=0;for(let h=0;h<24;h++)t+=aiUse(a,h);return t};
 function aiGate(c,r){try{if(!AP[r.o]||!AP[r.d])return true;c.perm=c.perm||new Set(c.rt.concat((c.pend||[]).map(p=>p.r)).flatMap(x=>[x.o,x.d]).concat(c.hubs||[]));
   const ends=[r.o,r.d];
   for(const a of ends){const u=usage(a);for(let h=0;h<24;h++){if((aiMov(a)+2*r.f)*OCC[h]/SOCC+u[h]>capOf(a)+1e-9)return false}}
-  let fee=0;for(const a of ends){if(!c.perm.has(a))fee+=rightsCost(a);if(coord(a))fee+=2*r.f*slotPrice(12)*.1}
+  let fee=0;for(const a of ends){if(!c.perm.has(a))fee+=rightsBase(a);if(coord(a))fee+=2*r.f*slotPrice(12)*.1}
   if(fee>0){if(c.cash<fee*3)return false;c.cash-=fee}
   ends.forEach(a=>c.perm.add(a));return true}catch(e){return true}}
 
@@ -2079,6 +2080,24 @@ function aiEst(c){if(c._pe!=null)return c._pe;let v=0;try{const cache={};let rev
 
 /* growth governor: a carrier can grow its fleet by about 3.5% a month on top of its starting size (small cushion of 1.5 aircraft) */
 function aiRoom(c){try{const A=aiSt(),B=A.b0||(A.b0={});let b=B[c.name];if(!b){b=B[c.name]=[Math.max(1,maSize(c)),c.age]}return maSize(c)<=b[0]*(1+.035*(c.age-b[1]))+1.5}catch(e){return true}}
+
+/* rivalry escalation / easing news: one story when a rival's attitude to you changes level */
+{const _r=aiReact;aiReact=function(c){const A=aiSt();_r.apply(this,arguments);try{
+  if(!AIPP||!c||c.dead||(typeof maOwned==='function'&&maOwned(c)))return;
+  const h=(A.heat||{})[c.id]||0,lv=h<12?0:h<35?1:h<65?2:3,L=A.hlv||(A.hlv={}),old=L[c.id];
+  if(old==null){L[c.id]=lv;return}
+  if(lv===old)return;
+  const last=A.hlt||(A.hlt={});if(c.age-(last[c.id]||-99)<4)return;
+  /* the shared route where it is pushing hardest */
+  let w=null,ws=-1;c.rt.forEach(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o,pp=AIPP[k];if(!pp)return;const sc=(pp.pl||0)+pp.f*.1;if(sc>ws){ws=sc;w=r}});
+  const rn=w?w.o+'-'+w.d:'',nm2=['calm','wary of you','a direct rival','openly hostile'][lv];
+  if(lv>old&&lv>=2){L[c.id]=lv;last[c.id]=c.age;
+    aiLog(c.name+(lv===3?' is going after you':' is stepping up competition with you')+(rn?' on '+rn:''),
+      [c.name+' has become '+nm2+' towards '+S.name+(rn?', and '+rn+' is where it is pushing hardest':'')+'.',lv===3?'Expect sharper fares, more frequencies and new routes aimed at your most profitable markets until its own results force it to ease off.':'It is watching your fares and frequencies and is likely to match moves on routes you share.'],
+      'Review fares and frequencies on the routes you share'+(rn?', starting with '+rn:'')+'. A rival that keeps losing money on a route eventually backs off.')}
+  else if(lv<old&&old>=2){L[c.id]=lv;last[c.id]=c.age;
+    aiLog(c.name+' is easing off its competition with you',[c.name+' has stopped matching your moves as aggressively'+(rn?', including on '+rn:'')+'.','Carriers pull back when a fight stops covering its costs or when their attention turns elsewhere.'],'A good moment to rebuild yield on shared routes, but expect it to return if you leave the route exposed.')}
+  else L[c.id]=lv}catch(e){}}}
 
 /* ---------- connecting flights and hub banks ---------- */
 const CXMCT=50,CXMAX=240,CXCAP=.12;let CXC=null;
