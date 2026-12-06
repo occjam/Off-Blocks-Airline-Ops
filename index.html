@@ -1628,10 +1628,12 @@ function mapUpdate0(){const sv=$('#wm'),cv=$('#mcv');if(!sv||!cv)return;mapSize(
 
 /* ---- v0.64 delivery flights: real factories for new aircraft, made-up lessor/storage sites for used ---- */
 const FAC={TLS:[43.63,1.37,'Toulouse (Airbus)'],XFW:[53.54,9.84,'Hamburg-Finkenwerder (Airbus)'],TSN:[39.13,117.35,'Tianjin (Airbus)'],MOB:[30.69,-88.06,'Mobile, Alabama (Airbus)'],RNT:[47.49,-122.21,'Renton (Boeing)'],PAE:[47.91,-122.28,'Everett (Boeing)'],CHS:[32.90,-80.04,'Charleston (Boeing)'],SJK:[-23.23,-45.86,'Sao Jose dos Campos (Embraer)'],YMX:[45.68,-74.04,'Mirabel (Bombardier)'],YZD:[43.74,-79.47,'Downsview (De Havilland)'],LPI:[58.41,15.53,'Linkoping (Saab)'],LGB:[33.82,-118.15,'Long Beach (Douglas)'],WOE:[51.45,4.34,'Woensdrecht (Fokker)'],MAN:[53.34,-2.13,'Woodford (BAe)'],PVG:[31.14,121.80,'Shanghai (COMAC)'],ICT:[37.65,-97.43,'Wichita (Textron Aviation)'],YYC:[51.11,-114.02,'Calgary (Viking)'],UHE:[49.03,17.44,'Kunovice (LET)'],KUF:[53.50,50.16,'Samara (Aviacor)'],
- TEV:[40.41,-1.22,'Teruel storage'],VCV:[34.59,-117.38,'Victorville storage'],SNN:[52.70,-8.92,'Shannon'],MZJ:[32.51,-111.33,'Marana storage'],FLL:[26.07,-80.15,'Fort Lauderdale'],DUB:[53.42,-6.27,'Dublin'],PIK:[55.51,-4.59,'Prestwick'],ROW:[33.30,-104.53,'Roswell storage']};
-const LESAP={cwl:'FLL',mer:'DUB',irb:'SNN',nor:'VCV',trw:'PIK',sky:'TEV'};
+ TEV:[40.41,-1.22,'Teruel storage'],VCV:[34.59,-117.38,'Victorville storage'],SNN:[52.70,-8.92,'Shannon'],MZJ:[32.51,-111.33,'Marana storage'],FLL:[26.07,-80.15,'Fort Lauderdale'],DUB:[53.42,-6.27,'Dublin'],PIK:[55.51,-4.59,'Prestwick'],ROW:[33.30,-104.53,'Roswell storage'],LDE:[43.18,0.00,'Tarbes storage'],CHR:[46.86,1.73,'Chateauroux storage'],MHV:[35.06,-118.15,'Mojave storage'],IGM:[35.26,-113.94,'Kingman storage'],ASP:[-23.80,133.90,'Alice Springs storage'],DWC:[24.90,55.16,'Dubai World Central'],SIN:[1.36,103.99,'Singapore'],TJN:[39.12,117.35,'Tianjin'],LAX:[33.94,-118.41,'Los Angeles']};
+const LESAP={cwl:'FLL',mer:'DUB',irb:'SNN',nor:'VCV',trw:'PIK',sky:'TEV',shn:'SNN',gul:'DWC',sgp:'SIN',cnl:'TJN',usl:'LAX'};
+/* used-aircraft storage sites near where the airline is based */
+const STOR={NAM:['VCV','MZJ','ROW','MHV','IGM'],CAR:['VCV','MZJ','ROW','FLL'],CAM:['VCV','MZJ','ROW','FLL'],SAM:['MZJ','ROW','VCV','FLL'],EUR:['TEV','LDE','CHR','SNN'],AFR:['TEV','LDE','CHR'],ME:['TEV','LDE','DWC'],ASIA:['ASP','TJN','SIN'],OCE:['ASP','SIN']};
 function dlvFrom(code,kind,les,seed){let k;const h=Math.abs(hstr(code+'|'+seed));
-  if(kind){k=les&&LESAP[les]?LESAP[les]:['TEV','VCV','SNN','MZJ','ROW'][h%5]}
+  if(kind){k=les&&LESAP[les]?LESAP[les]:(()=>{let L=['TEV','VCV','SNN','MZJ','ROW'];try{const g=wreg(AP[S.base].cc);if(STOR[g])L=STOR[g]}catch(e){}return L[h%L.length]})()}
   else if(code==='C919')k='PVG';
   else if(code==='B38F')k='RNT';
   else if(code==='C208')k='ICT';
@@ -2278,6 +2280,11 @@ const LES=[
  {id:'irb',n:'Ironbridge Aviation Capital',m:.92,dep:5,ret:2,cats:['Narrow','Mid'],maxAge:35,cr:'C',blurb:'Lowest rates on narrowbodies, but a heavy deposit and a costly return.'},
  {id:'nor',n:'Northstar Lease Partners',m:1.00,dep:3,ret:1,cats:['Mid','Wide'],spec:['Wide'],maxAge:25,cr:'B',blurb:'Widebody specialist. 6% off on widebodies. Wants a solid credit rating.'},
  {id:'trw',n:'Tradewind Regional Leasing',m:.95,dep:2,ret:1,cats:['Regional'],maxAge:40,cr:'D',blurb:'Turboprops and regional jets, any age, small deposit.'},
+ {id:'shn',n:'Shamrock Aircraft Capital',m:.97,dep:3,ret:1,cats:['Narrow','Mid','Wide'],maxAge:20,cr:'C',hr:['EUR','AFR','NAM'],blurb:'Dublin-based mixed-fleet lessor. 6% off for European, African and North American hubs.'},
+ {id:'gul',n:'Gulf Horizon Aircraft Leasing',m:.98,dep:3,ret:1,cats:['Narrow','Mid','Wide'],maxAge:22,cr:'C',hr:['ME','AFR','ASIA'],blurb:'Dubai-based, sovereign-backed. 6% off for Middle East, African and Asian hubs.'},
+ {id:'sgp',n:'Merlion Aviation Finance',m:1.00,dep:3,ret:1,cats:['Narrow','Mid'],spec:['Narrow'],maxAge:18,cr:'C',hr:['ASIA','OCE'],blurb:'Singapore-based. 6% off for Asia-Pacific hubs and 6% off narrowbodies.'},
+ {id:'cnl',n:'Dragon Pearl Leasing',m:1.00,dep:4,ret:1.5,cats:['Narrow','Mid','Wide'],maxAge:20,cr:'C',hr:['ASIA'],blurb:'State-bank-backed Chinese lessor. Competitive rates, and 6% off for Asian hubs.'},
+ {id:'usl',n:'Pacific Crest Leasing',m:1.02,dep:3,ret:1,cats:['Regional','Narrow','Mid'],maxAge:25,cr:'C',hr:['NAM','CAR','CAM','SAM'],blurb:'Los Angeles-based. 6% off for hubs in the Americas.'},
  {id:'sky',n:'Skyharbor Budget Aircraft',m:.85,dep:6,ret:3,cats:['Regional','Narrow','Mid','Wide'],minAge:15,maxAge:99,cr:'D',blurb:'Cheapest. Older aircraft only, large deposit, accepts any credit.'}];
 const LESM={};LES.forEach(l=>LESM[l.id]=l);
 const CRN={A:0,B:1,C:2,D:3};
@@ -2288,7 +2295,7 @@ function lessorOffer(les,l){const t=l.t,b=bankInfo(),cr=b.rating;let why='';
   else if(les.minAge&&l.age<les.minAge)why='Only leases aircraft '+les.minAge+'+ years old';
   else if(CRN[cr]>CRN[les.cr])why='Needs credit '+les.cr+' or better (yours: '+cr+')';
   else if(rng(hstr(l.id+les.id)+mIdx())()<.18)why='No availability this week';
-  const hub=AP[S.base]&&AP[S.base].cc,reg=les.home&&les.home.includes(hub),spec=les.spec&&les.spec.includes(t[2]);
+  const hub=AP[S.base]&&AP[S.base].cc,reg=(les.home&&les.home.includes(hub))||(les.hr&&typeof wreg==='function'&&les.hr.includes(wreg(hub))),spec=les.spec&&les.spec.includes(t[2]);
   const cadj={A:.95,B:1,C:1.07,D:1.18}[cr],adj=les.m*(reg?.94:1)*(spec?.94:1)*cadj;
   const lease=l.lease*adj,notes=[];if(reg)notes.push('Home region -6%');if(spec)notes.push('Specialist -6%');if(cadj!==1)notes.push('Credit '+cr+(cadj<1?' discount':' premium'));
   return{les,ok:!why,why,lease,dep:lease*les.dep,ret:lease*les.ret,notes}}
