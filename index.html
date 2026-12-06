@@ -2380,7 +2380,7 @@ function histRec(n){const k=Math.floor((n+LOC)/HR),H=S.hist,e={k,rev:S.stat.rev/
   if(H.length&&H[H.length-1].k===k)H[H.length-1]=e;else H.push(e);if(H.length>340)H.splice(0,H.length-340)}
 const debtOf=()=>S.loans.reduce((a,l)=>a+l.bal,0);
 const fleetVal=()=>S.fleet.reduce((a,f)=>a+(f.how==='own'?value(TY[f.code],f.age,f.cond)*.92:0),0);
-const assetsOf=()=>S.cash+fleetVal();
+let assetsOf=()=>S.cash+fleetVal();
 function buckets(){const H=S.hist;if(!H.length)return[];const nowK=Math.floor((now()+LOC)/HR),dayK=k=>Math.floor(k/24);
   const n=FR==='h'?24:14,out=[];const endAt=key=>{let e=null;for(const x of H){if((FR==='h'?x.k:dayK(x.k))<=key)e=x;else break}return e};
   const cur=FR==='h'?nowK:dayK(nowK);
@@ -6190,6 +6190,38 @@ const vaExp2=L=>L.flatMap(r=>vaOk(r)?vaMkts(r):[r]);
 document.addEventListener('click',function(e){const m=e.target.closest('[data-vmode]');if(m&&NR){e.stopImmediatePropagation();if(m.dataset.vmode==='non'){NR.via=null;NR.vm=0;NR.ret=undefined}else NR.vm=1;NR.mf=null;NR.manual=0;NR.autoKey=null;render();return}
   const s=e.target.closest('[data-vsel]');if(s&&NR){e.stopImmediatePropagation();NR.via=s.dataset.vsel||null;if(!NR.via)NR.vm=1;NR.mf=null;NR.manual=0;NR.autoKey=null;render()}},true);
 document.addEventListener('input',function(e){if(e.target.id!=='nr_vq'||!NR)return;NR.vq=e.target.value;const f=S.fleet.find(x=>x.reg===NR.reg)||(typeof pendAc==='function'?pendAc().find(x=>x.reg===NR.reg):null);if(!f)return;const r=document.getElementById('vq_res');if(r)r.innerHTML=vaResHtml(vaSearch(NR.vq,TY[f.code],f))},true);
+/* airport board in the map panel: a full day of flights, like Flightradar24 (last hour + next 24h, earlier flights on request) */
+const APB={p:1,k:null,st:{},c:null};
+function apbRaw(k,n){const key=k+'|'+Math.floor(n/15000)+'|'+APB.p+'|'+S.routes.length+'|'+(S.fleet.length);if(APB.c&&APB.c.key===key)return APB.c.R;
+  const MIN_=60000,TN=60*MIN_,lo=n-APB.p*36e5,hi=n+24*36e5,di=dayIdx(n),R=[];const col=(typeof acc==='function'?acc():'#2dd4bf');
+  try{S.routes.forEach(r=>{if(r.o!==k&&r.d!==k)return;const f=S.fleet.find(x=>x.reg===r.reg);if(!f)return;const t=TY[f.code],g=geom(r,t);if(!g)return;
+    for(let d=di-1;d<=di+1;d++)for(let q=0;q<(opd(r,d)?r.rt:0);q++)for(let dir=0;dir<2;dir++){const dep=dayStart(d)+(rdp(r,g,q)+dir*(g.b+g.turn))*MIN_;if(dep<r.created)continue;
+      const og=dir?r.d:r.o,ds=dir?r.o:r.d;if(og!==k&&ds!==k)continue;const lid=r.id+':'+d+':'+q+':'+dir,sta=dep+g.b*MIN_;if(sta<lo-6*36e5||dep>hi+6*36e5)continue;
+      const cx=!!((S.cxl&&S.cxl[lid])||(typeof dvCx==='function'&&dvCx(lid))||(S.early&&S.early[lid]));if(f.mx&&dep<f.mx.until)continue;let C=null;try{C=flLeg(f,lid)}catch(e){}
+      const base={k,who:S.name,tn:t[1],col,own:1,reg:r.reg,cx};
+      if(og===k)R.push(Object.assign({},base,{t:dep,e:C?C.atd:dep,to:ds}));
+      if(ds===k)R.push(Object.assign({},base,{ar:1,t:sta,e:C?C.ata:sta,to:og}))}})}catch(e){}
+  try{if(typeof AIC!=='undefined'&&AIC)AIC.forEach(c=>{if(c.dead)return;(c.rt||[]).forEach(r=>{if(r.o!==k&&r.d!==k)return;const t=TY[r.code];if(!t)return;const to=r.o===k?r.d:r.o,cl=aiColC(c);
+    for(let d=di-1;d<=di+1;d++)for(let q=0;q<r.f;q++){const dep=dayStart(d)+Math.round(360+((q+.5)/r.f)*960)*MIN_;if(dep+36e5<lo||dep>hi+TN)continue;let ds={s:0,dm:0};try{ds=aiDis(c,r.o+r.d+q+(r.o===k?0:1),d,to)||ds}catch(e){}
+      const ib=ds.s===1?ds.dm*MIN_:0,cx=ds.s===2,base={k,who:c.name,to,tn:t[1],col:cl,own:0,reg:'',cx};
+      R.push(Object.assign({},base,{ar:1,t:dep-TN,e:dep-TN+ib}));R.push(Object.assign({},base,{t:dep,e:dep+ib}))}})})}catch(e){}
+  APB.c={key,R};return R}
+function apbSt(x,n){const M=60000;if(x.cx)return['Cancelled','#f87171'];
+  if(x.ar){if(n>=x.e)return['Landed',''];if(x.e>x.t+4*M)return['Delayed '+Math.round((x.e-x.t)/M)+' min','#fbbf24'];return['Expected','#34d399']}
+  if(n>=x.e+3*M)return['Departed',''];if(x.e>x.t+4*M)return['Delayed '+Math.round((x.e-x.t)/M)+' min','#fbbf24'];if(n>=x.e-12*M)return['Boarding','#34d399'];return['Scheduled','']}
+function apBoard(k){const n=now(),lo=n-APB.p*36e5,hi=n+24*36e5;if(APB.k!==k){APB.k=k;APB.p=1;APB.st={}}
+  BR.length=0;const all=apbRaw(k,n).filter(x=>x.t>=lo&&x.t<=hi).map(x=>{const s=apbSt(x,n);return Object.assign({},x,{st:s[0],c:s[1]})}).sort((a,b)=>a.t-b.t||a.e-b.e);
+  const row=x=>'<div class="row" data-bfl="'+(BR.push(x)-1)+'" style="cursor:pointer;padding:6px 0;border-top:1px solid var(--line);gap:8px;align-items:flex-start"><b style="width:46px;flex:none">'+hhmm(x.t)+'</b><span style="flex:1;min-width:0"><span style="color:'+x.col+'">&#9679;</span> '+(AP[x.to]?AP[x.to].city:x.to)+' ('+x.to+')'+(x.own?' <span class="badge" style="font-size:10px">you</span>':'')+'<br><small class="mut">'+x.who+(x.own&&x.reg?' '+x.reg:'')+' · '+apShort(x.tn)+'</small></span><span style="text-align:right;flex:none;font-size:12px"><span style="'+(x.c?'color:'+x.c:'color:var(--mut,#8b98a9)')+'">'+x.st+'</span>'+(x.e!==x.t&&x.st!=='Scheduled'&&x.st!=='Cancelled'?'<br><small class="mut">'+hhmm(x.e)+'</small>':'')+'</span></div>';
+  const mk=(ar,tab,tt)=>{const L=all.filter(x=>!!x.ar===!!ar);let h='',ld='',nowDone=false;
+    L.forEach((x,i)=>{const dl=bdDate(x.t);if(dl!==ld){h+='<div class="mut" style="font-size:11px;letter-spacing:.8px;padding:8px 0 2px">'+dl+'</div>';ld=dl}
+      if(!nowDone&&x.t>=n){h+='<div id="apb_now_'+tab+'" style="display:flex;align-items:center;gap:6px;color:var(--teal);font-size:11px;font-weight:700;padding:3px 0"><span style="flex:1;height:1px;background:var(--teal);opacity:.6"></span>NOW '+hhmm(n)+' UTC<span style="flex:1;height:1px;background:var(--teal);opacity:.6"></span></div>';nowDone=true}h+=row(x)});
+    if(!nowDone&&L.length)h+='<div id="apb_now_'+tab+'" class="mut" style="font-size:11px;padding:3px 0">NOW '+hhmm(n)+' UTC</div>';
+    const eb=APB.p<24?'<button data-apbe="1" style="width:100%;margin:6px 0 0;padding:6px;font-size:12px">Earlier flights</button>':'';
+    return eb+'<div id="apb_'+tab+'" style="margin-top:6px;max-height:46vh;overflow:auto">'+(L.length?h:'<div class="mut" style="margin-top:8px">No '+tt+' in this window.</div>')+'</div><div class="mut" style="font-size:11px;margin-top:4px">'+L.length+' '+tt+' · from '+(APB.p===1?'1 hour':APB.p+' hours')+' ago to the next 24 hours · UTC</div>'};
+  setTimeout(()=>{['dp','ar'].forEach(tab=>{const sc=document.getElementById('apb_'+tab);if(!sc)return;const s=APB.st[tab];if(s!=null)sc.scrollTop=s;else{const nw=document.getElementById('apb_now_'+tab);if(nw)sc.scrollTop=Math.max(0,nw.offsetTop-sc.offsetTop-30)}})},0);
+  return{dp:mk(0,'dp','departures'),ar:mk(1,'ar','arrivals')}}
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id&&t.id.indexOf('apb_')===0&&t.id.indexOf('apb_now')!==0)APB.st[t.id.slice(4)]=t.scrollTop},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-apbe]');if(!b)return;e.stopPropagation();APB.p=APB.p===1?3:APB.p<12?12:24;APB.st={};APB.c=null;mapInfo0()},true);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
