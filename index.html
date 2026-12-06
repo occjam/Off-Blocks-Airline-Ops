@@ -3696,7 +3696,7 @@ function adResult(a){try{const n=now(),key=adPk(a);if(!key)return null;const L=k
   L.forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg),t=f&&TY[f.code];if(!t||isCg(t))return;const wk=Math.min(7,r.dw||7)/7;for(let d=0;d<2;d++){const w=econ(r,f,t,d,.5,at);S.ads=wo;let o;try{o=econ(r,f,t,d,.5,at)}finally{S.ads=S0}if(w&&o){dm+=((w.rev-w.cost)-(o.rev-o.cost))*r.rt*wk;dp+=(w.pax-o.pax)*r.rt*wk}}});
   const run=Math.max(0,Math.min(n,a.to)-a.from)/DAY,FF=ADF(a.k),fd=ended?Math.min(FF,(n-a.to)/DAY):0,eff=run+(ended?.4*(fd-fd*fd/(2*FF)):0);
   return{pax:Math.round(dp*eff),margin:dm*eff,roi:a.cost>0?dm*eff/1e6/a.cost:0,eff}}catch(e){return null}}
-function adResHtml(a){const r=adResult(a);if(!r||!(r.eff>.05))return'<div class="mut" style="font-size:11.5px;margin-top:4px">Results build up as the campaign runs.</div>';
+function adResHtml(a){const r=adResult(a);if(!r||!(r.eff>=.25&&Math.abs(r.pax)>=1))return'<div class="mut" style="font-size:11.5px;margin-top:4px">Results build up as the campaign runs.</div>';
   const good=r.margin>0;return'<div style="font-size:12px;margin-top:4px" class="'+(good?'ok':'mut')+'">Estimated so far: '+(r.pax>=0?'+':'')+r.pax+' passengers, '+(good?'+':'-')+money(Math.abs(r.margin)/1e6)+' margin &middot; '+(r.roi>=0?r.roi.toFixed(1):'0')+'x the cost</div>'}
 
 /* time-of-day competition: passengers care when you fly, not only how often */
