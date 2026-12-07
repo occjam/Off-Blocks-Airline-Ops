@@ -1497,7 +1497,7 @@ function frCard(photo,title,sub,basic,detail,bd){const tb=(k,l)=>'<button data-m
   return'<div style="display:flex;gap:10px;align-items:center">'+(photo?'<div style="width:104px;flex:none;pointer-events:none">'+photo+'</div>':'')+'<div style="min-width:0;flex:1">'+title+sub+'</div></div><div style="display:flex;gap:4px;margin-top:8px;background:rgba(255,255,255,.06);border-radius:9px;padding:2px">'+tb('f',bd?'General':'Flight')+(bd?tb('dp','Departures')+tb('ar','Arrivals'):'')+(bd?'':tb('d','Details'))+'</div><div>'+(MTAB==='d'&&!bd?detail:bd&&MTAB==='dp'?bd.dp:bd&&MTAB==='ar'?bd.ar:basic+(bd?detail:''))+'</div>'}
 document.addEventListener('click',e=>{const mr=e.target.closest('[data-mfr]');if(mr){e.stopPropagation();const r=RFL.find(z=>z.a.key===mr.dataset.mfr);if(r)bdRivalMap(r);return}const m=e.target.closest('[data-mfd]');if(m){e.stopPropagation();BDX='o|'+m.dataset.mfd;AO(bdFlightCard(BDX));return}const b=e.target.closest('[data-mtab]');if(!b)return;e.stopPropagation();MTAB=b.dataset.mtab;mapInfo0()},true);
 /* METAR / TAF for the selected airport: real reports from NOAA aviationweather.gov, fetched when the section is opened and kept for 10 minutes */
-let WXMT={},WXMO=false;
+let WXMT={},WXMO=false;const WXMR='https://ihrqoxwprercmlirtyms.supabase.co/functions/v1/wxmetar';
 function wxMetAge(ms){const m=Math.round((now()-ms)/60000);return m<2?'just now':m<90?m+' min ago':Math.round(m/6)/10+' h ago'}
 function wxMetNear(list,A,key){let best=null,bd=1e9;(list||[]).forEach(x=>{if(x&&x.lat!=null&&x[key]){const d=gcKm(A,{lat:+x.lat,lon:+x.lon});if(d<bd||(d===bd&&best&&(+x.obsTime||0)>(+best.obsTime||0))){bd=d;best=x}}});return best&&bd<80?best:null}
 function wxMetBody(k){const c=WXMT[k];if(!c)return'<div class="mut">Loading&hellip;</div>';if(c.busy)return'<div class="mut">Loading&hellip;</div>';
@@ -1510,11 +1510,11 @@ function wxMetBody(k){const c=WXMT[k];if(!c)return'<div class="mut">Loading&hell
   if(F){const it=F.issueTime||F.bulletinTime||F.receiptTime,iss=typeof it==='number'?it*1000:Date.parse(it),raw=String(F.rawTAF||'').replace(/</g,'&lt;').replace(/ (FM\d{6}|BECMG|TEMPO|PROB\d\d)/g,'\n  $1');
     h+='<div class="row" style="margin-top:10px"><b>TAF <span class="mut" style="font-weight:400">'+(F.icaoId||'')+'</span></b><span class="mut">'+(iss?'issued '+wxMetAge(iss):'')+'</span></div><div style="'+mono+'">'+raw+'</div>'}
   else h+='<div class="mut" style="margin-top:10px">No TAF for this airport.</div>';
-  return h+'<div class="mut" style="margin-top:8px;font-size:11px">Real-world reports from NOAA aviationweather.gov. Weather in the game itself uses live Open-Meteo readings for the same airports.</div>'}
+  return h+'<div class="mut" style="margin-top:8px;font-size:11px">Real-world reports from NOAA aviationweather.gov, relayed by a small Off Blocks service. Weather in the game itself uses live Open-Meteo readings for the same airports.</div>'}
 function wxMetBlock(k){if(!AP[k])return'';return'<details data-wxm="'+k+'" style="margin-top:8px"'+(WXMO?' open':'')+'><summary style="cursor:pointer;font-weight:600">METAR / TAF</summary><div id="wxm_body" style="margin-top:6px">'+wxMetBody(k)+'</div></details>'}
 function wxMetLoad(k){const A=AP[k];if(!A)return;const c=WXMT[k];if(c&&(c.busy||(now()-c.t<6e5&&!c.err)))return;const bb=[A.lat-.4,A.lon-.4,A.lat+.4,A.lon+.4].map(v=>v.toFixed(3)).join(','),T=WXMT[k]={t:now(),busy:1};
   const get=u=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);return fetch(u,{signal:ac.signal}).then(r=>{clearTimeout(tm);if(!r.ok)throw new Error(r.status);return r.text()}).then(x=>x?JSON.parse(x):[])};
-  Promise.all([get('https://aviationweather.gov/api/data/metar?bbox='+bb+'&format=json&hours=6').catch(()=>null),get('https://aviationweather.gov/api/data/taf?bbox='+bb+'&format=json').catch(()=>null)]).then(([mm,ff])=>{
+  Promise.all([get(WXMR+'?kind=metar&bbox='+bb+'&hours=6').catch(()=>null),get(WXMR+'?kind=taf&bbox='+bb).catch(()=>null)]).then(([mm,ff])=>{
     const M=mm&&wxMetNear((mm||[]).slice().sort((a,b)=>(b.obsTime||0)-(a.obsTime||0)),A,'rawOb'),F=ff&&wxMetNear(ff,A,'rawTAF');WXMT[k]={t:now(),m:M||null,f:F||null,err:(mm==null&&ff==null)?1:0};
     const b=document.getElementById('wxm_body');if(b&&MSEL&&MSEL.ap===k)b.innerHTML=wxMetBody(k)})}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wxm){WXMO=d.open;if(d.open)wxMetLoad(d.dataset.wxm)}},true);
