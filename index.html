@@ -320,9 +320,19 @@ function wxApLoad(){if(typeof AP==='undefined'||!S||!S.base)return;if(WX.apt&&Da
   const cs=new Set([S.base,...(S.hubs||[])]);(S.routes||[]).forEach(r=>{cs.add(r.o);cs.add(r.d)});if(typeof AIC!=='undefined'&&AIC)AIC.forEach(c=>{if(!c.dead)c.hubs.forEach(h=>cs.add(h))});
   const L=[...cs].filter(c=>AP[c]),ch=[];for(let i=0;i<L.length;i+=90)ch.push(L.slice(i,i+90));
   Promise.all(ch.map(c=>fetch('https://api.open-meteo.com/v1/forecast?latitude='+c.map(k=>AP[k].lat.toFixed(2)).join(',')+'&longitude='+c.map(k=>AP[k].lon.toFixed(2)).join(',')+'&current=weather_code,wind_gusts_10m,visibility,wind_speed_10m,wind_direction_10m,temperature_2m&wind_speed_unit=kn').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(j=>({c,j:Array.isArray(j)?j:[j]})))).then(rs=>{
-    rs.forEach(({c,j})=>c.forEach((k,i)=>{if(j[i]&&j[i].current){const o=wxSevOf(j[i].current);if(j[i].elevation!=null)o.el=j[i].elevation;if(j[i].current.temperature_2m!=null)o.tp=Math.round(j[i].current.temperature_2m);WX.ap[k]=o}}));WX.apt=Date.now();WX.aerr=''}).catch(e=>{WX.aerr=String(e&&e.message||e)})}
+    rs.forEach(({c,j})=>c.forEach((k,i)=>{if(j[i]&&j[i].current){const o=wxSevOf(j[i].current);o.c=j[i].current;if(j[i].elevation!=null)o.el=j[i].elevation;if(j[i].current.temperature_2m!=null)o.tp=Math.round(j[i].current.temperature_2m);WX.ap[k]=o;wxVisApply(k);wxVisChk(k)}}));WX.apt=Date.now();WX.aerr=''}).catch(e=>{WX.aerr=String(e&&e.message||e)})}
+/* low visibility from the Open-Meteo model is checked against the real METAR: fog only counts if the METAR agrees (visibility under about 1.5 km, FG, or no visibility reported with temperature within 2 C of dew point). No recent METAR means the model reading stands. */
+let WXVC={};
+const wxVisNeed=o=>!!(o&&o.c&&((o.c.visibility!=null&&o.c.visibility<1000)||o.c.weather_code===45||o.c.weather_code===48));
+function wxVisApply(k){const o=WX.ap[k];if(!o||!o.c)return;const v=WXVC[k],clr=v&&v.ok===false&&now()-v.t<9e5*4&&wxVisNeed(o);const c=clr?Object.assign({},o.c,{visibility:10000,weather_code:(o.c.weather_code===45||o.c.weather_code===48)?3:o.c.weather_code}):o.c,q=wxSevOf(c);o.s=q.s;o.tx=q.tx;o.v=q.v;o.w=q.w;o.mt=clr?1:0}
+function wxVisChk(k){const A=AP[k],o=WX.ap[k];if(!A||!wxVisNeed(o))return;const c=WXVC[k];if(c&&(c.busy||now()-c.t<3e5))return;WXVC[k]={t:c?c.t:0,ok:c&&c.ok,busy:1};
+  const bb=[A.lat-.4,A.lon-.4,A.lat+.4,A.lon+.4].map(x=>x.toFixed(3)).join(','),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);
+  fetch(WXMR+'?kind=metar&bbox='+bb+'&hours=3',{signal:ac.signal}).then(r=>{clearTimeout(tm);if(!r.ok)throw new Error(r.status);return r.text()}).then(x=>{const L=x?JSON.parse(x):[],M=wxMetNear(L.slice().sort((p,q)=>(q.obsTime||0)-(p.obsTime||0)),A,'rawOb');
+    if(!M||!M.obsTime||now()-M.obsTime*1000>2*36e5){WXVC[k]={t:now(),ok:undefined};return}
+    const vis=M.visib==null||M.visib===''?null:parseFloat(String(M.visib)),raw=String(M.rawOb||''),ok=(vis!=null&&vis<.95)||/(^|\s)(VC)?FG(\s|$)/.test(raw)||(vis==null&&M.temp!=null&&M.dewp!=null&&M.temp-M.dewp<=2);
+    WXVC[k]={t:now(),ok};wxVisApply(k)}).catch(()=>{WXVC[k]={t:now(),ok:undefined}})}
 const wxSev=k=>Math.max((WX.ap[k]&&WX.ap[k].s)||0,typeof evSev==='function'?evSev(k,now()):0);
-const wxLine=k=>{const a=WX.ap[k];return a?'<div class="mut">Weather: <b style="color:'+(a.s>=3?'#f87171':a.s>=2?'#fbbf24':'inherit')+'">'+a.tx+'</b>'+(a.g>=20?' · gusts '+a.g+' kt':'')+(a.v!=null&&a.v<10?' · visibility '+a.v+' km':'')+'</div>':''};
+const wxLine=k=>{const a=WX.ap[k];return a?'<div class="mut">Weather: <b style="color:'+(a.s>=3?'#f87171':a.s>=2?'#fbbf24':'inherit')+'">'+a.tx+'</b>'+(a.g>=20?' · gusts '+a.g+' kt':'')+(a.v!=null&&a.v<10?' · visibility '+a.v+' km':'')+(a.mt?' · the weather model suggested fog, but the METAR does not agree':'')+'</div>':''};
 const wxStatus=()=>'<div class="mut" style="margin:8px 0;font-size:12px">Winds aloft: '+(WX.live?'live, 250 hPa model data (updated '+new Date(WX.gt).toISOString().slice(11,16)+' UTC)':'seasonal jet-stream model (live data unavailable'+(WX.err?': '+WX.err:'')+')')+' · Airport weather: '+(Object.keys(WX.ap).length?'live ('+Object.keys(WX.ap).length+' airports)':'not available'+(WX.aerr?' ('+WX.aerr+')':''))+'</div>';
 function wxLayer(){const tms=now(),ppd=MS.proj==='flat'?MS.k:MS.R/57.3,step=Math.max(3,Math.round(44/ppd));let s='<g stroke-linecap="round" fill="none" stroke-width="1.4">';
   for(let la=-84;la<=84;la+=step)for(let lo=-180;lo<180;lo+=step){const q=P(lo,la);if(!q[2]||q[0]<-8||q[0]>MS.W+8||q[1]<-8||q[1]>MS.H+8)continue;const w=wxWind(la,lo,tms),sp=Math.hypot(w[0],w[1]);if(sp<8)continue;
@@ -330,7 +340,7 @@ function wxLayer(){const tms=now(),ppd=MS.proj==='flat'?MS.k:MS.R/57.3,step=Math
     const c=sp<40?'#7dd3fc':sp<80?'#fbbf24':'#f87171',x2=q[0]+dx,y2=q[1]+dy,hx=-dy/m*0,a=Math.atan2(dy,dx);
     s+='<path d="M'+q[0].toFixed(1)+' '+q[1].toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'M'+(x2-4*Math.cos(a-.5)).toFixed(1)+' '+(y2-4*Math.sin(a-.5)).toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'L'+(x2-4*Math.cos(a+.5)).toFixed(1)+' '+(y2-4*Math.sin(a+.5)).toFixed(1)+'" stroke="'+c+'" stroke-opacity=".75"/>'}
   return s+'</g>'}
-setTimeout(()=>{try{wxLoad();wxApLoad()}catch(e){}},2500);setInterval(()=>{try{wxLoad();wxApLoad()}catch(e){}},120000);
+setTimeout(()=>{try{wxLoad();wxApLoad()}catch(e){}},2500);setInterval(()=>{try{wxLoad();wxApLoad();for(const k in WX.ap)wxVisChk(k)}catch(e){}},120000);
 
 /* weather at the destination: holding, and diversions to a nearby alternate. Applies to own flights. */
 function wxAlt(dst,arr){const A=AP[dst];if(!A)return null;let b=null,bd=9e9,bk=0;for(const k in AP){const x=AP[k];if(k===dst||x.tier>2||!x.paved)continue;if(Math.abs(x.lat-A.lat)>8||Math.abs(x.lon-A.lon)>10)continue;const d=evKm(A.lat,A.lon,x.lat,x.lon),sc=d*(typeof dvOwnF==='function'?dvOwnF(k):1);if(sc<bd&&d>40&&d<900&&(typeof evCancelP!=='function'||evCancelP(k,arr)<.9)&&wxSev(k)<2){b=k;bd=sc;bk=d}}return b?{code:b,km:bk}:null}
