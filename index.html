@@ -453,7 +453,10 @@ const psc=a=>AP[a].psc*Math.pow(1.02,reviews())*(S.apx[a]?S.apx[a].mult:1);
 const OCC=[.2,.15,.1,.1,.15,.3,.6,.75,.8,.7,.55,.5,.5,.5,.55,.6,.7,.8,.75,.6,.5,.4,.3,.25];
 const SOCC=OCC.reduce((x,y)=>x+y,0);
 const aiUse=(a,h)=>{try{return aiMov(a)*OCC[h]/SOCC}catch(e){return 0}};
-const nm=(a,b)=>{const p=PAIR[a+'|'+b];return p?p[2]:null};
+/* the demand table only holds major pairs: a stop at a smaller airport gets an estimate (gravity model from catchment populations, tuned on KIN-MBJ) so it can still be used as a stop */
+function pairEst(a,b){const k=a+'|'+b;if(PAIR[k])return PAIR[k];if(a===b||!AP[a]||!AP[b])return null;const A=AP[a],B=AP[b];if(!A.pop||!B.pop||!A.paved||!B.paved)return null;const d=Math.round(gcKm(A,B)/1.852);if(d<15||d>900)return null;
+  const dem=Math.max(4,Math.round(4e-4*Math.sqrt(A.pop*B.pop)*1.12/(1+d/600))),lo=Math.min(A.i,B.i),hi=Math.max(A.i,B.i);PAIR[k]=[lo,hi,d,dem,1];PAIR[b+'|'+a]=PAIR[k];return PAIR[k]}
+const nm=(a,b)=>{const p=PAIR[a+'|'+b]||pairEst(a,b);return p?p[2]:null};
 /* ---------- world fare model: one-way economy ticket incl. taxes, USD, 2026 ----------
    Anchors: Jamaica market (MBJ-MIA ~$310, MBJ-GCM ~$175), BTS US domestic (~$275-310 one-way),
    Ryanair/easyJet (EUR 50-75 avg), NY-London (~$300 one-way), Dubai-London (~$290), Caribbean-UK (~$540-640),
@@ -536,7 +539,7 @@ const wkf=r=>(r.rt*Math.min(7,r.dw||7))/7;
 function pairDemand(r){let pa=null;const fleetOf=x=>S.fleet.find(f=>f.reg===x.reg)||(pa=pa||pendAc()).find(f=>f.reg===x.reg);
   const rs=S.routes.filter(x=>x.id!==r.id&&pk(x)===pk(r)).concat([r]);
   let fr=0,sd=0,fa=0;rs.forEach(x=>{const f=fleetOf(x);if(!f)return;const w=wkf(x);fr+=w;sd+=w*(f.seats||TY[f.code][3]);fa+=w*x.fare});
-  if(!fr)return null;const d=nm(r.o,r.d),p=PAIR[r.o+'|'+r.d],bf=d>3000?2.0:1,pd_=p[3]*bf,pool=pd_/2/0.66,ref=refFare(d,r.o,r.d),tax=psc(r.o);
+  if(!fr)return null;const d=nm(r.o,r.d),p=PAIR[r.o+'|'+r.d]||pairEst(r.o,r.d),bf=d>3000?2.0:1,pd_=p[3]*bf,pool=pd_/2/0.66,ref=refFare(d,r.o,r.d),tax=psc(r.o);
   const cs=d>3000?260:150,cf=Math.max(1,Math.min(12,Math.round((pd_/2)/(cs*0.8))));
   const cps=aiComps(r.o,r.d,ref,tax),rf=cps.reduce((x,c)=>x+c.freq,0);/* only named, visible airlines compete: no hidden filler competitor */
   let myd=null;try{myd=tdOwn(rs,r.o)}catch(e){}const D=market(pool,ref+tax,{fare:fa/fr+tax,freq:fr,otp:otpNow(),seats:sd/fr,brand:PSN().brand+(typeof loyBonus==='function'?loyBonus(r.o,r.d)+ctBonus(r.o,r.d):0)+(typeof svBrand==='function'?svBrand(rs):0),deps:myd},cps);
@@ -6226,7 +6229,7 @@ function vaIssues(A,B,C){const o=[];if(!AP[A]||!AP[B]||!AP[C])return o;
 const vaHard=L=>L.some(x=>x.k==='blk'||x.k==='cab');
 /* airports that make sense as a stop between the base and C for this aircraft */
 /* can this airport serve as the stop? any airport with market data on both legs qualifies if the aircraft can fly it */
-function vaChk(A,B,C,t,f){if(!AP[B]||B===A||B===C)return{ok:0,why:'Not a valid stop'};const dAC=nm(A,C),p1=PAIR[A+'|'+B]||PAIR[B+'|'+A],p2=PAIR[B+'|'+C]||PAIR[C+'|'+B];
+function vaChk(A,B,C,t,f){if(!AP[B]||B===A||B===C)return{ok:0,why:'Not a valid stop'};const dAC=nm(A,C),p1=PAIR[A+'|'+B]||PAIR[B+'|'+A]||pairEst(A,B),p2=PAIR[B+'|'+C]||PAIR[C+'|'+B]||pairEst(B,C);
   if(!p1&&p2&&A===S.base)return{ok:0,rs:1,why:'No '+A+' \u2194 '+B+' demand data yet'};if(!p1||!p2)return{ok:0,why:'No market data for this stop yet'};const d1=p1[2],d2=p2[2],dt=dAC?(d1+d2)/dAC:9;
   if(d1*1.05>t[9]||d2*1.05>t[9])return{ok:0,why:'Beyond the aircraft\'s range',dt};if(!lim(t,B))return{ok:0,why:'Runway too short for this aircraft',dt};
   const st=(f&&f.seats)||t[3];if(seatsAt(t,A,d1,st)<=0||seatsAt(t,B,d1,st)<=0||seatsAt(t,B,d2,st)<=0||seatsAt(t,C,d2,st)<=0)return{ok:0,why:'Too heavy to take off on this sector',dt};
