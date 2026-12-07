@@ -3333,7 +3333,23 @@ function lvInfo(){const x=S.xp||0;let l=1;while(l<LVX.length&&x>=LVX[l])l++;cons
 function lvLevel(){return lvInfo().l}
 function lvHas(k){const u=LVU.find(a=>a[1].toLowerCase().indexOf(k)===0||a[1].toLowerCase().includes(k));return u?lvLevel()>=u[0]:true}
 function xpAdd(n,why){if(!n)return;const a=lvLevel();S.xp=(S.xp||0)+n;const b=lvLevel();if(b>a){const u=LVU.filter(x=>x[0]===b).map(x=>x[1]);toast('Level '+b+': '+LVT[b-1]+(u.length?'. Unlocked: '+u.join(', '):'')+(LVPK.find(x=>x[0]===b)?'. Perk: '+LVPK.find(x=>x[0]===b)[1]:''));log('Your airline reached level '+b+' ('+LVT[b-1]+')'+(u.length?'. Unlocked: '+u.join(', '):'')+'.');try{lvGrants()}catch(e){}}}
+/* growth milestones: one-time XP for fleet and network size, first aircraft of each category, new countries, a first long-haul route, and routes that stay profitable.
+   Everything is a high-water mark or paid once, so buying and selling or opening and closing routes cannot be farmed. */
+const LVFM=[[3,5],[5,8],[10,12],[15,20],[25,30],[40,45]],LVRM=[[3,4],[5,6],[10,10],[20,16],[35,24]];
+function lvCat(code){const t=TY[code];if(!t)return null;if(t.length>23)return'freighter';if(t[8]<330)return'turboprop';if(t[2]==='Regional')return'regional jet';if(t[2]==='Wide'||t[2]==='Mid')return'widebody';return'narrowbody'}
+function lvGrow(L,d){const G=L.g=L.g||{fm:0,rm:0,cat:{},cc:{},lh:0,ps:{},pd:{}};let ch=false;
+  const fn=(S.fleet||[]).length;LVFM.forEach(([k,x])=>{if(fn>=k&&G.fm<k){G.fm=k;xpAdd(x,'fleet');toast('Fleet of '+k+' aircraft (+'+x+' XP)');ch=true}});
+  (S.fleet||[]).forEach(f=>{const c=lvCat(f.code);if(c&&!G.cat[c]){G.cat[c]=1;xpAdd(10,'fleet');toast('First '+c+' in your fleet (+10 XP)');ch=true}});
+  if(G.d===d)return ch;G.d=d;const old=(S.routes||[]).filter(r=>r.created!=null&&now()-r.created>=14*864e5),pk=r=>r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o,pairs=new Set(old.map(pk));
+  LVRM.forEach(([k,x])=>{if(pairs.size>=k&&G.rm<k){G.rm=k;xpAdd(x,'network');toast('Network of '+k+' routes (+'+x+' XP)');ch=true}});
+  const home=S.homeCC;old.forEach(r=>{[r.o,r.d].forEach(a=>{const c=AP[a]&&AP[a].cc;if(c&&c!==home&&!G.cc[c]){G.cc[c]=1;xpAdd(5,'country');toast('New country served: '+c+' (+5 XP)');ch=true}});
+    if(!G.lh){try{if(nm(r.o,r.d)>3000){G.lh=1;xpAdd(10,'longhaul');toast('First long-haul route (+10 XP)');ch=true}}catch(e){}}});
+  const seen={};old.forEach(r=>{const k=pk(r),s=r.st;if(!s||s.fl<6)return;seen[k]=(seen[k]||0)+(s.rev-s.cost)});
+  Object.keys(G.ps).forEach(k=>{if(!(k in seen))delete G.ps[k]});
+  Object.keys(seen).forEach(k=>{if(G.pd[k])return;if(seen[k]>0){G.ps[k]=(G.ps[k]||0)+1;if(G.ps[k]>=28){G.pd[k]=1;delete G.ps[k];xpAdd(3,'route');toast('Route '+k.replace('|','-')+' profitable for four weeks (+3 XP)');ch=true}}else delete G.ps[k]});
+  return ch}
 function lvTick(n){const d=dayIdx(n);const L=S.lv=S.lv||{d:d,b:msSnap?msSnap():{},ap:null};let ch=false;
+  try{if(lvGrow(L,d))ch=true}catch(e){}
   if(!L.ap){L.ap={};S.routes.forEach(r=>{L.ap[r.o]=1;L.ap[r.d]=1})}
   S.routes.forEach(r=>{[r.o,r.d].forEach(a=>{if(!L.ap[a]){L.ap[a]=1;if(!(S.hubs||[]).includes(a)||true){xpAdd(5,'airport');ch=true}}})});
   if(L.d!==d){const s=S.stat,b=L.b||{n:s.n,ot:s.ot,fl:s.fl},fl=s.fl-(b.fl||0),n2=s.n-(b.n||0),ot=s.ot-(b.ot||0);L.fx=(L.fx||0)+Math.min(12,fl/10);let x=Math.floor(L.fx);L.fx-=x;if(n2>=10&&ot/n2>=.9)x+=2;if(x>0)xpAdd(x,'ops');L.d=d;L.b={n:s.n,ot:s.ot,fl:s.fl};ch=true}return ch}
