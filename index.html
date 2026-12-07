@@ -1943,11 +1943,11 @@ const AIFAM={lcc:{A:['A19N','A20N','A320','A21N','A319','A321','BCS3'],B:['B38M'
  short:{A:['BCS1','BCS3','A19N','A20N','A319','E295'],B:['B737','B738','B38M','E190','E195','E295']},
  full:{A:['A20N','A21N','A320','A321','A19N','A319','BCS3'],B:['B38M','B738','B739','B752','B39M','B737']},
  wide:{A:['A332','A333','A339','A359','A35K'],B:['B763','B788','B789','B78X','B772','B77W']},
- reg:{A:['AT76','DH8D','E175','E190','E195','E295','BCS1'],B:['AT76','DH8D','E175','E190','E195','E295','CRJ9']}};
+ reg:{A:['C208','DHC6','DH8A','SF34','AT42','AT76','DH8D','E175','E190','E195','E295','BCS1'],B:['C208','DHC6','E120','DH8C','F50','AT76','DH8D','E175','E190','E195','E295','CRJ9']}};
 function aiPoolOf(c,nmv){const T=AIT[c.type],h=aiHash(c.name+'fam'),pr=h<.4?'A':h<.8?'B':'M';let k=c.type==='lcc'?'lcc':c.type==='reg'?'reg':nmv>3000?'wide':nmv<700?'short':'full';
   const F=AIFAM[k],l=pr==='M'?[...new Set(F.A.concat(F.B))]:F[pr];let r=l.filter(x=>TY[x]);if(!r.length)r=(c.type==='full'&&nmv>3000?T.wide:c.type==='full'&&nmv<700?T.short:T.pool).filter(x=>TY[x]);return r}
 function aiAcft(c,nmv,tgtSeats){const T=AIT[c.type],pool=aiPoolOf(c,nmv),ok=pool.filter(k=>TY[k][9]>=nmv*1.08).map(k=>TY[k]).sort((a,b)=>a[3]-b[3]);if(!ok.length)return null;
-  const g=ok.filter(t=>tgtSeats/(t[3]*T.dens)>=2);if(!g.length)return ok[0];return g[Math.floor(aiHash(c.name+nmv+Math.round(tgtSeats))*g.length)]}
+  const g=ok.filter(t=>tgtSeats/(t[3]*T.dens)>=2&&(t[3]>50||tgtSeats/(t[3]*T.dens)<=T.maxf));if(!g.length)return ok[0];return g[Math.floor(aiHash(c.name+nmv+Math.round(tgtSeats))*g.length)]}
 const aiSeats=(c,t)=>Math.round(t[3]*AIT[c.type].dens);
 const aiBlk=(nmv,t)=>blockMin(nmv,t)/60;
 const aiNeed=r=>{const t=TY[r.code];return 2*r.f*(aiBlk(r.nm,t)+.75)/13};
@@ -1955,6 +1955,7 @@ const aiLease=t=>t[13]*.006;
 function aiMk(c,o,d,age){const p=PAIR[o+'|'+d];if(!p)return null;const nmv=p[2],T=AIT[c.type],dem=p[3]*(nmv>3000?2:1),tgt=(dem/2)*T.share/.8,t=aiAcft(c,nmv,tgt);if(!t)return null;
   const f=Math.max(1,Math.min(age>0?3:T.maxf,Math.round(tgt/(t[3]*T.dens))));return{o,d,f,nm:nmv,code:t[0],fm:T.fm,age:age||0,neg:0,mp:0,lf:0,bm:blockMin(nmv,t)}}
 function aiCands(c){const T=AIT[c.type],out=[];c.hubs.forEach(h=>{Object.keys(AP).forEach(a=>{if(a===h)return;const p=PAIR[h+'|'+a];if(!p)return;const d=p[2];if(d>T.maxd||d<(c.type==='full'?400:c.type==='lcc'?250:60))return;if(trTier(AP[h].cc,AP[a].cc)==='blocked')return;out.push([h,a,p[3]*(d>3000?2:1)*(HOMEAP[a]&&c.reg!=='CAR'?3:1),d>2500?1:0])})});out.sort((x,y)=>y[2]-x[2]);
+  if(c.type==='reg'){const m=out.slice(0,110),th=out.filter(x=>{const p=PAIR[x[0]+'|'+x[1]];return p&&p[2]<=450&&m.indexOf(x)<0}).slice(0,50),r=[];for(let i=0;i<Math.max(m.length,th.length);i++){if(th[i])r.push(th[i]);if(m[i])r.push(m[i])}return r}
   if(c.type!=='full')return out.slice(0,160);return out.filter(x=>!x[3]).slice(0,140).concat(out.filter(x=>x[3]).slice(0,45))}
 const aiHas=(c,o,d)=>c.rt.concat((c.pend||[]).map(p=>p.r)).some(r=>(r.o===o&&r.d===d)||(r.o===d&&r.d===o));
 let CSTR=null;function smallPair(h,a){if(!CSTR){CSTR={};const ST={};for(const k in PAIR){const i=k.indexOf('|');ST[k.slice(0,i)]=(ST[k.slice(0,i)]||0)+PAIR[k][3]}Object.keys(AP).forEach(x=>{const c=TRN(AP[x].cc);CSTR[c]=(CSTR[c]||0)+(ST[x]||0)})}return (CSTR[TRN(AP[h].cc)]||0)<1.5e6||(CSTR[TRN(AP[a].cc)]||0)<1.5e6}
@@ -1965,7 +1966,7 @@ function aiNetwork(c,scale,age){const T=AIT[c.type],tgt=T.fleet*(.8+.4*aiHash(c.
   for(const [h,a] of ord){if(need>=tgt)break;if(aiHas(c,h,a))continue;if(HOMEAP[a]&&AIC.filter(x=>x!==c&&x.rt.some(r=>r.o===a||r.d===a)).length>=4)continue;if(AIC.filter(x=>x!==c&&aiHas(x,h,a)).length>=((typeof smallPair==='function'&&smallPair(h,a))?2:3))continue;const r=aiMk(c,h,a,age);if(!r)continue;c.rt.push(r);need+=aiNeed(r)}}
 function aiSettle(rounds,cap){for(let q=0;q<rounds;q++){aiIndex();const cache={};AIC.forEach(c=>{if(c.dead)return;const T=AIT[c.type];c.rt.forEach(r=>{const o=r.o<r.d?r.o:r.d,d=r.o<r.d?r.d:r.o,k=o+'|'+d;if(!(k in cache))cache[k]=aiPair(o,d);const pr=cache[k];if(!pr)return;const D=pr[c.id+'|'+r.o]||0;
       const pool=aiPoolOf(c,r.nm).filter(x=>TY[x][9]>=r.nm*1.08).map(x=>TY[x]).sort((a,b)=>a[3]-b[3]);if(!pool.length)return;
-      let pick=pool[0],pf=Math.ceil(D/(.8*pool[0][3]*T.dens));const okp=[];for(const t of pool){const f=Math.ceil(D/(.8*t[3]*T.dens));if(f>=Math.min(2,T.maxf)){okp.push([t,f])}}if(okp.length){const q=okp,z=q[Math.floor(aiHash(c.name+r.o+r.d)*q.length)];pick=z[0];pf=z[1]}
+      let pick=pool[0],pf=Math.ceil(D/(.8*pool[0][3]*T.dens));const okp=[];for(const t of pool){const f=Math.ceil(D/(.8*t[3]*T.dens));if(f>=Math.min(2,T.maxf)&&(t[3]>50||f<=T.maxf)){okp.push([t,f])}}if(okp.length){const q=okp,z=q[Math.floor(aiHash(c.name+r.o+r.d)*q.length)];pick=z[0];pf=z[1]}
       r.code=pick[0];r.f=Math.max(1,Math.min(cap||T.maxf,pf));r.bm=blockMin(r.nm,pick);
       const e=aiRoute(c,r,pr),mg=e.rev>0?(e.rev-e.cost)/e.rev:-1;if(mg<.05)r.fm=Math.min(T.fm*T.cap,r.fm*(1+Math.min(.5,(.05-mg)*1.2)));else if(mg>.14)r.fm=Math.max(T.fm*T.floor,r.fm*(1-Math.min(.3,(mg-.12)*.8)))})})}aiIndex()}
 function aiBuild(){if(!NETOK)return false;const home=(typeof opHome==='function'&&opHome())||'';const key=home+'|'+Object.keys(AP).length+'|'+aiSt().x.length;if(AIC&&AIK===key)return true;AIK=key;AIC=[];
