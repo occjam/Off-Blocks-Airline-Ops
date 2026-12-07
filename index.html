@@ -2134,7 +2134,7 @@ function rivView0(){if(!aiBuild())return'<div class="empty"><b>Loading</b></div>
       x+='<div class="mut" style="margin-top:6px">Rivalry with you: <b>'+aiHeatTxt(aiHeat(c))+'</b>'+(()=>{const n=c.rt.filter(r=>S.routes.some(z=>(z.o===r.o&&z.d===r.d)||(z.o===r.d&&z.d===r.o))).length;return n?' · competes with you on '+n+' route'+(n>1?'s':''):''})()+'</div><div class="mut" style="margin-top:6px">Fleet: '+aiFleet(c).map(f=>f[1]+' x '+TY[f[0]][1]).join(', ')+'</div><div class="row" style="margin:8px 0"><button data-rvm="'+c.id+'">'+(RIVMAP===c.id?'Hide on map':'Show network on map')+'</button></div>';
       const hub=c.hubs.includes(S.base)?S.base:c.hubs[0];const dp=aiDeps(c,hub,n).slice(0,8);
       x+='<div class="mut" style="margin-bottom:4px"><b>Next departures from '+hub+'</b> (UTC, typical schedule)</div>'+(dp.map(d=>'<div class="row" style="padding:3px 0;border-top:1px solid var(--line)"><span>'+(d[3].s===2?'<s class="mut">'+mm2(d[2])+'</s> <b style="color:#f87171">Cancelled</b>':d[3].s===1?'<s class="mut">'+mm2(d[2])+'</s> <b style="color:#fbbf24">'+mm2((d[2]+d[3].dm)%1440)+' · +'+d[3].dm+'m</b>':mm2(d[2]))+(d[0]>=1440?' <span class="mut">tomorrow</span>':'')+'</span><span>→ '+d[1]+' '+(AP[d[1]]?AP[d[1]].city:'')+'</span></div>').join('')||'<div class="mut">None from this hub.</div>');
-      x+='<div class="mut" style="margin:8px 0 4px"><b>Network</b> (route, aircraft, frequency, fare, load)</div>'+c.rt.slice().sort((a,b)=>b.f-a.f).slice(0,14).map(r=>'<div class="row" style="padding:3px 0;border-top:1px solid var(--line)"><span class="code">'+r.o+' - '+r.d+'</span><span class="mut">'+TY[r.code][0]+' · '+r.f+'x · '+usd(refFare(r.nm,r.o,r.d)*r.fm)+' · '+Math.round((r.lf||0)*100)+'%'+(()=>{const q=aiCx(c,r);return q&&q.pax/r.f>=.5?' · '+Math.round(q.pax/r.f)+' conn':''})()+'</span></div>').join('')+(c.rt.length>14?'<div class="mut">+ '+(c.rt.length-14)+' more routes</div>':'')}
+      x+='<div class="mut" style="margin:8px 0 4px"><b>Network</b> (route, aircraft, frequency, fare, load)</div>'+c.rt.slice().sort((a,b)=>b.f-a.f).slice(0,14).map(r=>'<div class="row" style="padding:3px 0;border-top:1px solid var(--line)"><span class="code">'+r.o+' - '+r.d+'</span><span class="mut">'+TY[r.code][0]+' · '+r.f+'x · '+(c.cg?'$'+cgRef100(r.nm,r.o,r.d)+'/100kg':usd(refFare(r.nm,r.o,r.d)*r.fm))+' · '+Math.round((r.lf||0)*100)+'%'+(()=>{const q=aiCx(c,r);return q&&q.pax/r.f>=.5?' · '+Math.round(q.pax/r.f)+' conn':''})()+'</span></div>').join('')+(c.rt.length>14?'<div class="mut">+ '+(c.rt.length-14)+' more routes</div>':'')}
     return x+'</div>'}).join('');
   return h}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rv]');if(a){RIVSEL=RIVSEL==a.dataset.rv?null:+a.dataset.rv;render();return}const m=e.target.closest('[data-rvm]');if(m){RIVMAP=RIVMAP==m.dataset.rvm?null:+m.dataset.rvm;render();if(RIVMAP!=null){tab='map';render()}}});
@@ -2180,6 +2180,42 @@ function aiRoom(c){try{const A=aiSt(),B=A.b0||(A.b0={});let b=B[c.name];if(!b){b
   else if(lv<old&&old>=2){L[c.id]=lv;last[c.id]=c.age;
     aiLog(c.name+' is easing off its competition with you',[c.name+' has stopped matching your moves as aggressively'+(rn?', including on '+rn:'')+'.','Carriers pull back when a fight stops covering its costs or when their attention turns elsewhere.'],'A good moment to rebuild yield on shared routes, but expect it to return if you leave the route exposed.')}
   else L[c.id]=lv}catch(e){}}}
+
+/* ---------- cargo airlines (rivals): integrators on night banks and air-freight carriers, all on freighters ---------- */
+AIT.cgo={n:'Cargo',fm:1,dens:1,otp:88,brand:0,share:.35,maxf:3,maxd:9000,fleet:10,anc:0,pxs:0,cat:0,crew:1,ovh:.15,pool:['B76F'],floor:1,ce:.8,feed:1,cap:1};
+/* name, kind (int = integrator hub-and-spoke, af = air freight), region, hubs (airports missing from the game are skipped) */
+const CGR=[
+['Skyline Overnight','int','NAM',['MEM','ANC','CVG']],['Parcel Pacific Air','int','NAM',['SDF','ONT','ORD']],['Heartland Freight','af','NAM',['ATL','DFW','IAH']],['Gateway Cargo Lines','af','NAM',['JFK','ORD','LAX']],
+['Everglades Air Cargo','af','CAR',['MIA','SJU','PTY']],['Sunshine Freight','int','NAM',['MIA','FLL','MCO']],['Florida Straits Cargo','af','CAR',['MIA','KIN','SDQ']],['Cafe Colombia Cargo','af','SAM',['BOG','MDE','MIA']],['Andes Air Freight','af','SAM',['BOG','UIO','LIM']],
+['Pacifico Cargo','af','SAM',['LIM','SCL','BOG']],['Amazonia Express Cargo','int','SAM',['GRU','VCP','EZE']],['Aztec Air Cargo','af','CAM',['MEX','GDL','MIA']],['Isthmus Cargo','af','CAM',['PTY','BOG','SJO']],['Caribbean Overnight','int','CAR',['SJU','SDQ','MIA']],
+['Rhine Overnight','int','EUR',['CGN','LEJ','LGG']],['Luxor Air Cargo','af','EUR',['LUX','AMS','FRA']],['Atlantic Freight Europe','af','EUR',['LGG','CDG','AMS']],['Gulf Sky Cargo','af','ME',['DXB','DOH','AUH']],
+['Pacific Rim Express','int','ASIA',['HKG','ICN','PVG']],['Orient Cargo Lines','af','ASIA',['SIN','NRT','TPE']],['Dragon Air Freight','af','ASIA',['PVG','CAN','SZX']],['Savanna Cargo','af','AFR',['ADD','NBO','JNB']],['Southern Cargo Pacific','af','OCE',['SYD','MEL','AKL']]];
+function cgPick(nmv,sub){const L=sub==='int'?(nmv<900?['A21F','B38F']:nmv<1900?['B75F','A21F']:nmv<3000?['B76F','B75F']:['A33F','B76F']):(nmv<2200?['B76F','B75F']:nmv<3600?['A33F','B76F']:['B77F','A33F']);return L.concat(['A33F','B77F']).find(k=>TY[k]&&TY[k][9]>=nmv*1.08)||null}
+function cgSlot(c,r,k){const ln=AP[r.o]?AP[r.o].lon:0,base=c.sub==='int'?22*60:14*60,loc=(base+k*160+Math.round((aiHash(c.name+r.o+r.d)-.5)*90)+2880)%1440;return Math.round((loc-ln/15*60+2880)%1440)}
+function cgBuild(){CGR.forEach(([name,sub,reg,hl])=>{const hubs=hl.filter(h=>AP[h]);if(!hubs.length)return;
+  const c={id:AIC.length,name,type:'cgo',cg:1,sub,hubs,reg,stage:'est',cash:60,age:240,dead:0,rt:[]},mxs=sub==='int'?3:2,share=sub==='int'?.55:.4;
+  const mk=(h,a,tr)=>{if(aiHas(c,h,a))return;const p=PAIR[h+'|'+a]||PAIR[a+'|'+h],nmv=p?p[2]:(nm(h,a)||nm(a,h));if(!nmv)return;const code=cgPick(nmv,tr?'af':sub);if(!code)return;const t=TY[code],base=Math.max(4,(p?p[3]:300)*.03),f=Math.max(1,Math.min(mxs,Math.ceil(base*share/(t[3]/10*.75))));c.rt.push({o:h,d:a,f,nm:nmv,code,fm:1,age:12,neg:0,mp:0,lf:.7,bm:blockMin(nmv,t)})};
+  hubs.forEach((h,hi)=>{hubs.forEach(h2=>{if(h2>h)mk(h,h2,1)});
+    const cand=[];Object.keys(AP).forEach(a=>{const A=AP[a];if(!A.pop||A.tier>2||hubs.includes(a))return;const p=PAIR[h+'|'+a]||PAIR[a+'|'+h];if(!p)return;const d=p[2];if(d<(sub==='int'?120:500)||d>(sub==='int'?2800:4400))return;try{if(trTier(AP[h].cc,A.cc)==='blocked')return}catch(e){}cand.push([a,p[3]*(.75+.5*aiHash(name+a))*(wreg(A.cc)===reg?1.4:1)])});
+    cand.sort((x,y)=>y[1]-x[1]);cand.slice(0,hi===0?(sub==='int'?13:9):(sub==='int'?8:6)).forEach(x=>mk(h,x[0],0))});
+  if(c.rt.length)AIC.push(c)})}
+const cgOff=f=>function(){const cg=(typeof AIC!=='undefined'&&AIC?AIC:[]).filter(c=>c.cg&&!c.dead);cg.forEach(c=>c.dead=1);try{return f.apply(this,arguments)}finally{cg.forEach(c=>c.dead=0)}};
+aiIndex=cgOff(aiIndex);aiCxAll=cgOff(aiCxAll);rivOn=cgOff(rivOn);scRiv=cgOff(scRiv);
+aiMonth=(f=>function(c,cache){if(c.cg){if(!c.dead)c.age++;return}return f.apply(this,arguments)})(aiMonth);
+aiSnap=(f=>function(c){if(c.cg)return;return f.apply(this,arguments)})(aiSnap);
+alOpen=(f=>function(c){return !(c&&c.cg)&&f.apply(this,arguments)})(alOpen);
+gnRivals=(f=>function(h){return f.apply(this,arguments).filter(x=>!x.c.cg)})(gnRivals);
+aiBuild=(f=>function(){const r=f.apply(this,arguments);if(r&&AIC&&!AIC.some(c=>c.cg)){cgBuild();aiIndex()}return r})(aiBuild);
+aiRoute=(f=>function(c,r,pr){if(!c.cg)return f.apply(this,arguments);
+  const t=TY[r.code],T=AIT.cgo,blk=aiBlk(r.nm,t),fuel=fuelIdx(now()),rg=rgp(r.o),cat=t[2],lf=.58+.3*aiHash(c.name+r.o+r.d),ton=t[3]/10*lf,rev=ton*10*cgRef100(r.nm,r.o,r.d)*.92;
+  const cost=t[7]*blk*fuel*rg.fuel+CREW[cat]*blk*rg.crew+MXR[cat]*blk*rg.mx+(land(r.d)*t[5]*.5+land(r.o)*t[5]*.5+.5*t[5]*r.nm/100)*T.ce+rev*T.ovh,lt=(100-T.otp)/100,legs=2*r.f*30,need=aiNeed(r),rv=rev*(1-lt*.09),cs=cost*(1+lt*.12);
+  return{lf,rev:rv*legs/1e6,cost:cs*legs/1e6+need*aiLease(t),prof:(rv-cs)*legs/1e6-need*aiLease(t),need,pax:0}})(aiRoute);
+/* cargo flights run on their own night-bank timetable and are added to the live traffic list */
+let CGA={t:-1,v:-1,L:[]};
+aiActive=(f=>function(n){if(!aiBuild())return[];const cg=AIC.filter(c=>c.cg&&!c.dead);cg.forEach(c=>c.dead=1);let L0;try{L0=f.call(this,n)}finally{cg.forEach(c=>c.dead=0)}
+  const mi=Math.floor(n/60000);if(CGA.t!==mi||CGA.v!==AIV){CGA={t:mi,v:AIV,L:[]};const tod=mi%1440,dy=Math.floor(n/86400000),L=CGA.L;
+    cg.forEach(c=>c.rt.forEach(r=>{const bm=r.bm;for(let k=0;k<r.f;k++){const m=cgSlot(c,r,k);[[r.o,r.d,m,0],[r.d,r.o,(m+bm+90)%1440,1]].forEach(([o,d,m0,dir])=>{for(const sh of [0,1440]){const ds=aiDis(c,r.o+r.d+k+dir,dy-(sh?1:0),o);if(ds.s===2)break;const md=(m0+ds.dm)%1440,bmd=Math.max(20,bm+(typeof wxAdj==='function'?wxAdj(o,d,TY[r.code],r.nm,n):0)),t=tod+sh-md;if(t>=0&&t<bmd){L.push({key:c.id+'|'+r.o+r.d+k+dir,c,r,o,d,dep:md,bm:bmd,p:t/bm,code:r.code,dis:ds,sched:m0});break}}})}}))}
+  if(CGA.l0!==L0||CGA.mt!==CGA.t||CGA.mv!==CGA.v){CGA.l0=L0;CGA.mt=CGA.t;CGA.mv=CGA.v;CGA.m=L0.concat(CGA.L)}return CGA.m})(aiActive);
 
 /* ---------- connecting flights and hub banks ---------- */
 const CXMCT=50,CXMAX=240,CXCAP=.12;let CXC=null;
@@ -3071,7 +3107,7 @@ const INK=[['Runway excursion','ran off the runway'],['Gear collapse','suffered 
 const INR={MBJ:'07/25',KIN:'12/30',MIA:'08R/26L',JFK:'04L/22R',ATL:'08L/26R',LHR:'09L/27R',CDG:'08L/26R',LAX:'06L/24R',ORD:'10L/28R',DXB:'12L/30R'};
 const incS=()=>{const g=gnS();g.inc=g.inc||{};g.ih=g.ih||[];return g};
 const incRw=h=>INR[h]||(String(1+Math.floor(rng(hs('rw'+h))()*17)).padStart(2,'0')+'/'+String(19+Math.floor(rng(hs('rw'+h))()*17)));
-function incGen(hub,day){const r=rng(hs('inc'+hub+day));if(r()>.06)return null;const k=INK[Math.floor(r()*INK.length)],c=AIC&&AIC.length?AIC[Math.floor(r()*AIC.length)]:null;
+function incGen(hub,day){const r=rng(hs('inc'+hub+day));if(r()>.06)return null;const k=INK[Math.floor(r()*INK.length)],c=AIC&&AIC.length?(q=>q[Math.floor(r()*q.length)])(AIC.filter(x=>!x.cg)):null;
   const from=dayStart(day)+Math.round((7+r()*14)*60)*MIN,dur=Math.round(40+r()*60)*MIN,tp=['A320','B738','B763','A332','B772','B77W'][Math.floor(r()*6)];
   return{id:hub+'|'+day,hub,from,until:from+dur,k:k[0],tx:k[1],who:c?c.name:'A cargo airline',tp,mode:'hold',fast:0}}
 function incAct(hub,n){const i=incS().inc[hub];return i&&n>=i.from&&n<i.until?i:null}
@@ -3471,7 +3507,7 @@ function maAbsorb(c){const M=maS(),o=M.own[c.name];if(!o||!maCanAbsorb(c)){toast
 function maSell(c){const M=maS(),o=M.own[c.name];if(!o)return;const v=Math.round(maVal(c)*.6*10)/10;LG('Acquisitions').cash+=v;delete M.own[c.name];newsAdd('mkt',S.name+' sells '+c.name,[S.name+' has divested '+c.name+' for '+usdM(v)+'.'],'The airline returns to independent operation and competes with you again.');save();render()}
 function mnaCard(){if(!aiBuild())return'';const L=lvLevel(),M=maS();
   if(L<6)return'<div class="card"><div class="row"><b>Mergers and acquisitions</b><span class="mut">Level 6</span></div><div class="mut" style="font-size:12px;margin-top:4px">Reach level 6 to buy rival airlines. Struggling carriers sell at a discount, and you can bid for any other airline.</div></div>';
-  const own=AIC.filter(c=>!c.dead&&maOwned(c)),rest=AIC.filter(c=>!c.dead&&!maOwned(c)).map(c=>({c,low:maLow(c),p:maLow(c)?maAsk(c):maOffer(c)})).sort((a,b)=>(b.low-a.low)||a.p-b.p).slice(0,12);
+  const own=AIC.filter(c=>!c.dead&&maOwned(c)),rest=AIC.filter(c=>!c.dead&&!c.cg&&!maOwned(c)).map(c=>({c,low:maLow(c),p:maLow(c)?maAsk(c):maOffer(c)})).sort((a,b)=>(b.low-a.low)||a.p-b.p).slice(0,12);
   let h='<div class="card"><div class="row"><b>Mergers and acquisitions</b><span class="mut">'+own.length+' owned</span></div><div class="mut" style="font-size:12px;margin:2px 0">Buy a rival to run it as a subsidiary: its weekly profit or loss comes to you, it stops competing against you, and the first eight weeks run at 60% of profit while it is integrated. Struggling airlines are for sale at a discount. Others can be bid for at a premium and may refuse.</div>';
   own.forEach(c=>{const o=M.own[c.name];h+='<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)"><div class="row"><b>'+c.name+'</b><span class="'+((o.last||maProf(c))<0?'rd':'ok')+'">'+((o.last||maProf(c))<0?'-':'+')+money(Math.abs(o.last||maProf(c)*(o.integ>0?.6:1)))+' / week</span></div><div class="mut" style="font-size:12px">'+(o.integ>0?'Integration: '+o.integ+' weeks left':'Fully integrated')+' · '+c.rt.length+' routes</div><div class="bar" style="margin-top:4px">'+(maCanAbsorb(c)?'<button data-maa="'+c.id+'" class="pri">Absorb fleet and routes</button> ':(o.integ<=0?'<span class="mut" style="font-size:12px">Too big to absorb (over '+MAX_AC+' aircraft or '+MAX_RT+' routes)</span> ':''))+'<button data-mas="'+c.id+'">Sell for '+money(Math.round(maVal(c)*.6*10)/10)+'</button></div></div>'});
   h+=rest.map(x=>{const c=x.c;return'<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)"><div class="row"><b>'+c.name+'</b><span class="'+(x.low?'am':'mut')+'">'+(x.low?'For sale':'Bid')+' '+money(x.p)+'</span></div><div class="mut" style="font-size:12px">'+c.rt.length+' routes · '+(maProf(c)<0?'losing ':'profit ')+money(Math.abs(maProf(c)))+' / week</div><div class="bar" style="margin-top:4px"><button data-mab="'+c.id+'|'+(x.low?'buy':'off')+'"'+(S.cash<x.p?' disabled':'')+'>'+(x.low?'Buy':'Make offer')+'</button>'+' <button data-mao="'+c.id+'">'+(MARV===String(c.id)?'Hide routes':'Routes')+(maDist(c)?' (for sale)':'')+'</button></div>'+(MARV===String(c.id)?maRoutesHtml(c):'')+'</div>'}).join('');
@@ -5272,7 +5308,7 @@ const stkS=()=>S.stk=S.stk||{T:0,px:{},h:{},hold:{},mood:0,po:0,poh:[],ownS:0,dv
 function stkTk(c){if(c._tk)return c._tk;const w=c.name.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean);let t=(w.length>1?w.map(x=>x[0]).join(''):w[0].slice(0,3)).toUpperCase().slice(0,4);const used=new Set((AIC||[]).filter(x=>x._tk).map(x=>x._tk));let k=t,i=2;while(used.has(k))k=t.slice(0,3)+(i++);return c._tk=k}
 function stkFair(c){if(c.dead)return .2;const gr=c.stage==='start'?1.3:c.stage==='grow'?1.15:1;return Math.max(1.5,maVal(c)*gr*(.85+.3*aiHash(c.name+'q')))}
 const stkVol=c=>c.type==='lcc'?.016:c.type==='reg'?.013:.011;
-const stkListed=c=>!c.dead&&!maOwned(c);
+const stkListed=c=>!c.dead&&!c.cg&&!maOwned(c);
 function stkMoodNow(){const s=S.stk;return s?s.mood:0}
 function stkStep(k,t){const s=stkS();let df=0;try{df=fuelIdx(t)-fuelIdx(t-STEP)}catch(e){}
   s.mood=Math.max(-.12,Math.min(.12,s.mood*.92+(aiHash('m'+k)-.5)*.018-df*.2));
@@ -6077,7 +6113,7 @@ function lvSplashShow(){const q=S.lvq;if(!q||!q.length||document.getElementById(
 /* ---------- AI consolidation, and offers made to the player ---------- */
 const mh=s=>{s=String(s);return aiHash(s.split('').reverse().join('')+'~'+s)};
 const mnaS=()=>{const M=maS();M.off=M.off||[];return M};
-const mnaLive=()=>AIC.filter(c=>!c.dead&&!maOwned(c));
+const mnaLive=()=>AIC.filter(c=>!c.dead&&!c.cg&&!maOwned(c));
 /* ---- competition regulator: reviews every deal; can clear it, clear it with route divestments, or block it ---- */
 const mnaKey=(o,d)=>o<d?o+'|'+d:d+'|'+o;
 function mnaFreq(x){const m={};if(x&&x.isP){try{const P=aiPlayerPairs();Object.keys(P).forEach(k=>m[k]=P[k].f)}catch(e){}}else if(x)x.rt.forEach(r=>{const k=mnaKey(r.o,r.d);m[k]=(m[k]||0)+r.f});return m}
@@ -6370,7 +6406,7 @@ function apbRaw(k,n){const key=k+'|'+Math.floor(n/15000)+'|'+APB.p+'|'+S.routes.
       if(og===k)R.push(Object.assign({},base,{t:dep,e:C?C.atd:dep,to:ds}));
       if(ds===k)R.push(Object.assign({},base,{ar:1,t:sta,e:C?C.ata:sta,to:og}))}})}catch(e){}
   try{if(typeof AIC!=='undefined'&&AIC)AIC.forEach(c=>{if(c.dead)return;(c.rt||[]).forEach(r=>{if(r.o!==k&&r.d!==k)return;const t=TY[r.code];if(!t)return;const to=r.o===k?r.d:r.o,cl=aiColC(c);
-    for(let d=di-1;d<=di+1;d++)for(let q=0;q<r.f;q++){const dep=dayStart(d)+Math.round(360+((q+.5)/r.f)*960)*MIN_;if(dep+36e5<lo||dep>hi+TN)continue;let ds={s:0,dm:0};try{ds=aiDis(c,r.o+r.d+q+(r.o===k?0:1),d,to)||ds}catch(e){}
+    for(let d=di-1;d<=di+1;d++)for(let q=0;q<r.f;q++){const dep=dayStart(d)+(c.cg?(r.o===k?cgSlot(c,r,q):(cgSlot(c,r,q)+r.bm+90)%1440):Math.round(360+((q+.5)/r.f)*960))*MIN_;if(dep+36e5<lo||dep>hi+TN)continue;let ds={s:0,dm:0};try{ds=aiDis(c,r.o+r.d+q+(r.o===k?0:1),d,to)||ds}catch(e){}
       const ib=ds.s===1?ds.dm*MIN_:0,cx=ds.s===2,base={k,who:c.name,to,tn:t[1],col:cl,own:0,reg:'',cx,why:ds.why||'',ci:AIC.indexOf(c),cd:r.code};
       R.push(Object.assign({},base,{ar:1,t:dep-TN,e:dep-TN+ib}));R.push(Object.assign({},base,{t:dep,e:dep+ib}))}})})}catch(e){}
   APB.c={key,R};return R}
