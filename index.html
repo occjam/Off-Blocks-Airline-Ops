@@ -4380,7 +4380,7 @@ return pr+'<div style="display:flex;gap:6px;margin-top:8px">'+box('ALTITUDE',alt
 function bdRivalOpen(x){try{const c=AIC[x.ci],t=TY[x.cd];if(!c||!t)return;const o=x.ar?x.to:x.k,d=x.ar?x.k:x.to,nmi=nm(o,d)||0,blk=Math.round(nmi/7.5)*60000,fn=fltNo(c.name,[o,d].sort().join('-'),o<d?0:1),s0=x.ar?x.t-blk:x.t,sta=x.ar?x.t:x.t+blk,dl=Math.max(0,x.e-x.t);
 BDR={fn,who:c.name,o,d,s0,sta,atd:s0+(x.ar?dl:dl),ata:sta+dl,late:Math.round(dl/60000),cx:!!x.cx,code:x.cd,ci:x.ci};BDX='m|1';AO(bdFlightCard(BDX))}catch(e){console.error('bdr',e)}}
 function bdRivalMap(r){try{const a=r.a,t=TY[a.code];if(!t)return;const blk=a.bm*60000,s0=now()-r.p*blk,fn=fltNo(a.c.name,[a.o,a.d].sort().join('-'),a.o<a.d?0:1);let dm=0;try{dm=aiFlt(a).dm||0}catch(e){}
-BDR={fn,who:a.c.name,o:a.o,d:a.d,s0,sta:s0+blk,atd:s0,ata:s0+blk+dm*60000,late:dm,cx:false,code:a.code,ci:AIC.indexOf(a.c)};BDX='m|1';AO(bdFlightCard(BDX))}catch(e){console.error('bdr',e)}}
+BDR={fn,who:a.c.name,o:a.o,d:a.d,s0:s0-dm*60000,sta:s0-dm*60000+blk,atd:s0,ata:s0+blk,late:dm,cx:false,code:a.code,ci:AIC.indexOf(a.c)};BDX='m|1';AO(bdFlightCard(BDX))}catch(e){console.error('bdr',e)}}
 /* aircraft tiles for the Fleet list */
 let AC_PL={};
 function acPlMap(){const m={};try{plRoutes().forEach(x=>{m[x.f.reg]=(m[x.f.reg]||0)+x.pl})}catch(e){}return m}
