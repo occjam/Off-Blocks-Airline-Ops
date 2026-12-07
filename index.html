@@ -1307,7 +1307,7 @@ function airFlight(f,noRec){if(!NETOK)return null;const t=TY[f.code],n=now();
 /* ---- v0.30 map: flat + globe, dark / hybrid / terrain ---- */
 const MS={proj:'flat',style:'esri',cx:-77,cy:18,k:3,R:200,night:1,W:360,H:500,sel:null,rad:1},MP={};
 function rvAcInfo(a){let f;try{f=aiFlt(a)}catch(e){return''}
-  return(f.dm?'<div class="mut" style="margin-top:6px;color:#fbbf24">Delayed '+f.dm+' min</div>':'')+'<div class="mut" style="margin-top:6px">Aircraft <b style="color:var(--tx)">'+a.code+' · '+f.t[1]+'</b></div><div class="mut">Seats <b style="color:var(--tx)">'+f.seats+'</b></div>'}
+  return(f.dm?'<div class="mut" style="margin-top:6px;color:#fbbf24">Delayed '+f.dm+' min'+(a.dis&&a.dis.why?' \u00b7 '+a.dis.why:'')+'</div>':'')+'<div class="mut" style="margin-top:6px">Aircraft <b style="color:var(--tx)">'+a.code+' · '+f.t[1]+'</b></div><div class="mut">Seats <b style="color:var(--tx)">'+f.seats+'</b></div>'}
 function rvDelay(a){try{const f=aiFlt(a);return f.dm?'<div class="mut" style="margin-top:6px;color:#fbbf24">Delayed '+f.dm+' min</div>':''}catch(e){return''}}
 /* weather holds and diversions drawn on the track: the aircraft flies a racetrack at the approach fix for the hold time, then lands, or heads for the alternate */
 const HLD={};
@@ -1982,8 +1982,8 @@ const aiCxN=(A,B)=>{try{return aiCxAll().n[A<B?A+'|'+B:B+'|'+A]||0}catch(e){retu
 /* economics of one rival route, per month */
 function aiRoute(c,r,pr){const T=AIT[c.type],t=TY[r.code],seats=aiSeats(c,t),blk=aiBlk(r.nm,t),cat=t[2],rg=rgp(r.o),rgd=rgp(r.d),fuel=fuelIdx(now());
   const D=pr?pr[c.id+'|'+r.o]||0:0,px0=Math.min(seats*.97,D/Math.max(1,r.f)),cxo=aiCx(c,r),cxp=cxo?Math.max(0,Math.min(seats*.97-px0,cxo.pax/Math.max(1,r.f))):0,pax=px0+cxp,lf=pax/seats,fare=pr?pr.ref*r.fm:0;
-  const rev=px0*(fare*(c.type==='full'?(r.nm<1500?1.2:r.nm<3500?1.4:1.6):1)*(T.feed||1)+T.anc)+cxp*((cxo?cxo.rev/cxo.pax*r.fm:0)+T.anc),cost=t[7]*blk*fuel*rg.fuel+CREW[cat]*blk*rg.crew*T.crew+MXR[cat]*blk*rg.mx+(land(r.d)*t[5]*(.5)+land(r.o)*t[5]*.5+.5*t[5]*r.nm/100+T.pxs*pax+T.cat*pax+TURNF[cat]*rg.crew)*(T.ce||1)+rev*T.ovh;
-  const lt=(100-T.otp)/100,rv=rev*(1-lt*.09),cs=cost*(1+lt*.12),legs=2*r.f*30,need=aiNeed(r),prof=(rv-cs)*legs/1e6-need*aiLease(t);return{lf,rev:rv*legs/1e6,cost:cs*legs/1e6+need*aiLease(t),prof,need,pax}}
+  const rev=px0*(fare*(c.type==='full'?(r.nm<1500?1.2:r.nm<3500?1.4:1.6):1)*(T.feed||1)+T.anc)+cxp*((cxo?cxo.rev/cxo.pax*r.fm:0)+T.anc),cost=t[7]*blk*fuel*rg.fuel+CREW[cat]*blk*rg.crew*T.crew+MXR[cat]*blk*rg.mx*(1+(aiFA(c)-10)*.02)+(land(r.d)*t[5]*(.5)+land(r.o)*t[5]*.5+.5*t[5]*r.nm/100+T.pxs*pax+T.cat*pax+TURNF[cat]*rg.crew)*(T.ce||1)+rev*T.ovh;
+  const lt=(100-T.otp)/100*(1+(aiFA(c)-10)*.012),rv=rev*(1-lt*.09),cs=cost*(1+lt*.12),legs=2*r.f*30,need=aiNeed(r),prof=(rv-cs)*legs/1e6-need*aiLease(t);return{lf,rev:rv*legs/1e6,cost:cs*legs/1e6+need*aiLease(t),prof,need,pax}}
 function aiFlt(a){const c=a.c,r=a.r,t=TY[r.code],seats=aiSeats(c,t);let pr=null;try{pr=aiPair(r.o<r.d?r.o:r.d,r.o<r.d?r.d:r.o)}catch(e){}
   const e=aiRoute(c,r,pr?Object.assign({},pr):null),legs=2*r.f*30,pax=Math.round(e.lf*seats),fare=pr?pr.ref*r.fm:0;
   const dm=a.dis&&a.dis.s===1?a.dis.dm:0,dc=dm*(45+seats*.55);return{t,seats,pax,lf:e.lf,rev:e.rev*1e6/legs,prof:(e.rev-e.cost)*1e6/legs-dc,fare,dm,dc}}
@@ -2047,8 +2047,15 @@ function aiDlv(n){if(!AIC||!AIC.length)return false;let ch=false;AIC.forEach(c=>
 function aiTick(n){if(!aiBuild())return false;const A=aiSt(),mm=7*86400000;if(S.aiPv!==3){S.aiPv=3;S.aiPace=.6}if(n-A.T<mm)return false;let k=Math.min(8,Math.floor((n-A.T)/mm));A.T+=Math.floor((n-A.T)/mm)*mm;while(k-->0)aiStep();save();return true}
 /* daily disruptions: deterministic per airline, flight and UTC day; rate follows the type's on-time figure, with good and bad days */
 const AID={d:-1,m:{}};
-function aiDis(c,key,day,ap){if(AID.d!==day){AID.d=day;AID.m={}}const sv=typeof wxSev==='function'?wxSev(ap):0,cp=typeof evCancelP==='function'?evCancelP(ap,day*864e5+432e5):0,kk=c.id+'|'+key+'|'+sv;let v=AID.m[kk];if(v!==undefined)return v;const T=AIT[c.type],lt=(100-T.otp)/100,df=.45+1.9*Math.pow(aiHash(c.name+'D'+day),2),h=aiHash(c.name+key+'x'+day);
-  v=h<Math.max(cp,lt*.09*df*(1+sv*1.2))?{s:2,dm:0}:h<Math.min(.6,lt*df*(1+sv*.35))?{s:1,dm:15+sv*20+Math.floor(Math.pow(aiHash(c.name+key+'m'+day),1.6)*80)}:{s:0,dm:0};return AID.m[kk]=v}
+function aiDis0(c,key,day,ap){if(AID.d!==day){AID.d=day;AID.m={}}const sv=typeof wxSev==='function'?wxSev(ap):0,cp=typeof evCancelP==='function'?evCancelP(ap,day*864e5+432e5):0,kk=c.id+'|'+key+'|'+sv;let v=AID.m[kk];if(v!==undefined)return v;const T=AIT[c.type],lt=(100-T.otp)/100,df=.45+1.9*Math.pow(aiHash(c.name+'D'+day),2),h=aiHash(c.name+key+'x'+day);
+  const fa=aiFA(c),af=1+(fa-10)*.012;
+  v=h<Math.max(cp,lt*.09*df*(1+sv*1.2))?{s:2,dm:0,why:sv>=2?'weather':cp>0?'airport disruption':'technical fault'}:h<Math.min(.6,lt*df*af*(1+sv*.35))?{s:1,dm:15+sv*20+Math.floor(Math.pow(aiHash(c.name+key+'m'+day),1.6)*80),why:aiWhy(c,key,day,sv,fa)}:{s:0,dm:0};return AID.m[kk]=v}
+/* fleet age is not tracked per aircraft for rivals: each airline gets a steady average age (4-18 years) that nudges its technical delays */
+function aiFA(c){return 4+aiHash(c.name+'FA')*14}
+function aiWhy(c,key,day,sv,fa){const T=AIT[c.type]||{},w=[['weather',sv>=2?.7:sv>=1?.22:.04],['technical fault',.1+.012*fa],['crew',.14/(T.crew||1)],['ground handling',.28],['ATC flow',.18]],tot=w.reduce((q,x)=>q+x[1],0);let r=aiHash(c.name+key+'w'+day)*tot;for(const x of w){if((r-=x[1])<0)return x[0]}return 'ground handling'}
+/* knock-on: the return leg of a rotation inherits what is left of the outbound delay after the turnaround buffer */
+function aiDis(c,key,day,ap){const v=aiDis0(c,key,day,ap);if(v.s===2||key.slice(-1)!=='1')return v;let vo;try{vo=aiDis0(c,key.slice(0,-1)+'0',day,ap)}catch(e){return v}
+  if(!vo||vo.s!==1)return v;const carry=Math.round(Math.max(0,vo.dm-25)*.7);if(carry<5)return v;return carry>=(v.s===1?v.dm:0)?{s:1,dm:carry+(v.s===1?Math.round(v.dm*.3):0),why:'late inbound aircraft'}:v}
 function aiDeps(c,hub,n){const out=[];c.rt.filter(r=>r.o===hub||r.d===hub).forEach(r=>{const to=r.o===hub?r.d:r.o;for(let k=0;k<r.f;k++){const m=Math.round(360+((k+.5)/r.f)*960+(aiHash(c.name+r.o+r.d+k)-.5)*50);out.push([m,to,0,r.o===hub?0:1,k,r])}});
   const cur=((n%86400000)/60000);const dy=Math.floor(n/86400000);return out.sort((a,b)=>a[0]-b[0]).map(x=>{const nx=x[0]<cur?1:0,ds0=aiDis(c,x[5].o+x[5].d+x[4]+x[3],dy+nx,hub),cp2=typeof evCancelP==='function'?evCancelP(x[1],(dy+nx)*864e5+432e5):0,ds=cp2&&aiHash(c.name+x[5].o+x[5].d+x[4]+'ec'+(dy+nx))<cp2?{s:2,dm:0}:ds0;return[(x[0]+1440*nx),x[1],x[0],ds]}).sort((a,b)=>a[0]-b[0])}
 function aiStats(c){let rev=0,legs=0,fare=0,w=0,pax=0,seats=0;const cache={};c.rt.forEach(r=>{const k=r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o;if(!(k in cache))cache[k]=aiPair(r.o<r.d?r.o:r.d,r.o<r.d?r.d:r.o);const e=aiRoute(c,r,cache[k]);rev+=e.rev;legs+=2*r.f;fare+=cache[k]?cache[k].ref*r.fm*r.f:0;w+=r.f;pax+=e.pax*r.f;seats+=aiSeats(c,TY[r.code])*r.f});return{rev,legs,fare:w?fare/w:0,lf:seats?pax/seats:0}}
@@ -4277,7 +4284,7 @@ function bdRows(hub,mode,all){const n=now(),di=dayIdx(n),own=[],ds=[di-1,di,di+1
         try{if(!cx){const CC=flLeg(f,id);if(CC&&CC.push>dl0){dl0=Math.round(CC.push);why=CC.tc>=CC.gk&&CC.tc>=CC.gd?'technical fault':CC.gk>=CC.gd?'late inbound aircraft':(why||'ground handling')}}}catch(e){}
         const dB=Math.min(240,dl0),wB=why;let dv='',dvw=null;if(mode==='arr'&&!cx){try{const ax=disAtc(hub,arr,id);if(ax>=5){dl0+=ax;why=why?why+', ATC':'ATC flow'}const P=S.dvs&&S.dvs[id],wo=P?{hold:0,div:{code:P.alt,km:P.km}}:wxOps(hub,dep,arr,id,100);if(P){dl0+=Math.round((P.tA-P.a0)/MIN);dv=P.alt===P.dst?'':P.alt;dvw=[P.dep,P.tA];why=why?why+', '+P.why:P.why}else if(wo){if(wo.div){dv=wo.div.code;const bm=(wo.div.km*1.1/t[8])*60+25;dl0+=Math.round(60+2*bm);why=why?why+', diversion':'weather diversion'}else if(wo.hold>=5){dl0+=Math.min(90,wo.hold);why=why?why+', weather':'weather hold'}}}catch(e){}dl0=Math.min(240,dl0);try{const CC=flLeg(f,id);if(CC&&!(S.dvs&&S.dvs[id])&&!dv){dl0=Math.min(240,Math.max(CC.late,0));if(dl0>=5&&!why)why=CC.ax>=10?'ATC flow':CC.hold>=5?'weather hold':CC.wA>=8?'headwinds':CC.gk>0?'late inbound aircraft':CC.tc>0?'technical fault':'ground handling'}}catch(e){}}
         const ata0=(mode==='arr'&&!cx)?(()=>{try{const CC=flLeg(f,id);return CC&&!CC.dv?CC.ata:0}catch(e){return 0}})():0;own.push({id,ata:ata0,dl:dl0,dB,wB,why,dv,dvw,P:(S.dvs&&S.dvs[id])||null,t:mode==='dep'?dep:arr,dep,arr,far:mode==='dep'?dd:o,fn:bdCode(S.name)+(100+hs(r.id+'fn'+dir+k)%880),who:S.name,own:1,cx,gate:'ABCD'[hs(f.reg)%4]+(1+hs(f.reg+hub)%18),reg:f.reg})}})});
-  const riv=[];try{const R=all?scRiv(hub):{dep:[],arr:[]};(mode==='dep'?R.dep:R.arr).forEach(x=>{[di-1,di,di+1].forEach(d=>{const t=dayStart(d)+x.min*MIN;let ds={s:0,dm:0};try{const o=mode==='dep'?hub:x.far;ds=aiDis(x.c,x.r.o+x.r.d+x.k+x.dir,d,o)||ds}catch(e){}riv.push({t,dl:ds.s===1?ds.dm:0,cx:ds.s===2,far:x.far,fn:bdCode(x.c.name)+(100+hs(x.c.id+x.far+x.min)%880),who:x.c.name,own:0,gate:'ABCD'[hs(x.c.name+x.min)%4]+(1+hs(x.c.id+hub+x.min)%18)})})})}catch(e){}
+  const riv=[];try{const R=all?scRiv(hub):{dep:[],arr:[]};(mode==='dep'?R.dep:R.arr).forEach(x=>{[di-1,di,di+1].forEach(d=>{const t=dayStart(d)+x.min*MIN;let ds={s:0,dm:0};try{const o=mode==='dep'?hub:x.far;ds=aiDis(x.c,x.r.o+x.r.d+x.k+x.dir,d,o)||ds}catch(e){}riv.push({t,dl:ds.s===1?ds.dm:0,why:ds.why||'',cx:ds.s===2,far:x.far,fn:bdCode(x.c.name)+(100+hs(x.c.id+x.far+x.min)%880),who:x.c.name,own:0,gate:'ABCD'[hs(x.c.name+x.min)%4]+(1+hs(x.c.id+hub+x.min)%18)})})})}catch(e){}
   return own.concat(riv).filter(x=>(x.t>=n-BDP*36e5||(mode==='dep'&&x.P&&x.P.alt!==x.P.dst&&n<x.P.tA))&&x.t<=n+24*HRMS).sort((a,b)=>a.t-b.t)}
 function bdVis(x,mode,n){if(x.dB==null)return{dl:x.t-n<=(mode==='arr'?60:75)*MIN?x.dl:0,why:x.why};const dep=x.dep;let dl=0,why='';if(dep-n<=75*MIN){dl=x.dB;why=x.wB}if(mode==='arr'&&dep<=n&&x.t-n<=60*MIN){dl=x.dl;why=x.why}return{dl,why}}
 function bdStat(x,mode,n){const V=bdVis(x,mode,n),dl=V.dl;if(x.cx)return['CANCELLED','rd'];
@@ -4350,8 +4357,8 @@ let BDX=null,BDR=null;
 const bdHm=ms=>hhmm(ms),bdNm=n=>Math.round(n).toLocaleString('en-US');
 function bdFlightCard(key){try{const n=now(),k=key.split('|'),own=k[0]==='o',mode=BDM,hub=BDH;let r=null,f=null,t=null,x=null,CC=null,o,d,s0,sta,atd,ata,late=0,why='',cx=false,nmi=0,fn='',who='',reg='',dir=0;
   if(own){const p=k[1].split(':');r=S.routes.find(z=>String(z.id)===p[0]);if(!r)return bdGone();f=S.fleet.find(z=>z.reg===r.reg);if(!f)return bdGone();t=TY[f.code];dir=+p[3];o=dir?r.d:r.o;d=dir?r.o:r.d;const g=geom(r,t);if(!g)return bdGone();s0=dayStart(+p[1])+(rdp(r,g,+p[2])+dir*(g.b+g.turn))*MIN;sta=s0+g.b*MIN;CC=flLeg(f,k[1]);cx=!CC;if(CC){atd=CC.atd;ata=CC.ata;late=CC.late;why=CC.push>=5?(CC.tc>=CC.gk&&CC.tc>=CC.gd?'technical fault':CC.gk>=CC.gd?'late inbound aircraft':'ground handling'):(CC.ax>=10?'ATC flow':CC.hold>=5?'weather hold':'')}nmi=nm(o,d)||0;reg=f.reg;fn=bdCode(S.name)+(100+hs(r.id+'fn'+dir+p[2])%880);who=S.name}
-  else if(k[0]==='m'&&BDR){const R=BDR;fn=R.fn;who=R.who;cx=R.cx;o=R.o;d=R.d;s0=R.s0;sta=R.sta;atd=R.atd;ata=R.ata;late=R.late;nmi=nm(o,d)||0;t=TY[R.code]||null}
-  else{const R=bdRows(hub,mode,1).find(z=>!z.own&&z.fn===k[1]&&String(z.t)===k[2]);if(!R)return bdGone();fn=R.fn;who=R.who;cx=R.cx;if(mode==='dep'){o=hub;d=R.far;s0=R.t;nmi=nm(o,d)||0;sta=s0+Math.round(nmi/7.5)*MIN}else{o=R.far;d=hub;sta=R.t;nmi=nm(o,d)||0;s0=sta-Math.round(nmi/7.5)*MIN}atd=s0+R.dl*MIN;ata=sta+R.dl*MIN;late=R.dl}
+  else if(k[0]==='m'&&BDR){const R=BDR;fn=R.fn;who=R.who;cx=R.cx;o=R.o;d=R.d;s0=R.s0;sta=R.sta;atd=R.atd;ata=R.ata;late=R.late;why=R.why||'';nmi=nm(o,d)||0;t=TY[R.code]||null}
+  else{const R=bdRows(hub,mode,1).find(z=>!z.own&&z.fn===k[1]&&String(z.t)===k[2]);if(!R)return bdGone();fn=R.fn;who=R.who;cx=R.cx;if(mode==='dep'){o=hub;d=R.far;s0=R.t;nmi=nm(o,d)||0;sta=s0+Math.round(nmi/7.5)*MIN}else{o=R.far;d=hub;sta=R.t;nmi=nm(o,d)||0;s0=sta-Math.round(nmi/7.5)*MIN}atd=s0+R.dl*MIN;ata=sta+R.dl*MIN;late=R.dl;why=R.why||''}
   const dlD=Math.max(0,Math.round((atd-s0)/MIN)),city=c=>(AP[c]&&AP[c].city)||c,fly=!cx&&n>=atd&&n<ata,done=!cx&&n>=ata,dep=!cx&&n>=atd,fr=dep?Math.min(1,(n-atd)/Math.max(1,ata-atd)):0,flown=nmi*fr,left=nmi-flown;
   const V=own?bdStat({t:mode==='dep'?s0:sta,dep:s0,arr:sta,dl:(!cx&&n<atd?dlD:late),dB:null,own:1,cx,ata:own&&mode==='arr'?ata:0},mode,n):[cx?'CANCELLED':done?'Landed '+bdHm(ata):fly?'Airborne':n>=s0-45*MIN?'Boarding':'Scheduled',cx?'rd':'ok'];
   const dd=(!cx&&n<atd)?dlD:late,col=cx?'#f87171':dd>=30?'#f87171':dd>=5?'#fbbf24':'#34d399';
@@ -4378,9 +4385,9 @@ const pr='<div style="margin-top:8px"><div class="row" style="align-items:flex-e
 return pr+'<div style="display:flex;gap:6px;margin-top:8px">'+box('ALTITUDE',alt.toLocaleString()+' ft')+box('GROUND SPEED',gs+' kts')+'</div>'}catch(x){return''}}
 
 function bdRivalOpen(x){try{const c=AIC[x.ci],t=TY[x.cd];if(!c||!t)return;const o=x.ar?x.to:x.k,d=x.ar?x.k:x.to,nmi=nm(o,d)||0,blk=Math.round(nmi/7.5)*60000,fn=fltNo(c.name,[o,d].sort().join('-'),o<d?0:1),s0=x.ar?x.t-blk:x.t,sta=x.ar?x.t:x.t+blk,dl=Math.max(0,x.e-x.t);
-BDR={fn,who:c.name,o,d,s0,sta,atd:s0+(x.ar?dl:dl),ata:sta+dl,late:Math.round(dl/60000),cx:!!x.cx,code:x.cd,ci:x.ci};BDX='m|1';AO(bdFlightCard(BDX))}catch(e){console.error('bdr',e)}}
+BDR={fn,who:c.name,o,d,s0,sta,atd:s0+(x.ar?dl:dl),ata:sta+dl,late:Math.round(dl/60000),why:x.why||'',cx:!!x.cx,code:x.cd,ci:x.ci};BDX='m|1';AO(bdFlightCard(BDX))}catch(e){console.error('bdr',e)}}
 function bdRivalMap(r){try{const a=r.a,t=TY[a.code];if(!t)return;const blk=a.bm*60000,s0=now()-r.p*blk,fn=fltNo(a.c.name,[a.o,a.d].sort().join('-'),a.o<a.d?0:1);let dm=0;try{dm=aiFlt(a).dm||0}catch(e){}
-BDR={fn,who:a.c.name,o:a.o,d:a.d,s0:s0-dm*60000,sta:s0-dm*60000+blk,atd:s0,ata:s0+blk,late:dm,cx:false,code:a.code,ci:AIC.indexOf(a.c)};BDX='m|1';AO(bdFlightCard(BDX))}catch(e){console.error('bdr',e)}}
+BDR={fn,who:a.c.name,o:a.o,d:a.d,s0:s0-dm*60000,sta:s0-dm*60000+blk,atd:s0,ata:s0+blk,late:dm,why:(a.dis&&a.dis.why)||'',cx:false,code:a.code,ci:AIC.indexOf(a.c)};BDX='m|1';AO(bdFlightCard(BDX))}catch(e){console.error('bdr',e)}}
 /* aircraft tiles for the Fleet list */
 let AC_PL={};
 function acPlMap(){const m={};try{plRoutes().forEach(x=>{m[x.f.reg]=(m[x.f.reg]||0)+x.pl})}catch(e){}return m}
@@ -6256,7 +6263,7 @@ function apbRaw(k,n){const key=k+'|'+Math.floor(n/15000)+'|'+APB.p+'|'+S.routes.
       if(ds===k)R.push(Object.assign({},base,{ar:1,t:sta,e:C?C.ata:sta,to:og}))}})}catch(e){}
   try{if(typeof AIC!=='undefined'&&AIC)AIC.forEach(c=>{if(c.dead)return;(c.rt||[]).forEach(r=>{if(r.o!==k&&r.d!==k)return;const t=TY[r.code];if(!t)return;const to=r.o===k?r.d:r.o,cl=aiColC(c);
     for(let d=di-1;d<=di+1;d++)for(let q=0;q<r.f;q++){const dep=dayStart(d)+Math.round(360+((q+.5)/r.f)*960)*MIN_;if(dep+36e5<lo||dep>hi+TN)continue;let ds={s:0,dm:0};try{ds=aiDis(c,r.o+r.d+q+(r.o===k?0:1),d,to)||ds}catch(e){}
-      const ib=ds.s===1?ds.dm*MIN_:0,cx=ds.s===2,base={k,who:c.name,to,tn:t[1],col:cl,own:0,reg:'',cx,ci:AIC.indexOf(c),cd:r.code};
+      const ib=ds.s===1?ds.dm*MIN_:0,cx=ds.s===2,base={k,who:c.name,to,tn:t[1],col:cl,own:0,reg:'',cx,why:ds.why||'',ci:AIC.indexOf(c),cd:r.code};
       R.push(Object.assign({},base,{ar:1,t:dep-TN,e:dep-TN+ib}));R.push(Object.assign({},base,{t:dep,e:dep+ib}))}})})}catch(e){}
   APB.c={key,R};return R}
 function apbSt(x,n){const M=60000;if(x.cx)return['Cancelled','#f87171'];
