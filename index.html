@@ -3404,8 +3404,8 @@ function lvGrow(L,d){const G=L.g=L.g||{fm:0,rm:0,cat:{},cc:{},lh:0,ps:{},pd:{}};
   return ch}
 function lvTick(n){const d=dayIdx(n);const L=S.lv=S.lv||{d:d,b:msSnap?msSnap():{},ap:null};let ch=false;
   try{if(lvGrow(L,d))ch=true}catch(e){}
-  if(!L.ap){L.ap={};S.routes.forEach(r=>{L.ap[r.o]=1;L.ap[r.d]=1})}
-  S.routes.forEach(r=>{[r.o,r.d].forEach(a=>{if(!L.ap[a]){L.ap[a]=1;if(!(S.hubs||[]).includes(a)||true){xpAdd(5,'airport');ch=true}}})});
+  if(!L.ap){L.ap={};S.routes.forEach(r=>{L.ap[r.o]=1;L.ap[r.d]=1;if(r.via)L.ap[r.via]=1})}
+  S.routes.forEach(r=>{[r.o,r.d,r.via].forEach(a=>{if(a&&!L.ap[a]){L.ap[a]=1;xpAdd(5,'airport');ch=true}})});
   if(L.d!==d){const s=S.stat,b=L.b||{n:s.n,ot:s.ot,fl:s.fl},fl=s.fl-(b.fl||0),n2=s.n-(b.n||0),ot=s.ot-(b.ot||0);L.fx=(L.fx||0)+Math.min(12,fl/10);let x=Math.floor(L.fx);L.fx-=x;if(n2>=10&&ot/n2>=.9)x+=2;if(x>0)xpAdd(x,'ops');L.d=d;L.b={n:s.n,ot:s.ot,fl:s.fl};ch=true}return ch}
 function gnUp(hub,k){const u=S.gnd&&S.gnd.up&&S.gnd.up[hub];return(u&&u[k])||0}
 function gnMult(hub,k,t){const m=gnMult0(hub,k,t);return k==='st'?m:m*(1+.1*gnUp(hub,k))}
