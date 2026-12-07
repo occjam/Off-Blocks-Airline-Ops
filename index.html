@@ -2194,22 +2194,41 @@ const CGR=[
 ['Pacific Rim Express','int','ASIA',['HKG','ICN','PVG']],['Orient Cargo Lines','af','ASIA',['SIN','NRT','TPE']],['Dragon Air Freight','af','ASIA',['PVG','CAN','SZX']],['Savanna Cargo','af','AFR',['ADD','NBO','JNB']],['Southern Cargo Pacific','af','OCE',['SYD','MEL','AKL']]];
 function cgPick(nmv,sub){const L=sub==='int'?(nmv<900?['A21F','B38F']:nmv<1900?['B75F','A21F']:nmv<3000?['B76F','B75F']:['A33F','B76F']):(nmv<2200?['B76F','B75F']:nmv<3600?['A33F','B76F']:['B77F','A33F']);return L.concat(['A33F','B77F']).find(k=>TY[k]&&TY[k][9]>=nmv*1.08)||null}
 function cgSlot(c,r,k){const ln=AP[r.o]?AP[r.o].lon:0,base=c.sub==='int'?22*60:14*60,loc=(base+k*160+Math.round((aiHash(c.name+r.o+r.d)-.5)*90)+2880)%1440;return Math.round((loc-ln/15*60+2880)%1440)}
-function cgBuild(){CGR.forEach(([name,sub,reg,hl])=>{const hubs=hl.filter(h=>AP[h]);if(!hubs.length)return;
-  const c={id:AIC.length,name,type:'cgo',cg:1,sub,hubs,reg,stage:'est',cash:60,age:240,dead:0,rt:[]},mxs=2,share=sub==='int'?.4:.35;
-  const mk=(h,a,tr)=>{if(aiHas(c,h,a))return;const p=PAIR[h+'|'+a]||PAIR[a+'|'+h],nmv=p?p[2]:(nm(h,a)||nm(a,h));if(!nmv)return;const code=cgPick(nmv,tr?'af':sub);if(!code)return;const t=TY[code],base=Math.max(4,(p?p[3]:300)*.03),f=Math.max(1,Math.min(mxs,Math.ceil(base*share/(t[3]/10*.75))));c.rt.push({o:h,d:a,f,nm:nmv,code,fm:1,age:12,neg:0,mp:0,lf:.7,bm:blockMin(nmv,t)})};
-  hubs.forEach((h,hi)=>{hubs.forEach(h2=>{if(h2>h)mk(h,h2,1)});
-    const cand=[];Object.keys(AP).forEach(a=>{const A=AP[a];if(!A.pop||A.tier>2||hubs.includes(a))return;const p=PAIR[h+'|'+a]||PAIR[a+'|'+h];if(!p)return;const d=p[2];if(d<(sub==='int'?120:500)||d>(sub==='int'?2800:4400))return;try{if(trTier(AP[h].cc,A.cc)==='blocked')return}catch(e){}cand.push([a,p[3]*(.75+.5*aiHash(name+a))*(wreg(A.cc)===reg?1.4:1)])});
-    cand.sort((x,y)=>y[1]-x[1]);cand.slice(0,hi===0?(sub==='int'?13:9):(sub==='int'?8:6)).forEach(x=>mk(h,x[0],0))});
-  if(c.rt.length)AIC.push(c)})}
+/* route budget: a few routes per hub, one flight a day to start, and a cap on cargo movements at any one airport */
+const CGCAP0=36;function cgCapN(){let p=0;try{p=cgPaxFd()}catch(e){}if(!S.cgP0&&p>0)S.cgP0=p;return Math.round(CGCAP0*Math.min(3,Math.max(1,S.cgP0?p/S.cgP0:1)))}
+function cgCnt(){const m={};(AIC||[]).forEach(c=>{if(!c.cg||c.dead)return;c.rt.forEach(r=>{m[r.o]=(m[r.o]||0)+2*r.f;m[r.d]=(m[r.d]||0)+2*r.f})});return m}
+function cgMk(c,h,a,tr,cnt){if(aiHas(c,h,a))return null;const p=PAIR[h+'|'+a]||PAIR[a+'|'+h],nmv=p?p[2]:(nm(h,a)||nm(a,h));if(!nmv)return null;const code=cgPick(nmv,tr?'af':c.sub);if(!code)return null;
+  const cp=cgCapN();if((cnt[h]||0)+2>cp||(cnt[a]||0)+2>cp)return null;const t=TY[code];cnt[h]=(cnt[h]||0)+2;cnt[a]=(cnt[a]||0)+2;return{o:h,d:a,f:1,nm:nmv,code,fm:1,age:12,neg:0,mp:0,lf:.7,bm:blockMin(nmv,t)}}
+function cgCands(c,h){const out=[];Object.keys(AP).forEach(a=>{const A=AP[a];if(!A.pop||A.tier>2||c.hubs.includes(a))return;const p=PAIR[h+'|'+a]||PAIR[a+'|'+h];if(!p)return;const d=p[2];if(d<(c.sub==='int'?120:500)||d>(c.sub==='int'?2800:4400))return;try{if(trTier(AP[h].cc,A.cc)==='blocked')return}catch(e){}out.push([a,p[3]*(.75+.5*aiHash(c.name+a))*(wreg(A.cc)===c.reg?1.4:1)])});out.sort((x,y)=>y[1]-x[1]);return out}
+function cgFill(c,cnt){const sub=c.sub;c.hubs.forEach((h,hi)=>{c.hubs.forEach(h2=>{if(h2>h){const r=cgMk(c,h,h2,1,cnt);if(r)c.rt.push(r)}});
+  cgCands(c,h).slice(0,hi===0?(sub==='int'?5:4):(sub==='int'?2:2)).forEach(x=>{const r=cgMk(c,h,x[0],0,cnt);if(r)c.rt.push(r)})})}
+function cgBuild(){const cnt={};CGR.forEach(([name,sub,reg,hl])=>{const hubs=hl.filter(h=>AP[h]);if(!hubs.length)return;
+  const c={id:AIC.length,name,type:'cgo',cg:1,sub,hubs,reg,stage:'est',cash:60,age:240,dead:0,rt:[]};cgFill(c,cnt);if(c.rt.length)AIC.push(c)})}
+/* saves from before the trim: rebuild each live cargo carrier on the new budget once */
+function cgTrimMig(){if(!AIC||S.cgTr===1)return;if(!AIC.some(c=>c.cg)){return}const cnt={};AIC.forEach(c=>{if(c.cg&&!c.dead){c.rt=[];cgFill(c,cnt);if(!c.rt.length)c.dead=c.age||1}});S.cgTr=1;try{aiIndex();AIC.forEach(aiSnap);save()}catch(e){}}
+/* weekly step for cargo carriers: earn or lose money, add lanes and frequencies when profitable, drop lanes that keep losing, fail when cash runs out */
+function cgPaxFd(){let n=0;AIC.forEach(c=>{if(!c.cg&&!c.dead)c.rt.forEach(r=>n+=r.f)});return n}
+function cgMonth(c){if(c.dead)return;c.age++;let rev=0,cost=0;
+  c.rt.forEach(r=>{const e=aiRoute(c,r,null);r.mp=e.prof;r.lf=e.lf;rev+=e.rev;cost+=e.cost;r.age++;r.neg=(r.mp<0&&r.age>=3)?(r.neg||0)+1:0});
+  cost+=.25+.02*c.rt.length;c.cash+=(rev-cost)*.23;c.mrev=rev;c.mprof=rev-cost;
+  const PC=S.aiPace||.6,dn=PC<.4?8:PC<.8?5:3,worst=c.rt.filter(r=>r.neg>=dn).sort((a,b)=>a.mp-b.mp)[0];
+  if(worst&&c.rt.length>3&&c.age-(c.ld||-99)>=6){c.ld=c.age;c.rt=c.rt.filter(r=>r!==worst);aiLog(c.name+' dropped '+worst.o+'-'+worst.d+' after weeks of losses')}
+  const fd=c.rt.reduce((a,r)=>a+r.f,0),all=cgCnt(),tot=Object.values(all).reduce((a,v)=>a+v,0)/2,room=tot<Math.max(200,cgPaxFd()*.3),mxl=c.sub==='int'?26:20;
+  if(c.mprof>0&&c.cash>15&&room&&aiHash(c.name+'cx'+c.age)<.15*PC/.3*.6){
+    const st=c.rt.filter(r=>r.mp>0&&r.f<3&&r.mp/Math.max(.01,r.mp+(r._c||0))>0).sort((a,b)=>b.mp-a.mp)[0];
+    if(c.rt.length<mxl&&(!st||aiHash(c.name+'cy'+c.age)<.6)){let done=0;for(const h of c.hubs){if(done)break;for(const x of cgCands(c,h)){if(aiHas(c,h,x[0]))continue;const r=cgMk(c,h,x[0],0,all);if(r){r.age=0;c.rt.push(r);c.cash-=3;done=1;aiLog(c.name+' opened freighter service '+h+'-'+x[0]);break}}}}
+    else if(st&&(all[st.o]||0)+2<=cgCapN()&&(all[st.d]||0)+2<=cgCapN()){st.f++;c.cash-=2}}
+  if(c.rt.length===0&&c.cash<=10)c.cash=-99;
+  if(c.cash<-8-fd*.3){c.dead=c.age;c.rt=[];aiLog(c.name+' ceased operations')}}
 const cgOff=f=>function(){const cg=(typeof AIC!=='undefined'&&AIC?AIC:[]).filter(c=>c.cg&&!c.dead);cg.forEach(c=>c.dead=1);try{return f.apply(this,arguments)}finally{cg.forEach(c=>c.dead=0)}};
 aiIndex=cgOff(aiIndex);aiCxAll=cgOff(aiCxAll);rivOn=cgOff(rivOn);scRiv=cgOff(scRiv);
-aiMonth=(f=>function(c,cache){if(c.cg){if(!c.dead)c.age++;return}return f.apply(this,arguments)})(aiMonth);
+aiMonth=(f=>function(c,cache){if(c.cg){cgMonth(c);return}return f.apply(this,arguments)})(aiMonth);
 aiSnap=(f=>function(c){if(c.cg)return;return f.apply(this,arguments)})(aiSnap);
 alOpen=(f=>function(c){return !(c&&c.cg)&&f.apply(this,arguments)})(alOpen);
 gnRivals=(f=>function(h){return f.apply(this,arguments).filter(x=>!x.c.cg)})(gnRivals);
-aiBuild=(f=>function(){const r=f.apply(this,arguments);if(r&&AIC&&!AIC.some(c=>c.cg)){cgBuild();aiIndex()}return r})(aiBuild);
+aiBuild=(f=>function(){const r=f.apply(this,arguments);if(r&&AIC&&!AIC.some(c=>c.cg)){cgBuild();S.cgTr=1;aiIndex()}return r})(aiBuild);
 aiRoute=(f=>function(c,r,pr){if(!c.cg)return f.apply(this,arguments);
-  const t=TY[r.code],T=AIT.cgo,blk=aiBlk(r.nm,t),fuel=fuelIdx(now()),rg=rgp(r.o),cat=t[2],lf=.58+.3*aiHash(c.name+r.o+r.d),ton=t[3]/10*lf,rev=ton*10*cgRef100(r.nm,r.o,r.d)*.92;
+  const t=TY[r.code],T=AIT.cgo,blk=aiBlk(r.nm,t),fuel=fuelIdx(now()),rg=rgp(r.o),cat=t[2],lf=.58+.3*aiHash(c.name+r.o+r.d),ton=t[3]/10*lf,rev=ton*10*cgRef100(r.nm,r.o,r.d)*1.25;
   const cost=t[7]*blk*fuel*rg.fuel+CREW[cat]*blk*rg.crew+MXR[cat]*blk*rg.mx+(land(r.d)*t[5]*.5+land(r.o)*t[5]*.5+.5*t[5]*r.nm/100)*T.ce+rev*T.ovh,lt=(100-T.otp)/100,legs=2*r.f*30,need=aiNeed(r),rv=rev*(1-lt*.09),cs=cost*(1+lt*.12);
   return{lf,rev:rv*legs/1e6,cost:cs*legs/1e6+need*aiLease(t),prof:(rv-cs)*legs/1e6-need*aiLease(t),need,pax:0}})(aiRoute);
 /* cargo flights run on their own night-bank timetable and are added to the live traffic list */
@@ -2225,7 +2244,7 @@ function aiSmallMig(){if(!AIC||S.aiSm===1)return;let ch=0;
     try{aiCands(c).forEach(x=>{if(have+add>=3)return;const p=PAIR[x[0]+'|'+x[1]];if(!p||p[2]>450||aiHas(c,x[0],x[1]))return;const r=aiMk(c,x[0],x[1],6);if(!r||!TY[r.code]||TY[r.code][3]>50)return;c.rt.push(r);add++})}catch(e){}
     if(add){ch++;aiSnap(c)}});
   S.aiSm=1;if(ch){aiIndex();try{save()}catch(e){}}}
-aiBuild=(f=>function(){const r=f.apply(this,arguments);if(r&&AIC&&S.aiSm!==1){try{aiSmallMig()}catch(e){S.aiSm=1}}return r})(aiBuild);
+aiBuild=(f=>function(){const r=f.apply(this,arguments);if(r&&AIC&&S.aiSm!==1){try{aiSmallMig()}catch(e){S.aiSm=1}}if(r&&AIC&&S.cgTr!==1){try{cgTrimMig()}catch(e){S.cgTr=1}}return r})(aiBuild);
 
 /* ---------- connecting flights and hub banks ---------- */
 const CXMCT=50,CXMAX=240,CXCAP=.12;let CXC=null;
