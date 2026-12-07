@@ -2219,6 +2219,14 @@ aiActive=(f=>function(n){if(!aiBuild())return[];const cg=AIC.filter(c=>c.cg&&!c.
     cg.forEach(c=>c.rt.forEach(r=>{const bm=r.bm;for(let k=0;k<r.f;k++){const m=cgSlot(c,r,k);[[r.o,r.d,m,0],[r.d,r.o,(m+bm+90)%1440,1]].forEach(([o,d,m0,dir])=>{for(const sh of [0,1440]){const ds=aiDis(c,r.o+r.d+k+dir,dy-(sh?1:0),o);if(ds.s===2)break;const md=(m0+ds.dm)%1440,bmd=Math.max(20,bm+(typeof wxAdj==='function'?wxAdj(o,d,TY[r.code],r.nm,n):0)),t=tod+sh-md;if(t>=0&&t<bmd){L.push({key:c.id+'|'+r.o+r.d+k+dir,c,r,o,d,dep:md,bm:bmd,p:t/bm,code:r.code,dis:ds,sched:m0});break}}})}}))}
   if(CGA.l0!==L0||CGA.mt!==CGA.t||CGA.mv!==CGA.v){CGA.l0=L0;CGA.mt=CGA.t;CGA.mv=CGA.v;CGA.m=L0.concat(CGA.L)}return CGA.m})(aiActive);
 
+/* one-time migration for saves made before small aircraft: regional rivals get up to three thin short routes flown by small types */
+function aiSmallMig(){if(!AIC||S.aiSm===1)return;let ch=0;
+  AIC.forEach(c=>{if(c.type!=='reg'||c.dead||c.cg)return;let have=c.rt.filter(r=>TY[r.code]&&TY[r.code][3]<=50).length,add=0;
+    try{aiCands(c).forEach(x=>{if(have+add>=3)return;const p=PAIR[x[0]+'|'+x[1]];if(!p||p[2]>450||aiHas(c,x[0],x[1]))return;const r=aiMk(c,x[0],x[1],6);if(!r||!TY[r.code]||TY[r.code][3]>50)return;c.rt.push(r);add++})}catch(e){}
+    if(add){ch++;aiSnap(c)}});
+  S.aiSm=1;if(ch){aiIndex();try{save()}catch(e){}}}
+aiBuild=(f=>function(){const r=f.apply(this,arguments);if(r&&AIC&&S.aiSm!==1){try{aiSmallMig()}catch(e){S.aiSm=1}}return r})(aiBuild);
+
 /* ---------- connecting flights and hub banks ---------- */
 const CXMCT=50,CXMAX=240,CXCAP=.12;let CXC=null;
 const cxBanks=h=>(S.banks&&S.banks[h])||[];
