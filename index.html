@@ -437,6 +437,8 @@ const fmtD=ms=>{ms=Math.max(0,ms);const m=Math.ceil(ms/MIN),h=Math.floor(m/60);i
 const money=m=>{const a=Math.abs(m),s=m<0?'-':'';return a>=1?s+'$'+(a>=100?a.toFixed(0):a.toFixed(1))+'M':s+'$'+Math.round(a*1000)+'k'};
 const usd=x=>(x<0?'-':'')+'$'+Math.round(Math.abs(x)).toLocaleString();
 const TY=Object.fromEntries(T.map(t=>[t[0],t]));
+/* turnaround times: the smallest aircraft turn faster than the older 40 min default */
+{const TT={DHC6:25,C208:20,E120:30,SF34:30,DH8A:35,E135:35};for(const k in TT)if(TY[k])TY[k][20]=TT[k]}
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 function log(m){S.log.unshift([now(),m]);S.log.length=Math.min(S.log.length,60)}
@@ -511,7 +513,7 @@ function seas0(r,at){let m=new Date((at||now())+LOC).getUTCMonth();if(AP[r.o]&&A
 const seasTxt=(o,a)=>{const k=seasKey(o,a),m0=new Date(now()+LOC).getUTCMonth(),m=AP[o].lat<0&&AP[a].lat<0?(m0+6)%12:m0,v=SEA[k][m],pk=SEA[k].indexOf(Math.max(...SEA[k])),lo=SEA[k].indexOf(Math.min(...SEA[k]));return k==='flat'?'No strong seasonality':'Demand this month '+(v>=1?'+':'')+Math.round((v-1)*100)+'% · peak '+MON[pk]+', low '+MON[lo]}
 
 /* ---------- aircraft physics ---------- */
-function lim(t,a){const r=t[11];if(!t[12]&&!AP[a].paved)return 0;const e=eff(a);const L=e>=r?1:Math.sqrt(e/r);return L>=0.9?L:0}
+function lim(t,a){const r=t[11];if(!t[12]&&!AP[a].paved)return 0;const e=eff(a);const L=e>=r?1:Math.sqrt(e/r);/* a lighter aircraft may use a shorter runway with reduced payload (seatsAt does the weight limiting): mid-size jets down to 80%, as the E175 does at Ian Fleming (OCJ) */return L>=0.9||(L>=0.8&&t[5]<=52)?L:0}
 function opTag(t,a){const L=lim(t,a);return L>=1?'<span class="ok">Full ops at '+a+'</span>':L>0?'<span class="am">Restricted: '+Math.round(L*100)+'% MTOW at '+a+'</span>':'<span class="rd">Cannot operate at '+a+'</span>'}
 const blockAct=(d,t)=>Math.round(d*1.05/t[8]*60+24);
 /* published block = flying time plus schedule padding (a few minutes, more on short sectors), so a delay up to the padding can be made up in the air */
@@ -6178,7 +6180,7 @@ const vaRet=r=>r&&r.ret==='direct'&&vaOk(r)?Object.assign({},r,{o:r.d,d:r.o,via:
 const vaLbl=r=>vaOk(r)?r.o+'-'+r.via+'-'+r.d:r.o+'-'+r.d;
 /* geometry: both legs plus a turn at the stop */
 {const _g=geom;geom=function(r,t){if(!vaOk(r))return _g.apply(this,arguments);const L=vaLegs(r),g1=_g(L[0],t),g2=_g(L[1],t);if(!g1||!g2)return null;
-  const tb=Math.max(30,g1.turn),b=g1.b+tb+g2.b,ab=(g1.ab||g1.b)+tb+(g2.ab||g2.b),o={d:g1.d+g2.d,b,turn:g2.turn,cyc:2*b+2*g2.turn,ab,pad:b-ab,via:{g1,g2,tb,L}};
+  const tb=Math.max(20,g1.turn),b=g1.b+tb+g2.b,ab=(g1.ab||g1.b)+tb+(g2.ab||g2.b),o={d:g1.d+g2.d,b,turn:g2.turn,cyc:2*b+2*g2.turn,ab,pad:b-ab,via:{g1,g2,tb,L}};
   if(r.ret==='direct'){const N=vaRet(r),g3=N&&_g(N,t);if(g3){o.rb=g3.b;o.rab=g3.ab||g3.b;o.rd=g3.d;o.cyc=b+g2.turn+g3.b+g2.turn;o.d=g1.d+g2.d}}o.dm=Math.max(g1.d,g2.d,o.rd||0);return o}}
 {const _w=wxLeg;wxLeg=function(r,t,g,dir,tms){if(!vaOk(r)||!g||!g.via)return _w.apply(this,arguments);return _w(g.via.L[0],t,g.via.g1,dir,tms)+_w(g.via.L[1],t,g.via.g2,dir,tms)}}
 const vaSum=(a,b)=>{if(a==null)return b;if(b==null)return a;if(typeof a==='number'&&typeof b==='number')return a+b;if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)){const o=Object.assign({},a);Object.keys(b).forEach(k=>{o[k]=k in a?vaSum(a[k],b[k]):b[k]});return o}return a};
