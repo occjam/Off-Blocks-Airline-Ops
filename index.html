@@ -4507,7 +4507,7 @@ function dvTravel(a,b){if(a===b)return{mode:'local',h:.4,cost:0};const km=gcKm(A
   let rv=false;try{rv=typeof AIC!=='undefined'&&AIC&&AIC.some(c=>aiHas(c,a,b))}catch(e){}if(rv)return{mode:'rival',h:2.5+fl+.5,cost:1800};
   return{mode:'multi',h:5+km/700,cost:4500}}
 /* spare relief pairs come from your real crew pools: pilots and cabin crew above what the flying needs */
-function dvSlack(){try{if(lvLevel()<4)return 0;const c=crState(),u=crUtil();let p=0,cb=0;CRG.forEach(([k])=>{const sp=c.n[k]-(u[k]?u[k].need/crCap(k):0);if(sp>0){if(k[0]==='C'&&k[1]==='_')cb+=sp;else p+=sp}});return Math.floor(Math.min(p/2,cb/2))}catch(e){return 1}}
+function dvSlack(){try{if(lvLevel()<3)return 0;const c=crState(),u=crUtil();let p=0,cb=0;CRG.forEach(([k])=>{const sp=c.n[k]-(u[k]?u[k].need/crCap(k):0);if(sp>0){if(k[0]==='C'&&k[1]==='_')cb+=sp;else p+=sp}});return Math.floor(Math.min(p/2,cb/2))}catch(e){return 1}}
 function dvHrs(p,t){return(p.hl||[]).filter(x=>x[0]>t-28*864e5).reduce((a,x)=>a+x[1],0)}
 function dvPool(k,t){const C=S.cp||(S.cp={}),T=S.cpT||(S.cpT={}),sl=dvSlack(),w0=dvTier(k)==='h'?Math.min(3,sl):(sl>3?1:0),want=w0||((k===S.base||(S.hubs&&S.hubs.includes(k)))?1:0);let a=C[k];if(!a)a=C[k]=Array.from({length:want},(_,i)=>({id:k+i,free:0}));if(a.length<want&&(T[k]||0)+72*36e5<=t)a.push({id:k+'r',free:0});return a}
 function dvCrew(gt,td,tL,tD,endT,f){const lo=dvSlack()<=0,hub=S.base||(S.hubs&&S.hubs[0])||gt;let best=null;
@@ -4941,7 +4941,7 @@ const _lk_si=simView;simView=function(){return lvLevel()<3?lkCard('Travellers',3
 const _lk_cx=cxView;cxView=function(){return lvLevel()<3?lkCard('Connections',3,'Connecting passengers, hub banks and partner deals need a second hub to matter.'):_lk_cx()};
 const _lk_al=alCard;alCard=function(){return lvLevel()<5?lkCard('Partner airlines',5,'Through-sold tickets and prorated fares with partners.'):_lk_al()};
 const _lk_wl=wlCard;wlCard=function(){return lvLevel()<4?lkCard('Wet lease for a single flight',4,'Hire in another airline\'s aircraft and crew instead of cancelling a flight.'):_lk_wl()};
-const _lk_cr=dvCrewCard;dvCrewCard=function(){return lvLevel()<4?lkCard('Relief crews',4,'A pool of spare crews positioned at your stations for diversions and duty limits.'):_lk_cr()};
+const _lk_cr=dvCrewCard;dvCrewCard=function(){return lvLevel()<3?lkCard('Relief crews',3,'A pool of spare crews positioned at your stations for diversions and duty limits.'):_lk_cr()};
 const _lk_in=insCard;insCard=function(){let h=_lk_in();if(lvLevel()<4)h=h.replace('data-ins="full"','data-lkx="4" disabled').replace('>Full<','>Full (L4)<');return h};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lkx]');if(!b)return;e.stopPropagation();lkToast('Unlocks at Level '+b.dataset.lkx)},true);
 const _lk_cand=candidates;candidates=function(t,f){const r=_lk_cand(t,f);if(lvLevel()>=3)return r;return r.filter(c=>AP[c[0]].tier!==1||(S.routes||[]).some(q=>q.d===c[0]))};
