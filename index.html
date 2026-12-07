@@ -240,7 +240,7 @@ async function lvSide(im,l,code,nat){const w=im.naturalWidth,h=im.naturalHeight,
   {const minRun=Math.max(14,Math.round(.06*D)),mk=(arr,f,x0_,x1_)=>{const t=new Uint8Array(w);for(let x=Math.max(0,x0_);x<Math.min(w,x1_);x++)if(f(x))t[x]=1;let run=0;for(let x=0;x<w;x++){if(t[x]){run++}else{if(run>=minRun)for(let k=Math.max(0,x-run-5);k<Math.min(w,x+5);k++)arr[k]=1;run=0}}};
    if(tprop)mk(skT,x=>top[x]>=0&&Tp-top[x]>.035*D,Math.round(x0+.25*Ln),Math.round(x0+.62*Ln));
    }
-  const finZ=(x,y)=>hasFin&&!stab[y*w+x]&&x>=fx0-4&&((y<Tp-.03*D)||(y<Tp+.1*D&&x>=lo-2));
+  const finZ=(x,y)=>hasFin&&!stab[y*w+x]&&x>=fx0-4&&((y<Tp-.03*D)||(y<Tp+(tprop||code==='DHC6'?.0:.1)*D&&x>=lo-2));
   let chord=0;if(hasFin){const yy=Math.round(cy);for(let x=Math.round(xf);x<=x1;x++)if(A[yy*w+x])chord++}
   /* strip the baked teal: fill each run from the clean fuselage next to it */
   let fb=[176,184,205];{const s=[];for(let x=xa;x<xb;x+=3)for(let y=Math.round(Tp+.05*D);y<yw-.1*D;y+=2){const i=y*w+x;if(A[i]&&!T2[i]&&LM[i]>120)s.push(i)}if(s.length){const i=s[s.length>>1]*4;fb=[d[i],d[i+1],d[i+2]]}}
@@ -258,8 +258,8 @@ async function lvSide(im,l,code,nat){const w=im.naturalWidth,h=im.naturalHeight,
   const c1=lvHex(l.c1),Lg=dd?{L:Ln,nl:1.5*D,xt:Ln-3.3*D,yTop:Bt-.66*D,yBot:Bt,yc:Bt-.66*D+.57*.66*D,fd:.66*D}:{L:Ln,nl:1.5*D,xt:Ln-3.3*D,yTop:Tp,yBot:Bt,yc:yw+.17*D,fd:D},FP='M-9,-9 H'+(w+9)+' V'+(h+9)+' H-9 Z';
   let sv='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><g transform="translate('+x0+',0)">'+livPat(l,FP,Lg)+'</g>';
   if(hasFin)sv+=logoSVG(l,cx,cy,Math.min((Tp-fy0)*.27,chord*.3));
-  const nm=String(l.n||'').replace(/[<>&"']/g,''),fs=D*.16,len=Math.min(Ln*.27,nm.length*fs*.66),hx=l.c1.replace('#',''),lum1=(parseInt(hx.slice(0,2),16)*.3+parseInt(hx.slice(2,4),16)*.59+parseInt(hx.slice(4,6),16)*.11)/255;
-  if(nm&&len>fs*3&&code!=='DHC6')sv+='<text x="'+(x0+Ln*(code==='DHC6'?.5:.13)).toFixed(1)+'" y="'+(ywT-(code==='DHC6'?.03:.15)*D).toFixed(1)+'" font-size="'+fs.toFixed(1)+'" font-weight="700" fill="'+(l.p==='top'&&lum1<.7?'#fff':'#1f2d3a')+'" textLength="'+len.toFixed(1)+'" lengthAdjust="spacingAndGlyphs" style="font-family:system-ui,Segoe UI,Arial,sans-serif">'+nm+'</text>';
+  const nm=String(l.n||'').replace(/[<>&"']/g,''),fs=D*.16,len=Math.min(Ln*(tprop?.2:.27),nm.length*fs*.66),hx=l.c1.replace('#',''),lum1=(parseInt(hx.slice(0,2),16)*.3+parseInt(hx.slice(2,4),16)*.59+parseInt(hx.slice(4,6),16)*.11)/255;
+  if(nm&&len>fs*3&&code!=='DHC6')sv+='<text x="'+(x0+Ln*(code==='DHC6'?.5:tprop?.64:.13)).toFixed(1)+'" y="'+(ywT-(code==='DHC6'?.03:.15)*D).toFixed(1)+'" font-size="'+fs.toFixed(1)+'" font-weight="700" fill="'+(l.p==='top'&&lum1<.7?'#fff':'#1f2d3a')+'" textLength="'+len.toFixed(1)+'" lengthAdjust="spacingAndGlyphs" style="font-family:system-ui,Segoe UI,Arial,sans-serif">'+nm+'</text>';
   sv+='</svg>';
   const oi=await new Promise(res=>{const o=new Image();o.onload=()=>res(o);o.onerror=()=>res(null);o.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)});
   let od=null;if(oi){const oc=document.createElement('canvas');oc.width=w;oc.height=h;const og=oc.getContext('2d',{willReadFrequently:true});og.drawImage(oi,0,0);od=og.getImageData(0,0,w,h).data}
