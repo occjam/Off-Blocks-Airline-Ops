@@ -7065,7 +7065,7 @@ function hmCss(){if(document.getElementById('hmCss'))return;const s=document.cre
 @keyframes hrd{from{stroke-dasharray:0 100}}
 .hr.ok .fg{stroke:#4ade80}.hr.am .fg{stroke:#fbbf24}.hr.rd .fg{stroke:#f87171}.hr.nu .fg{stroke:#5b7186}.hr.tl .fg{stroke:#2dd4bf}
 .rw0{position:relative;width:58px;height:58px}.hgv{position:absolute;top:0;height:100%;display:flex;align-items:center;justify-content:center;left:0;right:0;text-align:center;font:700 14px var(--mono);color:#e8eef5}
-.hi{position:absolute;top:4px;right:5px;opacity:.5;display:flex}.hi svg{width:13px;height:13px}
+.hi{position:absolute;top:0;right:0;padding:6px;opacity:.55;display:flex}.hi svg{width:13px;height:13px}
 .lvr{position:relative;width:46px;height:46px;cursor:pointer}.lvr .hr{width:46px;height:46px}.lvr .hgv{font-size:14px;color:#5eead4}
 .lvr .hr .fg{stroke:#2dd4bf}
 .hfs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
@@ -7127,7 +7127,7 @@ function hmCss(){if(document.getElementById('hmCss'))return;const s=document.cre
 .hbk{position:fixed;inset:0;z-index:85;background:rgba(3,8,13,.62);animation:hmFi .2s both}
 .hsh{position:fixed;left:0;right:0;bottom:0;z-index:86;max-width:560px;margin:0 auto;background:#0f1923;border-top:1px solid #243649;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));animation:hmSh .28s cubic-bezier(.2,.9,.3,1) both}
 @keyframes hmSh{from{transform:translateY(100%)}to{transform:none}}@keyframes hmFi{from{opacity:0}}
-.hsh .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hsh .hd i{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#122231;color:#5eead4}.hsh .hd i.rd{background:#2d1517;color:#f87171}.hsh .hd i.am{background:#2c2410;color:#fbbf24}.hsh .hd i svg{width:19px;height:19px}
+.hsh svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.hsh b{color:#e8eef5}.hsh .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hsh .hd i{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#122231;color:#5eead4}.hsh .hd i.rd{background:#2d1517;color:#f87171}.hsh .hd i.am{background:#2c2410;color:#fbbf24}.hsh .hd i svg{width:19px;height:19px}
 .hsh p{margin:0 0 14px;color:#cfd8e3;font-size:14.5px;line-height:1.45}.hsh .bt{display:flex;gap:8px}.hsh .bt button{flex:1;padding:12px;font-size:14px;border-radius:12px}
 @media (prefers-reduced-motion:reduce){.sky .cl,.sky .glow,.fsc,.ach,.stc.fly svg,.fim .glide svg,.hr .fg,.hsp .sn,#view.vin{animation:none!important}.hr .fg{stroke-dasharray:var(--p) 100}}
 `;document.head.appendChild(s)}
@@ -7163,10 +7163,10 @@ function hmPlaneSvg(n,hub){const nf=Math.min(3,n),pl='<path d="M8 0L2 -1.6L-1 -7
 function hmLvRing(){try{const I=lvInfo(),p=I.hi?100*(I.x-I.lo)/(I.hi-I.lo):100;return '<div class="lvr" data-hmlv="1">'+hmRing(p,'tl',I.l)+'</div>'}catch(e){return''}}
 function hmCond(){if(!S.fleet.length)return null;return S.fleet.reduce((a,f)=>a+(f.cond==null?100:f.cond),0)/S.fleet.length}
 ovGlance=function(v){try{hmCss();const N0=S.stat.n||0,OP=N0?Math.round(100*S.stat.ot/N0):0,st=v.st,lf=S.stat.seats?Math.round(st.lf):null,pc=v.pf<0?'rd':'ok',cd=hmCond(),hub=S.base||'',cls=(x,a,b)=>x>=a?'ok':x>=b?'am':'rd';
-  const gauge=(k,l,p,val,c)=>'<div class="hg" data-tip="'+k+'"><div class="rw0">'+hmRing(p||0,p==null?'nu':c,val)+'</div><small>'+l+'</small><span class="hi">'+HMI.info+'</span></div>';
+  const gauge=(k,l,p,val,c)=>'<div class="hg"><div class="rw0">'+hmRing(p||0,p==null?'nu':c,val)+'</div><small>'+l+'</small><span class="hi" data-tip="'+k+'">'+HMI.info+'</span></div>';
   return '<div class="card hh hm"><div class="hhr"><span class="hch">'+HMI.plane+hub+(AP[hub]?' &middot; '+AP[hub].city:'')+'</span><span class="hch">'+HMI.route+S.routes.length+'</span><span class="sp"></span>'+hmLvRing()+'</div>'
-   +'<div class="sky">'+hmPlaneSvg(v.air,hub)+'<div class="lab"><b>'+v.air+'</b> of '+S.fleet.length+' flying</div></div>'
-   +'<div class="hpr" data-tip="pf" style="cursor:pointer"><div><small>PROFIT / DAY <span class="hi" style="position:static;display:inline-flex;vertical-align:-2px">'+HMI.info+'</span></small><b class="big '+pc+'"'+(v.rts?' data-k="pf" data-fmt="pf" data-cnt="'+(v.pf/1e6).toFixed(3)+'"':'')+'>'+(v.rts?'':'-')+'</b></div><div style="text-align:right"><small>REVENUE</small><b class="sm"'+(v.rts?' data-k="rv" data-cnt="'+(v.rev/1e6).toFixed(3)+'"':'')+'>'+(v.rts?'':'-')+'</b></div></div>'
+   +'<div class="sky" style="cursor:pointer">'+hmPlaneSvg(v.air,hub)+'<div class="lab"><b>'+v.air+'</b> of '+S.fleet.length+' flying</div></div>'
+   +'<div class="hpr" data-tip="pf" style="cursor:pointer"><div><small>PROFIT / DAY <span class="hi" data-tip="pf" style="position:static;display:inline-flex;vertical-align:-2px;padding:4px">'+HMI.info+'</span></small><b class="big '+pc+'"'+(v.rts?' data-k="pf" data-fmt="pf" data-cnt="'+(v.pf/1e6).toFixed(3)+'"':'')+'>'+(v.rts?'':'-')+'</b></div><div style="text-align:right"><small>REVENUE</small><b class="sm"'+(v.rts?' data-k="rv" data-cnt="'+(v.rev/1e6).toFixed(3)+'"':'')+'>'+(v.rts?'':'-')+'</b></div></div>'
    +'<div class="hgs">'+gauge('lf','LOAD',lf==null?null:lf,lf==null?'-':lf+'%',lf==null?'':cls(lf,70,55))+gauge('ot','ON-TIME',N0?OP:null,N0?OP+'%':'-',N0?cls(OP,85,70):'')+gauge('fh','FLEET',cd==null?null:cd,cd==null?'-':Math.round(cd)+'%',cd==null?'':cls(cd,75,55))+'</div></div>'}catch(e){return''}};
 function hmStat(f){const n=now();let air=false;try{air=!!status(f).air}catch(e){}const rs=S.routes.some(r=>r.reg===f.reg);
   if(f.mx&&f.mx.until>n)return['In check','am',HMI.wrench];if(air)return['Flying','tl',HMI.plane,1];if(!rs)return['Idle','rd',HMI.warn];return['Ground','ok',HMI.clock]}
@@ -7203,16 +7203,24 @@ function hmStart(){hmCss();const st=(ic,l)=>'<div class="sn"><i>'+ic+'</i>'+l+'<
    +'<div class="row" style="margin-top:12px;gap:8px"><button data-t="used" style="flex:1">Used aircraft</button><button data-t="routes" class="pri" style="flex:1">Routes</button></div></div>'}
 ovView=(o=>function(){let h=o.apply(this,arguments);try{hmCss();h=h.replace(/<div class="card"><b>Get started<\/b>[\s\S]*?Routes<\/button><\/div><\/div>/,hmStart())}catch(e){}return h})(ovView);
 /* events */
-document.addEventListener('click',e=>{const a=e.target.closest('[data-hmal]');if(a){e.stopPropagation();const x=HMAL[+a.dataset.hmal];if(x)hmSheet({t:x.t,b:x.tx,c:x.c,i:x.i,go:x.go});return}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-hmal]');
+  if(!e.target.closest('[data-tip]')){const g=e.target.closest('[data-go]');if(g&&!e.target.closest('button')){e.stopPropagation();const to=g.dataset.go;if(to!==tab){FSEL=null;RSEL=null}if(tab==='ov')BACKTO='ov';tab=to;shown=25;render();window.scrollTo(0,0);return}}if(a){e.stopPropagation();const x=HMAL[+a.dataset.hmal];if(x)hmSheet({t:x.t,b:x.tx,c:x.c,i:x.i,go:x.go});return}
   const tp=e.target.closest('[data-tip]');if(tp&&HMTIP[tp.dataset.tip]){e.stopPropagation();const z=HMTIP[tp.dataset.tip];hmSheet({t:z[0],b:z[1]});return}
   const lv=e.target.closest('[data-hmlv]');if(lv){e.stopPropagation();try{const I=lvInfo(),nx=LVU.find(u=>u[0]>I.l);hmSheet({t:'Level '+I.l+': '+LVT[I.l-1],b:(S.xp||0)+' XP'+(I.hi?' of '+I.hi:'')+'.'+(nx?' Next unlock at Level '+nx[0]+': '+nx[1]+'.':' You have reached the top level.'),i:HMI.bolt})}catch(x){}}},true);
 /* motion hooks */
-hud=(o=>function(){const r=o.apply(this,arguments);try{const el=document.getElementById('cash');if(el){const c=S.cash,d=HMLT===''?0:c-HMLT;if(HMLT!==''&&Math.abs(d)>=.005&&!HM_REDUCED()){el.classList.remove('fl-up','fl-dn');void el.offsetWidth;el.classList.add(d>0?'fl-up':'fl-dn');const b=el.getBoundingClientRect();hmPop((d>0?'+':'-')+money(Math.abs(d)),d>0?'ok':'rd',b.left+8,b.bottom+4)}HMLT=c}}catch(e){}return r})(hud);
+hud=(o=>function(){const r=o.apply(this,arguments);try{const el=document.getElementById('cash');if(el){const c=S.cash,d=HMLT===''?0:c-HMLT;if(HMLT!==''&&Math.abs(d)>=.005&&!HM_REDUCED()){el.classList.remove('fl-up','fl-dn');void el.offsetWidth;el.classList.add(d>0?'fl-up':'fl-dn');const b=(el.parentElement||el).getBoundingClientRect();hmPop((d>0?'+':'-')+money(Math.abs(d)),d>0?'ok':'rd',b.right-96,b.bottom-2)}HMLT=c}}catch(e){}return r})(hud);
 xpAdd=(o=>function(n,why){const a=lvLevel(),r=o.apply(this,arguments);try{if(n>0){const e=document.querySelector('.lvr')||document.getElementById('cash');const b=e?e.getBoundingClientRect():{left:300,bottom:90};hmPop('+'+n+' XP','xp',b.left-10,b.bottom+2);if(lvLevel()>a)hmConfetti()}}catch(e){}return r})(xpAdd);
 log=(o=>function(m){try{if(/^(Delivered|Lease delivered|First flights start)/.test(String(m)))setTimeout(()=>hmCelebrate('del'),150)}catch(e){}return o.apply(this,arguments)})(log);
 render=(o=>function(){const r=o.apply(this,arguments);try{hmAnim();const v=document.getElementById('view');if(v&&HMLTAB!==tab){HMLTAB=tab;if(!HM_REDUCED()){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin')}}}catch(e){}return r})(render);
 let HMLTAB='';
 let HMDI=-1;drawDeal=(o=>function(){const r=o.apply(this,arguments);try{const el=document.getElementById('deal');if(el&&DEAL&&DEAL.wz&&!HM_REDUCED()){const k=DEAL.i||0;if(k!==HMDI&&!DEAL.keep){el.classList.remove('stin','bk');void el.offsetWidth;if(k<HMDI)el.classList.add('bk');el.classList.add('stin')}HMDI=k}if(!DEAL)HMDI=-1}catch(e){}return r})(drawDeal);
+
+
+
+/* header: replace Fleet / airborne with the next own departure */
+let HMND=0,HMNT='';
+function hmNext(){try{const n=now();if(n-HMND<20000)return HMNT;HMND=n;let best=null;(S.hubs||[S.base]).forEach(hb=>{if(!AP[hb])return;[0,6,12,24].forEach(o=>gnBoard(hb,n+o*3600000).L.forEach(x=>{if(x.own&&!x.cx&&x.dep>n&&(!best||x.dep<best.dep))best=x}))});HMNT=best?hhmm(best.dep)+' '+best.to:'None';return HMNT}catch(e){return HMNT||'-'}}
+hud=(o=>function(){const r=o.apply(this,arguments);try{const f=document.getElementById('fc');if(f){const s=f.parentElement.querySelector('small');if(s&&s.textContent!=='Next departure')s.textContent='Next departure';f.textContent=S.routes.length?hmNext():'-'}}catch(e){}return r})(hud);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
