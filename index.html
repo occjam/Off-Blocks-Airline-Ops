@@ -1054,7 +1054,7 @@ function ovView(){const n=now();let rev=0,cost=0,rts=0;
   try{evAlerts().forEach(a=>al.push(a))}catch(x){}
   try{gnAlerts().forEach(a=>al.push(a))}catch(x){}try{insAlerts().forEach(a=>al.push(a))}catch(x){}
   try{mxWarns().slice(0,3).forEach(w=>al.push([w[2]==='rd'?'rd':'am',w[0]+' '+w[3]]))}catch(x){}
-  h+='<!--S:att-->';h+=al.length?'<div class="card"><b>Needs attention</b>'+al.slice(0,8).map(a=>'<div class="mut '+a[0]+'" style="margin-top:4px">'+a[1]+'</div>').join('')+'</div>':'<div class="mut ok" style="margin:0 2px 8px">✓ Nothing needs attention</div>';
+  h+='<!--S:att-->';if(typeof ovAtt==='function')h+=ovAtt(al);else h+=al.length?'<div class="card"><b>Needs attention</b>'+al.slice(0,8).map(a=>'<div class="mut '+a[0]+'" style="margin-top:4px">'+a[1]+'</div>').join('')+'</div>':'<div class="mut ok" style="margin:0 2px 8px">✓ Nothing needs attention</div>';
   h+='<!--S:prog-->';const pl=progItems();if(pl.length)h+='<div class="card"><div class="row"><b>In progress</b><span class="mut">'+pl.length+'</span></div>'+(pl.length?pl.slice(0,5).map(x=>'<div class="row" style="margin-top:4px"><span>'+x.t+' <span class="mut">'+x.s.toLowerCase()+'</span></span><span class="badge cd" data-due="'+x.due+'"></span></div>').join('')+(pl.length>5?'<div style="margin-top:6px"><button data-t="prog">See all '+pl.length+'</button></div>':''):'<div class="mut" style="margin-top:4px">Orders, maintenance, research and projects will show here.</div>')+'</div>';
   h+='<!--S:lv-->';try{h+=lvCard()}catch(x){}
   h+='<!--S:ms-->';try{h+=foldAll(msCard(),'ov',/^$/)}catch(x){}
@@ -7026,6 +7026,193 @@ function insAlerts(){const a=[];if(!(S.fleet||[]).length)return a;const p=insPol
 /* ---------- money pace: fast early, standard (x6) from Level 8; saves from before this keep x12 ---------- */
 const PACE_TB=[12,12,11,10,9,8,7,6];
 function paceEco(){let l=1;try{l=lvLevel()||1}catch(e){}return PACE_TB[Math.max(0,Math.min(PACE_TB.length-1,l-1))]}
+/* ---------- Home redesign: pictures, gauges, chips, tap-to-read help and motion ---------- */
+const HM_REDUCED=()=>{try{return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const HMI={
+ plane:'<svg viewBox="0 0 24 24"><path d="M2 14l8-1 5-8 2 1-2 7 6 1v2l-6 1 2 6-2 1-5-7-8-1z"/></svg>',
+ warn:'<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
+ wrench:'<svg viewBox="0 0 24 24"><path d="M14 6a4 4 0 005 5l-8 8a2.5 2.5 0 01-4-4l8-8a4 4 0 01-1-1z"/></svg>',
+ shield:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
+ cash:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
+ route:'<svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M5 16C5 8 19 16 19 8"/></svg>',
+ news:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h8M8 16h4"/></svg>',
+ info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg>',
+ clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>'};
+let HMP={},HMLT='',HMAL=[];
+function hmCss(){if(document.getElementById('hmCss'))return;const s=document.createElement('style');s.id='hmCss';s.textContent=`
+.hm svg,.hmi svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hh{padding:12px;background:linear-gradient(180deg,#0f1d2a,#0a1119);border-color:#1c2f40;overflow:hidden}
+.hhr{display:flex;align-items:center;gap:8px;margin-bottom:8px}.hhr .sp{flex:1}
+.hch{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:#122231;border:1px solid #1d3347;color:#cfe3f1;font:600 12px var(--mono)}
+.hch svg{width:14px;height:14px}
+.sky{position:relative;border-radius:12px;overflow:hidden;height:56px;margin:2px 0 8px;background:linear-gradient(180deg,#123049,#0b1b29 70%)}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky .cl{animation:hmCl 38s linear infinite}.sky .cl.b{animation-duration:60s;opacity:.55}
+@keyframes hmCl{from{transform:translateX(-30px)}to{transform:translateX(360px)}}
+.sky .lab{position:absolute;left:10px;top:7px;font:600 12px var(--mono);color:#d8f3ee;text-shadow:0 1px 3px #000}.sky .lab b{font-size:18px;color:#5eead4}
+.sky .glow{animation:hmGl 2.4s ease-in-out infinite}
+@keyframes hmGl{50%{opacity:.35}}
+.hpr{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.hpr small{display:block;color:#7d91a4;font:600 10px var(--mono);letter-spacing:.1em}
+.hpr .big{font:700 32px var(--mono);letter-spacing:-.02em;line-height:1.1}.hpr .big.ok{color:#4ade80}.hpr .big.rd{color:#f87171}
+.hpr .sm{font:700 19px var(--mono);color:#cfd8e3}
+.hgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.hg{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 6px;border-radius:12px;background:#0e1823;border:1px solid #1a2a3a;position:relative;cursor:pointer}
+.hg small{color:#7d91a4;font:600 10px var(--mono);letter-spacing:.08em}
+.hr{display:block;width:58px;height:58px;transform:rotate(-90deg)}.hr circle{fill:none;stroke-width:3.6;stroke-linecap:round}
+.hr .bg{stroke:#1b2b3b}.hr .fg{stroke-dasharray:var(--p) 100;animation:hrd 1.1s cubic-bezier(.2,.8,.2,1)}
+@keyframes hrd{from{stroke-dasharray:0 100}}
+.hr.ok .fg{stroke:#4ade80}.hr.am .fg{stroke:#fbbf24}.hr.rd .fg{stroke:#f87171}.hr.nu .fg{stroke:#5b7186}.hr.tl .fg{stroke:#2dd4bf}
+.rw0{position:relative;width:58px;height:58px}.hgv{position:absolute;top:0;height:100%;display:flex;align-items:center;justify-content:center;left:0;right:0;text-align:center;font:700 14px var(--mono);color:#e8eef5}
+.hi{position:absolute;top:4px;right:5px;opacity:.5;display:flex}.hi svg{width:13px;height:13px}
+.lvr{position:relative;width:46px;height:46px;cursor:pointer}.lvr .hr{width:46px;height:46px}.lvr .hgv{font-size:14px;color:#5eead4}
+.lvr .hr .fg{stroke:#2dd4bf}
+.hfs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.hfs::-webkit-scrollbar{display:none}
+.fsc{flex:none;width:150px;scroll-snap-align:start;background:#0e1823;border:1px solid #1a2a3a;border-radius:14px;padding:8px;cursor:pointer;animation:hmUp .4s both}
+.fsc .fim{border-radius:9px;overflow:hidden;background:#0b141d;position:relative;min-height:62px}
+.fsc .fim .th{margin:0;border:0;background:transparent}
+.fsc .fim img{width:100%;display:block}
+.fsc .rw{display:flex;align-items:center;justify-content:space-between;margin-top:7px}.fsc b{font:700 13px var(--mono)}
+.fsc .cb{height:5px;border-radius:3px;background:#1a2a3a;margin-top:7px;overflow:hidden}.fsc .cb i{display:block;height:100%;border-radius:3px;animation:hmW .9s ease-out both}
+@keyframes hmW{from{width:0}}
+.fsc .mut2{display:flex;justify-content:space-between;color:#7d91a4;font:600 10px var(--mono);margin-top:4px}
+.stc{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font:700 10px var(--mono);background:#14212e;color:#9fb3c6}
+.stc.ok{background:#0f2a22;color:#4ade80}.stc.am{background:#2c2410;color:#fbbf24}.stc.rd{background:#2d1517;color:#f87171}.stc.tl{background:#0e2a2b;color:#5eead4}
+.stc svg{width:11px;height:11px}
+.stc.fly svg{animation:hmFly 1.6s ease-in-out infinite}
+@keyframes hmFly{0%,100%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}}
+.fim .glide{position:absolute;left:0;right:0;bottom:3px;height:10px;pointer-events:none}
+.fim .glide svg{position:absolute;width:12px;height:12px;stroke:#5eead4;fill:#5eead4;animation:hmGlide 4.5s linear infinite}
+@keyframes hmGlide{from{left:-14px}to{left:calc(100% + 2px)}}
+.hat{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.ach{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:99px;font:600 12.5px system-ui;border:1px solid;cursor:pointer;animation:hmUp .35s both;background:#161b22;color:#e5e7eb}
+.ach svg{width:15px;height:15px}.ach.rd{border-color:#7a1f24;color:#fca5a5;background:#251416}.ach.am{border-color:#6b5316;color:#fcd34d;background:#241d0e}
+.ach.rd svg{animation:hmPu 1.6s ease-in-out infinite}
+@keyframes hmPu{50%{transform:scale(1.18)}}
+.hok{display:flex;align-items:center;gap:8px;color:#4ade80;font:600 13px system-ui;margin:0 2px 10px}.hok svg{width:16px;height:16px}
+.hou{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.hot{border-radius:14px;padding:10px 6px;text-align:center;background:#0e1823;border:1px solid #1a2a3a;cursor:pointer}
+.hot svg{width:22px;height:22px;margin:0 auto 4px;display:block}.hot b{display:block;font:700 12px var(--mono);margin-top:2px}.hot small{display:block;color:#7d91a4;font:600 9.5px var(--mono);letter-spacing:.08em;margin-top:2px}
+.hot.ok svg,.hot.ok b{color:#4ade80}.hot.am svg,.hot.am b{color:#fbbf24}.hot.rd svg,.hot.rd b{color:#f87171}
+.nws{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.nws svg{width:22px;height:22px;flex:none;color:#7fb4d6}.nws .nh{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.nws .nb{flex:none;font:700 11px var(--mono);background:#13314a;color:#8ec5ec;border-radius:99px;padding:2px 8px}
+.hst{text-align:center;padding:16px 12px;background:linear-gradient(180deg,#0f1d2a,#0a1119);border-color:#1c2f40}
+.hst .sky{height:96px}
+.hsp{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 4px}
+.hsp .sn{display:flex;flex-direction:column;align-items:center;gap:5px;font:600 11px var(--mono);color:#9fb3c6}
+.hsp .sn i{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#122231;border:1px solid #1d3347;color:#5eead4}
+.hsp .sn i svg{width:20px;height:20px}.hsp .ar{color:#33506b;font-size:18px;margin-bottom:16px}
+.hsp .sn{animation:hmUp .5s both}.hsp .sn:nth-of-type(2){animation-delay:.15s}.hsp .sn:nth-of-type(3){animation-delay:.3s}
+@keyframes hmUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#view.vin{animation:hmVin .28s ease-out}
+@keyframes hmVin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#deal.stin .ic,#deal.stin .opt2{animation:hmUp .3s both}#deal.stin .ic:nth-child(2){animation-delay:.05s}#deal.stin .ic:nth-child(3){animation-delay:.1s}#deal.stin .ic:nth-child(4){animation-delay:.15s}
+#deal.stin.bk .ic{animation-name:hmUpB}
+@keyframes hmUpB{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+#cash.fl-up{animation:hmFu 1s}#cash.fl-dn{animation:hmFd 1s}
+@keyframes hmFu{0%{color:#4ade80;text-shadow:0 0 12px #4ade80}100%{text-shadow:none}}
+@keyframes hmFd{0%{color:#f87171;text-shadow:0 0 12px #f87171}100%{text-shadow:none}}
+.hpop{position:fixed;z-index:90;pointer-events:none;font:700 13px var(--mono);padding:3px 9px;border-radius:99px;animation:hmPop 1.6s ease-out forwards}
+.hpop.ok{background:#0f2a22;color:#4ade80}.hpop.rd{background:#2d1517;color:#f87171}.hpop.xp{background:#0e2a2b;color:#5eead4}
+@keyframes hmPop{0%{opacity:0;transform:translateY(6px) scale(.8)}15%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-34px)}}
+.hcf{position:fixed;top:0;left:0;width:100%;height:0;z-index:95;pointer-events:none}
+.hcf i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:hmCf 2.2s ease-in forwards}
+@keyframes hmCf{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+.hflyby{position:fixed;z-index:94;pointer-events:none;top:22%;left:-60px;width:46px;height:46px;color:#5eead4;animation:hmFlyby 2.4s ease-in-out forwards}
+.hflyby svg{width:46px;height:46px;fill:currentColor;stroke:none;transform:rotate(45deg)}
+@keyframes hmFlyby{from{transform:translate(0,40px)}to{transform:translate(calc(100vw + 120px),-70px)}}
+.hbk{position:fixed;inset:0;z-index:85;background:rgba(3,8,13,.62);animation:hmFi .2s both}
+.hsh{position:fixed;left:0;right:0;bottom:0;z-index:86;max-width:560px;margin:0 auto;background:#0f1923;border-top:1px solid #243649;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));animation:hmSh .28s cubic-bezier(.2,.9,.3,1) both}
+@keyframes hmSh{from{transform:translateY(100%)}to{transform:none}}@keyframes hmFi{from{opacity:0}}
+.hsh .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hsh .hd i{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#122231;color:#5eead4}.hsh .hd i.rd{background:#2d1517;color:#f87171}.hsh .hd i.am{background:#2c2410;color:#fbbf24}.hsh .hd i svg{width:19px;height:19px}
+.hsh p{margin:0 0 14px;color:#cfd8e3;font-size:14.5px;line-height:1.45}.hsh .bt{display:flex;gap:8px}.hsh .bt button{flex:1;padding:12px;font-size:14px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){.sky .cl,.sky .glow,.fsc,.ach,.stc.fly svg,.fim .glide svg,.hr .fg,.hsp .sn,#view.vin{animation:none!important}.hr .fg{stroke-dasharray:var(--p) 100}}
+`;document.head.appendChild(s)}
+/* animated numbers: counters roll from the last value shown */
+function hmAnim(){document.querySelectorAll('[data-cnt]').forEach(el=>{const key=el.dataset.k||'',to=+el.dataset.cnt,from=HMP[key]==null?0:HMP[key],fmt=el.dataset.fmt;HMP[key]=to;const f=v=>fmt==='pf'?(v<0?'-':'+')+money(Math.abs(v)):fmt==='pct'?Math.round(v)+'%':money(v);
+  if(HM_REDUCED()||from===to){el.textContent=f(to);return}const t0=performance.now(),d=Math.min(900,300+Math.abs(to-from)*40);el.textContent=f(from);
+  const step=n=>{const k=Math.min(1,(n-t0)/d),e=1-Math.pow(1-k,3);if(!el.isConnected)return;el.textContent=f(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function hmPop(text,cls,x,y){if(HM_REDUCED())return;const e=document.createElement('div');e.className='hpop '+(cls||'ok');e.textContent=text;e.style.left=Math.max(8,Math.min(window.innerWidth-90,x))+'px';e.style.top=y+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1700)}
+function hmConfetti(){if(HM_REDUCED())return;const w=document.createElement('div');w.className='hcf';const c=['#2dd4bf','#fbbf24','#f87171','#60a5fa','#a78bfa','#4ade80'];
+  for(let i=0;i<46;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=c[i%c.length];p.style.setProperty('--dx',(Math.random()*160-80)+'px');p.style.setProperty('--r',(Math.random()*720-360)+'deg');p.style.animationDelay=Math.random()*.5+'s';p.style.animationDuration=1.6+Math.random()*1.2+'s';w.appendChild(p)}
+  document.body.appendChild(w);setTimeout(()=>w.remove(),3600)}
+function hmFlyby(){if(HM_REDUCED())return;const e=document.createElement('div');e.className='hflyby';e.innerHTML=HMI.plane;document.body.appendChild(e);setTimeout(()=>e.remove(),2500)}
+function hmCelebrate(kind){hmConfetti();if(kind!=='lvl')hmFlyby()}
+/* bottom sheet, used for alerts and tap-to-read help */
+function hmSheet(o){hmSheetClose();const b=document.createElement('div');b.className='hbk';b.id='hmbk';b.onclick=hmSheetClose;const s=document.createElement('div');s.className='hsh';s.id='hmsh';
+  s.innerHTML='<div class="hd"><i class="'+(o.c||'')+'">'+(o.i||HMI.info)+'</i><b style="font-size:16px">'+o.t+'</b></div><p>'+o.b+'</p><div class="bt">'+(o.go?'<button class="pri" id="hmgo">'+o.go[0]+'</button>':'')+'<button id="hmx">'+(o.go?'Close':'Got it')+'</button></div>';
+  document.body.appendChild(b);document.body.appendChild(s);document.getElementById('hmx').onclick=hmSheetClose;if(o.go)document.getElementById('hmgo').onclick=()=>{hmSheetClose();o.go[1]()}}
+function hmSheetClose(){['hmbk','hmsh'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()})}
+const HMTIP={pf:['Profit per day','Estimated from your routes at today\'s fares and loads. The number under it is revenue. Real results replace the estimate after your first flights.'],
+ lf:['Load factor','The share of seats filled on your flights. Higher is better, and 80% or more is strong. Below 55% usually means the fare is too high or you fly too often.'],
+ ot:['On-time','The share of flights that left within 15 minutes of schedule. It steadies after about 20 flights.'],
+ fh:['Fleet health','The average condition of your aircraft. Low condition means more breakdowns. Checks and maintenance plans keep it up.'],
+ cash:['Cash outlook','Looks ahead 3 months at your cash with current routes, leases and bills. Red means you would run out.'],
+ rt:['Route health','Counts routes that lose money. Open Money to see which ones.'],
+ dis:['Disruptions','Flights cancelled or delayed 15 minutes or more today, with the passengers affected.']};
+/* gauge ring */
+function hmRing(p,cls,val){p=Math.max(0,Math.min(100,p));return '<svg class="hr '+cls+'" viewBox="0 0 36 36" style="--p:'+p.toFixed(1)+'"><circle class="bg" cx="18" cy="18" r="15.5"/><circle class="fg" cx="18" cy="18" r="15.5" pathLength="100"/></svg><div class="hgv">'+val+'</div>'}
+function hmPlaneSvg(n,hub){const nf=Math.min(3,n),pl='<path d="M8 0L2 -1.6L-1 -7L-3.2 -7L-1.6 -1.6L-6 -1.4L-7.4 -3.4L-9 -3.4L-8 0L-9 3.4L-7.4 3.4L-6 1.4L-1.6 1.6L-3.2 7L-1 7L2 1.6Z" fill="#5eead4"/>';
+  let g='';for(let i=0;i<nf;i++)g+='<g opacity="'+(1-i*.2)+'">'+pl+'<animateMotion dur="'+(9+i*2)+'s" begin="-'+(i*3.1)+'s" repeatCount="indefinite" rotate="auto"><mpath href="#hmarc"/></animateMotion></g>';
+  if(!nf)g='<g transform="translate(32 58) scale(1.05)">'+pl.replace('fill="#5eead4"','fill="#7fa3bd"')+'</g>';
+  return '<svg viewBox="0 0 340 74" preserveAspectRatio="none"><defs><path id="hmarc" d="M20 60 Q170 -26 320 60"/></defs><g class="cl"><ellipse cx="40" cy="22" rx="22" ry="6" fill="#2b4a63" opacity=".5"/><ellipse cx="60" cy="18" rx="14" ry="5" fill="#2b4a63" opacity=".5"/></g><g class="cl b"><ellipse cx="-120" cy="40" rx="26" ry="6" fill="#2b4a63" opacity=".4"/></g>'
+   +'<use href="#hmarc" fill="none" stroke="#2dd4bf" stroke-opacity=".35" stroke-dasharray="3 6" stroke-width="1.4"/><circle class="glow" cx="20" cy="60" r="3.2" fill="#2dd4bf"/><circle cx="320" cy="60" r="3" fill="#33506b"/>'+g+'</svg>'}
+function hmLvRing(){try{const I=lvInfo(),p=I.hi?100*(I.x-I.lo)/(I.hi-I.lo):100;return '<div class="lvr" data-hmlv="1">'+hmRing(p,'tl',I.l)+'</div>'}catch(e){return''}}
+function hmCond(){if(!S.fleet.length)return null;return S.fleet.reduce((a,f)=>a+(f.cond==null?100:f.cond),0)/S.fleet.length}
+ovGlance=function(v){try{hmCss();const N0=S.stat.n||0,OP=N0?Math.round(100*S.stat.ot/N0):0,st=v.st,lf=S.stat.seats?Math.round(st.lf):null,pc=v.pf<0?'rd':'ok',cd=hmCond(),hub=S.base||'',cls=(x,a,b)=>x>=a?'ok':x>=b?'am':'rd';
+  const gauge=(k,l,p,val,c)=>'<div class="hg" data-tip="'+k+'"><div class="rw0">'+hmRing(p||0,p==null?'nu':c,val)+'</div><small>'+l+'</small><span class="hi">'+HMI.info+'</span></div>';
+  return '<div class="card hh hm"><div class="hhr"><span class="hch">'+HMI.plane+hub+(AP[hub]?' &middot; '+AP[hub].city:'')+'</span><span class="hch">'+HMI.route+S.routes.length+'</span><span class="sp"></span>'+hmLvRing()+'</div>'
+   +'<div class="sky">'+hmPlaneSvg(v.air,hub)+'<div class="lab"><b>'+v.air+'</b> of '+S.fleet.length+' flying</div></div>'
+   +'<div class="hpr" data-tip="pf" style="cursor:pointer"><div><small>PROFIT / DAY <span class="hi" style="position:static;display:inline-flex;vertical-align:-2px">'+HMI.info+'</span></small><b class="big '+pc+'"'+(v.rts?' data-k="pf" data-fmt="pf" data-cnt="'+(v.pf/1e6).toFixed(3)+'"':'')+'>'+(v.rts?'':'-')+'</b></div><div style="text-align:right"><small>REVENUE</small><b class="sm"'+(v.rts?' data-k="rv" data-cnt="'+(v.rev/1e6).toFixed(3)+'"':'')+'>'+(v.rts?'':'-')+'</b></div></div>'
+   +'<div class="hgs">'+gauge('lf','LOAD',lf==null?null:lf,lf==null?'-':lf+'%',lf==null?'':cls(lf,70,55))+gauge('ot','ON-TIME',N0?OP:null,N0?OP+'%':'-',N0?cls(OP,85,70):'')+gauge('fh','FLEET',cd==null?null:cd,cd==null?'-':Math.round(cd)+'%',cd==null?'':cls(cd,75,55))+'</div></div>'}catch(e){return''}};
+function hmStat(f){const n=now();let air=false;try{air=!!status(f).air}catch(e){}const rs=S.routes.some(r=>r.reg===f.reg);
+  if(f.mx&&f.mx.until>n)return['In check','am',HMI.wrench];if(air)return['Flying','tl',HMI.plane,1];if(!rs)return['Idle','rd',HMI.warn];return['Ground','ok',HMI.clock]}
+function ovFleet(){try{if(!S.fleet.length)return'';return '<div class="hfs">'+S.fleet.map((f,i)=>{const t=TY[f.code],c=Math.round(f.cond==null?100:f.cond),s=hmStat(f),cc=c>=75?'#4ade80':c>=55?'#fbbf24':'#f87171';
+    return '<div class="fsc" data-t="fleet" style="animation-delay:'+i*.06+'s"><div class="fim">'+th(t,f.lv,1)+(s[3]?'<div class="glide">'+HMI.plane+'</div>':'')+'</div><div class="rw"><b>'+f.reg+'</b><span class="stc '+s[1]+(s[3]?' fly':'')+'">'+s[2]+s[0]+'</span></div><div class="cb"><i style="width:'+c+'%;background:'+cc+'"></i></div><div class="mut2"><span>'+t[0]+'</span><span>'+c+'%</span></div></div>'}).join('')+'</div>'}catch(e){return''}}
+/* needs attention as chips; the full sentence opens in a sheet */
+function hmAlertInfo(a){const tx=String(a[1]),cls=a[0]==='rd'?'rd':'am',reg=(tx.match(/^(\S+-\S+|N\d\w+)\s/)||[])[1]||'';
+  if(/has no route/.test(tx))return{l:reg+' idle',i:HMI.route,c:cls,t:'Aircraft with no route',go:reg?['Add a route',()=>{NR={reg,d:null,dep:480,rt:2,fm:1};FSEL=null;RSEL=null;tab='routes';render()}]:null};
+  if(/condition is/.test(tx))return{l:reg+' '+((tx.match(/(\d+)%/)||[])[1]||'')+'%',i:HMI.wrench,c:cls,t:'Low condition',go:['Open fleet',()=>{tab='fleet';render()}]};
+  if(/No insurance|insurance is overdue/i.test(tx))return{l:'No insurance',i:HMI.shield,c:cls,t:'Insurance',go:['Open insurance',()=>{try{insOpen()}catch(e){}}]};
+  if(/insurance ends/i.test(tx))return{l:'Cover ending',i:HMI.shield,c:cls,t:'Insurance',go:['Open insurance',()=>{try{insOpen()}catch(e){}}]};
+  if(/Cash is/.test(tx))return{l:'Cash '+(/negative/.test(tx)?'negative':'low'),i:HMI.cash,c:cls,t:'Cash',go:['Open money',()=>{tab='log';render()}]};
+  if(/losing money/.test(tx))return{l:(tx.match(/^(\S+)/)||[])[1]+' losing',i:HMI.route,c:cls,t:'Route losing money',go:['Open routes',()=>{tab='routes';render()}]};
+  if(/check|overdue|GROUNDED|FH/i.test(tx))return{l:(reg||'Aircraft')+' check',i:HMI.wrench,c:cls,t:'Maintenance',go:['Open fleet',()=>{tab='fleet';render()}]};
+  return{l:tx.split(/\s+/).slice(0,3).join(' '),i:HMI.warn,c:cls,t:'Needs attention',go:null}}
+function ovAtt(al){hmCss();HMAL=al.slice(0,8).map(a=>Object.assign({tx:a[1]},hmAlertInfo(a)));
+  if(!HMAL.length)return '<div class="hok hm">'+'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>'+'All clear. Nothing needs attention.</div>';
+  return '<div class="hat hm">'+HMAL.map((x,i)=>'<button class="ach '+x.c+'" data-hmal="'+i+'" style="animation-delay:'+i*.07+'s">'+x.i+x.l+'</button>').join('')+'</div>'}
+ovOutlook=function(){try{hmCss();if(!S.routes.length)return'';let a=['ok','Stable'],r=['ok','Healthy'],c=['ok','None'];
+  try{const N=S.bill==='week'?13:12,d=fcData(N);a=d.neg>=0?['rd','Short '+(d.neg+1)+(S.bill==='week'?'w':'m')]:['ok','Positive']}catch(e){}
+  try{const g={};plRoutes().forEach(x=>{const k=[x.r.o,x.r.d].sort().join('|');g[k]=(g[k]||0)+x.pl});const bad=Object.values(g).filter(v=>v<0).length;if(bad)r=['rd',bad+' losing']}catch(e){}
+  try{const q=(S.rbq||[]).filter(z=>!z.mc&&now()-z.t<DAY&&z.t<=now()+12*HRMS);if(q.length)c=['am',q.length+' cancelled']}catch(e){}
+  try{let dn=0;S.hubs.forEach(h=>{gnBoard(h,now()).L.forEach(x=>{if(x.own&&!x.cx&&x.tot>=15&&now()<x.dep+x.tot*MIN+60*MIN)dn++})});if(dn)c=['am',(c[0]==='am'?c[1]+' · ':'')+dn+' late']}catch(e){}
+  const tile=(k,ic,l,x)=>'<div class="hot '+x[0]+'" data-tip="'+k+'">'+ic+'<b>'+x[1]+'</b><small>'+l+'</small></div>';
+  return '<div class="hou hm">'+tile('cash',HMI.cash,'CASH',a)+tile('rt',HMI.route,'ROUTES',r)+tile('dis',HMI.bolt,'TODAY',c)+'</div>'}catch(e){return''}};
+ovNews=function(){try{hmCss();const L=nwAll(),top=L[0],n24=L.filter(x=>now()-x.t<DAY).length;return '<div class="card nws hm" data-t="news">'+HMI.news+'<div class="nh">'+(top?top.h:'No news yet')+'</div>'+(n24?'<span class="nb">'+n24+' new</span>':'')+'</div>'}catch(e){return''}};
+ovOrder=function(h){const P={},re=/<!--S:(\w+)-->/g;let m;const idx=[];while((m=re.exec(h)))idx.push([m[1],m.index,m.index+m[0].length]);
+  idx.forEach((x,i)=>{P[x[0]]=h.slice(x[2],i+1<idx.length?idx[i+1][1]:h.length)});
+  const q='<div class="qa">'+[['routes','New route'],['used','Buy aircraft'],['ads','Marketing'],['book','Bookings']].map(x=>'<button data-t="'+x[0]+'">'+QAI[x[0]]+x[1]+'</button>').join('')+'</div>';
+  return (P.glance||'')+q+(P.att||'')+(P.prog||'')+(P.bd||'')+(P.ms||'')};
+function hmStart(){hmCss();const st=(ic,l)=>'<div class="sn"><i>'+ic+'</i>'+l+'</div>';
+  return '<div class="card hst hm"><div class="sky">'+hmPlaneSvg(0,S.base)+'</div><b style="font-size:17px">Ready for take-off</b>'
+   +'<div class="hsp">'+st(HMI.plane,'Get aircraft')+'<span class="ar">&rsaquo;</span>'+st(HMI.route,'Open a route')+'<span class="ar">&rsaquo;</span>'+st('<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>','Fly')+'</div>'
+   +'<div class="row" style="margin-top:12px;gap:8px"><button data-t="used" style="flex:1">Used aircraft</button><button data-t="routes" class="pri" style="flex:1">Routes</button></div></div>'}
+ovView=(o=>function(){let h=o.apply(this,arguments);try{hmCss();h=h.replace(/<div class="card"><b>Get started<\/b>[\s\S]*?Routes<\/button><\/div><\/div>/,hmStart())}catch(e){}return h})(ovView);
+/* events */
+document.addEventListener('click',e=>{const a=e.target.closest('[data-hmal]');if(a){e.stopPropagation();const x=HMAL[+a.dataset.hmal];if(x)hmSheet({t:x.t,b:x.tx,c:x.c,i:x.i,go:x.go});return}
+  const tp=e.target.closest('[data-tip]');if(tp&&HMTIP[tp.dataset.tip]){e.stopPropagation();const z=HMTIP[tp.dataset.tip];hmSheet({t:z[0],b:z[1]});return}
+  const lv=e.target.closest('[data-hmlv]');if(lv){e.stopPropagation();try{const I=lvInfo(),nx=LVU.find(u=>u[0]>I.l);hmSheet({t:'Level '+I.l+': '+LVT[I.l-1],b:(S.xp||0)+' XP'+(I.hi?' of '+I.hi:'')+'.'+(nx?' Next unlock at Level '+nx[0]+': '+nx[1]+'.':' You have reached the top level.'),i:HMI.bolt})}catch(x){}}},true);
+/* motion hooks */
+hud=(o=>function(){const r=o.apply(this,arguments);try{const el=document.getElementById('cash');if(el){const c=S.cash,d=HMLT===''?0:c-HMLT;if(HMLT!==''&&Math.abs(d)>=.005&&!HM_REDUCED()){el.classList.remove('fl-up','fl-dn');void el.offsetWidth;el.classList.add(d>0?'fl-up':'fl-dn');const b=el.getBoundingClientRect();hmPop((d>0?'+':'-')+money(Math.abs(d)),d>0?'ok':'rd',b.left+8,b.bottom+4)}HMLT=c}}catch(e){}return r})(hud);
+xpAdd=(o=>function(n,why){const a=lvLevel(),r=o.apply(this,arguments);try{if(n>0){const e=document.querySelector('.lvr')||document.getElementById('cash');const b=e?e.getBoundingClientRect():{left:300,bottom:90};hmPop('+'+n+' XP','xp',b.left-10,b.bottom+2);if(lvLevel()>a)hmConfetti()}}catch(e){}return r})(xpAdd);
+log=(o=>function(m){try{if(/^(Delivered|Lease delivered|First flights start)/.test(String(m)))setTimeout(()=>hmCelebrate('del'),150)}catch(e){}return o.apply(this,arguments)})(log);
+render=(o=>function(){const r=o.apply(this,arguments);try{hmAnim();const v=document.getElementById('view');if(v&&HMLTAB!==tab){HMLTAB=tab;if(!HM_REDUCED()){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin')}}}catch(e){}return r})(render);
+let HMLTAB='';
+let HMDI=-1;drawDeal=(o=>function(){const r=o.apply(this,arguments);try{const el=document.getElementById('deal');if(el&&DEAL&&DEAL.wz&&!HM_REDUCED()){const k=DEAL.i||0;if(k!==HMDI&&!DEAL.keep){el.classList.remove('stin','bk');void el.offsetWidth;if(k<HMDI)el.classList.add('bk');el.classList.add('stin')}HMDI=k}if(!DEAL)HMDI=-1}catch(e){}return r})(drawDeal);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
