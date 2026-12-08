@@ -849,7 +849,7 @@ function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes
   if(f.mx&&dep>=f.mx.until)f.mx=null;
   try{const ec=evCause(r,dep);if(ec){const pre=S.evPre&&S.evPre[ec.e.id+'|'+r.id];
     if(pre){S.evSeen=S.evSeen||{};const key='pc'+ec.e.id+r.id+dayIdx(dep);if(!S.evSeen[key]){S.evSeen[key]=1;log(r.o+'-'+r.d+' flights cancelled ahead: '+ec.e.nm)}rbCx(L,ec.e.nm,1);rs.canc++;S.stat.canc++;return}
-    if(rng(hs(L.id+'ev'))()<ec.q){const c=(f.seats||150)*.7*65/1e6*ECO();LG('Passenger care and refunds').cash-=c;S.repPen=Math.min(.12,(S.repPen||0)+.004);log(f.reg+' '+nm+' cancelled: '+ec.e.nm+'. Passenger care '+money(c));rbCx(L,ec.e.nm);rs.canc++;S.stat.canc++;return}}}catch(e){}
+    if(rng(hs(L.id+'ev'))()<ec.q){const c=(f.seats||150)*.7*65/1e6*ECO();LG('Passenger care and refunds').cash-=c;try{insDisr(f,c,'cancellation, '+ec.e.nm)}catch(x){}S.repPen=Math.min(.12,(S.repPen||0)+.004);log(f.reg+' '+nm+' cancelled: '+ec.e.nm+'. Passenger care '+money(c));rbCx(L,ec.e.nm);rs.canc++;S.stat.canc++;return}}}catch(e){}
   const k=mxRisk(f,t);
   if(k.ground){log(f.reg+' '+nm+' cancelled: grounded, overdue maintenance');rbCx(L,'aircraft grounded');rs.canc++;S.stat.canc++;return}
   if(k.over&&rng(hs(L.id+'x'))()<.002+.014*Math.min(1,k.x)**2)return crash(f,r,t,nm,arr);
@@ -859,15 +859,15 @@ function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes
   let wd=0;try{let wo=wxOps(dir?r.o:r.d,t,STA,L.id,e.pax);const P1=(S.dvs&&S.dvs[L.id])||dvMake(L.id,r,f,t,dir,CL?CL.atd:dep,arr,wo);if(P1&&P1.cat==='wx'&&!(wo&&wo.div))wo={s:3,hold:P1.hold||0,div:{code:P1.alt,km:P1.km},cost:0,rev:1};
   if(wo||P1){const fp=fuelMul(arr),dst=dir?r.o:r.d;let ex=P1?0:t[7]*(wo.hold/60)*fp;wd=P1?0:wo.hold;
     if(P1){const trm=S.divPol==='term'&&P1.alt!==P1.dst,xh=Math.max(0,P1.fh-(arr-dep)/36e5);const ow=P1.own?({h:.45,p:.5,s:.55,b:.6})[P1.q]||.55:1;ex+=t[7]*xh*fp+t[5]*.9*10*P1.hops*ow+e.pax*(trm||P1.rtb?150:P1.cat==='wx'?28:18)*ow+(P1.cat==='tech'?({hub:15000,full:25000,limited:40000})[P1.cap]||60000:P1.cat==='wx'?0:8000);wd=Math.round((P1.tA-P1.a0)/MIN);if(P1.rest){if(P1.rl)ex+=e.pax*35+P1.rc;else{ex+=e.pax*95+9000;S.repPen=Math.min(.12,(S.repPen||0)+.003)}}if(P1.fy)P1.fy.forEach(y=>{ex+=t[7]*(y.t1-y.t0)/36e5*fp+t[5]*9});P1.trm=trm?1:0;if(P1.rtb){e.rtb=1;e.rev=0;rs.canc++;S.stat.canc++;try{simCancel(r,L,'technical fault, returned to '+P1.org)}catch(x){}}else e.rev*=trm?.55:P1.alt===P1.org?.9:.96;S.repPen=Math.min(.12,(S.repPen||0)+(trm?.006:P1.cat==='tech'?.002:.001));rs.div=(rs.div||0)+1;S.stat.div=(S.stat.div||0)+1;
-      if(P1.cat==='tech'){const u=rng(hs(L.id+'ins'))(),pr=P1.hub?.3:P1.cap==='none'?.55:.45;f.cond=Math.max(30,(f.cond==null?100:f.cond)-1);if(u<pr){const d=(1+3*u/pr)*HRMS*(P1.hub?.6:1),c2=t[13]*(.002+.004*u/pr);LG('Unscheduled repairs').cash-=c2;{const cv=S.ins==='full'?.9:S.ins==='basic'?.5:0;if(cv)LG('Insurance claims').cash+=c2*cv;if(S.ins==='full')LG('Insurance claims').cash+=d/HRMS/24*.012}f.mx={kind:'R',until:P1.tA+d,from:P1.tA,cost:c2,why:'Technical fault on '+nm+' (found at inspection)'};const m=f.reg+' technical fault on '+nm+': unscheduled repair for '+fmtD(d)+', cost '+money(c2);log(m);MXQ.push(m)}}
+      if(P1.cat==='tech'){const u=rng(hs(L.id+'ins'))(),pr=P1.hub?.3:P1.cap==='none'?.55:.45;f.cond=Math.max(30,(f.cond==null?100:f.cond)-1);if(u<pr){const d=(1+3*u/pr)*HRMS*(P1.hub?.6:1),c2=t[13]*(.002+.004*u/pr);LG('Unscheduled repairs').cash-=c2;try{insRepair(f,t,c2,d,'technical fault')}catch(x){}f.mx={kind:'R',until:P1.tA+d,from:P1.tA,cost:c2,why:'Technical fault on '+nm+' (found at inspection)'};const m=f.reg+' technical fault on '+nm+': unscheduled repair for '+fmtD(d)+', cost '+money(c2);log(m);MXQ.push(m)}}
       const X=dvText(P1,f,nm,ex,trm);log(X.log);try{newsAdd('wx',X.title,X.paras,X.note)}catch(x){}try{memoAdd(X.memo.h,X.memo.paras)}catch(x){}}
     else if(wo.hold>=20)log(f.reg+' '+nm+' held '+wo.hold+' min before landing at '+dst+' (weather)');e.cost+=ex*ECO()}}catch(x){}
-  try{const dh0=dir?r.d:r.o;if(S.hubs&&S.hubs.includes(dh0)&&gnStrikeAt(dh0,dep)&&rng(hs('sk'+r.id+dep))()<.4){const c=(f.seats||150)*.7*65/1e6*ECO();LG('Passenger care and refunds').cash-=c;S.repPen=Math.min(.12,(S.repPen||0)+.004);log(f.reg+' '+nm+' cancelled: ground staff strike at '+dh0+'. Passenger care '+money(c));rs.canc++;S.stat.canc++;try{simCancel(r,L,'ground staff strike');disS().cn.strike++}catch(x){}rbCx(L,'ground staff strike');return}}catch(x){}
+  try{const dh0=dir?r.d:r.o;if(S.hubs&&S.hubs.includes(dh0)&&gnStrikeAt(dh0,dep)&&rng(hs('sk'+r.id+dep))()<.4){const c=(f.seats||150)*.7*65/1e6*ECO();LG('Passenger care and refunds').cash-=c;try{insDisr(f,c,'strike at '+dh0)}catch(x){}S.repPen=Math.min(.12,(S.repPen||0)+.004);log(f.reg+' '+nm+' cancelled: ground staff strike at '+dh0+'. Passenger care '+money(c));rs.canc++;S.stat.canc++;try{simCancel(r,L,'ground staff strike');disS().cn.strike++}catch(x){}rbCx(L,'ground staff strike');return}}catch(x){}
   let gd=0;try{const dh=dir?r.d:r.o,hh=S.hubs&&(S.hubs.includes(dh)?dh:S.hubs.includes(dir?r.o:r.d)?(dir?r.o:r.d):'');if(hh){const gx=gnDelay(dh===hh?hh:hh,dep,L.id);if(dh===hh){gd=gx.d;gnNote(hh,gd);if(gd>0)e.cost+=gd*55*ECO();if(gd>=30)log(f.reg+' '+nm+' delayed '+gd+' min by ground handling at '+hh+' ('+GNU[gx.k].n.toLowerCase()+')')}if(gnPeak(hh)<=1)e.cost-=.3*e.cb.turn}}catch(x){}
   let od=0;try{const A=dir?r.d:r.o,B=dir?r.o:r.d,hb=S.hubs||[];if(!hb.includes(A))od=osLeg(A,dep,e,L.id,e.pax,1);if(!hb.includes(B))osLeg(B,dep,e,L.id,e.pax,0);if(od>=15)log(f.reg+' '+nm+' delayed '+od+' min by the handler at '+A+'. SLA credit '+usd(osSt(A).lc||0))}catch(x){}
   let gk=0;try{if(dep-(f.lastArr||0)>4*HRMS)f.carry=0;gk=CL&&CL.gk!=null?CL.gk:Math.max(0,Math.round((f.carry||0)-.33*(g.turn||40)));if(gk>0){e.cost+=gk*55*ECO();if(gk>=20)log(f.reg+' '+nm+' departs '+gk+' min late: knock-on from the previous flight')}}catch(x){}
   let ax=0,tc=0,dt=0;try{ax=disAtc(dir?r.o:r.d,STA,L.id);tc=disTech(f,L.id,dep);if(tc>=30&&disSwap(f,nm)){tc=Math.min(tc,20);e.cost+=15000*ECO()}dt=disDuty(f,t,g,dep,L.id,gk);if(dt>0)log(f.reg+' '+nm+' delayed '+dt+' min: crew reached duty limit');if(ax>=20)log(f.reg+' '+nm+' held '+ax+' min by air traffic control flow restrictions');if(tc>=30)log(f.reg+' '+nm+' delayed '+tc+' min: technical fault');if(tc>0)e.cost+=tc*40*ECO();disTally({wx:Math.min(wd,90),atc:ax,tech:tc,gnd:gd,crew:od+dt+(rcv?rcv.dly:0),knock:gk})}catch(x){}
-  try{if(S.ins==='full')e.cost+=140;else if(S.ins==='basic')e.cost+=45;const dl=(wd||0)+gk;if(dl>=180&&e.pax>0){const rt=dl>=360?300:dl>=240?200:120,cm=e.pax*rt;e.cost+=cm;log(f.reg+' '+nm+' delayed about '+Math.round(dl/60*10)/10+' h: passenger compensation '+usd(cm))}}catch(x){}const gt0=Math.min(150,gd+gk+od+ax+tc+dt+Math.min(wd,90)+(rcv?rcv.dly:0)),gt=Math.max(0,gt0+Math.round(CL?CL.wA:0)-(g.pad||0));try{scFeeder(r,e,dir,gt,L)}catch(x){}f.carry=Math.max(0,gt-5)+Math.max(0,wd-90);f.lastArr=arr;
+  try{insEvents(f,t,L,nm,e,arr)}catch(x){}try{const dl=(wd||0)+gk;if(dl>=180&&e.pax>0){const rt=dl>=360?300:dl>=240?200:120,cm=e.pax*rt;e.cost+=cm;try{insDisr(f,cm/1e6,'delay compensation')}catch(x){}log(f.reg+' '+nm+' delayed about '+Math.round(dl/60*10)/10+' h: passenger compensation '+usd(cm))}}catch(x){}const gt0=Math.min(150,gd+gk+od+ax+tc+dt+Math.min(wd,90)+(rcv?rcv.dly:0)),gt=Math.max(0,gt0+Math.round(CL?CL.wA:0)-(g.pad||0));try{scFeeder(r,e,dir,gt,L)}catch(x){}f.carry=Math.max(0,gt-5)+Math.max(0,wd-90);f.lastArr=arr;
   log(f.reg+' '+nm+' landed '+hhmm(arr)+': '+(e.cgT!=null?e.cgT.toFixed(1)+'/'+e.cgCap.toFixed(1)+' t cargo':e.pax+'/'+e.seats+' pax')+', revenue '+usd(e.rev)+', cost '+usd(e.cost)+', result '+usd(e.rev-e.cost));
   try{S.sav=S.sav||{};S.sav.step=(S.sav.step||0)+(e.stepSave||0)/1e6;const lf=lvM('fuel');if(lf<1&&e.cb)S.sav.fuel=(S.sav.fuel||0)+e.cb.fuel*(1/lf-1)/1e6}catch(x){}
   LG('*').cash+=(e.rev-e.cost)/1e6;ledFl(e);rs.rev+=e.rev;rs.cost+=e.cost;rs.fl++;if(e.cgT==null){rs.pax+=e.pax;rs.seats+=e.seats}else{rs.ct=(rs.ct||0)+e.cgT;rs.cc=(rs.cc||0)+e.cgCap;S.cg=S.cg||{ag:{},tot:{t:0,rev:0}};S.cg.tot.t+=e.cgT;S.cg.tot.rev+=e.rev}
@@ -906,6 +906,7 @@ function tick(){const n=now();let ch=false,lp=0;const lg=[];
   if(loanTick(n,lg))ch=true;
   try{if(crTick(n))ch=true}catch(e){}
   try{if(gnTick(n))ch=true}catch(e){}
+  try{if(insTick(n))ch=true}catch(e){}
   try{if(evTick(n))ch=true}catch(e){}
   try{if(msTick(n))ch=true}catch(e){}
   try{if(lvTick(n))ch=true}catch(e){}
@@ -1024,7 +1025,7 @@ function settingsView(){const sec=(t,b)=>'<div class="card"><b>'+t+'</b><div sty
   const rw=(l,c)=>'<div class="row"><span>'+l+'</span><span>'+c+'</span></div>';
   const sel=(id,opts,v)=>'<select id="'+id+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
   return '<h3 style="margin:4px 0 8px">Settings</h3>'+
-  sec('Airline','<div><div class="mut">Airline name</div><input id="ac_nm" value="'+(S.name||'').replace(/"/g,'')+'" maxlength="28" style="width:100%;margin-top:4px"></div><div>'+liveryUI()+'</div>')+
+  sec('Airline','<div><div class="mut">Airline name</div><input id="ac_nm" value="'+(S.name||'').replace(/"/g,'')+'" maxlength="28" style="width:100%;margin-top:4px"></div><div><div class="mut">Your name (signs insurance and contracts)</div><input id="ac_pn" value="'+(S.pnm||'').replace(/"/g,'')+'" maxlength="30" placeholder="Your full name" style="width:100%;margin-top:4px"></div><div>'+liveryUI()+'</div>')+
   sec('Game','<div class="mut" style="margin-top:-4px">UTC clock, synced to the server.</div>'+rw('Active hub',S.hubs?sel('base',S.hubs.map(a=>[a,'Hub '+a]),S.base):'-')+rw('Game month (deliveries, maintenance, builds)',sel('ratio',[[15,'1 month = 15 min'],[60,'1 month = 1 hour']],S.ratio))+rw('Rival pace',sel('aipace',[[.3,'Slow'],[.6,'Normal'],[1.2,'Fast']],S.aiPace||.6)+'<div class="mut" style="margin:-2px 0 6px">Rivals, market, leases and dividends update once per real week.</div>')+rw('Lease billing',sel('bill',[['week','Weekly'],['month','Monthly']],S.bill))+((S.op||'pax')==='pax'?rw('Business model',sel('pos',Object.keys(POS).map(k=>[k,POS[k].n]),S.pos||'hyb')):'')+rw('Auto checks','<button id="automx">'+(S.autoMx?'ON (+25%)':'OFF')+'</button>'))+
   sec('Appearance',rw('Theme','<button id="theme">'+(document.documentElement.dataset.theme==='light'?'Light':'Dark')+' · switch</button>'))+
   sec('Account',(S.inv?'<div class="row"><span class="mut">Investor: '+Math.round(S.inv*100)+'% of net profit each game month</span><button data-ac="buyout">Buy out '+money(invBuy())+'</button></div>':'')+'<div class="mut" style="margin-top:-4px">Profiles are saved on this device only.</div><div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap"><button data-ac="out">Switch airline / log out</button><button data-ac="reset">Reset airline</button><button data-ac="delete">Delete airline</button></div>')+
@@ -1032,7 +1033,7 @@ function settingsView(){const sec=(t,b)=>'<div class="card"><b>'+t+'</b><div sty
   (DEV?sec('Developer tools','<div class="mut" style="margin-top:-4px">Developer mode is on. These do not exist for players. <button id="devoff">Turn off</button></div><div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap"><button id="s1h">+1 hour</button><button id="s1d">+1 day</button><button id="topup">+$25M</button><button id="topbig">+$1B</button><button id="dvall">Deliver all orders</button><button data-tu="reset">Reset tutorial</button><button data-tu="doneall">Skip tutorial</button></div>'):'')}
 const SCN={lean:{n:'Lean start',cash:15,d:'About $15M. A tight start for a small fleet of regional or turboprop aircraft. No strings attached.'},std:{n:'Standard',cash:60,d:'About $60M. The recommended balanced start, no strings attached.'},inv:{n:'Investor-backed',cash:150,share:.08,d:'About $150M from an investor, who takes 8% of net profit each game month. You can buy them out later.'},sbx:{n:'Sandbox',cash:1000,d:'About $1,000M with no strings. For experimenting with big fleets and expensive routes.'}};
 const scCash=(k,a)=>Math.round(SCN[k||'std'].cash*rgp(a).cash);
-function startView(){if(!DEV&&S.scn==='sbx')S.scn='std';const L=hubList(apq);return '<h3>Set up '+(S.name||'your airline')+'</h3><div class="card"><div class="mut">Airline name</div><input id="ac_nm" value="'+(S.name||'').replace(/"/g,'')+'" maxlength="28" style="width:100%;margin:4px 0 8px">'+liveryUI()+'</div><h3>Starting position</h3>'+Object.keys(SCN).filter(k=>k!=='sbx'||DEV).map(k=>{const c=SCN[k],on=(S.scn||'std')===k;return '<div class="card" data-scn="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:9px 12px"><div class="row"><b>'+c.n+'</b><span class="badge">'+(on?'Selected':'$'+c.cash+'M')+'</span></div><div class="mut" style="margin-top:2px">'+c.d+'</div></div>'}).join('')+'<div class="mut" style="margin:4px 0">Starting cash is scaled to your hub&rsquo;s region: start-up costs are higher in North America and Europe than in the Caribbean or Africa.</div><h3>Business model</h3>'+Object.keys(POS).map(k=>{const c=POS[k],on=(S.pos||'hyb')===k;return '<div class="card" data-pos="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:9px 12px"><div class="row"><b>'+c.n+'</b>'+(on?'<span class="badge">Selected</span>':'')+'</div><div class="mut" style="margin-top:2px">'+c.d+'</div></div>'}).join('')+'<h3>Choose your starting hub</h3><div class="mut" style="margin-bottom:6px">Your first hub is free. You can buy more hubs later and run routes from each.</div><div class="bar"><input id="apq" placeholder="Search airport or city" value="'+apq+'"></div>'+
+function startView(){if(!DEV&&S.scn==='sbx')S.scn='std';const L=hubList(apq);return '<h3>Set up '+(S.name||'your airline')+'</h3><div class="card"><div class="mut">Airline name</div><input id="ac_nm" value="'+(S.name||'').replace(/"/g,'')+'" maxlength="28" style="width:100%;margin:4px 0 8px"><div class="mut">Your name <span style="font-size:11px">(signs insurance and contracts)</span></div><input id="ac_pn" value="'+(S.pnm||'').replace(/"/g,'')+'" maxlength="30" placeholder="Your full name" style="width:100%;margin:4px 0 8px">'+liveryUI()+'</div><h3>Starting position</h3>'+Object.keys(SCN).filter(k=>k!=='sbx'||DEV).map(k=>{const c=SCN[k],on=(S.scn||'std')===k;return '<div class="card" data-scn="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:9px 12px"><div class="row"><b>'+c.n+'</b><span class="badge">'+(on?'Selected':'$'+c.cash+'M')+'</span></div><div class="mut" style="margin-top:2px">'+c.d+'</div></div>'}).join('')+'<div class="mut" style="margin:4px 0">Starting cash is scaled to your hub&rsquo;s region: start-up costs are higher in North America and Europe than in the Caribbean or Africa.</div><h3>Business model</h3>'+Object.keys(POS).map(k=>{const c=POS[k],on=(S.pos||'hyb')===k;return '<div class="card" data-pos="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:9px 12px"><div class="row"><b>'+c.n+'</b>'+(on?'<span class="badge">Selected</span>':'')+'</div><div class="mut" style="margin-top:2px">'+c.d+'</div></div>'}).join('')+'<h3>Choose your starting hub</h3><div class="mut" style="margin-bottom:6px">Your first hub is free. You can buy more hubs later and run routes from each.</div><div class="bar"><input id="apq" placeholder="Search airport or city" value="'+apq+'"></div>'+
   L.map(a=>'<div class="card"><div class="row"><span><span class="code">'+a+'</span> '+AP[a].city+'<div class="mut">Grade '+gradeOf(eff(a))+' · '+capOf(a)+' slots/h · catchment '+(AP[a].pop>=1e6?(AP[a].pop/1e6).toFixed(1)+'M':Math.round(AP[a].pop/1000)+'k')+' · landing $'+land(a).toFixed(2)+'/t</div><div class="mut">'+rgp(a).n+' · start with $'+scCash(S.scn,a)+'M</div></span><button class="pri" data-start="'+a+'">Start here</button></div></div>').join('')||'<div class="mut">No match.</div>'}
 function hubsView(){const L=hubList(apq).filter(a=>!S.hubs.includes(a));
   const fee=c=>amt(c*0.01);
@@ -2335,10 +2336,10 @@ function beginCheck(f,t,k,at,mult){f.mx={kind:k,until:at+chkDur(t,k),from:at,cos
   const c=chkCost(t,k)*mult;LG('Scheduled maintenance').cash-=c;log(f.reg+' in '+k+'-check for '+fmtD(chkDur(t,k))+', cost '+money(c))}
 function startCheck(i,k){const f=S.fleet[i];if(!f)return;const t=TY[f.code];if(status(f).air)return toast('Wait until it lands',1);if(f.mx&&now()<f.mx.until)return toast('Already in maintenance',1);
   const c=chkCost(t,k);if(S.cash<c)return toast('Needs '+money(c),1);beginCheck(f,t,k,now(),1);save();toast(f.reg+' in '+k+'-check, back in '+fmtD(chkDur(t,k)));render()}
-function crash(f,r,t,nm,arr){const v=value(t,f.age,f.cond);let net;
-  if(f.how==='own'){net=v*.8-t[13]*.05}else{net=-(f.lease*6)-t[13]*.05}
+function crash(f,r,t,nm,arr){const v=value(t,f.age,f.cond);let net,hm='';
+  try{const z=insHullLoss(f,t,v);net=z.net;hm=z.msg}catch(e){if(f.how==='own'){net=v*.8-t[13]*.05;hm='Insurance paid 80% of value, less investigation costs: '}else{net=-(f.lease*6)-t[13]*.05;hm='Hull-loss settlement and costs: '}}
   LG('Accident settlements').cash+=net;S.fleet=S.fleet.filter(x=>x!==f);S.routes=S.routes.filter(x=>x.reg!==f.reg);S.repPen=Math.min(.5,(S.repPen||0)+.3);S.acc=(S.acc||0)+1;
-  const m=f.reg+' ('+t[1]+') written off in a serious accident on '+nm+(f.how==='own'?'. Insurance paid 80% of value, less investigation costs: ':'. Hull-loss settlement and costs: ')+money(net);
+  const m=f.reg+' ('+t[1]+') written off in a serious accident on '+nm+'. '+hm+money(net);
   log(m);MXQ.push(m+'. Bookings drop while confidence recovers.')}
 const mxDayFH=f=>{let h=0;S.routes.forEach(r=>{if(r.reg!==f.reg)return;const g=geom(r,TY[f.code]);if(g)h+=r.rt*PLD(r)/7*2*g.b/60});return h};
 function mxWarns(){const w=[],pc=(S.mxW||10)/100;S.fleet.forEach(f=>{const t=TY[f.code],k=mxRisk(f,t),dh=mxDayFH(f);
@@ -2609,11 +2610,11 @@ function structProfit(extra){const n=now();let op=0,lease=0,loan=0,hub=0,perm=0,
   S.loans.forEach(l=>{loan+=l.pmt*30*DAY/l.per});
   (S.hubs||[]).forEach(a=>{const c=S.hubCost[a];if(c)hub+=c*.01});
   Object.keys(S.rights||{}).forEach(a=>{perm+=(S.rights[a]||0)*.0025});
-  let x=extra||0;const fixed0=lease+loan+hub+perm+crew+gn+x,inv=invShare()?invShare()*Math.max(0,op-fixed0):0,fixed=fixed0+inv;return{op,lease,loan,hub,perm,crew,gn,inv,fixed,net:op-fixed}}
+  let ins=0;try{ins=insMonthly()}catch(e){}let x=extra||0;const fixed0=lease+loan+hub+perm+crew+gn+ins+x,inv=invShare()?invShare()*Math.max(0,op-fixed0):0,fixed=fixed0+inv;return{op,lease,loan,hub,perm,crew,gn,ins,inv,fixed,net:op-fixed}}
 function spCard(){const s=structProfit(),b=bankInfo(),cls=s.net<0?'rd':'ok',row=(n,v)=>'<tr><td>'+n+'</td><td style="text-align:right;font-family:var(--mono)">'+(v?'-'+money(v):'-')+'</td></tr>';
   return '<div class="card" style="border-color:var(--'+(s.net<0?'amber':'teal')+')"><div class="row"><b>Structural profit</b><span class="badge">Credit '+b.rating+'</span></div><div style="font:700 24px var(--mono);margin:4px 0" class="'+cls+'">'+(s.net<0?'-':'+')+money(Math.abs(s.net))+' <span class="mut" style="font-size:12px">per month</span></div>'+
    '<div class="mut">'+(s.net<0?'Your routes do not cover your fixed commitments. Stop expanding.':(S.routes.length?'Left over after leases, loans and upkeep. This is what you can safely invest.':'Add routes to see this.'))+'</div>'+
-   '<table style="width:100%;margin-top:6px"><tr><td>Route profit (projected)</td><td style="text-align:right;font-family:var(--mono)">'+(s.op<0?'-':'+')+money(Math.abs(s.op))+'</td></tr>'+row('Leases',s.lease)+row('Loan repayments',s.loan)+row('Hub upkeep',s.hub)+row('Landing permits',s.perm)+(s.crew>.0005?row('Idle crew pay',s.crew):'')+(Math.abs(s.gn)>.0005?'<tr><td>'+(s.gn<0?'Ground handling income (net)':'Ground ops staff and equipment')+'</td><td style="text-align:right;font-family:var(--mono)">'+(s.gn<0?'+'+money(-s.gn):'-'+money(s.gn))+'</td></tr>':'')+(s.inv?row('Investor dividend',s.inv):'')+'</table>'+
+   '<table style="width:100%;margin-top:6px"><tr><td>Route profit (projected)</td><td style="text-align:right;font-family:var(--mono)">'+(s.op<0?'-':'+')+money(Math.abs(s.op))+'</td></tr>'+row('Leases',s.lease)+row('Loan repayments',s.loan)+row('Hub upkeep',s.hub)+row('Landing permits',s.perm)+(s.ins>.0005?row('Insurance',s.ins):'')+(s.crew>.0005?row('Idle crew pay',s.crew):'')+(Math.abs(s.gn)>.0005?'<tr><td>'+(s.gn<0?'Ground handling income (net)':'Ground ops staff and equipment')+'</td><td style="text-align:right;font-family:var(--mono)">'+(s.gn<0?'+'+money(-s.gn):'-'+money(s.gn))+'</td></tr>':'')+(s.inv?row('Investor dividend',s.inv):'')+'</table>'+
    '<div class="mut" style="margin-top:4px;font-size:11px">Projected from today&rsquo;s schedule, fares and fuel price. Maintenance checks and failures are not included.</div></div>'}
 /* ---------- fuel price index + hedging ---------- */
 function fuelIdx0(n){const kn=(k,sc,p)=>{const r=rng(hs(p+k));return(r()*2-1)*sc},sm=(n,span,sc,p)=>{const x=n/span,k=Math.floor(x),u=x-k,w=u*u*(3-2*u);return kn(k,sc,p)*(1-w)+kn(k+1,sc,p)*w};
@@ -5179,7 +5180,7 @@ function gnAttn(hub,U,cf,pu,per){const bad=GNK.map(k=>({k,p:Math.max(...U[k]),h:
   return'<div class="card"><div class="row"><b>Needs attention</b><span class="mut" style="font-size:12px">'+bad.length+' over 85%</span></div>'+bad.map(x=>{const u=GNU[x.k];return'<div class="gnr"><div class="row"><span><b>'+u.n+'</b> <span style="color:'+gnC(x.p)+';font:650 13px ui-monospace,Menlo,monospace">'+Math.round(x.p*100)+'%</span><div class="mut" style="font-size:12px">peak at '+String(x.h).padStart(2,'0')+':00 UTC</div></span><button data-gnb="'+hub+'|'+x.k+'|1" class="pri">+1 '+(u.cap>=.1?money(u.cap):usdM(u.cap))+'</button></div></div>'}).join('')+'</div>'}
 document.addEventListener('click',e=>{const i=e.target.closest('.gnk i');if(!i)return;const box=document.getElementById('gnhr');if(!box)return;const idx=[...i.parentNode.children].indexOf(i),U=gnUtil(GH,dayIdx(now()));
   box.innerHTML='<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--ln,#2a3644)"><b style="font-size:13px">'+String(idx).padStart(2,'0')+':00 UTC</b>'+GNK.map(k=>({k,v:U[k][idx]})).sort((a,b)=>b.v-a.v).map(x=>'<div class="row" style="margin-top:5px"><span style="font-size:12.5px">'+GNU[x.k].n+'</span><span style="color:'+gnC(x.v)+';font:650 12.5px ui-monospace,Menlo,monospace">'+Math.round(x.v*100)+'%</span></div>').join('')+'</div>'},true);
-function gndMore(){let sub='';try{sub=(S.divMode==='end'?'End at alternate':'Continue')+' &middot; '+(S.insLevel?'Insured':'No cover')}catch(e){}
+function gndMore(){let sub='';try{sub=(S.divMode==='end'?'End at alternate':'Continue')+' &middot; '+(typeof insShort==='function'?insShort():'No cover')}catch(e){}
   S.fold=S.fold||{};const id='gn:Diversions',op=S.fold[id]===1;let body='';try{body=divCard()+insCard()}catch(e){}
   return'<div class="card" style="padding:0;background:none;border:0"><div data-fld="'+id+'" style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:14px 16px;border:1px solid var(--ln,#2a3644);border-radius:14px"><div style="flex:1"><b>Diversions and insurance</b></div><span class="mut" style="font-size:12px">'+(op?'▴':'▾')+'</span></div><div style="'+(op?'':'display:none;')+'margin-top:8px">'+body+'</div></div>'}
 
@@ -6477,6 +6478,448 @@ function apBoard(k){const n=now(),lo=n-APB.p*36e5,hi=n+12*36e5;if(APB.k!==k){APB
   return{dp:mk(0,'dp','departures'),ar:mk(1,'ar','arrivals')}}
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id&&t.id.indexOf('apb_')===0&&t.id.indexOf('apb_now')!==0)APB.st[t.id.slice(4)]=t.scrollTop},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-apbe]');if(!b)return;e.stopPropagation();APB.p=APB.p===1?3:APB.p<12?12:24;APB.st={};APB.c=null;mapInfo0()},true);
+/* ===== aviation insurance (v395): six insurers that underwrite you, a staged application, a signed policy, claims and renewals ===== */
+const INS_TERM=90*DAY;
+const insEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* rate = pricing index, minFl = flights you must have flown, maxAcc = accidents tolerated, mxStrict 0 lenient / 1 no overdue checks / 2 no check close to due */
+const INS_CO={
+ car:{n:'Caribbean Mutual Assurance',s:'Caribbean Mutual',loc:'Kingston, Jamaica',est:1974,rt:'A-',rate:1.05,spd:'Fast',ap:'Regional and narrowbody airlines growing past their first aircraft.',tag:'Local underwriter that knows island flying and hurricane season.',minFl:0,maxAcc:1,maxAge:24,wide:0,frt:1,minFleet:1,maxFleet:25,mxStrict:0,minCash:.4,maxRep:.25,hull:['basic','std'],dis:['std'],gnd:1,cgo:1,belt:0,tone:'#2dd4bf'},
+ sky:{n:'Skyward Aviation Mutual',s:'Skyward Mutual',loc:'Miami, United States',est:1989,rt:'B+',rate:.86,spd:'Slow',ap:'Low-cost and growing operators. Accepts a thin record.',tag:'Keen pricing, but pays out less and takes its time.',minFl:0,maxAcc:2,maxAge:30,wide:0,frt:0,minFleet:1,maxFleet:30,mxStrict:0,minCash:.2,maxRep:.35,hull:['basic','std'],dis:['std'],gnd:1,cgo:0,belt:1,tone:'#f5b53d',dedMin:'std',cap:.08},
+ nor:{n:'Northern Shield Underwriters',s:'Northern Shield',loc:'Toronto, Canada',est:1961,rt:'A',rate:1.0,spd:'Standard',ap:'Well-run narrowbody and regional fleets with clean maintenance.',tag:'Careful and consistent. Expects every check on time.',minFl:150,maxAcc:1,maxAge:18,wide:0,frt:0,minFleet:2,maxFleet:60,mxStrict:2,minCash:1.5,maxRep:.2,hull:['basic','std','full'],dis:['std','ext'],gnd:1,cgo:0,belt:1,tone:'#6aa6ff'},
+ atl:{n:'Atlas Global Aviation',s:'Atlas Global',loc:'London, United Kingdom',est:1952,rt:'A+',rate:.96,spd:'Standard',ap:'Established airlines of any size, including widebody and freight.',tag:'Large international insurer with the full range of cover.',minFl:300,maxAcc:0,maxAge:16,wide:1,frt:1,minFleet:2,maxFleet:200,mxStrict:1,minCash:3,maxRep:.18,hull:['basic','std','full'],dis:['std','ext'],gnd:1,cgo:1,belt:1,tone:'#b48cff'},
+ pac:{n:'Pacific Reliance Re',s:'Pacific Reliance',loc:'Singapore',est:1978,rt:'A',rate:1.08,spd:'Standard',ap:'Freight and mixed operators. Cargo is its specialty.',tag:'Cheapest cargo cover in the market.',minFl:100,maxAcc:1,maxAge:22,wide:1,frt:1,minFleet:1,maxFleet:80,mxStrict:1,minCash:1,maxRep:.22,hull:['basic','std','full'],dis:['std'],gnd:1,cgo:1,belt:1,tone:'#ff8a65',cgoRate:.75},
+ mer:{n:'Meridian Aviation Syndicate',s:'Meridian',loc:"Lloyd's of London",est:1923,rt:'A+',rate:1.16,spd:'Fastest',ap:'Top-tier airlines with a spotless record and strong finances.',tag:'Premium cover and the fastest claims. Hard to get.',minFl:800,maxAcc:0,maxAge:14,wide:1,frt:1,minFleet:3,maxFleet:300,mxStrict:2,minCash:8,maxRep:.1,hull:['basic','std','full'],dis:['std','ext'],gnd:1,cgo:1,belt:1,tone:'#e6c36a',gd:1.25}
+};
+const INS_HULL={basic:{n:'Basic',rep:.5,loss:.6,gd:0,les:0,rate:.0085,d:'Pays half of an unscheduled repair bill and 60% of the aircraft\'s value if it is lost.'},
+ std:{n:'Standard',rep:.75,loss:.8,gd:.005,les:.5,rate:.015,d:'Pays 75% of repair bills, $5,000 for each day an aircraft is grounded by a fault, 80% of value if lost and half of your lease exposure on a leased aircraft.'},
+ full:{n:'Comprehensive',rep:.9,loss:.9,gd:.012,les:1,rate:.024,d:'Pays 90% of repair bills, $12,000 for each day grounded, 90% of value if lost and all of your lease exposure on a leased aircraft.'}};
+const INS_DIS={std:{n:'Standard',sh:.6,pf:140,d:'Pays 60% of passenger care, refunds and delay compensation when weather, ATC, strikes or airport problems disrupt a flight.'},
+ ext:{n:'Extended',sh:.9,pf:210,d:'Pays 90% of passenger care, refunds and delay compensation from those disruptions.'}};
+const INS_GND={rate:.0024,sh:.9},INS_CGO={rate:.0004,sh:.8};
+const INS_DED={low:{n:'Low',m:.5,f:1.18},std:{n:'Standard',m:1,f:1},high:{n:'High',m:2.5,f:.86}};
+const INS_PAY={month:{n:'Monthly instalments',f:1.03},full:{n:'Pay the term in full',f:.95}};
+const INS_STG={co:'Insurer',hull:'Hull and repairs',dis:'Disruption',gnd:'Ground and birds',liab:'Passenger liability',stf:'Employee cover',prp:'Ground equipment',war:'War and political risk',cgo:'Cargo',ded:'Deductible',pay:'Payment',rev:'Proposal',uw:'Underwriting',res:'Decision',sign:'Signing'};
+
+/* ---------- fleet and premium ---------- */
+function insFleet(){return(S.fleet||[]).map(f=>{const t=TY[f.code];return{f,t,v:value(t,f.age||0,f.cond==null?100:f.cond),cg:isCg(t),ls:f.how==='lease'}})}
+function insFlights(){let n=0;(S.routes||[]).forEach(r=>{n+=2*r.rt*(r.days?r.days.length:Math.min(7,r.dw||7))*52});return n}
+/* disruption exposure: flights a year, weighted by aircraft size (a 150-seat flight is 1.0) */
+const insSeatF=(f,t)=>Math.min(2.5,Math.max(.12,((f.seats||t[3])/150)));
+function insDisW(){let n=0;(S.routes||[]).forEach(r=>{const f=(S.fleet||[]).find(x=>x.reg===r.reg);if(!f)return;n+=2*r.rt*(r.days?r.days.length:Math.min(7,r.dw||7))*52*insSeatF(f,TY[f.code])});return n}
+function insHasCg(){return(S.fleet||[]).some(f=>isCg(TY[f.code]))}
+/* one aircraft's own premium: hull on its value, disruption on its flights and seats, ground and birds, cargo. Everything scales with what you fly. */
+function insPremAc(co,ln,x){const C=INS_CO[co],H=INS_HULL[ln.hull],D=INS_DIS[ln.dis];let dis=0;
+  if(D){let fl=0;(S.routes||[]).forEach(r=>{if(r.reg===x.f.reg)fl+=2*r.rt*(r.days?r.days.length:Math.min(7,r.dw||7))*52});dis=fl*D.pf*insSeatF(x.f,x.t)/1e6}
+  const ag=x.f.age||0,hf=insAgeF(ag)*insCondF(x.f.cond==null?100:x.f.cond);dis*=1+Math.min(.3,.012*ag);
+  return{hull:H?x.v*H.rate*hf:0,dis,gnd:ln.gnd?x.v*INS_GND.rate:0,cg:(ln.cgo&&x.cg)?x.v*INS_CGO.rate*(C.cgoRate||1):0}}
+/* older and worn aircraft cost more to insure per dollar of value (more faults, parts and loss risk); nearly new ones carry warranty and the latest safety systems */
+const insAgeF=a=>a<=2?.92:a<=8?1:Math.min(1.75,1+.035*(a-8)),insCondF=c=>1+Math.max(0,75-c)*.004;
+/* what an aircraft on the market would add to your premium each month, on your own cover (or standard cover with Caribbean Mutual if you have none), at two round trips a day */
+INS_CO.wld={n:'Worldwide Aviation Insurance Pool',s:'Worldwide Pool',loc:'Open market, worldwide',est:1948,rt:'B',rate:1.12,spd:'Slow',ap:'Any airline, anywhere. Basic hull cover only, no frills.',tag:'The market of last resort. Always accepts you, so it is where every airline starts.',minFl:0,maxAcc:99,maxAge:99,wide:1,frt:1,minFleet:1,maxFleet:9999,mxStrict:0,minCash:0,maxRep:1,hull:['basic'],dis:[],gnd:0,cgo:0,belt:0,tone:'#9aa7b4'};
+INS_CO.gul={n:'Gulf Aviation Underwriters',s:'Gulf Aviation',loc:'Dubai, United Arab Emirates',est:1986,rt:'A-',rate:1.0,spd:'Fast',ap:'Gulf, Indian Ocean and African operators, including widebody and freight.',tag:'Understands long sectors, desert heat and hub-and-spoke networks.',minFl:50,maxAcc:1,maxAge:22,wide:1,frt:1,minFleet:1,maxFleet:60,mxStrict:1,minCash:.8,maxRep:.22,hull:['basic','std','full'],dis:['std'],gnd:1,cgo:1,belt:1,tone:'#e0a458'};
+INS_CO.sxc={n:'Southern Cross Aviation Mutual',s:'Southern Cross',loc:'Sydney, Australia',est:1971,rt:'A',rate:.98,spd:'Standard',ap:'Australasian and Pacific operators, regional and narrowbody fleets.',tag:'A mutual owned by its airline members. Fair, and strict on maintenance records.',minFl:60,maxAcc:1,maxAge:20,wide:0,frt:1,minFleet:1,maxFleet:50,mxStrict:1,minCash:.6,maxRep:.2,hull:['basic','std','full'],dis:['std','ext'],gnd:1,cgo:1,belt:1,tone:'#4cc9a0'};
+INS_CO.alp={n:'Alpine Re Aviation',s:'Alpine Re',loc:'Zurich, Switzerland',est:1959,rt:'A+',rate:1.04,spd:'Standard',ap:'European and international airlines with strong finances and clean records.',tag:'Reinsurance-backed and conservative. Prices carefully, pays reliably.',minFl:200,maxAcc:0,maxAge:15,wide:1,frt:1,minFleet:2,maxFleet:120,mxStrict:2,minCash:4,maxRep:.15,hull:['basic','std','full'],dis:['std','ext'],gnd:1,cgo:1,belt:1,tone:'#d96c6c'};
+[['wld',1],['car',4],['gul',4],['sxc',4],['sky',4],['nor',6],['pac',6],['atl',6],['alp',6],['mer',6]].forEach(a=>{INS_CO[a[0]].lv=a[1]});
+/* tiers: L1 pool is basic. L4 insurers cover up to standard hull with ordinary payouts. L6 insurers offer full hull, extended disruption, higher payouts, faster claims, a bigger no-claims discount and rates a little lower for the same cover. nm = top no-claims discount, pb = extra share of repairs paid, gd = goodwill per day of downtime */
+Object.assign(INS_CO.wld,{nm:.1,pb:0,gd:.8,spd:'Slow'});
+Object.assign(INS_CO.car,{nm:.25,pb:.03,gd:1,spd:'Fast',hull:['basic','std'],dis:['std']});
+Object.assign(INS_CO.sky,{nm:.25,pb:0,gd:.85,spd:'Slow',hull:['basic','std'],dis:['std']});
+Object.assign(INS_CO.gul,{nm:.25,pb:.03,gd:1,spd:'Standard',hull:['basic','std'],dis:['std']});
+Object.assign(INS_CO.sxc,{nm:.25,pb:.03,gd:1,spd:'Standard',hull:['basic','std'],dis:['std']});
+Object.assign(INS_CO.nor,{nm:.35,pb:.05,gd:1.15,spd:'Fast',rate:.97,hull:['basic','std','full'],dis:['std','ext'],cgo:1});
+Object.assign(INS_CO.pac,{nm:.35,pb:.05,gd:1.15,spd:'Fast',rate:1.05,hull:['basic','std','full'],dis:['std','ext']});
+Object.assign(INS_CO.atl,{nm:.35,pb:.05,gd:1.15,spd:'Fast',rate:.93,hull:['basic','std','full'],dis:['std','ext']});
+Object.assign(INS_CO.alp,{nm:.35,pb:.05,gd:1.15,spd:'Fast',rate:1.01,hull:['basic','std','full'],dis:['std','ext']});
+Object.assign(INS_CO.mer,{nm:.35,pb:.07,gd:1.3,spd:'Fastest',rate:1.12,hull:['basic','std','full'],dis:['std','ext']});
+/* home regions: an insurer prices its own region 6% lower. Regions come from the base airport's position. */
+const INS_RG={car:['am'],sky:['am'],nor:['am'],atl:['eu'],alp:['eu'],gul:['me','af'],sxc:['oc'],pac:['as']},INS_RGN={am:'the Americas',eu:'Europe',me:'the Middle East and Africa',af:'the Middle East and Africa',as:'Asia',oc:'Australasia and the Pacific'};
+function insReg(){const b=(typeof AP!=='undefined'&&S.base&&AP[S.base])||null;if(!b)return'';const la=b.lat,lo=b.lon;
+  if(lo<-30)return'am';if(lo>=110&&la<-8||lo>=140&&la<12)return'oc';if(lo>=60)return'as';if(lo>=34&&la<40&&la>10)return'me';if(la<30&&lo>=-20)return'af';return'eu'}
+function insLocal(id){const r=INS_RG[id];return!!(r&&r.indexOf(insReg())>=0)}
+Object.keys(INS_RG).forEach(id=>{const C=INS_CO[id],b=C.rate;Object.defineProperty(C,'rate',{get(){return b*(insLocal(id)?.94:1)},configurable:true})});
+
+function insEst(t,age,cond,v,seats){const p=insPol(),co=p?p.co:'wld',ln=p?p.lines:{hull:'basic',dis:null,gnd:0,cgo:0,ded:'std',pay:'month'},C=INS_CO[co],H=INS_HULL[ln.hull],D=INS_DIS[ln.dis],cg=isCg(t);
+  const f={age,cond,seats:seats||t[3]},x={f,t,v,cg},a=insPremAc(co,ln,x);const fl=(2*2*7*52)*(D?D.pf*insSeatF(f,t)/1e6*(1+Math.min(.3,.012*age)):0);
+  const base=a.hull+(D?fl:0)+a.gnd+a.cg,n=(S.fleet||[]).length+1,k=C.rate*(1+((p&&p.mods&&p.mods.load)||0))*(1-((p&&p.ncd)||0))*INS_DED[ln.ded||'std'].f*insFs(n);
+  return{mo:base*k/12,co,p:!!p,ln}}
+function insMkLine(t,age,cond,v){try{if(t[14]==='upcoming'&&0)return'';const e=insEst(t,age,cond,v),C=INS_CO[e.co],H=INS_HULL[e.ln.hull];
+  return'<div class="mut" style="font-size:12px;margin-top:6px">Insurance about <b style="color:var(--tx,#d9e3ec)">'+money(e.mo)+'/mo</b> &middot; '+(e.p?'on your '+C.s+' cover':(H?H.n:'Basic')+' cover, '+C.s)+(age<=2?' &middot; nearly new':age>=15?' &middot; older aircraft, higher rate':'')+'</div>'}catch(x){return''}}
+mkU=(f=>function(l){let h=f.apply(this,arguments);try{h=h.replace('<div class="row" style="margin-top:10px">',insMkLine(l.t,l.age,l.cond,l.v)+'<div class="row" style="margin-top:10px">')}catch(e){}return h})(mkU);
+acGet=(f=>function(t){let h=f.apply(this,arguments);try{const l=typeof ACL!=='undefined'?ACL:null,ln=l?insMkLine(t,l.age,l.cond,l.v):insMkLine(t,0,98,t[13]);h=h.replace(/<\/div>$/,ln+'</div>')}catch(e){}return h})(acGet);
+mkN=(f=>function(t){let h=f.apply(this,arguments);try{h=h.replace('<div class="row" style="margin-top:10px">',insMkLine(t,0,98,t[13])+'<div class="row" style="margin-top:10px">')}catch(e){}return h})(mkN);
+const insFs=n=>n<=0?1:n===1?1.06:n<5?1:n<10?.97:n<20?.93:.88;
+function insPrem(co,ln,o){o=o||{};const C=INS_CO[co],fl=insFleet(),H=INS_HULL[ln.hull],D=INS_DIS[ln.dis],ded=INS_DED[ln.ded||'std'],pay=INS_PAY[ln.pay||'month'],fs=insFs(fl.length);let hv=0,dv=0,gv=0,cv=0;const per={};
+  fl.forEach(x=>{const a=insPremAc(co,ln,x);hv+=a.hull;dv+=a.dis;gv+=a.gnd;cv+=a.cg;per[x.f.reg]=a.hull+a.dis+a.gnd+a.cg});
+  const rows=[];if(H)rows.push(['Hull and repairs ('+H.n+')',hv]);if(D)rows.push(['Disruption ('+D.n+')',dv]);if(ln.gnd)rows.push(['Ground damage and bird strike',gv]);if(ln.cgo&&cv>0)rows.push(['Cargo and freight',cv]);
+  const k=C.rate*(1+(o.load||0))*(1-(o.ncd||0))*ded.f*pay.f*fs,base=rows.reduce((a,x)=>a+x[1],0),annual=base*k;Object.keys(per).forEach(r=>per[r]*=k);
+  return{rows:rows.map(x=>[x[0],x[1]*k]),annual,term:annual*INS_TERM/(365*DAY),monthly:annual/12,k,fs,per}}
+const insDedAmt=(p,t)=>.025*INS_DED[(p.lines&&p.lines.ded)||'std'].m*Math.min(3,Math.max(.4,t[13]/40));
+function insPol(){const p=S.pol;return p&&(p.st==='active'||p.st==='od')&&now()<p.end?p:null}
+function insMonthly(){const p=insPol();if(!p)return 0;try{return insPrem(p.co,p.lines,{load:p.mods&&p.mods.load,ncd:p.ncd}).monthly}catch(e){return 0}}
+function insShort(){const p=insPol();return p?'Insured, '+INS_CO[p.co].s:'No cover'}
+const insDate=t=>{const d=new Date(t),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return d.getUTCDate()+' '+M[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+function insNo(co,t){return'OB-'+co.toUpperCase()+'-'+new Date(t).getUTCFullYear()+'-'+String(10000+hs(co+S.name+t)%89999)}
+
+/* ---------- underwriting: seven checks, each insurer with its own limits ---------- */
+function insUW(co,ln,renew){const C=INS_CO[co],fl=insFleet(),n=fl.length,st=S.stat||{},fls=st.fl||0,acc=S.acc||0,out=[],ck=(k,t,s,x,l)=>out.push({k,t,s,x,l:l||0});
+  const hrd=[];let load=0,hard=0,soft=0,W=[];try{W=mxWarns()}catch(e){}const red=W.filter(x=>x[2]==='rd').length,amb=W.filter(x=>x[2]==='am').length;
+  const avg=n?fl.reduce((a,x)=>a+(x.f.age||0),0)/n:0,wide=fl.some(x=>x.t[2]==='Wide'),frt=fl.some(x=>x.cg),dec=Object.values(S.insDec||{}).filter(t=>now()-t<30*DAY).length;
+  /* 1 operating history */
+  if(!n)ck('hist','Operating history','f','No aircraft are declared, so there is nothing to insure.');
+  else if(C.minFl&&fls<C.minFl*.5)ck('hist','Operating history','f','Only '+fls+' flights flown. This insurer wants at least '+C.minFl+'.');
+  else if(C.minFl&&fls<C.minFl)ck('hist','Operating history','w',fls+' flights flown, '+C.minFl+' preferred. Loading applied.',.08);
+  else ck('hist','Operating history','p',fls?fls+' flights flown.':'New airline, accepted as a start-up.');
+  /* 2 fleet survey */
+  if(n&&n>C.maxFleet)ck('fleet','Fleet survey','f','Fleet of '+n+' is above the '+C.maxFleet+' aircraft this insurer writes.');
+  else if(n&&n<C.minFleet)ck('fleet','Fleet survey','f','Fleet of '+n+' is below the '+C.minFleet+' aircraft this insurer requires.');
+  else if(wide&&!C.wide)ck('fleet','Fleet survey','f','Does not insure widebody aircraft.');
+  else if(frt&&!C.frt)ck('fleet','Fleet survey','f','Does not insure freighters.');
+  else if(n&&avg>C.maxAge+4)ck('fleet','Fleet survey','f','Average fleet age '+avg.toFixed(1)+' years is well above its '+C.maxAge+' year limit.');
+  else if(n&&avg>C.maxAge)ck('fleet','Fleet survey','w','Average fleet age '+avg.toFixed(1)+' years is above its '+C.maxAge+' year guide. Loading applied.',.1);
+  else ck('fleet','Fleet survey','p',n+' aircraft, average age '+avg.toFixed(1)+' years.');
+  /* 3 safety record */
+  if(acc>C.maxAcc)ck('safe','Safety record','f',acc+' accident'+(acc>1?'s':'')+' on record. This insurer tolerates '+C.maxAcc+'.');
+  else if(acc>0)ck('safe','Safety record','w',acc+' accident on record. Loading applied.',.12*acc);
+  else ck('safe','Safety record','p','No accidents on record.');
+  /* 4 maintenance compliance */
+  if(red>0&&C.mxStrict>=1)ck('mx','Maintenance compliance','f',red+' overdue check'+(red>1?'s':'')+'. This insurer will not cover an aircraft with a check overdue.');
+  else if(red>0)ck('mx','Maintenance compliance','w',red+' overdue check'+(red>1?'s':'')+'. Loading applied.',.15);
+  else if(amb>0&&C.mxStrict>=2)ck('mx','Maintenance compliance','w',amb+' check'+(amb>1?'s':'')+' close to due. Loading applied.',.06);
+  else ck('mx','Maintenance compliance','p','Checks are up to date.');
+  /* 5 financial review */
+  let rate='';try{rate=bankInfo().rating}catch(e){}
+  if(S.cash<C.minCash*.3)ck('fin','Financial review','f','Cash of '+money(S.cash)+' is too low to support a policy.');
+  else if(S.cash<C.minCash)ck('fin','Financial review','w','Cash of '+money(S.cash)+' is below the '+money(C.minCash)+' preferred. Loading applied.',.08);
+  else ck('fin','Financial review','p','Cash of '+money(S.cash)+(rate?', credit '+rate:'')+'.');
+  /* 6 reputation and claims */
+  const rp=S.repPen||0,cl=(S.icl||[]).filter(x=>now()-x.t<INS_TERM*2).length;
+  if(rp>.35&&C.mxStrict>=1)ck('rep','Reputation and claims','f','Passenger confidence is badly damaged.');
+  else if(cl>6)ck('rep','Reputation and claims','f',cl+' claims in the last six months is above what this insurer accepts.');
+  else if(rp>C.maxRep||cl>3)ck('rep','Reputation and claims','w',(cl>3?cl+' recent claims. ':'')+(rp>C.maxRep?'Passenger confidence is down. ':'')+'Loading applied.',.07);
+  else ck('rep','Reputation and claims','p',cl?cl+' recent claim'+(cl>1?'s':'')+', within normal range.':'Clean claims record.');
+  /* 7 exposure and disclosure */
+  const b=AP[S.base],bl=b&&b.lat>8&&b.lat<32&&b.lon>-100&&b.lon<-55;let xl=0,xt=[];if(bl&&C.belt){xl+=.05;xt.push('Hurricane-belt hub at '+S.base+'.')}if(dec>0&&!renew){xl+=.04*Math.min(3,dec);xt.push(dec+' recent declined application'+(dec>1?'s':'')+' disclosed.')}
+  if(xl>0)ck('exp','Exposure and disclosure','w',xt.join(' ')+' Loading applied.',xl);else ck('exp','Exposure and disclosure','p','No unusual exposure.');
+  out.forEach(c=>{if(c.s==='f')hard++;else if(c.s==='w'){soft++;load+=c.l}});
+  const cond=[];let ded=null;if(!hard&&soft){if(soft>=2||red>0||acc>0){ded='std'}if(acc>0&&ln&&ln.hull==='full')cond.push('Comprehensive hull cover is reduced to Standard.')}
+  if(C.dedMin&&(!ded))ded=C.dedMin;
+  const v=(hs(co+S.name+(S.insTry||0))%7-3)/100,res=hard?'no':soft?'ref':'ok';
+  return{res,checks:out,load:hard?0:load+v,hard,soft,ded,cond,dowGrade:acc>0}}
+
+/* ---------- policy create / renew / tick ---------- */
+function insCreate(co,ln,uw,sig){const t=now(),old=S.pol,p={no:insNo(co,t),co,st:'active',start:t,end:t+INS_TERM,lines:Object.assign({},ln),mods:{load:uw.load||0,ded:uw.ded||null},ncd:(old&&old.co===co&&old.ncd)||0,auto:1,sig:sig,hist:(old&&old.hist)||[],cl:0,cp:0,paid:0,left:0,nx:0,od:0};
+  if(old&&old.st!=='cancelled'&&old.st!=='lapsed')p.hist.push({no:old.no,co:old.co,start:old.start,end:t,prem:old.paid||0,cl:old.cl||0,cp:old.cp||0,why:'Replaced'});
+  const q=insPrem(co,p.lines,{load:p.mods.load,ncd:p.ncd});p.q=q.term;
+  if(p.lines.pay==='full'){LG('Insurance premiums').cash-=q.term;p.paid=q.term;p.left=0;p.nx=0}else{const i=q.term/3;LG('Insurance premiums').cash-=i;p.paid=i;p.left=2;p.nx=t+30*DAY}
+  p.fl={};p.fa=Object.assign({},q.per);insFleet().forEach(x=>p.fl[x.f.reg]=t);p.fi=1;S.pol=p;S.ins=p.lines.hull==='full'?'full':p.lines.hull?'basic':'none';log('Insurance placed with '+INS_CO[co].n+', policy '+p.no+'. First premium '+usd((p.lines.pay==='full'?q.term:q.term/3)*1e6));try{save()}catch(e){}return p}
+function insDue(p){const q=insPrem(p.co,p.lines,{load:p.mods.load,ncd:p.ncd});return q.term/3}
+function insRenew(p,n){p.hist=p.hist||[];p.hist.push({no:p.no,co:p.co,start:p.start,end:p.end,prem:p.paid||0,cl:p.cl||0,cp:p.cp||0,why:'Term ended'});if(p.hist.length>8)p.hist.shift();
+  if(!p.auto){p.st='lapsed';log('Insurance expired. '+INS_CO[p.co].n+' policy '+p.no+' was not renewed.');return true}
+  const lr=p.paid>0?(p.cp||0)/p.paid:0;let ncd=p.ncd||0;if(!(p.cl>0))ncd=Math.min(INS_CO[p.co].nm||.3,ncd+.1);else if(p.cl>=2)ncd=0;
+  const uw=insUW(p.co,p.lines,true);if(uw.res==='no'){p.st='lapsed';log(INS_CO[p.co].n+' declined to renew policy '+p.no+': '+uw.checks.filter(c=>c.s==='f').map(c=>c.x).join(' ')+' You have no cover. Place insurance again from Insurance.');return true}
+  p.ncd=ncd;p.mods={load:(uw.load||0)+(lr>1.1?.1:0),ded:uw.ded||null};p.start=p.end;p.end=p.start+INS_TERM;p.no=insNo(p.co,p.start);p.cl=0;p.cp=0;p.paid=0;p.od=0;p.st='active';
+  const q=insPrem(p.co,p.lines,{load:p.mods.load,ncd:p.ncd});p.q=q.term;p.fa=Object.assign({},q.per);
+  if(p.lines.pay==='full'){if(S.cash>=q.term){LG('Insurance premiums').cash-=q.term;p.paid=q.term;p.left=0;p.nx=0}else{p.st='od';p.od=n;p.left=1;p.nx=n}}else{p.left=3;p.nx=p.start}
+  log('Insurance renewed with '+INS_CO[p.co].n+' for another term. '+(ncd?'No-claims discount '+Math.round(ncd*100)+'%. ':'')+(p.mods.load>0?'Premium loaded '+Math.round(p.mods.load*100)+'%. ':'')+'New policy '+p.no+'.');return true}
+/* every aircraft you add is added to the policy; every aircraft you sell comes off it */
+function insSync(p,n){p.fl=p.fl||{};p.fa=p.fa||{};const fl=insFleet();if(!p.fi){p.fi=1;fl.forEach(x=>{if(!p.fl[x.f.reg])p.fl[x.f.reg]=p.start});try{const q0=insPrem(p.co,p.lines,{load:p.mods.load,ncd:p.ncd});Object.keys(q0.per).forEach(r=>{if(p.fa[r]==null)p.fa[r]=q0.per[r]})}catch(e){}return false}
+  let ch=false;const rem=Math.max(0,p.end-n)/(365*DAY),q=insPrem(p.co,p.lines,{load:p.mods.load,ncd:p.ncd}),full=p.lines.pay==='full';
+  fl.forEach(x=>{const r=x.f.reg;if(p.fl[r])return;p.fl[r]=n;ch=true;const a=q.per[r]||0,add=a*rem;p.fa[r]=a;
+    if(full&&add>0){LG('Insurance premiums').cash-=add;p.paid=(p.paid||0)+add;log(r+' ('+x.t[1]+') added to your policy. Additional premium for the remaining '+fmtD(Math.max(0,p.end-n))+': '+usd(add*1e6))}
+    else log(r+' ('+x.t[1]+') added to your policy. Premium rises by about '+usd(a/12*1e6)+' a month from the next instalment.')});
+  Object.keys(p.fl).forEach(r=>{if(fl.some(x=>x.f.reg===r))return;delete p.fl[r];ch=true;const a=p.fa[r]||0;delete p.fa[r];
+    if(full&&a>0){const ref=a*rem*.9;LG('Insurance premiums').cash+=ref;log(r+' left your fleet and came off the policy. Unearned premium refunded: '+usd(ref*1e6))}else log(r+' left your fleet and came off the policy.')});
+  return ch}
+function insMig(){if(S.insMig)return;S.insMig=1;if(S.pol||!(S.ins==='basic'||S.ins==='full'))return;const t=now(),ln={hull:S.ins==='full'?'full':'basic',dis:S.ins==='full'?'std':null,gnd:0,cgo:0,ded:'std',pay:'month'};
+  S.pol={no:insNo('car',t),co:'car',st:'active',start:t,end:t+INS_TERM,lines:ln,mods:{load:0,ded:null},ncd:0,auto:1,sig:{name:S.pnm||S.name,t,legacy:1},hist:[],cl:0,cp:0,paid:0,left:3,nx:t,od:0,legacy:1}}
+function insTick(n){if(!S||!S.fleet)return false;try{insMig()}catch(e){}const p=S.pol;if(!p||!(p.st==='active'||p.st==='od'))return false;let ch=false,k=0;
+  while(p.nx&&p.nx<=n&&p.left>0&&k++<4){const a=insDue(p);if(S.cash>=a){LG('Insurance premiums').cash-=a;p.paid=(p.paid||0)+a;p.left--;p.nx+=30*DAY;if(p.st==='od'){p.st='active';p.od=0}ch=true;log('Insurance premium paid: '+usd(a*1e6)+' to '+INS_CO[p.co].s)}else{if(!p.od){p.od=n;p.st='od';ch=true;log('Insurance premium of '+usd(a*1e6)+' could not be paid. Cover continues for 7 days.')}if(n-p.od>7*DAY){p.st='lapsed';ch=true;log('Insurance lapsed: premium unpaid for 7 days. You have no cover.')}break}}
+  try{if(insSync(p,n))ch=true}catch(e){}
+  if(p.st!=='lapsed'&&n>=p.end){if(insRenew(p,n))ch=true}return ch}
+
+/* ---------- claims ---------- */
+function insLog(k,f,gross,paid,why){S.icl=S.icl||[];S.icl.unshift({t:now(),k,reg:f&&f.reg,gross,paid,why});if(S.icl.length>60)S.icl.length=60;const p=S.pol;if(p){p.cl=(p.cl||0)+1;p.cp=(p.cp||0)+paid}}
+function insRepair(f,t,gross,downMs,why){const p=insPol();if(!p||!p.lines.hull)return 0;const H=INS_HULL[p.lines.hull],ded=insDedAmt(p,t),gd=H.gd*(downMs/DAY)*(INS_CO[p.co].gd||1),paid=Math.max(0,gross-ded)*Math.min(.98,H.rep+(INS_CO[p.co].pb||0))+gd;if(paid>0)LG('Insurance claims').cash+=paid;insLog('Repair',f,gross,paid,why);log(f.reg+' insurance claim ('+why+'): '+INS_CO[p.co].s+' paid '+money(paid)+(ded?' after a '+money(ded)+' deductible':''));return paid}
+function insDisr(f,gross,why){const p=insPol();if(!p||!p.lines.dis||!(gross>0))return 0;const paid=gross*INS_DIS[p.lines.dis].sh;LG('Insurance claims').cash+=paid;insLog('Disruption',f,gross,paid,why);log(f.reg+' disruption claim ('+why+'): '+INS_CO[p.co].s+' paid '+money(paid));return paid}
+function insGnd(f,t,gross,why){const p=insPol();if(!p||!p.lines.gnd)return 0;const ded=insDedAmt(p,t),paid=Math.max(0,gross-ded)*INS_GND.sh;if(paid>0)LG('Insurance claims').cash+=paid;insLog('Damage',f,gross,paid,why);log(f.reg+' insurance claim ('+why+'): '+INS_CO[p.co].s+' paid '+money(paid)+(ded?' after a '+money(ded)+' deductible':''));return paid}
+function insCargo(f,gross,why){const p=insPol();if(!p||!p.lines.cgo)return 0;const paid=gross*INS_CGO.sh;LG('Insurance claims').cash+=paid;insLog('Cargo',f,gross,paid,why);log(f.reg+' cargo claim ('+why+'): '+INS_CO[p.co].s+' paid '+money(paid));return paid}
+function insHullLoss(f,t,v){const p=insPol(),ic=t[13]*.05;if(!p||!p.lines.hull){return{net:f.how==='own'?-ic:-(f.lease*6)-ic,msg:'You had no hull cover. Investigation costs: '}}
+  const H=INS_HULL[p.lines.hull],C=INS_CO[p.co];let pct=H.loss-(C.cap||0)+(C.pb||0);pct*=.85;let net,msg;
+  if(f.how==='own'){net=v*pct-ic;msg=C.s+' paid '+Math.round(pct*100)+'% of value (reduced for overdue maintenance), less investigation costs: '}else{net=-(f.lease*6)*(1-H.les)-ic;msg=C.s+' covered '+Math.round(H.les*100)+'% of your lease exposure. Settlement and costs: '}
+  insLog('Hull loss',f,v,Math.max(0,net),'accident');return{net,msg}}
+/* new random events, covered or not: bird strikes, ground damage, damaged freight */
+function insEvents(f,t,L,nm,e,arr){const v=value(t,f.age||0,f.cond==null?100:f.cond),u1=rng(hs(L.id+'bs'))(),u2=rng(hs(L.id+'gdm'))(),u3=rng(hs(L.id+'cgc'))(),dn=(a,b,u)=>(a+(b-a)*u)*HRMS;
+  const hit=(k,g,d,why)=>{LG('Unscheduled repairs').cash-=g;if(!f.mx||now()>=f.mx.until)f.mx={kind:'R',until:arr+d,from:arr,cost:g,why:why+' on '+nm};const m=f.reg+' '+why.toLowerCase()+' on '+nm+': repair '+money(g)+', out of service '+fmtD(d);log(m);try{MXQ.push(m)}catch(x){}return g};
+  if(u1<.0003){const u=u1/.0003,g=v*(.001+.004*u),d=dn(6,30,u);hit('bs',g,d,'Bird strike');insRepair(f,t,g,d,'bird strike')}
+  else if(u2<.0002){const u=u2/.0002,g=v*(.0008+.0022*u),d=dn(4,18,u);hit('gd',g,d,'Ground damage');insGnd(f,t,g,'ground damage')}
+  if(isCg(t)&&u3<.0007&&e&&e.rev>0){const g=e.rev/1e6*(.06+.18*u3/.0007);LG('Cargo claims').cash-=g;log(f.reg+' '+nm+': freight damaged or lost, claims '+money(g));insCargo(f,g,'freight damage')}}
+
+/* ---------- document look and the pen ---------- */
+function insCss(){if(document.getElementById('insCss'))return;const s=document.createElement('style');s.id='insCss';s.textContent=`
+#insov{position:fixed;inset:0;z-index:9000;background:var(--bg,#0a1016);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 110px;color:var(--tx,#d9e3ec)}
+#insov .ih{position:sticky;top:0;z-index:2;background:var(--bg,#0a1016);padding:10px 12px 8px;border-bottom:1px solid var(--line,#223140)}
+#insov .ih .r{display:flex;align-items:center;gap:8px}#insov .ih b{font-size:16px;flex:1}
+#insov .ib{padding:6px 10px;border-radius:9px;border:1px solid var(--line,#223140);background:transparent;color:inherit;font-size:14px}
+#insov .ip{height:4px;border-radius:2px;background:var(--line,#223140);margin-top:8px;overflow:hidden}#insov .ip i{display:block;height:100%;background:var(--teal,#2dd4bf);transition:width .35s}
+#insov .is{font-size:11.5px;color:var(--mut,#7d91a4);margin-top:5px;letter-spacing:.04em;text-transform:uppercase}
+#insov .ic{margin:10px 12px;padding:12px;border-radius:14px;border:1px solid var(--line,#223140);background:rgba(127,127,127,.07)}
+#insov .ic.sel{border-color:var(--teal,#2dd4bf)}#insov .ic.dis{opacity:.5}
+#insov .ct{font-weight:700;font-size:15px}#insov .cm{color:var(--mut,#7d91a4);font-size:12.5px;margin-top:3px}
+#insov .rt{display:inline-block;min-width:26px;text-align:center;padding:1px 7px;border-radius:7px;font:700 12px var(--mono,monospace);border:1px solid currentColor}
+#insov .kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}#insov .kv span:first-child{color:var(--mut,#7d91a4)}
+#insov .ft{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg,#0a1016);border-top:1px solid var(--line,#223140)}
+#insov .ft .r{display:flex;align-items:center;gap:10px}#insov .ft .pr{flex:1}#insov .ft .pr b{font:700 16px var(--mono,monospace)}#insov .ft .pr small{display:block;color:var(--mut,#7d91a4);font-size:11px}
+#insov .bt{padding:11px 16px;border-radius:11px;border:1px solid var(--line,#223140);background:transparent;color:inherit;font-size:15px;font-weight:600}
+#insov .bt.pri{background:var(--teal,#2dd4bf);color:#06201c;border-color:transparent}#insov .bt[disabled]{opacity:.45}
+#insov .ck{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line,#223140)}#insov .ck:last-child{border:0}
+#insov .ck .ico{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+#insov .ico.p{background:#12372f;color:#43e0b3}#insov .ico.w{background:#3a2d10;color:#f5b53d}#insov .ico.f{background:#3a1416;color:#ff7b7b}#insov .ico.q{background:transparent;border:2px solid var(--line,#223140)}
+@keyframes insSp{to{transform:rotate(360deg)}}#insov .ico.s{border:2px solid var(--line,#223140);border-top-color:var(--teal,#2dd4bf);animation:insSp .8s linear infinite;background:transparent}
+.insdoc{margin:10px 12px;padding:16px 15px 14px;border-radius:5px;background:#f7f3e8;background-image:radial-gradient(#00000008 1px,transparent 1px);background-size:6px 6px;color:#1d1b16;font-family:Georgia,'Times New Roman',serif;box-shadow:0 8px 26px #0009,inset 0 0 0 1px #d9d0b8;position:relative;overflow:hidden}
+.insdoc:before{content:'';position:absolute;inset:6px;border:1px solid #b9ad8a;border-radius:3px;pointer-events:none}
+.insdoc .dh{text-align:center;padding-bottom:8px;border-bottom:2px double #8c7f5a}.insdoc .dc{font:700 15px Georgia,serif;letter-spacing:.06em;text-transform:uppercase}.insdoc .dl{font-size:11px;color:#6b6347;margin-top:2px}
+.insdoc .dt{text-align:center;font:700 12.5px Georgia,serif;letter-spacing:.14em;margin:12px 0 2px}.insdoc .dn{text-align:center;font:12px 'Courier New',monospace;color:#5b543d;margin-bottom:8px}
+.insdoc h5{margin:12px 0 4px;font:700 11px Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#6b5f3a;border-bottom:1px solid #cfc4a4;padding-bottom:2px}
+.insdoc table{width:100%;border-collapse:collapse;font-size:12.5px}.insdoc td{padding:3px 0;vertical-align:top}.insdoc td:first-child{color:#6b6347;width:36%}.insdoc td.n{text-align:right;font-family:'Courier New',monospace}
+.insdoc .sg{margin-top:14px;display:flex;gap:10px}.insdoc .sg>div{flex:1}.insdoc .sl{border-top:1px solid #3a3526;margin-top:2px;padding-top:3px;font-size:10.5px;color:#5b543d;line-height:1.35}
+.insdoc svg.sig{display:block;width:100%;height:62px}
+@keyframes insSt{0%{transform:scale(2.4) rotate(-22deg);opacity:0}55%{opacity:.95}100%{transform:scale(1) rotate(-12deg);opacity:.9}}
+.insdoc .stp{position:absolute;right:12px;bottom:58px;border:3px double #b1272f;color:#b1272f;padding:4px 12px;border-radius:6px;font:800 20px Georgia,serif;letter-spacing:.18em;transform:rotate(-12deg);opacity:.9;animation:insSt .45s cubic-bezier(.2,.8,.3,1) both;pointer-events:none;background:#f7f3e866}
+.insdoc .stp small{display:block;font:700 9px Georgia,serif;letter-spacing:.1em;text-align:center;margin-top:1px}
+.insdoc .wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 64px Georgia,serif;color:#00000008;transform:rotate(-24deg);pointer-events:none;letter-spacing:.1em}
+.insdoc.lt{background-image:none}
+#insov .lt2{margin:10px 12px;padding:14px;border-radius:4px;background:#f7f3e8;color:#1d1b16;font-family:Georgia,serif;box-shadow:0 6px 20px #0008;border-left:4px solid #b1272f}
+#insov .lt2.ok{border-left-color:#1f7a4d}#insov .lt2.am{border-left-color:#c98a10}
+`;document.head.appendChild(s)}
+/* a hand-made signature from the letters of the name: loops for the capital, peaks for ascenders, dips for descenders, and an underline stroke */
+function insSig(name,seed){const s=(name||'Signature').trim().replace(/\s+/g,' '),hh=hs(s+(seed||'')),n=s.length,step=Math.min(15,(250)/Math.max(6,n));let x=10,P=[[x,64]];
+  const a=((hh>>>3)&15)/15;P.push([x+8,34-a*8],[x+22,20],[x+30,42],[x+18,64],[x+10,44],[x+24,30],[x+38,58]);x+=40;
+  for(let i=1;i<n;i++){const c=s[i],lo=c.toLowerCase();if(c===' '){x+=11;P.push([x,60]);continue}const q=((hh>>>((i*3)%22))&15)/15,asc='tldkhbf'.includes(lo),des='gyjpqz'.includes(lo),v='aeiou'.includes(lo),amp=asc?30+q*10:v?8+q*5:15+q*11,y=des?72+q*5:56-amp*(i%2?1:.82);P.push([x+step*.45,y],[x+step*.92,56+(i%3)*2-2]);x+=step}
+  P.push([x+8,44],[x+22,60]);const mx=P.reduce((m,p)=>Math.max(m,p[0]),0),k=mx>288?288/mx:1;P.forEach(p=>p[0]*=k);
+  const bz=(Q)=>{let d='M'+Q[0][0].toFixed(1)+','+Q[0][1].toFixed(1);for(let i=0;i<Q.length-1;i++){const p0=Q[Math.max(0,i-1)],p1=Q[i],p2=Q[i+1],p3=Q[Math.min(Q.length-1,i+2)];d+=' C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+','+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+','+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)}return d};
+  const e=P[P.length-1],ux=Math.max(14,e[0]-210*(.7+((hh>>>9)&7)/20));return{main:bz(P),tail:'M'+e[0].toFixed(1)+','+e[1].toFixed(1)+' C'+(e[0]+6)+',74 '+(e[0]-60)+',80 '+(e[0]-120)+',77 S'+(ux+20)+',72 '+ux+',75'}}
+function insSigSvg(name,seed,id,ink,w){const g=insSig(name,seed);return'<svg class="sig" viewBox="0 0 310 96" preserveAspectRatio="xMinYMid meet" id="'+id+'"><path d="'+g.main+'" fill="none" stroke="'+ink+'" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round" class="sm"/><path d="'+g.tail+'" fill="none" stroke="'+ink+'" stroke-width="'+((w||2)*.8)+'" stroke-linecap="round" class="st"/><g class="pen" style="display:none"><g transform="rotate(34)"><path d="M0,0 L-2.6,-9 L2.6,-9Z" fill="#c9a24a"/><rect x="-3.4" y="-11" width="6.8" height="10" rx="1" fill="#1a1d29"/><rect x="-3.6" y="-14" width="7.2" height="3" fill="#c9a24a"/><rect x="-3.4" y="-46" width="6.8" height="32" rx="3" fill="#1a1d29"/><rect x="-1" y="-44" width="1.6" height="26" rx=".8" fill="#ffffff22"/></g></g></svg>'}
+function insSigRun(id,done){const sv=document.getElementById(id);if(!sv)return done&&done();const m=sv.querySelector('.sm'),t=sv.querySelector('.st'),pen=sv.querySelector('.pen'),Lm=m.getTotalLength(),Lt=t.getTotalLength();
+  const red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;m.style.strokeDasharray=Lm;m.style.strokeDashoffset=red?0:Lm;t.style.strokeDasharray=Lt;t.style.strokeDashoffset=red?0:Lt;if(red)return done&&done();
+  pen.style.display='';const D1=Math.min(3400,1500+Lm*5),D2=520,GAP=260,T0=performance.now();let ph=0;
+  const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,jit=u=>1+.04*Math.sin(u*38);
+  const step=ts=>{const e=ts-T0;let el,L,P,u;if(e<D1){ph=0;u=e/D1;el=m;L=Lm;P=ease(Math.min(1,u*jit(u)))}else if(e<D1+GAP){ph=1;el=m;L=Lm;P=1;m.style.strokeDashoffset=0;const q=m.getPointAtLength(Lm);pen.setAttribute('transform','translate('+q.x+','+(q.y-5)+')');requestAnimationFrame(step);return}else if(e<D1+GAP+D2){ph=2;u=(e-D1-GAP)/D2;el=t;L=Lt;P=ease(u);m.style.strokeDashoffset=0}else{m.style.strokeDashoffset=0;t.style.strokeDashoffset=0;pen.style.display='none';return done&&done()}
+    el.style.strokeDashoffset=L*(1-P);const q=el.getPointAtLength(L*P);pen.setAttribute('transform','translate('+q.x+','+q.y+')');requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+/* ---------- the schedule of aircraft and the certificate ---------- */
+function insDoc(p,o){o=o||{};const C=INS_CO[p.co],H=INS_HULL[p.lines.hull],D=INS_DIS[p.lines.dis],ded=INS_DED[p.lines.ded||'std'],fl=insFleet(),q=insPrem(p.co,p.lines,{load:p.mods.load,ncd:p.ncd}),sg=p.sig||{name:S.pnm||S.name,t:p.start};
+  const cv=[];if(H)cv.push('Hull and repairs: '+H.n+'. '+H.d);if(D)cv.push('Disruption: '+D.n+'. '+D.d);if(p.lines.gnd)cv.push('Ground damage and bird strike: repair costs after the deductible, paid at 90%.');if(p.lines.cgo)cv.push('Cargo and freight: pays 80% of freight claims.');{const LQ=INS_LIAB[p.lines.liab||'min'];cv.push('Passenger and third-party liability: '+LQ.n+', up to $'+LQ.lim+'M per event.')}if(p.lines.prp)cv.push('Ground equipment and property: pays 85% of damage to your ground equipment after a $50,000 deductible.');if(p.lines.war)cv.push('War and political risk: pays 80% of the cost of airspace closures, detentions and unrest on your routes.');if(p.lines.stf)cv.push('Employee cover: pays about '+Math.round(insStfSh(C)*100)+'% of medical costs and lost wages for staff injured at work.');if(!cv.length)cv.push('No cover selected.');
+  const ac=fl.length?fl.map(x=>{const sn=p.fl&&p.fl[x.f.reg];return'<tr><td>'+insEsc(x.f.reg)+'</td><td>'+insEsc(x.t[1])+(x.ls?' (leased)':'')+(sn&&sn>p.start+36e5?'<div style="font-size:10px;color:#6b6347">added '+insDate(sn)+'</div>':'')+'</td><td class="n">'+money(x.v)+'<div style="font-size:10px;color:#6b6347">'+usd((q.per[x.f.reg]||0)/12*1e6)+'/mo</div></td></tr>'}).join(''):'<tr><td colspan="3">No aircraft declared.</td></tr>';
+  const dmin=(.025*ded.m*.4),dmax=(.025*ded.m*3);
+  return'<div class="insdoc"><div class="wm">'+insEsc(C.s.split(' ')[0].toUpperCase())+'</div><div class="dh"><div class="dc">'+insEsc(C.n)+'</div><div class="dl">'+insEsc(C.loc)+' &middot; established '+C.est+' &middot; financial strength '+C.rt+'</div></div>'
+   +'<div class="dt">CERTIFICATE OF AVIATION INSURANCE</div><div class="dn">Policy No. '+p.no+'</div>'
+   +'<table><tr><td>Insured</td><td><b>'+insEsc(S.name)+'</b></td></tr><tr><td>Period of cover</td><td>'+insDate(p.start)+' to '+insDate(p.end)+' (90 days, 00:01 UTC)</td></tr><tr><td>Territory</td><td>Worldwide, excluding sanctioned territories</td></tr><tr><td>Premium</td><td>'+usd(q.term*1e6)+' for the term, '+(p.lines.pay==='full'?'paid in full':'in three monthly instalments')+(p.ncd?', after a '+Math.round(p.ncd*100)+'% no-claims discount':'')+(p.mods.load>0?', loaded '+Math.round(p.mods.load*100)+'% by the underwriter':'')+'</td></tr></table>'
+   +'<h5>Schedule of aircraft</h5><table>'+ac+'</table><div style="font-size:10.5px;color:#6b6347;margin-top:3px">Every aircraft you add to your fleet is added to this policy and rated on its own value, seats and flying. Premium shown per month.</div>'
+   +'<h5>Cover</h5>'+cv.map(x=>'<div style="font-size:12.5px;margin:3px 0">'+insEsc(x)+'</div>').join('')
+   +'<h5>Deductible and conditions</h5><div style="font-size:12.5px">'+ded.n+' deductible: '+usd(dmin*1e6)+' to '+usd(dmax*1e6)+' on each repair claim, by aircraft size. Cover on hull loss is reduced where maintenance was overdue. Cover is void for an aircraft grounded for overdue maintenance.'+(p.mods.ded?' The underwriter requires a deductible of at least '+INS_DED[p.mods.ded].n+'.':'')+'</div>'
+   +'<div class="sg"><div>'+(o.sigId?insSigSvg(sg.name,p.no,o.sigId,'#14307a',2.1):'')+'<div class="sl"><b>'+insEsc(sg.name||S.name)+'</b><br>Authorised signatory, for and on behalf of '+insEsc(S.name)+'<br>'+insDate(sg.t||p.start)+'</div></div>'
+   +'<div>'+insSigSvg(C.s,'uw','',  '#5b5b66',1.5).replace('id=""','')+'<div class="sl"><b>Underwriter</b><br>for '+insEsc(C.n)+'<br>'+insDate(p.start)+'</div></div></div>'
+   +(o.stamp?'<div class="stp">ISSUED<small>'+p.no+'</small></div>':'')+'</div>'}
+
+/* ---------- the application ---------- */
+let INSW=null;
+function insOv(){insCss();let o=document.getElementById('insov');if(!o){o=document.createElement('div');o.id='insov';document.body.appendChild(o)}return o}
+function insStages(){const a=['co','hull','dis','liab','gnd','stf'];if(insGseVal()>0)a.push('prp');a.push('war');if(insHasCg())a.push('cgo');return a.concat(['ded','pay','rev','uw','res','sign'])}
+function insLines(){const W=INSW;return{hull:W.hull,dis:W.dis,liab:W.liab||'min',stf:W.stf?1:0,prp:W.prp?1:0,war:W.war?1:0,gnd:W.gnd?1:0,cgo:W.cgo?1:0,ded:W.ded||'std',pay:W.pay||'month'}}
+function insStart(){INSW={i:0,co:null,hull:'std',dis:null,liab:'min',stf:1,prp:1,war:0,gnd:1,cgo:0,ded:'std',pay:'month',uw:null,k:0,sg:0,off:null};S.insTry=(S.insTry||0)+1;insR()}
+function insOpen(){insMig();const o=insOv();o.style.display='';INSW=S.pol?{home:1,tab:'pol'}:null;if(!INSW){insStart();return}insR()}
+function insClose(){const o=document.getElementById('insov');if(o)o.style.display='none';if(INSW&&INSW.tm){clearInterval(INSW.tm);INSW.tm=0}INSW=null;try{render()}catch(e){}}
+function insHdr(t,pg,sub,back){return'<div class="ih"><div class="r">'+(back?'<button class="ib" data-ix="back">&lsaquo;</button>':'')+'<b>'+t+'</b><button class="ib" data-ix="close">Close</button></div>'+(pg!=null?'<div class="ip"><i style="width:'+pg+'%"></i></div><div class="is">'+sub+'</div>':'')+'</div>'}
+function insFt(prem,sub,btn,dis){return'<div class="ft"><div class="r"><div class="pr"><small>'+sub+'</small><b>'+prem+'</b></div>'+btn+'</div></div>'}
+const insAvail=(C,k,v)=>C[k]&&C[k].includes(v);
+function insR(){const o=insOv(),W=INSW;if(!W){o.innerHTML='';return}const P=insPol(),pol=S.pol;let h='';
+  if(W.home){h=insHome(W,pol);o.innerHTML=h;return}
+  const st=insStages(),cur=st[W.i],C=W.co?INS_CO[W.co]:null,ln=insLines(),q=C?insPrem(W.co,ln,{}):null;
+  const pg=Math.round(100*W.i/(st.length-1)),sub='Step '+(W.i+1)+' of '+st.length+' &middot; '+INS_STG[cur];
+  h=insHdr('Aviation insurance',pg,sub,W.i>0&&cur!=='uw'&&cur!=='res'&&cur!=='sign');
+  const opt=(id,k,sel,t,m,dd,dis,right)=>'<div class="ic'+(sel?' sel':'')+(dis?' dis':'')+'" '+(dis?'':'data-ix="'+id+':'+k+'"')+'><div class="kv" style="padding:0"><span class="ct" style="color:inherit">'+t+'</span><span>'+(right||'')+'</span></div><div class="cm">'+m+'</div>'+(dd?'<div class="cm" style="color:#f5b53d">'+dd+'</div>':'')+'</div>';
+  const rate=(rr,w)=>q?usd(rr*C.rate*insFleetVal()*1e6/ (w||1)):'';
+  if(cur==='co'){h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">Choose who to place your aircraft with. Each insurer sets its own limits and may decline or load your application. Better insurers open up as your airline levels up.</div>';
+    Object.keys(INS_CO).sort((a,b)=>INS_CO[a].lv-INS_CO[b].lv).forEach(id=>{const c=INS_CO[id],dt=S.insDec&&S.insDec[id],lk=(typeof lvLevel==='function'?lvLevel():9)<c.lv,cd=!lk&&dt&&now()-dt<24*36e5?24*36e5-(now()-dt):0;
+     h+='<div class="ic'+(cd||lk?' dis':'')+'" '+(cd||lk?'':'data-ix="co:'+id+'"')+'><div class="kv" style="padding:0"><span class="ct" style="color:inherit">'+insEsc(c.n)+'</span><span class="rt" style="color:'+c.tone+'">'+c.rt+'</span></div><div class="cm">'+insEsc(c.loc)+' &middot; since '+c.est+'</div><div style="font-size:13px;margin-top:6px">'+insEsc(c.ap)+'</div><div class="cm">'+insEsc(c.tag)+'</div>'
+      +'<div class="kv" style="margin-top:6px"><span>Pricing</span><span>'+(c.rate<.9?'Low':c.rate<1.02?'Market':c.rate<1.1?'Above market':'Premium')+'</span></div><div class="kv"><span>Claims</span><span>'+c.spd+'</span></div><div class="kv"><span>No-claims discount</span><span>Up to '+Math.round(c.nm*100)+'%</span></div><div class="kv"><span>Cover offered</span><span>Hull '+c.hull.map(x=>INS_HULL[x].n[0]).join('/')+(c.dis.length?' &middot; Disruption':'')+(c.cgo?' &middot; Cargo':'')+'</span></div>'+(lk?'<div class="cm" style="color:#f5b53d">Unlocks at level '+c.lv+'</div>':'')+(!lk&&insLocal(id)?'<div class="cm" style="color:#2dd4bf">Home market: 6% lower rates for a base in '+INS_RGN[insReg()]+'</div>':'')+(cd?'<div class="cm" style="color:#ff7b7b">Declined you recently. Will reconsider in '+fmtD(cd)+'.</div>':'')+'</div>'})}
+  else if(cur==='hull'){h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">What happens when an aircraft breaks or is lost, with '+insEsc(C.s)+'.</div>';
+    h+=opt('hull','none',!W.hull,'No hull cover','You pay every repair and a lost aircraft is not paid for.','',false);
+    ['basic','std','full'].forEach(k=>{const H=INS_HULL[k],ok=C.hull.includes(k),lv=k==='full'&&typeof lvLevel==='function'&&lvLevel()<4;h+=opt('hull',k,W.hull===k,H.n,H.d,!ok?'Not offered by '+C.s:lv?'Unlocks at level 4':C.pb&&k!=='basic'?C.s+' pays '+Math.round(C.pb*100)+' points more on repair bills.':'',!ok||lv,'~'+usd(insFleetVal()*H.rate*C.rate*1e6)+'/yr')})}
+  else if(cur==='dis'){h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">Passenger care, refunds and delay compensation when flights are disrupted.</div>';
+    h+=opt('dis','none',!W.dis,'No disruption cover','You pay all passenger care, refunds and compensation.','',false);
+    ['std','ext'].forEach(k=>{const D=INS_DIS[k],ok=C.dis.includes(k);h+=opt('dis',k,W.dis===k,D.n,D.d,!ok?'Not offered by '+C.s:'',!ok,'~'+usd(insDisW()*D.pf*C.rate)+'/yr')})}
+  else if(cur==='liab'){h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">Claims from passengers injured on board and from third parties. Regulators require this cover to operate, so it cannot be declined.</div>';
+    ['min','std','high'].forEach(k=>{const Lq=INS_LIAB[k],ok=C.liab.includes(k);h+=opt('liab',k,W.liab===k,Lq.n,Lq.d,!ok?'Not offered by '+C.s:'',!ok,'~'+usd(insLiabFleet(k)*C.rate*1e6)+'/yr')})}
+  else if(cur==='stf'){h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">Flight crew, cabin crew and ground staff hurt at work. Medical bills and lost wages.</div>';
+    h+=opt('stf','0',!W.stf,'No cover','You pay medical bills and wages for any staff injured at work.','',false);h+=opt('stf','1',!!W.stf,'Employee cover','Pays about '+Math.round(insStfSh(C)*100)+'% of medical costs and lost wages for crew and ground staff.',C.stf?'':'Not offered by '+C.s,!C.stf,'~'+usd(insStaffPrem()*C.rate*1e6)+'/yr')}
+  else if(cur==='prp'){h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">Your stands, ramp teams, check-in desks, cleaning teams and baggage and fuel equipment at your hubs. Worth '+usd(insGseVal()*1e6)+'.</div>';
+    h+=opt('prp','0',!W.prp,'No cover','Fire, storm and accident damage to ground equipment is paid by you.','',false);h+=opt('prp','1',!!W.prp,'Ground equipment and property','Pays 85% of damage to ground equipment after a $50,000 deductible.',C.prp?'':'Not offered by '+C.s,!C.prp,'~'+usd(insGseVal()*INS_PRP.rate*C.rate*1e6)+'/yr')}
+  else if(cur==='war'){h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">Airspace closures, detentions and unrest in countries with elevated political risk can strand an aircraft or its crew. You can take this cover now even if you do not fly such a route: you pay nothing for it until you start one, and the premium begins then.</div>';
+    h+=opt('war','0',!W.war,'No cover','You pay for airspace closures, detained aircraft and unrest.','',false);h+=opt('war','1',!!W.war,'War and political risk','Pays 80% of the cost of political incidents on your routes.',C.war?'':'Not offered by '+C.s,!C.war,insHasRisk()?'~'+usd(insWarFleet()*C.rate*1e6)+'/yr':'Billed only when you fly one')}
+  else if(cur==='gnd'){h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">Bird strikes and damage on the ground can ground an aircraft for days.</div>';
+    h+=opt('gnd','0',!W.gnd,'No cover','Bird strike and ground damage repairs are paid by you.','',false);h+=opt('gnd','1',!!W.gnd,'Ground damage and bird strike','Pays repair costs after your deductible, at 90%.',C.gnd?'':'Not offered',!C.gnd,'~'+usd(insFleetVal()*INS_GND.rate*C.rate*1e6)+'/yr')}
+  else if(cur==='cgo'){h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">You fly freighters. Freight can be damaged or lost in transit.</div>';
+    h+=opt('cgo','0',!W.cgo,'No cargo cover','Freight claims are paid by you.','',false);h+=opt('cgo','1',!!W.cgo,'Cargo and freight','Pays 80% of freight damage and loss claims.',C.cgo?'':'Not offered by '+C.s,!C.cgo,'')}
+  else if(cur==='ded'){const big=insFleet().reduce((m,x)=>Math.max(m,x.t[13]),0);h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">The deductible is what you pay first on each repair claim. A higher one lowers the premium.</div>';
+    ['low','std','high'].forEach(k=>{const d=INS_DED[k],lock=C.dedMin&&k==='low';h+=opt('ded',k,W.ded===k,d.n,'About '+usd(.025*d.m*Math.min(3,Math.max(.4,big/40))*1e6)+' on your largest aircraft.',lock?'Minimum Standard at '+C.s:'',lock,d.f<1?'Premium -'+Math.round((1-d.f)*100)+'%':d.f>1?'Premium +'+Math.round((d.f-1)*100)+'%':'')})}
+  else if(cur==='pay'){const qq=insPrem(W.co,Object.assign(ln,{pay:'month'}),{}),qf=insPrem(W.co,Object.assign({},ln,{pay:'full'}),{});h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">A policy runs for 90 days.</div>';
+    h+=opt('pay','month',W.pay==='month','Monthly instalments','Three payments of '+usd(qq.term/3*1e6)+'. The premium follows your fleet: each aircraft you add raises it, each you sell lowers it.','',false,usd(qq.term*1e6));h+=opt('pay','full',W.pay==='full','Pay the term in full','One payment of '+usd(qf.term*1e6)+' now. 5% cheaper. Aircraft you add are charged for the days left in the term.','',false,usd(qf.term*1e6))}
+  else if(cur==='rev'){const fl=insFleet(),fls=(S.stat&&S.stat.fl)||0;h+='<div class="insdoc lt"><div class="dh"><div class="dc">Proposal form</div><div class="dl">Application to '+insEsc(C.n)+'</div></div><h5>Proposer</h5><table><tr><td>Airline</td><td><b>'+insEsc(S.name)+'</b></td></tr><tr><td>Base</td><td>'+insEsc(S.base)+'</td></tr><tr><td>Flights flown</td><td>'+fls+'</td></tr><tr><td>Accidents</td><td>'+(S.acc||0)+'</td></tr><tr><td>Aircraft</td><td>'+fl.length+'</td></tr></table>'
+     +'<h5>Cover requested</h5><table><tr><td>Hull</td><td>'+(W.hull?INS_HULL[W.hull].n:'None')+'</td></tr><tr><td>Disruption</td><td>'+(W.dis?INS_DIS[W.dis].n:'None')+'</td></tr><tr><td>Passenger liability</td><td>'+INS_LIAB[W.liab||'min'].n+'</td></tr><tr><td>Employee cover</td><td>'+(W.stf?'Yes':'None')+'</td></tr>'+(insGseVal()>0?'<tr><td>Ground equipment</td><td>'+(W.prp?'Yes':'None')+'</td></tr>':'')+'<tr><td>War and political risk</td><td>'+(W.war?'Yes':'None')+'</td></tr>'+'<tr><td>Ground and birds</td><td>'+(W.gnd?'Yes':'None')+'</td></tr>'+(insHasCg()?'<tr><td>Cargo</td><td>'+(W.cgo?'Yes':'None')+'</td></tr>':'')+'<tr><td>Deductible</td><td>'+INS_DED[W.ded].n+'</td></tr><tr><td>Payment</td><td>'+INS_PAY[W.pay].n+'</td></tr></table>'
+     +'<h5>Indicative premium</h5><table>'+q.rows.map(r=>'<tr><td>'+r[0]+'</td><td class="n">'+usd(r[1]*INS_TERM/(365*DAY)*1e6)+'</td></tr>').join('')+'<tr><td><b>Term total</b></td><td class="n"><b>'+usd(q.term*1e6)+'</b></td></tr></table><div style="font-size:11px;color:#6b6347;margin-top:4px">Rated on '+fl.length+' aircraft'+(q.fs>1?' (single-aircraft surcharge '+Math.round((q.fs-1)*100)+'%)':q.fs<1?' (fleet discount '+Math.round((1-q.fs)*100)+'%)':'')+'. Aircraft you add later join the policy automatically at their own rate.</div><div style="font-size:11px;color:#6b6347;margin-top:8px">The insurer will review your fleet, record and finances. The final premium may be higher, and the application may be declined. A decline is disclosed to other insurers for 30 days.</div></div>'}
+  else if(cur==='uw'){const U=W.uw,k=W.k;h+='<div class="ic"><div class="ct">Underwriting in progress</div><div class="cm">'+insEsc(C.n)+' is reviewing application for '+insEsc(S.name)+'.</div></div><div class="ic">'+U.checks.map((c,i)=>{const s=i<k?c.s:i===k?'s':'q';return'<div class="ck"><div class="ico '+s+'">'+(s==='p'?'&#10003;':s==='w'?'!':s==='f'?'&#10005;':'')+'</div><div><div style="font-weight:600;font-size:14px">'+c.t+'</div><div class="cm">'+(i<k?insEsc(c.x):i===k?'Reviewing&hellip;':'Waiting')+'</div></div></div>'}).join('')+'</div>'}
+  else if(cur==='res'){const U=W.uw;
+    if(U.res==='no'){h+='<div class="lt2"><div style="font:700 13px Georgia,serif;letter-spacing:.1em;color:#b1272f">NOTICE OF DECLINATURE</div><div style="margin:6px 0;font-size:13px">'+insEsc(C.n)+' regrets that it is unable to offer terms to '+insEsc(S.name)+' at this time.</div>'+U.checks.filter(c=>c.s==='f').map(c=>'<div style="font-size:13px;margin:5px 0"><b>'+c.t+':</b> '+insEsc(c.x)+'</div>').join('')+'<div style="font-size:12px;color:#6b6347;margin-top:8px">This insurer will not reconsider for 24 hours. The decline will be disclosed to other insurers for 30 days.</div></div>'}
+    else{const ok=U.res==='ok',lines=Object.assign({},ln);if(U.ded&&INS_DED[lines.ded].m<INS_DED[U.ded].m)lines.ded=U.ded;if(U.cond.length&&lines.hull==='full')lines.hull='std';const pm=insPrem(W.co,lines,{load:U.load}),dch=lines.ded!==ln.ded;
+      h+='<div class="lt2 '+(ok?'ok':'am')+'"><div style="font:700 13px Georgia,serif;letter-spacing:.1em;color:'+(ok?'#1f7a4d':'#9a6a08')+'">'+(ok?'TERMS OFFERED':'TERMS OFFERED WITH CONDITIONS')+'</div><div style="margin:6px 0;font-size:13px">'+insEsc(C.n)+' will insure '+insEsc(S.name)+(ok?' as proposed.':' subject to the conditions below.')+'</div>'+U.checks.filter(c=>c.s==='w').map(c=>'<div style="font-size:13px;margin:5px 0"><b>'+c.t+':</b> '+insEsc(c.x)+'</div>').join('')
+      +(U.load>0.002?'<div style="font-size:13px;margin:5px 0"><b>Premium loading:</b> +'+Math.round(U.load*100)+'%</div>':'')+(dch?'<div style="font-size:13px;margin:5px 0"><b>Deductible:</b> raised to '+INS_DED[lines.ded].n+'</div>':'')+(U.cond.map(x=>'<div style="font-size:13px;margin:5px 0"><b>Cover:</b> '+insEsc(x)+'</div>').join(''))
+      +'<div style="margin-top:10px;font:700 15px var(--mono,monospace)">Final premium '+usd(pm.term*1e6)+' <span style="font:12px Georgia,serif;color:#6b6347">for the 90-day term</span></div></div>';W.fin={ln:lines,pm}}}
+  else if(cur==='sign'){const lines=W.fin?W.fin.ln:ln,U=W.uw,p={no:W.pno||(W.pno=insNo(W.co,now())),co:W.co,start:now(),end:now()+INS_TERM,lines,mods:{load:U.load||0,ded:U.ded||null},ncd:(S.pol&&S.pol.co===W.co&&S.pol.ncd)||0,sig:{name:S.pnm||'',t:now()}},pm=insPrem(W.co,lines,{load:p.mods.load,ncd:p.ncd}),first=lines.pay==='full'?pm.term:pm.term/3,need=first>S.cash;
+    p.sig.name=S.pnm||W.nm||'';
+    h+=(S.pnm?'':'<div class="ic"><div class="ct">Authorised signatory</div><div class="cm">Enter your name as it should appear on the policy.</div><input id="ins_nm" placeholder="Your full name" maxlength="30" value="'+insEsc(W.nm||'')+'" style="width:100%;margin-top:8px"></div>')+insDoc(p,{sigId:W.sg?'insSgM':'',stamp:W.sg===2})+(need?'<div class="ic" style="border-color:#7a1f24"><div class="cm" style="color:#ff7b7b">Cash of '+money(S.cash)+' does not cover the first payment of '+usd(first*1e6)+'.</div></div>':'');
+    W.pp=p;W.need=need}
+  /* footer */
+  let ft='';const prem=q?usd(q.term*1e6):'-',sb=q?'Indicative premium, 90 days':'Choose an insurer';
+  if(cur==='co')ft='';
+  else if(cur==='hull'||cur==='dis'||cur==='liab'||cur==='stf'||cur==='prp'||cur==='war'||cur==='gnd'||cur==='cgo'||cur==='ded'||cur==='pay')ft=insFt(prem,sb,'<button class="bt pri" data-ix="next">Continue</button>');
+  else if(cur==='rev')ft=insFt(prem,sb,'<button class="bt pri" data-ix="submit">Submit application</button>');
+  else if(cur==='uw')ft=insFt('&hellip;','Underwriting','<button class="bt" disabled>Please wait</button>');
+  else if(cur==='res'){const U=W.uw;ft=U.res==='no'?insFt('Declined','Application result','<button class="bt pri" data-ix="again">Choose another insurer</button>'):insFt(W.fin?usd(W.fin.pm.term*1e6):'','Final premium, 90 days','<button class="bt" data-ix="again">Try another</button><button class="bt pri" data-ix="accept">Accept terms</button>')}
+  else if(cur==='sign'){const dn=W.sg===2;ft=insFt(usd((W.pp.lines.pay==='full'?insPrem(W.co,W.pp.lines,{load:W.pp.mods.load,ncd:W.pp.ncd}).term:insPrem(W.co,W.pp.lines,{load:W.pp.mods.load,ncd:W.pp.ncd}).term/3)*1e6),dn?'Policy issued':'Due on signing',dn?'<button class="bt pri" data-ix="view">View policy</button>':W.sg===1?'<button class="bt" disabled>Signing&hellip;</button>':'<button class="bt pri" data-ix="sign"'+(W.need?' disabled':'')+'>Sign policy</button>')}
+  o.innerHTML=h+ft;
+  if(cur==='sign'&&W.sg===1&&!W.run){W.run=1;setTimeout(()=>insSigRun('insSgM',()=>{W.sg=2;W.run=0;insR();try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}}),60)}}
+function insFleetVal(){return insFleet().reduce((a,x)=>a+x.v,0)}
+function insHome(W,p){const C=p&&INS_CO[p.co];let h=insHdr('Aviation insurance',null,'',false);
+  const tabs='<div style="display:flex;gap:6px;margin:10px 12px 0">'+[['pol','Policy'],['cl','Claims']].map(x=>'<button class="ib" style="flex:1;'+(W.tab===x[0]?'border-color:var(--teal,#2dd4bf)':'')+'" data-ix="tab:'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+  if(!p||p.st==='lapsed'||p.st==='cancelled'||now()>=p.end&&p.st!=='active'){return h+'<div class="ic"><div class="ct">'+(p?'You have no cover':'You have no insurance')+'</div><div class="cm">'+(p&&p.st==='lapsed'?'Your policy lapsed. ':p&&p.st==='cancelled'?'Your policy was cancelled. ':'')+'Without cover you pay every repair, and a lost aircraft is not paid for. Disruption costs, bird strikes and freight claims are also yours.</div></div><div style="margin:12px"><button class="bt pri" style="width:100%" data-ix="new">Get insurance</button></div>'+(p?'<div style="margin:6px 12px">'+insClaims(p)+'</div>':'')}
+  const left=Math.max(0,p.end-now()),pct=Math.max(0,Math.min(100,100*(1-left/INS_TERM))),q=insPrem(p.co,p.lines,{load:p.mods.load,ncd:p.ncd});
+  h+=tabs;
+  if(W.tab==='cl')return h+'<div style="margin:6px 0">'+insClaims(p)+'</div>';
+  const st=p.st==='od'?'<span class="rt" style="color:#f5b53d">Payment overdue</span>':'<span class="rt" style="color:#43e0b3">Active</span>';
+  h+='<div class="ic"><div class="kv" style="padding:0"><span class="ct" style="color:inherit">'+insEsc(C.n)+'</span>'+st+'</div><div class="cm">Policy '+p.no+(p.legacy?' (carried over from your earlier cover)':'')+'</div><div class="ip" style="margin-top:8px"><i style="width:'+pct+'%"></i></div><div class="cm">'+fmtD(left)+' left in this term, to '+insDate(p.end)+'</div>'
+   +'<div class="kv" style="margin-top:6px"><span>Premium this term</span><span>'+usd(q.term*1e6)+'</span></div><div class="kv"><span>Paid so far</span><span>'+usd((p.paid||0)*1e6)+'</span></div>'+(p.left>0&&p.nx?'<div class="kv"><span>Next payment</span><span>'+insDate(p.nx)+' &middot; '+usd(insDue(p)*1e6)+'</span></div>':'')+'<div class="kv"><span>No-claims discount</span><span>'+Math.round((p.ncd||0)*100)+'%</span></div><div class="kv"><span>Claims this term</span><span>'+(p.cl||0)+' &middot; paid '+usd((p.cp||0)*1e6)+'</span></div><div class="kv"><span>Auto-renew</span><span>'+(p.auto?'On':'Off')+'</span></div></div>'
+   +insDoc(p,{stamp:1,sigId:'insSgH'})
+   +'<div style="margin:10px 12px;display:grid;gap:8px"><button class="bt" data-ix="auto">'+(p.auto?'Turn off auto-renew':'Turn on auto-renew')+'</button><button class="bt" data-ia="amd">Amend cover</button><button class="bt" data-ix="new">Change insurer</button><button class="bt" data-ix="cancel" style="color:#ff7b7b">'+(W.cf?'Tap again to cancel the policy':'Cancel policy')+'</button></div>';return h}
+function insClaims(p){const L=S.icl||[],tp=L.reduce((a,x)=>a+x.paid,0),tg=L.reduce((a,x)=>a+x.gross,0);
+  let h='<div class="ic"><div class="ct">Claims history</div><div class="kv"><span>Claims recorded</span><span>'+L.length+'</span></div><div class="kv"><span>Total losses</span><span>'+usd(tg*1e6)+'</span></div><div class="kv"><span>Paid by insurers</span><span>'+usd(tp*1e6)+'</span></div>'+(p&&p.paid>0?'<div class="kv"><span>Loss ratio this term</span><span>'+Math.round(100*(p.cp||0)/p.paid)+'%</span></div>':'')+'</div>';
+  if(!L.length)return h+'<div class="cm" style="margin:0 12px">No claims yet.</div>';
+  return h+L.slice(0,25).map(x=>'<div class="ic" style="padding:9px 12px"><div class="kv" style="padding:0"><span class="ct" style="color:inherit;font-size:14px">'+x.k+(x.reg?' &middot; '+insEsc(x.reg):'')+'</span><span>'+(x.paid>0?'<span class="ok">+'+usd(x.paid*1e6)+'</span>':'Not paid')+'</span></div><div class="cm">'+fmtD(now()-x.t)+' ago &middot; loss '+usd(x.gross*1e6)+' &middot; '+insEsc(x.why||'')+'</div></div>').join('')}
+function insNext(){const W=INSW,st=insStages();if(W.i<st.length-1){W.i++;insR();const o=document.getElementById('insov');if(o)o.scrollTop=0}}
+function insUwRun(){const W=INSW;W.uw=insUW(W.co,insLines(),false);W.k=0;W.fin=null;W.i=insStages().indexOf('uw');insR();if(W.tm)clearInterval(W.tm);
+  W.tm=setInterval(()=>{if(!INSW||INSW!==W){clearInterval(W.tm);return}W.k++;insR();if(W.k>=W.uw.checks.length){clearInterval(W.tm);W.tm=0;setTimeout(()=>{if(INSW===W){if(W.uw.res==='no'){S.insDec=S.insDec||{};S.insDec[W.co]=now();try{save()}catch(x){}}W.i=insStages().indexOf('res');insR()}},900)}},950)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;e.stopPropagation();const a=b.dataset.ix,[k,v]=a.split(':'),W=INSW;
+  if(k==='open'){insOpen();return}if(k==='close'){insClose();return}
+  if(!W)return;
+  if(k==='tab'){W.tab=v;insR();return}
+  if(k==='new'){insStart();return}
+  if(k==='auto'){S.pol.auto=S.pol.auto?0:1;save();insR();return}
+  if(k==='cancel'){if(!W.cf){W.cf=1;insR();setTimeout(()=>{if(INSW===W&&W.cf){W.cf=0;insR()}},4000);return}const p=S.pol;const rem=Math.max(0,p.end-now())/INS_TERM,ref=p.lines.pay==='full'?(p.paid||0)*rem*.9:0;if(ref>0)LG('Insurance premiums').cash+=ref;p.st='cancelled';p.hist=p.hist||[];p.hist.push({no:p.no,co:p.co,start:p.start,end:now(),prem:p.paid||0,cl:p.cl||0,cp:p.cp||0,why:'Cancelled'});S.ins='none';log('Insurance cancelled: '+p.no+(ref>0?'. Unearned premium refunded: '+usd(ref*1e6):''));save();W.cf=0;insR();return}
+  if(k==='back'){if(W.i>0){W.i--;insR()}return}
+  if(k==='co'){W.co=v;const C=INS_CO[v];if(!C.hull.includes(W.hull))W.hull=C.hull.includes('std')?'std':C.hull[0];if(W.dis&&!C.dis.includes(W.dis))W.dis=C.dis[0]||null;if(C.dedMin&&W.ded==='low')W.ded='std';if(!C.gnd)W.gnd=0;if(!C.cgo)W.cgo=0;W.liab=C.liab.includes('std')?'std':'min';if(!C.stf)W.stf=0;if(!C.prp)W.prp=0;if(!C.war)W.war=0;W.i=1;insR();return}
+  if(k==='hull'){W.hull=v==='none'?null:v;insNext();return}
+  if(k==='dis'){W.dis=v==='none'?null:v;insNext();return}
+  if(k==='liab'){W.liab=v;insNext();return}
+  if(k==='stf'){W.stf=v==='1';insNext();return}
+  if(k==='prp'){W.prp=v==='1';insNext();return}
+  if(k==='war'){W.war=v==='1';insNext();return}
+  if(k==='gnd'){W.gnd=v==='1';insNext();return}
+  if(k==='cgo'){W.cgo=v==='1';insNext();return}
+  if(k==='ded'){W.ded=v;insNext();return}
+  if(k==='pay'){W.pay=v;insNext();return}
+  if(k==='next'){insNext();return}
+  if(k==='submit'){insUwRun();return}
+  if(k==='again'){W.i=0;W.uw=null;W.fin=null;insR();return}
+  if(k==='accept'){W.i=insStages().indexOf('sign');W.sg=0;insR();const o=document.getElementById('insov');if(o)o.scrollTop=0;return}
+  if(k==='sign'){const nm=(S.pnm||W.nm||'').trim();if(!nm){toast('Enter your name to sign',1);return}if(W.need)return;S.pnm=nm;W.sg=1;W.pp.sig={name:nm,t:now()};const p=insCreate(W.co,W.pp.lines,{load:W.pp.mods.load,ded:W.pp.mods.ded},{name:nm,t:now()});W.pp=p;W.pno=p.no;insR();return}
+  if(k==='view'){INSW={home:1,tab:'pol'};insR();const o=document.getElementById('insov');if(o)o.scrollTop=0;return}
+},true);
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='ins_nm'&&INSW){INSW.nm=t.value}else if(t.id==='ac_pn'){S.pnm=t.value.trim();save()}});
+/* a compact card where insurance used to be */
+function insCard(){const p=insPol(),q=p?insPrem(p.co,p.lines,{load:p.mods.load,ncd:p.ncd}):null;
+  return'<div class="card"><div class="row"><b>Aviation insurance</b><span class="badge">'+(p?(p.st==='od'?'Payment overdue':'Active'):'No cover')+'</span></div><div class="mut" style="margin-top:6px;font-size:12px">'+(p?insEsc(INS_CO[p.co].n)+' &middot; '+usd(q.monthly*1e6)+' a month &middot; '+fmtD(Math.max(0,p.end-now()))+' left in the term.':'You pay every repair yourself and a lost aircraft is not paid for. Apply to an insurer to protect your fleet.')+'</div><button class="pri" data-ix="open" style="margin-top:8px;width:100%">'+(p?'Manage insurance':'Get insurance')+'</button></div>'}
+/* ---------- passenger liability (compulsory) and employee cover ---------- */
+const INS_LIAB={min:{n:'Compulsory minimum',lim:25,rate:.7,d:'The legal minimum. Passenger injury and third-party claims are paid up to $25M per event.'},std:{n:'Standard liability',lim:150,rate:1.5,d:'Passenger injury and third-party claims are paid up to $150M per event.'},high:{n:'High limit',lim:500,rate:2.4,d:'Claims are paid up to $500M per event. Protects you from a major accident.'}};
+[['wld',['min'],0],['car',['min','std'],1],['sky',['min','std'],1],['gul',['min','std'],1],['sxc',['min','std'],1],['nor',['min','std','high'],1],['pac',['min','std','high'],1],['atl',['min','std','high'],1],['alp',['min','std','high'],1],['mer',['min','std','high'],1]].forEach(a=>{INS_CO[a[0]].liab=a[1];INS_CO[a[0]].stf=a[2]});
+[['wld',0,0],['car',1,0],['sky',1,0],['gul',1,0],['sxc',1,0],['nor',1,1],['pac',1,1],['atl',1,1],['alp',1,1],['mer',1,1]].forEach(a=>{INS_CO[a[0]].prp=a[1];INS_CO[a[0]].war=a[2]});
+const INS_PRP={rate:.004,sh:.85,ded:.05},INS_WAR={rate:.006,sh:.8};
+function insGseVal(){let v=0;try{(S.hubs||[]).forEach(h=>{const c=gnCfg(h);if(c)GNK.forEach(k=>{v+=(c[k]||0)*GNU[k].cap})})}catch(e){}return v}
+const insRisk=a=>{try{return !!(a&&AP[a]&&RESTR.includes(TRN(AP[a].cc)))}catch(e){return false}};
+const insRRoute=r=>insRisk(r.o)||insRisk(r.d)||(r.via&&insRisk(r.via));
+function insRiskShare(reg){let a=0,b=0;(S.routes||[]).forEach(r=>{if(r.reg!==reg)return;const n=2*r.rt*(r.days?r.days.length:Math.min(7,r.dw||7))*52;b+=n;if(insRRoute(r))a+=n});return b?a/b:0}
+const insHasRisk=()=>(S.routes||[]).some(insRRoute);
+const insWarAc=x=>x.v*INS_WAR.rate*insRiskShare(x.f.reg);
+const insWarFleet=()=>insFleet().reduce((a,x)=>a+insWarAc(x),0);
+const insStfSh=C=>Math.min(.95,.8+(C.pb||0)*2);
+function insFlAc(reg){let n=0;(S.routes||[]).forEach(r=>{if(r.reg===reg)n+=2*r.rt*(r.days?r.days.length:Math.min(7,r.dw||7))*52});return n}
+const insLiabAc=(x,L)=>insFlAc(x.f.reg)*Math.max(10,x.f.seats||x.t[3])*.8*L.rate/1e6;
+const insLiabFleet=k=>insFleet().reduce((a,x)=>a+insLiabAc(x,INS_LIAB[k]),0);
+function insPayroll(){let crew=0,fl=0;try{if(S.crew||(S.routes||[]).length){const st=crState();CRG.forEach(g=>{crew+=(st.n[g[0]]||0)*crCap(g[0])*g[4]*12/1e6})}}catch(e){}(S.routes||[]).forEach(r=>{fl+=2*r.rt*(r.days?r.days.length:Math.min(7,r.dw||7))*52});return{crew,gnd:fl*55/1e6}}
+function insStaffPrem(){const y=insPayroll();return y.crew*.02+y.gnd*.03}
+insPrem=(f=>function(co,ln,o){const r=f.apply(this,arguments);try{const L=INS_LIAB[ln.liab||'min'];let ex=0;
+  if(L){const lv=insLiabFleet(ln.liab||'min');insFleet().forEach(x=>{r.per[x.f.reg]=(r.per[x.f.reg]||0)+insLiabAc(x,L)*r.k});r.rows.push(['Passenger liability ('+L.n+')',lv*r.k]);ex+=lv}
+  if(ln.stf){const s=insStaffPrem();r.rows.push(['Employee cover',s*r.k]);ex+=s}
+  if(ln.prp){const s=insGseVal()*INS_PRP.rate;r.rows.push(['Ground equipment and property',s*r.k]);ex+=s}
+  if(ln.war){let w=0;insFleet().forEach(x=>{w+=insWarAc(x)});r.rows.push(['War and political risk'+(w>0?'':' (billed when you fly a risk route)'),w*r.k]);ex+=w}
+  r.annual+=ex*r.k;r.term=r.annual*INS_TERM/(365*DAY);r.monthly=r.annual/12}catch(e){}return r})(insPrem);
+insEst=(f=>function(t,age,cond,v,seats){const r=f.apply(this,arguments);try{const C=INS_CO[r.co],L=INS_LIAB[(r.ln&&r.ln.liab)||'min'],p=insPol();if(L)r.mo+=2*2*7*52*Math.max(10,seats||t[3])*.8*L.rate/1e6*C.rate*(1-((p&&p.ncd)||0))*insFs((S.fleet||[]).length+1)/12}catch(e){}return r})(insEst);
+/* claims: liability and staff. Small ones do not cost you your no-claims discount. */
+function insLiab(f,gross,why){const p=insPol();LG('Passenger and third-party claims').cash-=gross;if(!p){log(f.reg+' '+why+': you were uninsured and paid '+money(gross));return 0}
+  const L=INS_LIAB[p.lines.liab||'min'],paid=Math.min(gross,L.lim),ex=gross-paid;LG('Insurance claims').cash+=paid;insLog('Liability',f,gross,paid,why);
+  log(f.reg+' liability claim ('+why+'): '+gross.toFixed(2).replace(/\.00$/,'')+'M, '+INS_CO[p.co].s+' paid '+money(paid)+(ex>0?'. Above your '+money(L.lim)+' limit, you pay '+money(ex):''));return paid}
+function insStaff(who,gross,where,grp,days){const p=insPol();LG('Staff injury costs').cash-=gross;if(!p||!p.lines.stf){log(who+' injured at '+where+': medical and wages '+money(gross)+', paid by you'+insOutAdd(grp,days));return 0}
+  const paid=gross*insStfSh(INS_CO[p.co]);LG('Insurance claims').cash+=paid;insLog('Staff',null,gross,paid,who+' injury');log(who+' injured at '+where+': '+INS_CO[p.co].s+' paid '+money(paid)+' of '+money(gross)+insOutAdd(grp,days));return paid}
+/* an injured pilot or cabin crew member is off duty for a while: crew headcount in that group drops, then returns */
+function insOutAdd(grp,days){if(!grp||!days)return'';try{const c=crState();if((c.n[grp]||0)<=1)return'';c.n[grp]--;crDirty();S.insOut=S.insOut||[];S.insOut.push({k:grp,until:now()+days*DAY});return'. Off duty for '+days+' days'}catch(e){return''}}
+function insBack(n){if(!S.insOut||!S.insOut.length)return false;let ch=false;S.insOut=S.insOut.filter(o=>{if(o.until>n)return true;try{const c=crState();c.n[o.k]=(c.n[o.k]||0)+1;crDirty()}catch(e){}ch=true;return false});return ch}
+insTick=(f=>function(n){let ch=false;try{ch=insBack(n)}catch(e){}return f.apply(this,arguments)||ch})(insTick);
+insLog=(f=>function(k,fl,gross,paid,why){const p=S.pol,c=p&&p.cl;f.apply(this,arguments);if(p&&(k==='Liability'||k==='Staff')&&gross<.25)p.cl=c||0})(insLog);
+insEvents=(f=>function(fl,t,L,nm,e,arr){f.apply(this,arguments);try{
+  const sf=Math.max(.3,Math.min(2.5,(fl.seats||t[3])/150));
+  if(!insPol()){const fine=.00025*sf;LG('Regulatory fines').cash-=fine;if(now()-(S.insFineT||0)>DAY){S.insFineT=now();log('Regulator fine: you are operating without passenger liability cover. Fines are being charged on every flight.')}}
+  const u=rng(hs(L.id+'pxi'))(),w=rng(hs(L.id+'stf'))();
+  if(!isCg(t)&&u<.0004){const q=u/.0004;insLiab(fl,(.01+.14*q)*sf,['turbulence injury','cabin injury','boarding fall'][Math.floor(q*3)%3])}
+  if(w<.0006){const q=w/.0006;const wi=Math.floor(q*3)%3;insStaff(['Ramp agent','Cabin crew member','Pilot'][wi],.004+.036*q,S.base||'the station',wi===1?crCg(t):wi===2?crGrp(t):null,2+Math.floor(q*8))}
+  const z=rng(hs(L.id+'prp'))(),y=rng(hs(L.id+'war'))();
+  if(z<.00006){const q=z/.00006,g=insGseVal()/Math.max(1,(S.hubs||[]).length)*(.03+.12*q),p=insPol(),dd=INS_PRP.ded;LG('Ground equipment damage').cash-=g;
+    if(p&&p.lines.prp){const pd=Math.max(0,g-dd)*INS_PRP.sh;LG('Insurance claims').cash+=pd;insLog('Property',null,g,pd,'ground equipment');log('Ground equipment damaged by '+['fire','a storm','a vehicle collision'][Math.floor(q*3)%3]+' at '+(S.base||'your hub')+': '+money(g)+', '+INS_CO[p.co].s+' paid '+money(pd))}else log('Ground equipment damaged at '+(S.base||'your hub')+': '+money(g)+', paid by you')}
+  if(L.r&&insRRoute(L.r)&&y<.0008){const q=y/.0008,g=(.05+.55*q)*sf,p=insPol(),w=['Airspace closed','Aircraft held by local authorities','Unrest at the airport'][Math.floor(q*3)%3];LG('Political incident costs').cash-=g;
+    if(p&&p.lines.war){const pd=g*INS_WAR.sh;LG('Insurance claims').cash+=pd;insLog('War',fl,g,pd,w);log(fl.reg+' '+w.toLowerCase()+': '+money(g)+', '+INS_CO[p.co].s+' paid '+money(pd))}else log(fl.reg+' '+w.toLowerCase()+': '+money(g)+', paid by you')}}catch(x){}})(insEvents);
+crash=(f=>function(fl,r,t,nm,arr){const s=fl.seats||t[3];f.apply(this,arguments);try{if(!isCg(t))insLiab(fl,s*.8*.3,'accident liability')}catch(e){}})(crash);
+insCard=(f=>function(){let h=f.apply(this,arguments);try{if(!insPol()&&typeof h==='string')h=h.replace(/<\/div>$/,'<div class="mut" style="font-size:12px;margin-top:6px;color:#f5b53d">Operating without liability cover: the regulator fines every flight.</div></div>')}catch(e){}return h})(insCard);
+
+/* war cover is billed as risk routes appear: pay-in-full policies are charged (or refunded 90%) pro rata, monthly ones simply see the instalment rise */
+const insWarAnn=p=>{const q=insPrem(p.co,p.lines,{load:p.mods&&p.mods.load,ncd:p.ncd});return insWarFleet()*q.k};
+insTick=(f=>function(n){let ch=f.apply(this,arguments);try{const p=insPol();if(p&&p.lines.war&&p.lines.pay==='full'){const cur=insWarAnn(p),old=p.wa||0;if(Math.abs(cur-old)>.0005){const d=(cur-old)*INS_TERM/(365*DAY)*Math.max(0,p.end-n)/INS_TERM;p.wa=cur;if(d>0){LG('Insurance premiums').cash-=d;p.paid=(p.paid||0)+d;log('You now fly a political-risk route. War and political risk premium charged for the rest of the term: '+usd(d*1e6))}else{const rf=-d*.9;LG('Insurance premiums').cash+=rf;log('Political-risk route removed. Unearned war premium refunded: '+usd(rf*1e6))}ch=true}}}catch(e){}return ch})(insTick);
+insCreate=(f=>function(co,ln,uw,sig){const o=S.pol;let ref=0;if(o&&(o.st==='active'||o.st==='od')&&o.lines&&o.lines.pay==='full')ref=(o.paid||0)*Math.max(0,o.end-now())/INS_TERM*.9;const r=f.apply(this,arguments);try{if(ref>0){LG('Insurance premiums').cash+=ref;log('Unearned premium on the replaced policy refunded: '+usd(ref*1e6))}r.wa=insWarAnn(r)}catch(e){}return r})(insCreate);
+
+/* ---------- mid-term amendments ---------- */
+const AMD_FEE=.0025,AMD_RK={hull:{null:0,basic:1,std:2,full:3},dis:{null:0,std:1,ext:2},liab:{min:1,std:2,high:3},ded:{high:0,std:1,low:2}};
+const AMD_LN=[['hull','Hull and repairs',['none','basic','std','full'],k=>k==='none'?'None':INS_HULL[k].n],['dis','Disruption',['none','std','ext'],k=>k==='none'?'None':INS_DIS[k].n],['liab','Passenger liability',['min','std','high'],k=>INS_LIAB[k].n+' ($'+INS_LIAB[k].lim+'M)'],['gnd','Ground damage and birds',['0','1'],k=>k==='1'?'Covered':'None'],['stf','Employee cover',['0','1'],k=>k==='1'?'Covered':'None'],['prp','Ground equipment',['0','1'],k=>k==='1'?'Covered':'None'],['war','War and political risk',['0','1'],k=>k==='1'?'Covered':'None'],['cgo','Cargo and freight',['0','1'],k=>k==='1'?'Covered':'None'],['ded','Deductible',['low','std','high'],k=>INS_DED[k].n]];
+const amdVal=(ln,k)=>{const v=ln[k];return(k==='hull'||k==='dis')?(v||'none'):(k==='gnd'||k==='stf'||k==='prp'||k==='war'||k==='cgo')?(v?'1':'0'):(v||(k==='liab'?'min':'std'))};
+const amdOff=(C,k,v)=>k==='hull'?(v==='none'||C.hull.includes(v)):k==='dis'?(v==='none'||C.dis.includes(v)):k==='liab'?C.liab.includes(v):k==='ded'?!(C.dedMin&&v==='low'):v==='0'?true:!!C[k==='gnd'?'gnd':k==='cgo'?'cgo':k];
+function amdSet(W,k,v){W.ln[k]=(k==='hull'||k==='dis')?(v==='none'?null:v):(k==='gnd'||k==='stf'||k==='prp'||k==='war'||k==='cgo')?(v==='1'?1:0):v;W.conf=0;W.msg=''}
+function amdCalc(W,p){const key={load:p.mods&&p.mods.load,ncd:p.ncd},a=insPrem(p.co,p.lines,key),b=insPrem(p.co,W.ln,key),rem=Math.max(0,p.end-now())/INS_TERM,dT=b.term-a.term;let cash=0;if(p.lines.pay==='full')cash=dT>=0?dT*rem:dT*rem*.9;
+  const ch=AMD_LN.filter(x=>amdVal(p.lines,x[0])!==amdVal(W.ln,x[0])).map(x=>x[1]);const up=AMD_LN.some(x=>{const r=AMD_RK[x[0]];return r?(r[amdVal(W.ln,x[0])]||0)>(r[amdVal(p.lines,x[0])]||0):(amdVal(W.ln,x[0])==='1'&&amdVal(p.lines,x[0])!=='1')});return{a,b,dT,cash,ch,up,rem}}
+function insAmdR(W){const p=S.pol,C=INS_CO[p.co],c=amdCalc(W,p);let h=insHdr('Amend cover',null,'',false).replace('<b>','<button class="ib" data-ia="back">&lsaquo;</button><b>');
+  h+='<div style="padding:8px 12px 0;color:var(--mut,#7d91a4);font-size:13px">Change cover on policy '+p.no+' with '+insEsc(C.s)+'. The change starts now and runs to the end of the term.</div>';
+  AMD_LN.forEach(x=>{const k=x[0];if(k==='cgo'&&!insHasCg()&&!p.lines.cgo)return;h+='<div class="ic"><div class="ct">'+x[1]+'</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+x[2].map(v=>{const on=amdVal(W.ln,k)===v,ok=amdOff(C,k,v);return'<button class="bt'+(on?' pri':'')+'" style="padding:7px 10px;font-size:13px" '+(ok?'data-ia="set:'+k+':'+v+'"':'disabled')+'>'+x[3](v)+'</button>'}).join('')+'</div></div>'});
+  h+='<div class="ic"><div class="kv"><span>Annual premium now</span><span>'+usd(c.a.annual*1e6)+'</span></div><div class="kv"><span>Annual premium after</span><span>'+usd(c.b.annual*1e6)+'</span></div>'+(p.lines.pay==='full'?'<div class="kv"><span>'+(c.cash>=0?'Charge for the rest of the term':'Refund for the rest of the term (90%)')+'</span><span>'+usd(Math.abs(c.cash)*1e6)+'</span></div>':'<div class="kv"><span>Monthly instalment</span><span>'+usd(c.a.term/3*1e6)+' to '+usd(c.b.term/3*1e6)+'</span></div>')+'<div class="kv"><span>Amendment fee</span><span>'+usd(AMD_FEE*1e6)+'</span></div>'+(c.up?'<div class="cm">Added or higher cover is reviewed by the underwriter and can be declined.</div>':'')+(W.msg?'<div class="cm" style="color:#ff7b7b">'+insEsc(W.msg)+'</div>':'')+'</div>';
+  h+=insFt(c.ch.length?(c.cash>=0?'+':'-')+usd(Math.abs(c.cash+(c.cash>=0?AMD_FEE:-AMD_FEE))*1e6):'No change','Due now',(c.ch.length?'<button class="bt pri" data-ia="apply">'+(W.conf?'Tap again to confirm':'Apply amendment')+'</button>':'<button class="bt" disabled>Apply amendment</button>'));return h}
+function amdApply(W){const p=S.pol,C=INS_CO[p.co],c=amdCalc(W,p);if(!c.ch.length)return;const due=(c.cash>0?c.cash:0)+AMD_FEE;if(S.cash<due){W.msg='Not enough cash. Needs '+usd(due*1e6)+'.';W.conf=0;insR();return}
+  let load=p.mods.load||0;if(c.up){const U=insUW(p.co,W.ln,true);if(U.res==='no'){const f=(U.checks||[]).find(x=>x.s==='f');W.msg=insEsc(C.s)+' declined the change. '+(f?f.x:'');W.conf=0;insR();return}load=Math.max(load,U.load||0)}
+  LG('Insurance premiums').cash-=AMD_FEE;let cash=c.cash;if(cash>0)LG('Insurance premiums').cash-=cash;else if(cash<0)LG('Insurance premiums').cash+=-cash;
+  p.paid=(p.paid||0)+(p.lines.pay==='full'?cash:0)+AMD_FEE;p.lines=Object.assign({},W.ln);p.mods.load=load;p.q=c.b.term;p.fa=Object.assign({},c.b.per);p.wa=insWarAnn(p);p.amd=p.amd||[];const no=p.no+'/E'+(p.amd.length+1);p.amd.push({no,t:now(),ch:c.ch,cash,fee:AMD_FEE});
+  log('Policy amended ('+no+'): '+c.ch.join(', ')+'. '+(cash>0?'Charged '+usd(cash*1e6):cash<0?'Refunded '+usd(-cash*1e6):'No premium change now')+' plus a '+usd(AMD_FEE*1e6)+' fee.');
+  try{save()}catch(e){}INSW={home:1,tab:'pol'};insR();const o=document.getElementById('insov');if(o)o.scrollTop=0}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ia]');if(!b)return;e.stopPropagation();const a=b.dataset.ia,[k,x,v]=a.split(':');let W=INSW;
+  if(k==='amd'){if(!S.pol)return;INSW={amd:1,ln:Object.assign({},S.pol.lines),conf:0,msg:''};insR();const o=document.getElementById('insov');if(o)o.scrollTop=0;return}
+  if(!W||!W.amd)return;
+  if(k==='back'){INSW={home:1,tab:'pol'};insR();return}
+  if(k==='set'){amdSet(W,x,v);insR();return}
+  if(k==='apply'){if(!W.conf){W.conf=1;insR();setTimeout(()=>{if(INSW===W&&W.conf){W.conf=0;insR()}},4000);return}amdApply(W)}},true);
+insR=(f=>function(){const W=INSW,o=insOv();if(W&&W.amd&&S.pol){o.innerHTML=insAmdR(W);return}return f.apply(this,arguments)})(insR);
+insHome=(f=>function(W,p){let h=f.apply(this,arguments);try{if(p&&p.amd&&p.amd.length)h+='<div class="ic"><div class="ct">Endorsements</div>'+p.amd.slice().reverse().map(a=>'<div class="cm" style="margin-top:6px"><b style="color:var(--tx,#d9e3ec)">'+a.no+'</b> &middot; '+insDate(a.t)+'<br>'+a.ch.join(', ')+(a.cash?' &middot; '+(a.cash>0?'charged ':'refunded ')+usd(Math.abs(a.cash)*1e6):'')+'</div>').join('')+'</div>'}catch(e){}return h})(insHome);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
