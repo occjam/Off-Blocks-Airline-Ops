@@ -827,7 +827,7 @@ function leaseIt(id,rg,lid){const l=market_().find(x=>x.id===id);if(!l)return;co
 function order(code,nn,cc,rg,cfg){const t=TY[code],n=nn||+($('#q_'+code).value||1),ex=cfg?cCost(t,cDef(t),cfg,1).cost:0,tot=(t[13]+ex)*n,dep=tot*0.15;if(S.cash<dep)return toast('Deposit '+money(dep)+' needed',1);
   LG('Aircraft purchases').cash-=dep;const pl=dlvPlan(code,0,'',code+S.orders.length+S.fleet.length),du=now()+leadMs(t)+pl.fm;S.orders.push({code,n,due:du,from:pl.from,fm:pl.fm,fs:du-pl.fm,dep,bal:tot-dep,cc:cc||homeCC(),reg:n===1?rg:'',cfg:cfg||null});if(n>=3)try{newsAdd('mkt',S.name+' orders '+n+' x '+t[1],[S.name+' has placed a firm order for '+n+' '+t[1]+' aircraft.','A deposit has been paid and deliveries are due over the coming months. An order of this size signals that the airline plans to add capacity rather than simply replace older jets.'],'Rivals may respond on the routes this fleet is likely to serve.')}catch(e){}save();toast('Ordered '+n+' x '+t[1]);render()}
 function sell(i){const f=S.fleet[i];if(f.how!=='own'||S.routes.some(r=>r.reg===f.reg))return toast('Remove its route first',1);const v=value(TY[f.code],f.age,f.cond)*0.92;LG('Aircraft sales').cash+=v;S.fleet.splice(i,1);save();toast('Sold for '+money(v));render()}
-function ret(i){const f=S.fleet[i];if(f.how!=='lease'||S.routes.some(r=>r.reg===f.reg))return toast('Remove its route first',1);const pen=f.retFee||amtL(f.lease)*(S.bill==='week'?4:1);LG('Lease return fees').cash-=pen;S.fleet.splice(i,1);save();toast('Returned. Fee '+money(pen));render()}
+function ret(i){const f=S.fleet[i];if(f.how!=='lease'||S.routes.some(r=>r.reg===f.reg))return toast('Remove its route first',1);const pen=(f.retFee||amtL(f.lease)*(S.bill==='week'?4:1))*(f.mp===2?.75:f.mp===1?.9:1)+(f.fc||0)*.15+(f.rl||0);LG('Lease return fees').cash-=pen;S.fleet.splice(i,1);save();toast('Returned. Fee '+money(pen));render()}
 function cancelOrder(i){const rg=S.orders[i]&&S.orders[i].reg;if(rg&&S.pre)S.pre=S.pre.filter(r=>r.reg!==rg);S.orders.splice(i,1);save();toast('Order cancelled, deposit forfeited');render()}
 /* ---------- slots ---------- */
 function usage(a,skipId){const u=new Array(24).fill(0);
@@ -872,14 +872,14 @@ function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes
   try{S.sav=S.sav||{};S.sav.step=(S.sav.step||0)+(e.stepSave||0)/1e6;const lf=lvM('fuel');if(lf<1&&e.cb)S.sav.fuel=(S.sav.fuel||0)+e.cb.fuel*(1/lf-1)/1e6}catch(x){}
   LG('*').cash+=(e.rev-e.cost)/1e6;ledFl(e);rs.rev+=e.rev;rs.cost+=e.cost;rs.fl++;if(e.cgT==null){rs.pax+=e.pax;rs.seats+=e.seats}else{rs.ct=(rs.ct||0)+e.cgT;rs.cc=(rs.cc||0)+e.cgCap;S.cg=S.cg||{ag:{},tot:{t:0,rev:0}};S.cg.tot.t+=e.cgT;S.cg.tot.rev+=e.rev}
   S.stat.rev+=e.rev;S.stat.cost+=e.cost;S.stat.fl++;if(e.cgT==null){S.stat.pax+=e.pax;S.stat.seats+=e.seats}
-  const fp=(1-t[16])*.35*(1+(100-f.cond)/60)*(1+f.age/40)*(1+3*k.x),fr=rng(hs(L.id+'f'))(),fail=fr<fp;
+  const fp=(f.mp===2?.5:f.mp===1?.75:1)*(1-t[16])*.35*(1+(100-f.cond)/60)*(1+f.age/40)*(1+3*k.x),fr=rng(hs(L.id+'f'))(),fail=fr<fp;
   if(!isCg(t))try{simSettle(r,L,e,gt,arr)}catch(x){}
   const p=(1-t[16])+(1-f.cond/100)*0.05;if(!e.rtb){S.stat.n++;if(!fail&&gt<15&&rng(hs(L.id+'d'))()>=p)S.stat.ot++}try{if(!fail&&gt<5){let wa=0;try{wa=wxLeg(r,t,g,dir,dayStart(dayIdx(arr)))||0}catch(x){}const nz=Math.round((rng(hs(L.id+'e'))()-.5)*14),net=Math.round(wa)+nz-Math.round(.45*Math.max(0,(g.pad||0)-gt0));if(net<=-5){S.stat.er=(S.stat.er||0)+1;S.stat.em=(S.stat.em||0)-net}}}catch(x){}
-  const hrs=(g.ab||g.b)/60;f.fh+=hrs;f.cyc++;f.aFH-=hrs;f.cFH-=hrs;f.cond=Math.max(30,f.cond-0.01);
+  const hrs=(g.ab||g.b)/60;f.fh+=hrs;f.cyc++;f.aFH-=hrs;f.cFH-=hrs;f.cond=Math.max(30,f.cond-0.01);if(f.mp)LG('Maintenance plan').cash-=mpFee(f,t,hrs);
   if(fail){const sv=fr/fp,u=rng(hs(L.id+'u'))();
-    if(sv<.7){const c=t[13]*(.0002+.0003*u);LG('Unscheduled repairs').cash-=c;log(f.reg+' '+nm+': minor technical snag, delay and repair '+money(c))}
-    else if(sv<.92){const d=(1+3*u)*HRMS,c=t[13]*(.002+.004*u);LG('Unscheduled repairs').cash-=c;f.cond=Math.max(30,f.cond-1);f.mx={kind:'R',until:arr+d,from:arr,cost:c,why:'Technical failure on '+nm+' (minor system fault)'};const m=f.reg+' failure on '+nm+': unscheduled repair for '+fmtD(d)+', cost '+money(c);log(m);MXQ.push(m)}
-    else{const d=(4+8*u)*HRMS,c=t[13]*(.01+.02*u);LG('Unscheduled repairs').cash-=c;f.cond=Math.max(30,f.cond-3);f.mx={kind:'R',until:arr+d,from:arr,cost:c,why:'Major failure on '+nm+' (engine or system)'};const m=f.reg+' major failure on '+nm+' (engine or system): out for '+fmtD(d)+', cost '+money(c);log(m);MXQ.push(m)}}
+    if(sv<.7){const c=t[13]*(.0002+.0003*u);LG('Unscheduled repairs').cash-=c*(f.mp===2?0:f.mp===1?.5:1);log(f.reg+' '+nm+': minor technical snag, delay and repair '+money(c))}
+    else if(sv<.92){const d=(1+3*u)*HRMS,c=t[13]*(.002+.004*u);LG('Unscheduled repairs').cash-=c*(f.mp===2?0:f.mp===1?.5:1);f.cond=Math.max(30,f.cond-1);f.mx={kind:'R',until:arr+d,from:arr,cost:c,why:'Technical failure on '+nm+' (minor system fault)'};const m=f.reg+' failure on '+nm+': unscheduled repair for '+fmtD(d)+', cost '+money(c);log(m);MXQ.push(m)}
+    else{const d=(4+8*u)*HRMS,c=t[13]*(.01+.02*u);LG('Unscheduled repairs').cash-=c*(f.mp===2?0:f.mp===1?.5:1);f.cond=Math.max(30,f.cond-3);f.mx={kind:'R',until:arr+d,from:arr,cost:c,why:'Major failure on '+nm+' (engine or system)'};const m=f.reg+' major failure on '+nm+' (engine or system): out for '+fmtD(d)+', cost '+money(c);log(m);MXQ.push(m)}}
   if(S.autoMx&&!f.mx&&(f.cFH<=0||f.aFH<=0))beginCheck(f,t,f.cFH<=0?'C':'A',arr,1.25)}
 function settle(n){const from=Math.max(S.sim,n-14*DAY);const legs=[];
   S.routes.forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg);if(!f)return;const t=TY[f.code],g=geom(r,t);if(!g)return;
@@ -918,8 +918,8 @@ function tick(){const n=now();let ch=false,lp=0;const lg=[];
   if(NETOK&&rightsTick(n))ch=true;
   (S.hubs||[]).forEach(a=>{const c=S.hubCost[a];if(!c)return;if(!S.hubDue[a])S.hubDue[a]=n+per();let k=0;while(S.hubDue[a]<=n&&k++<60){LG('Hub upkeep').cash-=amt(c*0.01);S.hubDue[a]+=per();ch=true}});
   const keep=[];S.orders.forEach(o=>{if(o.due>n){keep.push(o);return}const t=TY[o.code];
-    if(o.kind){addTail({...o.l,t},o.kind,o.reg&&!S.fleet.some(x=>x.reg===o.reg)?o.reg:'',o.of);lg.push((o.kind==='lease'?'Lease delivered: ':'Delivered: ')+t[1]);ch=true;return}
-    if(S.cash>=o.bal){LG('Aircraft purchases').cash-=o.bal;for(let k=0;k<o.n;k++){S.uid++;S.fleet.push({reg:(k===0&&o.reg&&!S.fleet.some(x=>x.reg===o.reg))?o.reg:genReg(o.cc),code:o.code,age:0,cond:98,fh:0,cyc:0,aFH:t[18],cFH:cint(t),mx:null,how:'own',lease:0,nextDue:0,cfg:o.cfg?{...o.cfg}:undefined,seats:o.cfg?cTot(o.cfg):undefined})}lg.push('Delivered '+o.n+' x '+t[1]);ch=true}
+    if(o.kind){addTail({...o.l,t},o.kind,o.reg&&!S.fleet.some(x=>x.reg===o.reg)?o.reg:'',o.of);try{acqFit(o)}catch(e){}lg.push((o.kind==='lease'?'Lease delivered: ':'Delivered: ')+t[1]);ch=true;return}
+    if(S.cash>=o.bal){LG('Aircraft purchases').cash-=o.bal;for(let k=0;k<o.n;k++){S.uid++;S.fleet.push({reg:(k===0&&o.reg&&!S.fleet.some(x=>x.reg===o.reg))?o.reg:genReg(o.cc),code:o.code,age:0,cond:98,fh:0,cyc:0,aFH:t[18],cFH:cint(t),mx:null,how:'own',lease:0,nextDue:0,cfg:o.cfg?{...o.cfg}:undefined,seats:o.cfg?cTot(o.cfg):undefined,wifi:o.fit&&o.fit.wifi?1:0,ife:o.fit&&o.fit.ife?1:0,mp:o.mp||0})}lg.push('Delivered '+o.n+' x '+t[1]);ch=true}
     else{o.due=n+S.ratio*MIN;keep.push(o);lg.push('Delivery of '+t[1]+' delayed: cash short');ch=true}});
   S.orders=keep;
   if(S.pre&&S.pre.length){const rest=[];S.pre.forEach(r=>{if(S.fleet.some(x=>x.reg===r.reg)){const sb=S.routes.find(x=>(x.o<x.d?x.o+'|'+x.d:x.d+'|'+x.o)===(r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o));r.created=sb?sb.created:n;if(sb)r.fare=sb.fare;S.routes.push(r);lg.push('First flights start: '+r.o+'-'+r.d);ch=true;if(!sb)try{newsAdd('mkt',S.name+' launches '+r.o+'-'+r.d+' service',[S.name+' has taken delivery of its aircraft and the first flights between '+((AP[r.o]&&AP[r.o].city)||r.o)+' and '+((AP[r.d]&&AP[r.d].city)||r.d)+' are now operating.','Tickets have been on sale for some weeks, so early loads are expected to be healthy.'].concat(rivTxt(r.o,r.d,r.rt)))}catch(e){}}else rest.push(r)});S.pre=rest}
@@ -2510,7 +2510,7 @@ function drawDeal(){let el=$('#deal');if(!DEAL){if(el)el.remove();return}
     else if(D.k==='new'&&c.after<c.bal)h+='<div class="warn">Heads up: after the deposit you hold less than the delivery balance. If cash is short on delivery day it slips one game month.</div>';
     h+='<div class="row" style="position:sticky;bottom:-14px;background:var(--panel);padding:10px 0 4px;margin-top:8px;gap:8px"><button id="dl_back">Back</button><button id="dl_ok" class="pri"'+(bad?' disabled':'')+'>Confirm '+(D.k==='new'?'order':D.mode==='buy'?'purchase':'lease')+'</button></div>'}
   el.innerHTML=h+'</div>';if(D.step===1)regCheck()}
-document.addEventListener('click',e=>{if(!DEAL)return;const lc=e.target.closest('[data-ls]');if(lc&&$('#deal')&&$('#deal').contains(lc)){DEAL.ls=lc.dataset.ls;drawDeal();return}const b=e.target.closest('button'),el=$('#deal');
+document.addEventListener('click',e=>{if(!DEAL||DEAL.wz)return;const lc=e.target.closest('[data-ls]');if(lc&&$('#deal')&&$('#deal').contains(lc)){DEAL.ls=lc.dataset.ls;drawDeal();return}const b=e.target.closest('button'),el=$('#deal');
   if(e.target===el||(b&&(b.id==='dl_x'||b.id==='dl_x2'))){DEAL=null;drawDeal();return}if(!b||!el||!el.contains(b))return;
   if(b.dataset.dm){DEAL.mode=b.dataset.dm}else if(b.dataset.dq){DEAL.q=Math.max(1,Math.min(10,DEAL.q+ +b.dataset.dq))}
   else if(b.id==='dl_cab'){openCabOrder();return}else if(b.id==='dl_rnd'){DEAL.reg=genReg(DEAL.cc)}else if(b.id==='dl_next'){if(!regCheck())return;DEAL.step=2}else if(b.id==='dl_back')DEAL.step=1;
@@ -4077,8 +4077,8 @@ function revAnc(r,f,t,g,pax,sl,kk,blk,rand,org){if(!(pax>0))return{bags:0,meal:0
 function svBrand(rs){let b=0,w=0;(rs||[]).forEach(x=>{const f=S.fleet.find(z=>z.reg===x.reg),t=f&&TY[f.code],g=t&&geom(x,t);if(!g)return;const wt=typeof wkf==='function'?wkf(x):1,h=g.b/60;w+=wt;b+=wt*((f.wifi&&h>=1.5?.02:0)+(f.ife&&h>=2.5?.04:0))});if(!w)return 0;const s=svc();return b/w+SVBB[s.bag]+(S.pos==='full'||S.pos==='hyb'?(s.meal?0:.03):(s.meal?0:.04))}
 const svBrandPair=(o,d)=>svBrand((S.routes||[]).filter(r=>(r.o===o&&r.d===d)||(r.o===d&&r.d===o)));
 const SVWC=t=>t[2]==='Wide'?900000:t[2]==='Mid'?500000:t[2]==='Narrow'?380000:150000,SVIC=(t,f)=>(f.seats||t[3])*(t[2]==='Wide'?5000:t[2]==='Regional'?1800:2800);
-function svInstall(reg,k){const f=S.fleet.find(x=>x.reg===reg);if(!f)return;const t=TY[f.code],c=(k==='wifi'?SVWC(t):SVIC(t,f))/1e6;if(f[k])return;if(S.cash<c)return toast('Not enough cash for '+money(c),1);LG('Aircraft upgrades').cash-=c;f[k]=1;save();toast((k==='wifi'?'Wi-Fi':'Entertainment')+' fitted to '+reg+' for '+money(c));render()}
-function svAll(k){let n=0,tot=0;S.fleet.forEach(f=>{if(f[k])return;const t=TY[f.code],c=(k==='wifi'?SVWC(t):SVIC(t,f))/1e6;if(S.cash>=c){LG('Aircraft upgrades').cash-=c;f[k]=1;n++;tot+=c}});save();toast(n?'Fitted '+n+' aircraft for '+money(tot):'Nothing to fit');render()}
+function svInstall(reg,k){const f=S.fleet.find(x=>x.reg===reg);if(!f)return;const t=TY[f.code],c=(k==='wifi'?SVWC(t):SVIC(t,f))/1e6;if(f[k])return;if(S.cash<c)return toast('Not enough cash for '+money(c),1);LG('Aircraft upgrades').cash-=c;f[k]=1;if(f.how==='lease')f.fc=(f.fc||0)+c;save();toast((k==='wifi'?'Wi-Fi':'Entertainment')+' fitted to '+reg+' for '+money(c));render()}
+function svAll(k){let n=0,tot=0;S.fleet.forEach(f=>{if(f[k])return;const t=TY[f.code],c=(k==='wifi'?SVWC(t):SVIC(t,f))/1e6;if(S.cash>=c){LG('Aircraft upgrades').cash-=c;f[k]=1;if(f.how==='lease')f.fc=(f.fc||0)+c;n++;tot+=c}});save();toast(n?'Fitted '+n+' aircraft for '+money(tot):'Nothing to fit');render()}
 function svView(){const s=svc(),l=S.led||{},sv=(k,v)=>'<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'+v.map(x=>'<button class="btn" data-sv="'+k+'|'+x[0]+'" style="padding:6px 10px;'+(s[k]===x[0]?'background:var(--teal);color:#06241f;':'')+'">'+x[1]+'</button>').join('')+'</div>';
   const earn=Object.keys(SVLB).map(k=>[SVLB[k],l['Revenue: '+SVLB[k]]||0]).filter(x=>x[1]);
   let h='<div class="card"><b>Ancillary policy</b><div class="mut" style="margin:4px 0">Fees earn money but cost you passengers. Free bags and included meals make the fare more attractive.</div>'
@@ -6920,6 +6920,87 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ia]');if(!
   if(k==='apply'){if(!W.conf){W.conf=1;insR();setTimeout(()=>{if(INSW===W&&W.conf){W.conf=0;insR()}},4000);return}amdApply(W)}},true);
 insR=(f=>function(){const W=INSW,o=insOv();if(W&&W.amd&&S.pol){o.innerHTML=insAmdR(W);return}return f.apply(this,arguments)})(insR);
 insHome=(f=>function(W,p){let h=f.apply(this,arguments);try{if(p&&p.amd&&p.amd.length)h+='<div class="ic"><div class="ct">Endorsements</div>'+p.amd.slice().reverse().map(a=>'<div class="cm" style="margin-top:6px"><b style="color:var(--tx,#d9e3ec)">'+a.no+'</b> &middot; '+insDate(a.t)+'<br>'+a.ch.join(', ')+(a.cash?' &middot; '+(a.cash>0?'charged ':'refunded ')+usd(Math.abs(a.cash)*1e6):'')+'</div>').join('')+'</div>'}catch(e){}return h})(insHome);
+/* ---------- aircraft acquisition wizard: terms, cabin, connectivity, delivery, registration, review ---------- */
+const ACQ_FIT=.75,ACQ_PRI=.03,ACQ_PRIT=.7,ACQ_RST=.15;
+function acqCss(){if(document.getElementById('acqCss'))return;insCss();const src=document.getElementById('insCss').textContent.split('\n').filter(l=>l.indexOf('#insov')===0).join('\n').replace(/#insov/g,'#deal');const s=document.createElement('style');s.id='acqCss';s.textContent=src+'\n#deal{z-index:30;display:block;padding-bottom:120px}#deal .opt2{display:flex;gap:8px}#deal .opt2 .ic{flex:1;margin:10px 0 0;text-align:center}#deal .opt2{margin:0 12px}';document.head.appendChild(s)}
+const acqSeats=(D,t)=>D.k==='new'?cTot(D.cfg||cDef(t)):t[3];
+function acqFc(D,t){const m=D.k==='new'?ACQ_FIT:1,s=acqSeats(D,t);return{wifi:SVWC(t)*m/1e6,ife:SVIC(t,{seats:s})*m/1e6}}
+function acqFit1(D,t){const f=acqFc(D,t),x=D.fit||{};return isCg(t)?0:(x.wifi?f.wifi:0)+(x.ife?f.ife:0)}
+dealCalc=(f=>function(){const c=f.apply(this,arguments);if(!c)return c;try{const D=DEAL,t=c.t,fit=acqFit1(D,t),fc=acqFc(D,t),q=D.k==='new'?D.q:1,x=D.fit||{},add=[];
+  if(!isCg(t)){if(x.wifi)add.push(['Wi-Fi'+(q>1?' x'+q:''),money(fc.wifi*q)]);if(x.ife)add.push(['Entertainment'+(q>1?' x'+q:''),money(fc.ife*q)])}
+  if(D.k==='new'){const fee=D.pri?ACQ_PRI*t[13]*q:0;if(fee>0)add.push(['Priority delivery slot',money(fee)]);const i=c.rows.findIndex(r=>String(r[0]).indexOf('Deposit now')===0);c.rows.splice(i<0?c.rows.length:i,0,...add);
+    const j=c.rows.findIndex(r=>r[0]==='Balance on delivery');if(j>=0){c.bal+=fit*q;c.rows[j]=['Balance on delivery',money(c.bal)];c.rec='Balance of '+money(c.bal)+' is due on delivery'}c.up+=fee}
+  else{c.rows.push(...add);if(D.mode==='lease'&&fit>0)c.rows.push(['Restoration fee at return ('+Math.round(ACQ_RST*100)+'% of fit)',money(fit*ACQ_RST)]);c.up+=fit}
+  c.fit=fit*q;c.after=S.cash-c.up}catch(e){}return c})(dealCalc);
+const acqLiv=()=>typeof AIC!=='undefined'&&AIC&&AIC.length>0;
+function acqStages(D,t){const a=['terms'];if(D.k==='new'&&!isCg(t))a.push('cab');if(!isCg(t))a.push('con');if(D.k==='used'&&acqLiv())a.push('liv');if(D.k==='new')a.push('del');a.push('mnt','reg','rev');return a}
+const ACQ_LB={terms:'Terms',cab:'Cabin',con:'Connectivity',liv:'Livery',del:'Delivery',mnt:'Maintenance',reg:'Registration',rev:'Review'};
+/* maintenance plans: f.mp 0 pay as you go, 1 fixed rate, 2 full service */
+const MP_N=['Pay as you go','Fixed rate','Full service'],MP_X=[0,1.3,1.7],ACQ_RP=.1,ACQ_RPL=.05;
+const mpRoutine=t=>t[13]*(.004/t[18]+.03/cint(t));
+const mpFee=(f,t,h)=>mpRoutine(t)*MP_X[f.mp||0]*(1+Math.max(0,(f.age||0)-10)*.02)*h;
+const acqRp=D=>D.k==='used'&&D.liv==='own'?ACQ_RP:0;
+dealCalc=(f=>function(){const c=f.apply(this,arguments);if(!c)return c;try{const D=DEAL,rp=acqRp(D);if(rp>0){c.rows.push(['Repaint in your colours',money(rp)]);if(D.mode==='lease')c.rows.push(['Repaint back to lessor colours at return',money(ACQ_RPL)]);c.up+=rp;c.after=S.cash-c.up}
+  const p=D.mp||0;if(p>0){const ag=D.k==='new'?0:((c.l&&c.l.age)||0);c.rows.push(['Maintenance: '+MP_N[p],'about '+usd(mpFee({mp:p,age:ag},c.t,1)*1e6)+'/flight hour'])}}catch(e){}return c})(dealCalc);
+beginCheck=(o=>function(f,t,k,at,mult){return o.call(this,f,t,k,at,f.mp?0:mult)})(beginCheck);
+drawDeal=function(){let el=document.getElementById('deal');if(!DEAL){if(el)el.remove();return}acqCss();
+  if(!el){el=document.createElement('div');el.id='deal';document.body.appendChild(el)}el.style.cssText='';
+  const D=DEAL;D.wz=1;D.i=D.i||0;D.fit=D.fit||{wifi:0,ife:0};if(D.mp==null)D.mp=D.mode==='lease'?1:0;if(D.mode==='lease'&&!D.mp)D.mp=1;if(D.liv==null)D.liv='prev';const c=dealCalc();if(!c){DEAL=null;return drawDeal()}
+  const t=c.t,st=acqStages(D,t);if(D.i>=st.length)D.i=st.length-1;const cur=st[D.i],bad=c.after<0||!!c.none,sc=el.scrollTop;
+  const opt=(a,sel,ti,m,r,dd)=>'<div class="ic'+(sel?' sel':'')+'" data-ad="'+a+'"><div class="kv" style="padding:0"><span class="ct" style="color:inherit">'+ti+'</span><span>'+(r||'')+'</span></div><div class="cm">'+m+'</div>'+(dd?'<div class="cm" style="color:#f5b53d">'+dd+'</div>':'')+'</div>';
+  let h='<div class="ih"><div class="r">'+(D.i>0?'<button class="ib" data-ad="back">&lsaquo;</button>':'')+'<b>'+t[1]+(D.k==='new'?' &middot; new order':D.mode==='lease'?' &middot; lease':' &middot; purchase')+'</b><button class="ib" data-ad="x">Close</button></div><div class="ip"><i style="width:'+Math.round(100*(D.i+1)/st.length)+'%"></i></div><div class="is">Step '+(D.i+1)+' of '+st.length+' &middot; '+ACQ_LB[cur]+'</div></div>';
+  const rows=()=>'<div class="ic">'+c.rows.map(r=>'<div class="kv"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('')+'</div>';
+  if(cur==='terms'){
+    h+='<div class="ic">'+th(t)+'</div>';
+    if(D.k==='used')h+='<div class="opt2"><div class="ic'+(D.mode==='buy'?' sel':'')+'" data-ad="dm:buy"><div class="ct">Buy</div><div class="cm">Pay '+money(c.l.v)+' now</div></div><div class="ic'+(D.mode==='lease'?' sel':'')+'" data-ad="dm:lease"><div class="ct">Lease</div><div class="cm">Deposit now, then '+(S.bill==='week'?'weekly':'monthly')+' payments</div></div></div>'+(D.mode==='lease'?lessorList(c):'');
+    else h+='<div class="ic"><div class="kv" style="align-items:center"><span>Quantity</span><span><button class="ib" data-ad="dq:-1">&minus;</button> <b style="display:inline-block;min-width:28px;text-align:center">'+D.q+'</b> <button class="ib" data-ad="dq:1">+</button></span></div></div>'+(t[23]?'<div class="cm" style="margin:6px 14px">Freighter: '+t[23]+' t payload. Main-deck and lower-deck cargo are set after delivery.</div>':'');
+    h+=rows()+'<div class="cm" style="margin:6px 14px">'+c.when+'</div>';
+    if(c.none)h+='<div class="ic" style="border-color:#7a1f24"><div class="cm" style="color:#f3a8a8">No lessor will lease this aircraft to you right now. Try Buy, another aircraft, or come back next month.</div></div>'}
+  else if(cur==='cab'){const cf=D.cfg||cDef(t);
+    h+='<div class="ic"><div class="ct">Cabin layout</div><div class="cm">'+cTxt(cf)+' &middot; '+cTot(cf)+' seats'+(D.cfg?' (custom)':' (manufacturer standard)')+'</div><div class="cm">A cabin built at the factory is cheaper than refitting later. Changes are charged per aircraft and delivered with the order.</div><div style="margin-top:10px"><button class="bt pri" data-ad="cab">Customise cabin</button>'+(D.cfg?' <button class="bt" data-ad="cabreset">Use standard</button>':'')+'</div></div>'+rows()}
+  else if(cur==='con'){const fc=acqFc(D,t),nw=D.k==='new',ls=D.k==='used'&&D.mode==='lease';
+    h+='<div class="cm" style="margin:10px 14px 0">'+(nw?'Fitted at delivery: '+Math.round((1-ACQ_FIT)*100)+'% cheaper than a retrofit, with no time out of service.':'Fitted when the aircraft is delivered, at retrofit prices.')+(ls?' You pay for it, and the lessor keeps the equipment. A restoration fee of '+Math.round(ACQ_RST*100)+'% of the fit cost applies at return.':'')+'</div>'
+     +opt('fit:wifi',D.fit.wifi,'Wi-Fi',"Passengers pay for onboard internet on flights over 1.5 hours. Adds running cost per flight hour.",money(fc.wifi)+(D.k==='new'&&D.q>1?' each':''))
+     +opt('fit:ife',D.fit.ife,'Seatback entertainment','Earns on flights over 2 hours and lifts passenger satisfaction. Adds running cost per flight hour.',money(fc.ife)+(D.k==='new'&&D.q>1?' each':''))+rows()}
+  else if(cur==='del'){const fee=ACQ_PRI*t[13]*D.q;
+    h+=opt('pri:0',!D.pri,'Standard delivery','Delivered on the manufacturer\'s normal schedule.',fmtD(leadMs(t)))+opt('pri:1',D.pri,'Priority slot','Pay '+Math.round(ACQ_PRI*100)+'% of the price (about '+money(fee)+') to move up the delivery queue.',fmtD(leadMs(t)*ACQ_PRIT),'Paid today, not refundable.')+rows()}
+  else if(cur==='liv'){
+    h+='<div class="cm" style="margin:10px 14px 0">Used aircraft come with another airline\'s paint. The colours are cosmetic.</div>'
+     +opt('liv:prev',D.liv==='prev','Keep previous colours','Fly it as it is. No cost, no time out of service.','Free')
+     +opt('liv:own',D.liv==='own','Repaint in your colours','Painted before delivery, so it arrives in your livery.',money(ACQ_RP))
+     +(D.mode==='lease'?'<div class="cm" style="margin:8px 14px">'+(D.liv==='own'?'On a lease the lessor wants its own paint back, so returning it costs another '+money(ACQ_RPL)+'.':'No repaint charge when you return it.')+'</div>':'')}
+  else if(cur==='mnt'){const ag=D.k==='new'?0:((c.l&&c.l.age)||0),ls=D.mode==='lease',fe=p=>usd(mpFee({mp:p,age:ag},t,1)*1e6)+'/flight hour';
+    h+='<div class="cm" style="margin:10px 14px 0">How this aircraft is maintained. A plan covers scheduled checks and cuts breakdowns, for a steady fee per flight hour.'+(ls?' Lessors insist on at least a fixed-rate plan.':'')+'</div>'
+     +(ls?'<div class="ic" style="opacity:.45"><div class="kv" style="padding:0"><span class="ct" style="color:inherit">Pay as you go</span><span>Not allowed</span></div><div class="cm">Checks and repairs billed as they happen.</div></div>':opt('mp:0',D.mp===0,'Pay as you go','Checks and repairs billed as they happen. Cheapest in a quiet year, with the most breakdown risk.','No fee'))
+     +opt('mp:1',D.mp===1,'Fixed rate','Scheduled checks are free. Repairs cost half. About 25% fewer breakdowns, and a 10% smaller lease return charge.',fe(1))
+     +opt('mp:2',D.mp===2,'Full service','Scheduled checks and repairs are free. About half the breakdowns, and a 25% smaller lease return charge.',fe(2))
+     +'<div class="cm" style="margin:8px 14px">Older aircraft cost more to cover. The fee is billed per flight hour, only while it flies.</div>'}
+  else if(cur==='reg'){h+='<div style="margin:10px 12px">'+regBlock()+'</div>'}
+  else{const cf=D.k==='new'&&!isCg(t)?(D.cfg||cDef(t)):null,x=D.fit,cn=[x.wifi?'Wi-Fi':'',x.ife?'Entertainment':''].filter(Boolean).join(', ')||'None';
+    h+='<div class="ic"><div class="ct">'+t[1]+'</div><div class="kv"><span>Terms</span><span>'+(D.k==='new'?'Buy new x'+D.q:D.mode==='buy'?'Buy used':'Lease'+(c.o?' from '+c.o.les.n:''))+'</span></div>'+(cf?'<div class="kv"><span>Cabin</span><span>'+cTxt(cf)+'</span></div>':'')+(isCg(t)?'':'<div class="kv"><span>Connectivity</span><span>'+cn+'</span></div>')+(st.indexOf('liv')>=0?'<div class="kv"><span>Livery</span><span>'+(D.liv==='own'?'Your colours':'Previous colours')+'</span></div>':'')+(D.k==='new'?'<div class="kv"><span>Delivery</span><span>'+(D.pri?'Priority':'Standard')+'</span></div>':'')+'<div class="kv"><span>Maintenance</span><span>'+MP_N[D.mp||0]+'</span></div><div class="kv"><span>Registration</span><span>'+(D.k==='new'&&D.q>1?'Automatic':FLAG(D.cc)+' '+D.reg)+'</span></div></div>'+rows()
+     +'<div class="ic"><div class="kv"><span>Cash now</span><span>'+money(S.cash)+'</span></div><div class="kv"><span>Pay today</span><span>'+money(c.up)+'</span></div><div class="kv"><span>Cash after</span><span style="color:'+(bad?'#ff7b7b':'#43e0b3')+'">'+money(c.after)+'</span></div><div class="cm">'+c.rec+'</div><div class="cm">'+c.when+'</div></div>'
+     +(bad?'<div class="ic" style="border-color:#7a1f24"><div class="cm" style="color:#f3a8a8">Not enough cash: short by '+money(-c.after)+'. Consider a loan in Finance, or a lease.</div></div>':D.k==='new'&&c.after<c.bal?'<div class="ic" style="border-color:#7a6320"><div class="cm" style="color:#f5b53d">After the deposit you hold less than the delivery balance. If cash is short on delivery day, delivery slips one game month.</div></div>':'')}
+  const last=cur==='rev',btn=last?'<button class="bt pri" id="dl_ok" data-ad="ok"'+(bad?' disabled':'')+'>Confirm '+(D.k==='new'?'order':D.mode==='buy'?'purchase':'lease')+'</button>':'<button class="bt pri" id="dl_next" data-ad="next"'+(c.none?' disabled':'')+'>Next</button>';
+  h+='<div class="ft"><div class="r"><div class="pr"><small>Pay today</small><b>'+money(c.up)+'</b></div>'+btn+'</div></div>';
+  el.innerHTML=h;el.scrollTop=D.keep?sc:0;D.keep=0;if(cur==='reg')regCheck()};
+function acqGo(){const D=DEAL,c=dealCalc(),t=c.t,x=D.fit||{},f1=acqFit1(D,t),q=D.k==='new'?D.q:1,n0=now(),len=S.orders.length;DEAL=null;drawDeal();
+  if(D.k==='new')order(D.id,D.q,D.cc,D.reg,D.cfg);else if(D.mode==='buy')buy(D.id,D.reg);else leaseIt(D.id,D.reg,D.ls);
+  if(S.orders.length>len){const o=S.orders[S.orders.length-1];
+    if(D.k==='new'){o.mp=D.mp||0;if(f1>0){o.bal+=f1*q;o.fit={wifi:x.wifi?1:0,ife:x.ife?1:0}}if(D.pri){LG('Aircraft purchases').cash-=ACQ_PRI*t[13]*D.q;o.due=n0+(o.due-n0)*ACQ_PRIT;o.fs=o.due-(o.fm||0)}}
+    else{const rp=acqRp(D);if(f1>0){LG('Aircraft upgrades').cash-=f1;o.fit={wifi:x.wifi?1:0,ife:x.ife?1:0,fc:f1}}
+      if(rp>0){LG('Repaints').cash-=rp;if(D.mode==='lease')o.rl=ACQ_RPL}else if(acqLiv()&&D.liv==='prev')o.lvx=hs(String(D.id)+'lv')%AIC.length}
+    o.mp=D.mp||0;
+    try{save()}catch(e){}try{render()}catch(e){}}}
+function acqFit(o){const f=S.fleet[S.fleet.length-1];if(!f)return;if(o.mp)f.mp=o.mp;if(o.lvx!=null)f.lv=o.lvx;if(o.rl)f.rl=o.rl;if(!o.fit)return;f.wifi=o.fit.wifi?1:0;f.ife=o.fit.ife?1:0;if(o.kind==='lease'&&o.fit.fc)f.fc=o.fit.fc}
+document.addEventListener('click',e=>{const el=document.getElementById('deal');if(!DEAL||!DEAL.wz||!el)return;const ls=e.target.closest('[data-ls]');if(ls&&el.contains(ls)){e.stopPropagation();DEAL.ls=ls.dataset.ls;DEAL.keep=1;drawDeal();return}
+  const b=e.target.closest('[data-ad]');if(!b||!el.contains(b))return;e.stopPropagation();const[k,v]=b.dataset.ad.split(':'),D=DEAL,c=dealCalc(),st=acqStages(D,c.t);
+  if(k==='x'){DEAL=null;drawDeal();return}
+  if(k==='back'){D.i=Math.max(0,D.i-1)}else if(k==='next'){if(st[D.i]==='reg'&&!regCheck())return;D.i=Math.min(st.length-1,D.i+1)}
+  else if(k==='dm'){D.mode=v;D.keep=1}else if(k==='dq'){D.q=Math.max(1,Math.min(10,D.q+ +v));D.keep=1}
+  else if(k==='fit'){D.fit[v]=D.fit[v]?0:1;D.keep=1}else if(k==='pri'){D.pri=+v;D.keep=1}else if(k==='mp'){D.mp=+v;D.keep=1}else if(k==='liv'){D.liv=v;D.keep=1}
+  else if(k==='cab'){openCabOrder();return}else if(k==='cabreset'){D.cfg=null;D.keep=1}
+  else if(k==='ok'){acqGo();return}
+  drawDeal()},true);
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');if(ps_){S.pos=ps_.dataset.pos;save();render();return}
