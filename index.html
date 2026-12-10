@@ -841,9 +841,9 @@ function market_(){const out=[],M=mIdx(),r=rng(1000+M*7919);
   return out}
 function addTail(l,how,rg,of){S.uid++;S.fleet.push({lessor:of?of.les.id:'',retFee:of?of.ret:0,reg:rg||reg(),code:l.t[0],age:l.age,cond:l.cond,fh:l.fh,cyc:l.cyc,aFH:l.aFH,cFH:l.cdue*270,mx:null,how,lease:how==='lease'?(of?of.lease:l.lease):0,nextDue:now()+per()})}
 function buy(id,rg){const l=market_().find(x=>x.id===id);if(!l)return;if(S.cash<l.v)return toast('Not enough cash for '+money(l.v),1);
-  LG('Aircraft purchases').cash-=l.v;S.sold[id]=1;queueUsed(l,'own',rg);save();toast('Purchased '+l.t[1]+', delivery in '+usedLead(l.t)+' game months');render()}
+  LG('Aircraft purchases').cash-=l.v;S.sold[id]=1;queueUsed(l,'own',rg);save();{const od=S.orders[S.orders.length-1];toast('Purchased '+l.t[1]+(od&&od.due?'. Arrives in '+fmtD(od.due-now()):''))}render()}
 function leaseIt(id,rg,lid){const l=market_().find(x=>x.id===id);if(!l)return;const of=lessorOffers(l).find(o=>o.les.id===lid&&o.ok)||minOffer(l);if(!of)return toast('No lessor will lease this aircraft to you',1);const dep=of.dep;if(S.cash<dep)return toast('Needs a '+money(dep)+' deposit',1);
-  LG('Lease deposits').cash-=dep;S.sold[id]=1;queueUsed(l,'lease',rg,of);save();toast('Leased '+l.t[1]+' from '+of.les.n+', delivery in '+usedLead(l.t)+' game months');render()}
+  LG('Lease deposits').cash-=dep;S.sold[id]=1;queueUsed(l,'lease',rg,of);save();{const od=S.orders[S.orders.length-1];toast('Leased '+l.t[1]+' from '+of.les.n+(od&&od.due?'. Arrives in '+fmtD(od.due-now()):''))}render()}
 function order(code,nn,cc,rg,cfg){const t=TY[code],n=nn||+($('#q_'+code).value||1),ex=cfg?cCost(t,cDef(t),cfg,1).cost:0,tot=(t[13]+ex)*n,dep=tot*0.15;if(S.cash<dep)return toast('Deposit '+money(dep)+' needed',1);
   LG('Aircraft purchases').cash-=dep;const pl=dlvPlan(code,0,'',code+S.orders.length+S.fleet.length),du=now()+leadMs(t)+pl.fm;S.orders.push({code,n,due:du,from:pl.from,fm:pl.fm,fs:du-pl.fm,dep,bal:tot-dep,cc:cc||homeCC(),reg:n===1?rg:'',cfg:cfg||null});if(n>=3)try{newsAdd('mkt',S.name+' orders '+n+' x '+t[1],[S.name+' has placed a firm order for '+n+' '+t[1]+' aircraft.','A deposit has been paid and deliveries are due over the coming months. An order of this size signals that the airline plans to add capacity rather than simply replace older jets.'],'Rivals may respond on the routes this fleet is likely to serve.')}catch(e){}save();toast('Ordered '+n+' x '+t[1]);render()}
 function sell(i){const f=S.fleet[i];if(f.how!=='own'||S.routes.some(r=>r.reg===f.reg))return toast('Remove its route first',1);const v=value(TY[f.code],f.age,f.cond)*0.92;LG('Aircraft sales').cash+=v;S.fleet.splice(i,1);save();toast('Sold for '+money(v));render()}
@@ -1003,15 +1003,16 @@ function render0(){
   hud();
   const tabs=[['routes','Routes'],['fleet','Fleet'],['used','Used'],['new','New'],['hubs','Hubs'],['ap','Airports'],['log','Finance'],['more','Tools']];
   const IC={ov:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',routes:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',fleet:'<path d="M2 16l20-5-20-5 3 5-3 5zM5 11h8"/>',market:'<path d="M4 7h16l-1.5 11h-13zM9 7a3 3 0 016 0"/>',net:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',log:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',ops:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
-  if(tab==='more')tab='ov';const GR=[['ov','Home',['ov','prog'],'ov'],['map','Map',['map','rmap'],'map'],['fleet','Fleet',['fleet','used','new','les'],'fleet'],['tt','Ops',['tt','mxt','crew','plan','svc','cargo','gnd','board'],'ops'],['routes','Network',['routes','book','hubs','cx','ap','riv','ads','loy','sims','news'],'net'],['log','Money',['log','bank','stk','tools','settings'],'log']];
+  if(tab==='more')tab='ov';const GR=[['ov','Home',['ov','prog'],'ov'],['map','Map',['map','rmap'],'map'],['flm','Fleet',['flm','fleet','used','new','les'],'fleet'],['opm','Ops',['opm','tt','mxt','crew','plan','svc','cargo','gnd','board'],'ops'],['net','Network',['net','mkt','apm','rvm','routes','book','hubs','cx','ap','riv','ads','loy','sims','news'],'net'],['mnm','Money',['mnm','log','bank','stk','tools','settings'],'log']];
   $('#tabs').innerHTML=GR.map(g=>{const on=g[2].includes(tab);return'<button class="ni '+(on?'on':'')+'" data-t="'+g[0]+'"><svg viewBox="0 0 24 24">'+IC[g[3]]+'</svg>'+g[1]+'</button>'}).join('');
   const SG={map:[['map','Live'],['rmap','Routes']],fleet:[['fleet','My aircraft'],['used','Market']],ops:[['tt','Timetable'],['crew','Crew'],['mxt','Maintenance'],['gnd','Ground'],['svc','Services']],net:[['routes','Routes'],['hubs','Airports'],['ads','Marketing'],['news','Newsroom'],['riv','Competitors']],fin:[['log','Overview'],['bank','Bank and investors'],['stk','Stocks'],['tools','Backup'],['settings','Settings']]},
-    GOF={map:'map',tt:'ops',routes:'net',rmap:'map',book:'net',fleet:'fleet',mxt:'ops',crew:'ops',plan:'ops',used:'fleet',new:'fleet',cargo:'ops',svc:'ops',les:'fleet',hubs:'net',cx:'net',ap:'net',riv:'net',gnd:'ops',ads:'net',loy:'net',sims:'net',news:'net',board:'ops',log:'fin',bank:'fin',tools:'fin',settings:'fin'},sg=SG[GOF[tab]],PRI={book:'routes',ap:'hubs',cx:'riv',loy:'ads',sims:'ads',board:'gnd',new:'used',les:'used',plan:'tt',cargo:'svc'},SUB={routes:[['routes','Routes'],['book','Bookings']],hubs:[['hubs','Hubs'],['ap','Permits & slots']],riv:[['riv','Rivals'],['cx','Connections']],ads:[['ads','Advertising'],['loy','Loyalty'],['sims','Travellers']],gnd:[['gnd','Ground'],['board','Flight board']],used:[['used','Used'],['new','New orders'],['les','Lessors']],tt:[['tt','Timetable'],['plan','Planner']],svc:[['svc','Services'],['cargo','Cargo']]},act=PRI[tab]||tab,
+    GOF={flm:'fleet',opm:'ops',mnm:'fin',net:'net',mkt:'net',apm:'net',rvm:'net',map:'map',tt:'ops',routes:'net',rmap:'map',book:'net',fleet:'fleet',mxt:'ops',crew:'ops',plan:'ops',used:'fleet',new:'fleet',cargo:'ops',svc:'ops',les:'fleet',hubs:'net',cx:'net',ap:'net',riv:'net',gnd:'ops',ads:'net',loy:'net',sims:'net',news:'net',board:'ops',log:'fin',bank:'fin',tools:'fin',settings:'fin'},sg=SG[GOF[tab]],PRI={book:'routes',ap:'hubs',cx:'riv',loy:'ads',sims:'ads',board:'gnd',new:'used',les:'used',plan:'tt',cargo:'svc'},SUB={hubs:[['hubs','Hubs'],['ap','Permits & slots']],riv:[['riv','Rivals'],['cx','Connections']],ads:[['ads','Advertising'],['loy','Loyalty'],['sims','Travellers']],gnd:[['gnd','Ground'],['board','Flight board']],used:[['used','Used'],['new','New orders'],['les','Lessors']],tt:[['tt','Timetable'],['plan','Planner']],svc:[['svc','Services'],['cargo','Cargo']]},act=PRI[tab]||tab,
     sgb=x=>'<div class="seg">'+x.map(y=>'<button data-t="'+y[0]+'" class="'+(act===y[0]?'on':'')+'">'+y[1]+'</button>').join('')+'</div>';
   if(tab==='ov')BACKTO=null;const bkb=(tab==='prog'||(BACKTO==='ov'&&tab!=='ov'))?'<button data-t="ov" data-bk="1" style="background:none;border:0;color:var(--teal);padding:2px 0 8px;font-weight:600">‹ Home</button>':(typeof NVB!=='undefined'&&NVB&&NVB.to===tab&&NVB.from!==tab?'<button data-t="'+NVB.from+'" data-bk="1" style="background:none;border:0;color:var(--teal);padding:2px 0 8px;font-weight:600">‹ Back to '+(BKN[NVB.from]||'previous')+'</button>':'');
-  window.segH=bkb+(sg?sgb(sg):'')+(SUB[act]&&(GOF[tab]==='net'||GOF[tab]==='fleet'||GOF[tab]==='ops')?'<div class="seg" style="margin-top:-4px">'+SUB[act].map(y=>'<button data-t="'+y[0]+'" class="'+(tab===y[0]?'on':'')+'">'+y[1]+'</button>').join('')+'</div>':'');
+  window.segH=(GOF[tab]&&GOF[tab]!=='map'&&typeof netHead==='function')?netHead(tab,act,bkb):bkb+(sg?sgb(sg):'')+(SUB[act]&&(GOF[tab]==='net'||GOF[tab]==='fleet'||GOF[tab]==='ops')?'<div class="seg" style="margin-top:-4px">'+SUB[act].map(y=>'<button data-t="'+y[0]+'" class="'+(tab===y[0]?'on':'')+'">'+y[1]+'</button>').join('')+'</div>':'');
   const V=$('#view');
   if(NETOK&&!S.hubs){V.innerHTML=startView();$('#tabs').innerHTML='';return}
+  if((typeof NETMN!=='undefined'&&NETMN[tab])&&typeof netHome==='function'){V.innerHTML=netHome(tab);return}
   const tm=t=>(!t[23]||lvLevel()>=t[25]||(typeof NM==='function'&&NM().cg))&&lvLevel()>=catLv(t)&&(cat==='All'||t[2]===cat)&&mkTyOk(t)&&(!q||(t[0]+' '+t[1]).toLowerCase().includes(q.toLowerCase()))&&(!onlyOK||lim(t,S.base)>0);
   if(!NETOK&&['routes','ap','hubs'].includes(tab)){V.innerHTML='<div class="mut">Loading network data…</div>';return}
   if(tab==='used'){let mo;let L=market_().filter(l=>tm(l.t));L.sort((x,y)=>sort==='price'?x.v-y.v:sort==='age'?x.age-y.age:y.t[3]-x.t[3]);
@@ -1020,7 +1021,7 @@ function render0(){
     V.innerHTML=filt()+'<div class="mut" style="margin-bottom:6px">Fixed list prices. 15% deposit now, balance on delivery on the game-month clock. Cash short at delivery slips it one game month.</div>'+L.map(t=>mkN(t)).join('')||'<div class="card empty"><b>No types match</b>Try another category or clear the search.</div>'}
   else if(tab==='fleet'){const ord=S.orders.map((o,i)=>{const t=TY[o.code];const cb=o.kind==='own'?'':'<div style="margin-top:6px"><button data-can="'+i+'">Cancel (forfeit deposit)</button></div>';if(typeof ordCard==='function'){const c=ordCard(i);if(c)return c.replace(/<\/div>$/,cb+'</div>')}return '<div class="card"><div class="row"><b>'+(o.kind==='lease'?'Lease arriving: ':o.kind==='own'?'Used purchase arriving: ':'On order: ')+o.n+' x '+t[1]+'</b><span class="badge cd" data-due="'+o.due+'"></span></div><div class="mut">'+(o.kind?(o.kind==='lease'?'Lease payments start on delivery':'Paid in full'):'Balance on delivery '+money(o.bal))+'</div>'+(o.kind==='own'?'':'<div style="margin-top:6px"><button data-can="'+i+'">Cancel (forfeit deposit)</button></div>')+'</div>'}).join('');
     AC_PL=acPlMap();
-    V.innerHTML=mxBanner()+flSum()+(typeof nmCard==='function'?nmCard():'')+(S.fleet.length?'':'<div class="card"><b>No aircraft yet</b><div class="mut" style="margin-top:4px">Open the Market tab above to buy, lease or order one.</div></div>')+ord+(S.fleet.length?'<div class="mut" style="margin-bottom:6px">Lease bill '+money(amtL(S.fleet.reduce((a,f)=>a+(f.how==='lease'?f.lease:0),0)))+(S.bill==='week'?' per week':' per month')+'</div>':'')+flOrd().map(({f,i})=>{const t=TY[f.code],st=status(f),r=S.routes.filter(x=>x.reg===f.reg);const fs=f.reg===FSEL;if(!fs)return acTile(f,t,st,r);
+    V.innerHTML=mxBanner()+flSum()+(typeof nmCard==='function'?nmCard():'')+(S.fleet.length?'':'<div class="card"><b>No aircraft yet</b><div class="mut" style="margin-top:4px">'+(S.orders&&S.orders.length?'Your first aircraft is on the way.':'Go back to Fleet, then Market, to buy, lease or order one.')+'</div></div>')+ord+(S.fleet.length?'<div class="mut" style="margin-bottom:6px">Lease bill '+money(amtL(S.fleet.reduce((a,f)=>a+(f.how==='lease'?f.lease:0),0)))+(S.bill==='week'?' per week':' per month')+'</div>':'')+flOrd().map(({f,i})=>{const t=TY[f.code],st=status(f),r=S.routes.filter(x=>x.reg===f.reg);const fs=f.reg===FSEL;if(!fs)return acTile(f,t,st,r);
       return '<div class="card" style="border-color:var(--teal)"><div class="row" data-fs="'+f.reg+'" style="cursor:pointer"><span><span class="code">'+f.reg+'</span> <b>'+t[1]+'</b></span><span class="badge">'+(f.how==='lease'?'Leased'+(f.lessor&&LESM[f.lessor]?' · '+LESM[f.lessor].n.split(' ')[0]:''):'Owned')+'</span></div><div class="hero">'+th(t,f.lv,1,f.wgl?0:1)+(f.lv!=null?'<button data-rp="'+f.reg+'" style="margin:4px 0">Repaint in your colours ($0.1M)</button>':'')+'<div class="chip '+(st.cls||'')+'"><i></i><span>'+st.txt+'</span></div></div>'+(r.length?acPnl(f)+'<canvas id="rmm" data-reg="'+f.reg+'" style="width:100%;height:150px;display:block;margin:8px 0;border-radius:8px;background:#0b1620"></canvas>'+acBar(f)+r.map(x=>routeDetail(x,f)).join(''):'<div class="row"><span class="mut">No route yet.</span><button class="pri" data-addr="'+f.reg+'">Add route</button></div>')+
       '<div class="g"><div><small>'+(isCg(t)?'Payload':'Seats')+'</small><b>'+(isCg(t)?t[23]+' t':(f.seats||t[3]))+'</b></div><div><small>Condition</small><b>'+Math.round(f.cond)+'%</b></div><div><small>Hours</small><b>'+(f.fh/1000).toFixed(1)+'k</b></div><div><small>Cycles</small><b>'+(f.cyc/1000).toFixed(1)+'k</b></div><div><small>A-check in</small><b class="'+mxCls(f.aFH,t[18])+'">'+Math.round(f.aFH)+' FH</b></div><div><small>C-check in</small><b class="'+mxCls(f.cFH,cint(t))+'">'+Math.round(f.cFH)+' FH</b></div></div>'+
       '<div class="row" style="margin-bottom:6px;gap:6px"><button data-mx="'+i+'|A"'+((st.air||(f.mx&&now()<f.mx.until))?' disabled':'')+'>A-check '+money(chkCost(t,'A'))+' · 2h</button><button data-mx="'+i+'|C"'+((st.air||(f.mx&&now()<f.mx.until))?' disabled':'')+'>C-check '+money(chkCost(t,'C'))+' · '+fmtD(chkDur(t,'C'))+'</button></div>'+(isCg(t)?'<div class="row" style="margin-bottom:6px"><span class="mut">Cargo '+cgDeck(f,t).main.toFixed(0)+' t main deck, '+cgDeck(f,t).low.toFixed(0)+' t lower'+(cgCfg(f).rf?', '+Math.round(cgCfg(f).rf*100)+'% reefer':'')+'</span><span><button data-cgc="'+i+'"'+(st.air?' disabled':'')+'>Cargo setup</button></span></div>':'<div class="row" style="margin-bottom:6px"><span class="mut">Cabin '+cTxt(cfgOf(f))+'</span><span><button data-cab="'+i+'"'+((st.air||(f.mx&&now()<f.mx.until))?' disabled':'')+'>Configure cabin</button></span></div>'+(CGCV[f.code]&&f.how==='own'?'<div class="row" style="margin-bottom:6px"><span class="mut">Convert to '+TY[CGCV[f.code][0]][1]+' (level '+TY[CGCV[f.code][0]][25]+')</span><span><button data-cvt="'+i+'"'+((st.air||S.routes.some(q=>q.reg===f.reg)||lvLevel()<TY[CGCV[f.code][0]][25])?' disabled':'')+'>'+money(CGCV[f.code][1])+' · '+CGCV[f.code][2]+' days</button></span></div>':''))+'<div class="row"><span class="mut">'+(f.how==='lease'?money(amtL(f.lease))+(S.bill==='week'?'/wk':'/mo')+' · next in '+fmtD((f.nextDue||now())-now()):'Value '+money(value(t,f.age,f.cond)))+'</span>'+(f.how==='own'?'<button data-sell="'+i+'">Sell</button>':'<button data-ret="'+i+'">Return</button>')+'</div></div>'}).join('')||'<div class="card empty"><b>No aircraft yet</b>Buy or lease one in the Market tab to get started.</div>';setTimeout(miniMap,0)}
@@ -1103,7 +1104,7 @@ function progView(){const L=progItems();if(!L.length)return'<div class="card"><b
   const G={};L.forEach(x=>(G[x.k]=G[x.k]||[]).push(x));
   return '<div class="mut" style="margin-bottom:6px">'+L.length+' item'+(L.length>1?'s':'')+' in progress. Soonest first.</div>'+Object.keys(G).map(k=>'<h3>'+k+' ('+G[k].length+')</h3>'+G[k].map(x=>x.oi!=null&&typeof ordCard==='function'?ordCard(x.oi):'<details class="card" style="padding:9px 12px"><summary style="list-style:none;cursor:pointer"><div class="row"><span><b>'+x.t+'</b><div class="mut">'+x.s+' · tap for details</div></span><span class="badge cd" data-due="'+x.due+'"></span></div></summary>'+progDet(x)+'</details>').join('')).join('')}
 function ipcUpd(){const e=document.getElementById('ipc');if(!e)return;if(typeof tab!=='undefined'&&tab==='ov'){e.style.display='none';return}const L=progItems();if(!L.length){e.style.display='none';return}const a=L[0];
-  e.style.display='block';e.innerHTML='<button data-t="prog" style="display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-top:6px;padding:6px 10px;background:#eef6f5;color:#0f172a;border:1px solid var(--teal);border-radius:10px;font-size:13px"><span><b>'+L.length+' in progress</b> · next: '+a.t+' ('+a.s.toLowerCase()+')</span><span class="cd" data-due="'+a.due+'"></span></button>'}
+  e.style.display='block';e.innerHTML='<button data-t="prog" style="display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-top:6px;padding:6px 10px;background:#eef6f5;color:#0f172a;border:1px solid var(--teal);border-radius:10px;font-size:13px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>'+L.length+' in progress</b> · '+a.t+'</span><span class="cd" data-due="'+a.due+'"></span></button>'}
 function bookView(){let h='';try{h+=bkPage()}catch(x){h+='<div class="mut">Bookings could not load.</div>'}return h}
 function morePage(){const T=(t,n,d)=>'<button data-t="'+t+'" class="card" style="text-align:left;display:block;width:100%;margin:0"><b>'+n+'</b><div class="mut" style="font-size:12px;margin-top:2px">'+d+'</div></button>',G=(n,a)=>'<div class="mut" style="margin:12px 0 6px;font-weight:600">'+n+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+a.join('')+'</div>';
   return G('Network',[T('hubs','Hubs','Your bases, buy or sell'),T('cx','Connections','Feeder traffic between hubs'),T('ap','Airports','Runways, slots, rights'),T('riv','Rivals','Competing airlines'),T('gnd','Ground ops','Stands, ramp, check-in'),T('mxt','Maintenance','Checks, repairs, spares')])
@@ -1843,29 +1844,32 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bfl]');if(
 
 let MIC=0;document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('[data-mic]');if(m){MIC=MIC?0:1;try{mapInfo0()}catch(x){}}});
 
+const PRT=.78;
 /* ---------- destination picker map (new route) ---------- */
 let PV=null,PMD=0,PMOV=0;const PP={},PS={};
-function pickFit(C){const pts=[[mx(AP[S.base].lon),my(AP[S.base].lat)]];C.forEach(c=>pts.push([mx(AP[c[0]].lon),my(AP[c[0]].lat)]));
+function pickFit(C){if(C.length>26)C=C.slice(0,26);const pts=[[mx(AP[S.base].lon),my(AP[S.base].lat)]];C.forEach(c=>pts.push([mx(AP[c[0]].lon),my(AP[c[0]].lat)]));
   const x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
-  let w=Math.max((x1-x0)*1.25,(y1-y0)*2.5,70);w=Math.min(w,1000);const v={x:(x0+x1)/2-w/2,y:(y0+y1)/2-w/4,w};return pickClamp(v)}
-function pickClamp(v){v.w=Math.max(2.5,Math.min(1000,v.w));v.x=Math.max(0,Math.min(1000-v.w,v.x));v.y=Math.max(0,Math.min(500-v.w/2,v.y));return v}
+  let w=Math.max((x1-x0)*1.25,(y1-y0)*1.25/PRT,70);w=Math.min(w,1000);const v={x:(x0+x1)/2-w/2,y:(y0+y1)/2-w*PRT/2,w};return pickClamp(v)}
+function pickClamp(v){v.w=Math.max(2.5,Math.min(1000,v.w));v.x=Math.max(0,Math.min(1000-v.w,v.x));v.y=Math.max(0,Math.min(500-v.w*PRT,v.y));return v}
 function pickMap(C){if(!C.length)return'';const key=NR.reg+'|'+S.base;if(!PV||PV.key!==key){PV=pickFit(C);PV.key=key}
   const u=PV.w/360,hub=AP[S.base];let dem=Math.max(...C.map(c=>c[2]));
-  let h='<span class="lab">Pick on the map ('+C.length+' reachable)</span><div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;background:var(--mapbg)"><canvas id="pmc" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas><svg id="pm" viewBox="'+PV.x.toFixed(3)+' '+PV.y.toFixed(3)+' '+PV.w.toFixed(3)+' '+(PV.w/2).toFixed(3)+'" style="width:100%;aspect-ratio:2/1;display:block;touch-action:none;position:relative">';
+  let h='<div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative;background:var(--mapbg)"><canvas id="pmc" style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas><svg id="pm" viewBox="'+PV.x.toFixed(3)+' '+PV.y.toFixed(3)+' '+PV.w.toFixed(3)+' '+(PV.w*PRT).toFixed(3)+'" style="width:100%;aspect-ratio:'+(1/PRT).toFixed(3)+';display:block;touch-action:none;position:relative">';
   const sel=AP[NR.d];if(sel)h+='<path d="'+gcPath(hub,sel)+'" fill="none" stroke="var(--teal)" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>';
   const LB=new Set(),bx=[],SW=340,toS=(X,Y)=>[(X-PV.x)/PV.w*SW,(Y-PV.y)/PV.w*SW],hb=toS(mx(hub.lon),my(hub.lat));bx.push([hb[0]-8,hb[1]-8,hb[0]+30,hb[1]+8]);
-  C.map((c,i)=>({c,i,P:AP[c[0]],on:c[0]===NR.d,rd:hasRights(c[0])&&trOk(S.base,c[0])})).sort((a,b)=>(b.on-a.on)||(b.rd-a.rd)||(a.i-b.i)).forEach(o=>{const p=toS(mx(o.P.lon),my(o.P.lat));if(p[0]<-4||p[0]>SW+4||p[1]<-4||p[1]>SW/2+4)return;const bb=[p[0]-5,p[1]-7,p[0]+5+26,p[1]+7];if(!o.on&&bx.some(z=>bb[0]<z[2]&&z[0]<bb[2]&&bb[1]<z[3]&&z[1]<bb[3]))return;bx.push(bb);LB.add(o.c[0])});
-  C.forEach((c,i)=>{const P=AP[c[0]],ready=hasRights(c[0])&&trOk(S.base,c[0]),on=c[0]===NR.d,r=(on?6.5:4.6),X=mx(P.lon).toFixed(1),Y=my(P.lat).toFixed(1);
+  C.map((c,i)=>({c,i,P:AP[c[0]],on:c[0]===NR.d,rd:hasRights(c[0])&&trOk(S.base,c[0])})).sort((a,b)=>(b.on-a.on)||(b.rd-a.rd)||(a.i-b.i)).forEach(o=>{const p=toS(mx(o.P.lon),my(o.P.lat));if(p[0]<-4||p[0]>SW+4||p[1]<-4||p[1]>SW*PRT+4)return;const bb=[p[0]-5,p[1]-7,p[0]+5+26,p[1]+7];if(!o.on&&bx.some(z=>bb[0]<z[2]&&z[0]<bb[2]&&bb[1]<z[3]&&z[1]<bb[3]))return;bx.push(bb);LB.add(o.c[0])});
+  C.forEach((c,i)=>{const P=AP[c[0]],ready=hasRights(c[0])&&trOk(S.base,c[0]),on=c[0]===NR.d,r=(on?7.5:3.2+3.2*Math.sqrt(Math.max(0,c[2])/(dem||1))),X=mx(P.lon).toFixed(1),Y=my(P.lat).toFixed(1);
     h+='<g transform="translate('+X+' '+Y+') scale('+u.toFixed(4)+')" data-pk="'+c[0]+'" style="cursor:pointer"><circle r="'+r.toFixed(1)+'" fill="'+(ready?'var(--teal)':'var(--amber)')+'" fill-opacity="'+(on?1:.8)+'" stroke="'+(on?'var(--tx)':'var(--bg)')+'" stroke-width="'+(on?2:1)+'"/>'+(LB.has(c[0])?'<text x="'+(r+3)+'" y="3.5" font-size="10" font-weight="700" fill="var(--tx)" stroke="var(--mapbg)" stroke-width="3" paint-order="stroke" font-family="ui-monospace,monospace" pointer-events="none">'+c[0]+'</text>':'')+'</g>'});
   h+='<g transform="translate('+mx(hub.lon).toFixed(1)+' '+my(hub.lat).toFixed(1)+') scale('+u.toFixed(4)+')" pointer-events="none"><circle r="6" fill="#fbbf24" stroke="var(--bg)" stroke-width="1.5"/><text x="9" y="3.5" font-size="10" font-weight="700" fill="var(--tx)" stroke="var(--mapbg)" stroke-width="3" paint-order="stroke" font-family="ui-monospace,monospace">'+S.base+'</text></g></svg>';
-  h+='<div style="position:absolute;right:6px;top:6px;display:flex;gap:6px"><button data-pz="in">+</button><button data-pz="out">−</button><button data-pz="fit">Fit</button></div></div>';
-  h+='<div class="mut" style="font-size:11px;margin-top:4px"><span style="color:var(--teal)">●</span> ready (landing permit and traffic rights in place) · <span class="am">●</span> needs permit or rights. Only airports your aircraft can reach with its range, runway and payload limits are shown.</div>';
+  h+='<div style="position:absolute;right:6px;top:6px;display:flex;gap:6px"><button data-pz="in">+</button><button data-pz="out">−</button><button data-pz="fit">Fit</button></div>';
+  h+='<div style="position:absolute;left:8px;bottom:6px;font-size:11px;pointer-events:none;color:var(--tx);text-shadow:0 0 3px var(--mapbg),0 0 3px var(--mapbg)"><span style="color:var(--teal)">●</span> ready &nbsp;<span style="color:var(--amber)">●</span> needs permit or rights</div></div>';
   setTimeout(pickCanvas,0);return h}
-function pickRedraw(){const C=(function(){const f=S.fleet.find(x=>x.reg===NR.reg);return f?candidates(TY[f.code],f):[]})();const sv=$('#pm');if(!sv)return;const wrap=sv.parentNode.parentNode,tmp=document.createElement('div');tmp.innerHTML=pickMap(C);const nw=tmp.querySelector('#pm');sv.innerHTML=nw.innerHTML;sv.setAttribute('viewBox',nw.getAttribute('viewBox'));pickCanvas()}
-function pickZoom(k,cx,cy){const sv=$('#pm');if(!sv)return;const b=sv.getBoundingClientRect(),fx=cx==null?.5:(cx-b.left)/b.width,fy=cy==null?.5:(cy-b.top)/b.height,nw=Math.max(2.5,Math.min(1000,PV.w*k));PV.x+=(PV.w-nw)*fx;PV.y+=(PV.w-nw)/2*fy;PV.w=nw;pickClamp(PV);pickRedraw()}
+let PRAF=0;function pickPaint(){PRAF=0;const sv=$('#pm');if(!sv||!PV)return;sv.setAttribute('viewBox',PV.x.toFixed(3)+' '+PV.y.toFixed(3)+' '+PV.w.toFixed(3)+' '+(PV.w*PRT).toFixed(3));pickCanvas()}
+let PRD=0;function pickRedraw(){if(PRD)return;PRD=requestAnimationFrame(()=>{PRD=0;pickRedraw2()})}
+function pickRedraw2(){const C=(function(){const f=S.fleet.find(x=>x.reg===NR.reg);return f?candidates(TY[f.code],f):[]})();const sv=$('#pm');if(!sv)return;const wrap=sv.parentNode.parentNode,tmp=document.createElement('div');tmp.innerHTML=pickMap(C);const nw=tmp.querySelector('#pm');sv.innerHTML=nw.innerHTML;sv.setAttribute('viewBox',nw.getAttribute('viewBox'));pickCanvas()}
+function pickZoom(k,cx,cy){const sv=$('#pm');if(!sv)return;const b=sv.getBoundingClientRect(),fx=cx==null?.5:(cx-b.left)/b.width,fy=cy==null?.5:(cy-b.top)/b.height,nw=Math.max(2.5,Math.min(1000,PV.w*k));PV.x+=(PV.w-nw)*fx;PV.y+=(PV.w-nw)*PRT*fy;PV.w=nw;pickClamp(PV);pickRedraw()}
 document.addEventListener('pointerdown',e=>{const sv=e.target.closest&&e.target.closest('#pm');if(!sv)return;PP[e.pointerId]=[e.clientX,e.clientY];PS[e.pointerId]=[e.clientX,e.clientY];PMD=1;PMOV=0;try{sv.setPointerCapture(e.pointerId)}catch(x){}},true);
 document.addEventListener('pointermove',e=>{if(!PP[e.pointerId]||!PV)return;const sv=$('#pm');if(!sv)return;const ids=Object.keys(PP),o=PP[e.pointerId],b=sv.getBoundingClientRect(),u=PV.w/b.width;
-  if(ids.length===1){const dx=e.clientX-o[0],dy=e.clientY-o[1];const s0=PS[e.pointerId]||o;if(!PMOV&&Math.hypot(e.clientX-s0[0],e.clientY-s0[1])<10)return;PMOV=1;PV.x-=dx*u;PV.y-=dy*u;PP[e.pointerId]=[e.clientX,e.clientY];pickClamp(PV);sv.setAttribute('viewBox',PV.x.toFixed(3)+' '+PV.y.toFixed(3)+' '+PV.w.toFixed(3)+' '+(PV.w/2).toFixed(3));pickCanvas()}
+  if(ids.length===1){const dx=e.clientX-o[0],dy=e.clientY-o[1];const s0=PS[e.pointerId]||o;if(!PMOV&&Math.hypot(e.clientX-s0[0],e.clientY-s0[1])<10)return;PMOV=1;PV.x-=dx*u;PV.y-=dy*u;PP[e.pointerId]=[e.clientX,e.clientY];pickClamp(PV);sv.setAttribute('viewBox',PV.x.toFixed(3)+' '+PV.y.toFixed(3)+' '+PV.w.toFixed(3)+' '+(PV.w*PRT).toFixed(3));PRAF||(PRAF=requestAnimationFrame(pickPaint))}
   else if(ids.length===2){const a=PP[ids[0]],c=PP[ids[1]],d0=Math.hypot(a[0]-c[0],a[1]-c[1]);PP[e.pointerId]=[e.clientX,e.clientY];const a2=PP[ids[0]],c2=PP[ids[1]],d1=Math.hypot(a2[0]-c2[0],a2[1]-c2[1]);PMOV=1;if(d0>0&&d1>0)pickZoom(d0/d1,(a2[0]+c2[0])/2,(a2[1]+c2[1])/2)}},true);
 const pUp=e=>{delete PP[e.pointerId];if(!Object.keys(PP).length)setTimeout(()=>{PMD=0},60)};
 document.addEventListener('pointerup',pUp,true);document.addEventListener('pointercancel',pUp,true);
@@ -1876,7 +1880,7 @@ document.addEventListener('click',e=>{const z=e.target.closest('[data-pz]');if(z
 function pickCanvas(){const cv=$('#pmc'),sv=$('#pm');if(!cv||!sv||!PV)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;const dp=Math.min(window.devicePixelRatio||1,2);
   if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
   const g=cv.getContext('2d'),sc=W/PV.w,deep=PV.w<90;g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);if(deep&&!FINE.rings)loadFine();
-  const fine=deep&&FINE.rings,rg=fine?FINE.rings:COARSE.rings,bd=fine?FINE.bords:COARSE.bords,cs=getComputedStyle(document.documentElement),x0=PV.x,x1=PV.x+PV.w,y0=PV.y,y1=PV.y+PV.w/2;
+  const fine=deep&&FINE.rings,rg=fine?FINE.rings:COARSE.rings,bd=fine?FINE.bords:COARSE.bords,cs=getComputedStyle(document.documentElement),x0=PV.x,x1=PV.x+PV.w,y0=PV.y,y1=PV.y+PV.w*PRT;
   ringsPath(g,rg,sc,-PV.x*sc,-PV.y*sc,x0,x1,y0,y1);g.fillStyle=cs.getPropertyValue('--land')||'#1b2c3a';g.fill();g.strokeStyle=cs.getPropertyValue('--landl')||'#2c4458';g.lineWidth=1;g.lineJoin='round';g.stroke();
   ringsPath(g,bd,sc,-PV.x*sc,-PV.y*sc,x0,x1,y0,y1);g.globalAlpha=.7;g.lineWidth=.7;g.stroke();g.globalAlpha=1}
 
@@ -3666,7 +3670,7 @@ function rtGrid(g,e,e2,rev,cost){const d=NR.d,K=rtKnown(d),n=K?1:rtNoise(d),R=re
   const rg=(a,b)=>'~'+usd(a)+' to '+usd(b),pr=rev-cost;
   let h='<div class="g"><div><small>Block</small><b>'+Math.floor(g.b/60)+'h'+String(g.b%60).padStart(2,'0')+'</b></div><div><small>Seats out/back</small><b>'+e.seats+' / '+e2.seats+'</b></div>';
   if(K)h+='<div><small>Pax out/back</small><b>'+e.pax+' / '+e2.pax+'</b></div><div><small>Revenue/day</small><b>'+usd(rev)+'</b></div><div><small>Cost/day</small><b>'+usd(cost)+'</b></div><div><small>Profit/day</small><b class="'+(pr<0?'rd':'ok')+'">'+usd(pr)+'</b></div></div>';
-  else{const lo=R*.8-cost,hi=R*1.2-cost;h+='<div><small>Pax out/back</small><b>~'+Math.round(e.pax*n*.8)+' to '+Math.round(e.pax*n*1.2)+'</b></div><div><small>Revenue/day</small><b>'+rg(R*.8,R*1.2)+'</b></div><div><small>Cost/day</small><b>'+usd(cost)+'</b></div><div><small>Profit/day</small><b class="'+(hi<0?'rd':lo>0?'ok':'am')+'">'+(hi<0?'likely a loss':lo>0?'likely profitable':'uncertain')+'</b></div></div>'
+  else{const lo=R*.8-cost,hi=R*1.2-cost;h+='<div><small>Pax out/back</small><b>~'+Math.round(e.pax*n*.8)+' to '+Math.min(Math.round(e.pax*n*1.2),Math.round((e.seats||1e9)*n))+'</b></div><div><small>Revenue/day</small><b>'+rg(R*.8,R*1.2)+'</b></div><div><small>Cost/day</small><b>'+usd(cost)+'</b></div><div><small>Profit/day</small><b class="'+(hi<0?'rd':lo>0?'ok':'am')+'">'+(hi<0?'likely a loss':lo>0?'likely profitable':'uncertain')+'</b></div></div>'
     +'<div class="mut" style="margin-top:6px">Demand for '+S.base+' to '+d+' is only an estimate. Survey the market for exact figures, or reach level '+RTLV+' to see them for every route.</div><button data-svy="'+d+'" style="margin-top:6px"'+(S.cash<sv?' disabled':'')+'>Survey this market · '+money(sv)+'</button>'}
   return h}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-svy]');if(!b)return;const d=b.dataset.svy,sv=Math.round(rcost(S.base,d)*.6*100)/100;if(S.cash<sv)return toast('Survey costs '+money(sv),1);S.svy=S.svy||{};S.svy[rkey(S.base,d)]=1;LG('Market research').cash-=sv;log('Surveyed '+S.base+' - '+d+' ('+money(sv)+')');save();toast('Exact demand unlocked for '+S.base+' to '+d);render()});
@@ -6011,6 +6015,196 @@ document.addEventListener('toggle',function(e){if(e.target&&e.target.id==='sp_d'
 
 document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closest('[data-adst]');if(!b)return;ADS=+b.value||0;document.querySelectorAll('[data-adst]').forEach(x=>{x.value=String(ADS)})},true);
 
+/* v0.9+: first-route card. A player with no routes sees one clear next step instead of a checklist and a disabled button. */
+
+routesView=(o=>function(){
+  if(NR&&!(S.routes&&S.routes.length)&&!(S.pre&&S.pre.length)&&!NR.aa){const fr=S.fleet.slice().concat(pendAc());if(fr.length)return mxBanner()+newRouteCard(fr)}
+  if((S.routes&&S.routes.length)||(S.pre&&S.pre.length)||NR)return o();
+  INF.rtfirst={c:{n:'Opening a route',d:'A route is a flight between your hub and another airport. You need an aircraft first. Then pick a destination, a departure time and a fare. Traffic rights and airport slots are checked for you on the way.'},x:{tg:'',ch:['Aircraft first','Then destination','Then time and fare']}};
+  const free=S.fleet.slice().concat(pendAc()),has=free.length>0,f=free[0],t=has&&TY[f.code];
+  const pill=(ok,on,l)=>'<span style="flex:1;text-align:center;padding:7px 4px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid '+(ok?'var(--teal)':on?'var(--amber,#fbbf24)':'var(--line)')+';color:'+(ok?'var(--teal)':on?'var(--txt)':'var(--mut)')+'">'+(ok?'✓ ':'')+l+'</span>';
+  const pic=has?th(t,f.lv,1,f.wgl?0:1):'<div style="text-align:center;padding:18px 0 8px;color:var(--teal)"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-6 18-3-7-9-3z"/><path d="M21 3L12 14"/></svg></div>';
+  return mxBanner()+'<div class="card" style="border-color:var(--teal)"><div class="row"><b style="font-size:16px">Open your first route</b>'+INFI('rtfirst')+'</div>'
+   +'<div style="display:flex;gap:6px;margin:10px 0">'+pill(true,false,'Hub '+S.base)+pill(has,!has,'Aircraft')+pill(false,has,'Route')+'</div>'
+   +pic
+   +'<div class="mut" style="text-align:center;margin:6px 0 10px">'+(has?(t[1]+' '+f.reg+(f.pend?' is on the way. Plan its first route now.':' is ready.')):'You need an aircraft before you can fly.')+'</div>'
+   +(has?'<button id="nrBtn" class="pri" style="width:100%;padding:13px;font-size:15px">Choose a destination</button>':'<button data-t="used" class="pri" style="width:100%;padding:13px;font-size:15px">Find an aircraft</button>')
+   +'</div>'})(routesView);
+
+/* first step of a new route: fewer words, the detail lives behind an info icon */
+newRouteCard=(o=>function(free){
+  let h=o(free);
+  try{if(typeof NR==='undefined'||!NR||NR.aa||(NR.step||1)!==1)return h;
+    if(!INF.nrinfo)INF.nrinfo={c:{n:'Choosing a destination',d:'Gold dots need a landing permit or traffic rights, which you can buy on the next steps. Only airports your aircraft can reach with its range, runway and payload limits are shown. Airport not listed? Search for it by code or city and pay for market research to unlock it. A survey shows exact passengers, revenue and profit on the pricing step. A stop lets one aircraft serve two markets, the way tag-on and fifth-freedom services work.'},x:{tg:'',ch:['Permits and rights are bought later','Survey shows exact numbers']}};
+    if(free.length<2)h=h.replace(/<span class="lab">Aircraft<\/span>(<select id="nr_reg"[\s\S]*?<\/select>)/,'<div style="display:none">$1</div>');
+    h=h.replace(/<div class="mut" style="font-size:12px;margin-top:6px">Airport not listed\?[\s\S]*?<\/div>/,'');
+    h=h.replace(/<div class="mut">Season: [\s\S]*?<\/div>/,'');
+    h=h.replace(/Demand is only a band until you survey this market\.[\s\S]*?profit on the pricing step\./,'Survey to see exact numbers.');
+    h=h.replace(/<div class="axs" style="margin-top:4px">A stop lets one aircraft[\s\S]*?<\/div>/,'');
+    h=h.replace(/ready \(landing permit and traffic rights in place\)( · <span class="am">●<\/span> )needs permit or rights\.[^<]*/,'ready$1permit or rights');
+    h=h.split('needs permit &middot; needs traffic rights').join('permit and rights').split('needs permit').join('permit needed').split('needs traffic rights').join('rights needed');
+    h=h.replace(/<span class="lab">Pick on the map/,'<span class="lab" style="display:flex;align-items:center;gap:6px">'+INFI('nrinfo')+'Pick on the map');
+  }catch(e){}
+  return h})(newRouteCard);
+
+/* later steps of a new route: schedule, pricing, checks. Same idea: short lines, detail behind an info icon. */
+newRouteCard=(o=>function(free){
+  let h=o(free);
+  try{if(typeof NR==='undefined'||!NR)return h;const st=NR.step||1;if(st<2)return h;
+    if(!INF.nrsch)INF.nrsch={c:{n:'Scheduling',d:'The departure time is set automatically from your hub and the destination. Drag the time or change the round trips and days to fit your own plan. The week view shows when this aircraft is busy so flights do not clash.'},x:{tg:'',ch:['Automatic by default','Drag to adjust']}};
+    if(!INF.nrprc)INF.nrprc={c:{n:'Pricing',d:'The ticket is your fare plus taxes and charges. Market fare is the typical price on this route, and demand shifts through the year. Until you survey the market, passengers and revenue are only a range. Landing fees are charged per tonne at the destination, and the passenger charge is added on top of your fare.'},x:{tg:'',ch:['Fare plus taxes','Survey for exact numbers']}};
+    if(!INF.nrchk)INF.nrchk={c:{n:'Permits and rights',d:'A landing permit lets you operate at an airport. Traffic rights let you carry passengers between two countries. Where there is no open skies agreement you buy them once, and they cover all your routes between the two countries up to the weekly flight limit.'},x:{tg:'',ch:['One-time payment','Covers all routes between the countries']}};
+    if(st===2){
+      h=h.replace(/<div class="axs" style="margin-top:6px">Auto-scheduled:[\s\S]*?<\/div>/,'');
+      h=h.replace(/<span class="lab">Days<\/span><div class="bar" style="margin:0">/,'<span class="lab" style="display:flex;align-items:center;gap:6px">Days '+INFI('nrsch')+'</span><div class="bar" style="margin:0;display:grid;grid-template-columns:repeat(7,1fr);gap:4px">');
+      h=h.replace(/<button data-wd="(\d)"/g,'<button style="padding:9px 0;min-width:0" data-wd="$1"');
+      h=h.replace(/(Departures from [A-Z]{3} \(local\):\s*)(?:<[^>]*>)?\1/,'$1');
+    }
+    if(st===3){
+      h=h.replace(/<span class="lab">Rivals on this route<\/span><div class="mut" style="margin:6px 0">No rival carriers on this route<\/div>/,'<div class="mut" style="margin:2px 0 6px">No rival carriers</div>');
+      h=h.replace(/<span class="lab">Base fare \$([\d,]+) \+ \$([\d,]+) taxes and charges = \$([\d,]+) ticket[^<]*<\/span>/,'<span class="lab" style="display:flex;align-items:center;gap:6px">'+INFI('nrprc')+'Ticket $$$3 · fare $$$1 + $$$2 taxes</span>');
+      h=h.replace(/<div class="axs" style="margin-top:2px">Market: [^<]*<\/div>/,'').replace(/<div class="axs">Season: [^<]*<\/div>/,'');
+      h=h.replace(/<div class="mut" style="margin-top:6px">Demand for [^<]*only an estimate[^<]*<\/div>/,'');
+      h=h.replace(/<div class="axs" style="margin-top:6px">Landing \$[^<]*<\/div>/,'');
+    }
+    if(st===4){
+      h=h.replace(/ plus \$0k\/wk upkeep/,'');
+      h=h.replace(/These countries have no open skies agreement, so you must buy traffic rights\. [^<]*?(up to \d+ flights\/week)[^<]*/,'Rights cover $1.');
+      h=h.replace(/<span class="axp a">permit needed<\/span>/,INFI('nrchk')+'<span class="axp a">permit needed</span>');
+    }
+  }catch(e){}
+  return h})(newRouteCard);
+(function(){const s=document.createElement('style');s.textContent='.card[style*="--teal"] table{display:block;max-width:100%;overflow-x:auto;font-size:11.5px}.card[style*="--teal"] table th,.card[style*="--teal"] table td{padding:2px 5px!important}';document.head.appendChild(s)})();
+
+/* step 1 of a new route, rebuilt: one destination at a time, quick picks instead of a long list, and the map only when asked for */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nrpick],[data-nrmap]');if(!b||typeof NR==='undefined'||!NR)return;e.stopPropagation();e.preventDefault();
+  if(b.dataset.nrpick){NR.d=b.dataset.nrpick;NR.manual=0;NR.autoKey=null;NR.q='';render()}else{NR.map=!NR.map;render()}},true);
+newRouteCard=(o=>function(free){
+  let h=o(free);
+  try{if(typeof NR==='undefined'||!NR||NR.aa||(NR.step||1)!==1||!NR.d)return h;
+    const f=free.find(x=>x.reg===NR.reg)||free[0],t=TY[f.code],C=candidates(t,f);if(!C.length)return h;
+    const qq=(NR.q||'').trim().toLowerCase();
+    let L=C.filter(c=>!qq||c[0].toLowerCase().includes(qq)||AP[c[0]].city.toLowerCase().includes(qq));
+    const need=c=>(hasRights(c[0])?0:1)+(trOk(S.base,c[0])?0:1);
+    L=L.slice(0,qq?12:9);{const sc=C.find(c=>c[0]===NR.d);if(sc&&!L.some(c=>c[0]===NR.d))L.unshift(sc);else if(sc){L=[sc].concat(L.filter(c=>c[0]!==NR.d))}}
+    const cur=C.find(c=>c[0]===NR.d),ap=AP[NR.d],pr=hasRights(NR.d),tr=trOk(S.base,NR.d),bl=trTier(AP[S.base].cc,ap.cc)==='blocked';
+    const dm=(h.match(/Demand: <b>([^<]*)<\/b>/)||[])[1],tk=(h.match(/typical (?:one-way )?ticket (\$[\d,]+)/)||[])[1];
+    const ch=(ok,a,b2)=>'<span class="axp '+(ok?'t':'a')+'">'+(ok?'✓ ':'')+(ok?a:b2)+'</span>';
+    const hero='<div class="card" style="margin:8px 0;padding:10px 12px;background:rgba(127,127,127,.08)"><div class="row"><div><b style="font-size:17px">'+ap.city+'</b><div class="mut" style="font-size:12px">'+NR.d+' · '+(cur?cur[1]:nm(S.base,NR.d))+' nm</div></div>'+(dm?'<span class="badge">'+dm+'</span>':'')+'</div>'
+      +'<div style="margin-top:8px">'+(tk?'<span class="axp">Ticket '+tk+'</span>':'')+(bl?'<span class="axp a">No rights possible</span>':ch(pr,'Permit','Permit needed')+ch(tr,'Rights','Rights needed'))+'</div></div>';
+    const chips='<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch">'+L.map(c=>{const on=c[0]===NR.d,n=need(c);return'<button data-nrpick="'+c[0]+'" class="'+(on?'pri':'')+'" style="flex:0 0 auto;white-space:nowrap;padding:8px 12px">'+(n?'<span class="am">●</span> ':'')+AP[c[0]].city+' <small style="opacity:.7">'+c[0]+'</small></button>'}).join('')+'</div>';
+    const q=h.match(/<input id="nr_q"[^>]*>/)[0].replace('style="width:100%;margin-bottom:6px"','style="width:100%;margin-bottom:6px"').replace(/ style="[^"]*"/,' style="width:100%;margin:0 0 6px"');
+    const hid=(h.match(/<div style="display:none"><select id="nr_reg"[\s\S]*?<\/select><\/div>/)||[''])[0],regSel=hid?'':(h.match(/<span class="lab">Aircraft<\/span><select id="nr_reg"[\s\S]*?<\/select>/)||[''])[0];
+    const sel=(h.match(/<select id="nr_d"[\s\S]*?<\/select>/)||[''])[0].replace('<select ','<select hidden ');
+    const mapB=(h.match(/<div style="border:1px solid var\(--line\)[\s\S]*?<button data-pz="fit">Fit<\/button><\/div><div style="position:absolute;left:8px[\s\S]*?<\/div><\/div>/)||[''])[0];
+    const svy=(h.match(/<button data-svy="[A-Z]+"[^>]*>[^<]*<\/button>/)||[''])[0].replace(' class="pri"','').replace('margin-top:6px;width:100%','margin:0').replace('Survey this market · ','Survey · ').replace('<button ','<button style="flex:1;padding:9px 6px" ');
+    const vm=(h.match(/<div class="flb"[^>]*>[\s\S]*?<\/div>/)||[''])[0].replace(/Nonstop [A-Z]{3} to [A-Z]{3}/,'Nonstop').replace(/<button /g,'<button style="padding:9px 6px" ');
+    const chips2=qq?'<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px">'+L.map(c=>'<button data-nrpick="'+c[0]+'" class="'+(c[0]===NR.d?'pri':'')+'" style="flex:0 0 auto;white-space:nowrap;padding:8px 12px">'+AP[c[0]].city+' <small style="opacity:.7">'+c[0]+'</small></button>').join('')+'</div>':'';
+    const body='<div style="margin-top:8px">'+hid+regSel+sel+q+chips2+(mapB||'<div class="mut">No map available.</div>')+hero+'<div class="row" style="gap:8px;margin-top:2px;align-items:stretch">'+(svy||'')+(vm?'<div class="flb" style="flex:2;margin:0">'+vm.replace(/^<div[^>]*>/,'').replace(/<\/div>$/,'')+'</div>':'')+'</div></div>';
+    const a=h.indexOf('<div style="margin-top:8px"><div style="display:none"><select id="nr_reg"')>=0?h.indexOf('<div style="margin-top:8px"><div style="display:none"><select id="nr_reg"'):h.indexOf('<div style="margin-top:8px"><span class="lab">Aircraft</span>');
+    const z=h.indexOf('<div class="nrn">');
+    if(a<0||z<0)return h;
+    return h.slice(0,a)+body+h.slice(z);
+  }catch(e){return h}})(newRouteCard);
+
+/* ---------- Network: a menu of sections instead of two tab strips ---------- */
+const NETT={routes:'Routes',book:'Routes',hubs:'Hubs',ap:'Permits & slots',riv:'Rivals',cx:'Connections',ads:'Advertising',loy:'Loyalty',sims:'Travellers',news:'Newsroom',mkt:'Marketing',apm:'Airports',rvm:'Competitors',flm:'Fleet',opm:'Ops',mnm:'Money',fleet:'My aircraft',used:'Market',new:'Market',les:'Market',tt:'Timetable',plan:'Timetable',crew:'Crew',mxt:'Maintenance',gnd:'Ground',board:'Ground',svc:'Services',cargo:'Services',log:'Overview',bank:'Bank and investors',stk:'Stocks',tools:'Backup',settings:'Settings'};
+const NETP={book:'routes',hubs:'apm',ap:'apm',riv:'rvm',cx:'rvm',ads:'mkt',loy:'mkt',sims:'mkt',fleet:'flm',used:'flm',new:'flm',les:'flm',tt:'opm',plan:'opm',crew:'opm',mxt:'opm',gnd:'opm',board:'opm',svc:'opm',cargo:'opm',log:'mnm',bank:'mnm',stk:'mnm',tools:'mnm',settings:'mnm'};
+const NETMN={net:1,mkt:1,apm:1,rvm:1,flm:1,opm:1,mnm:1};
+const NETCH={used:[['used','Used'],['new','New orders'],['les','Lessors']],gnd:[['gnd','Ground'],['board','Flight board']],tt:[['tt','Timetable'],['plan','Planner']],svc:[['svc','Services'],['cargo','Cargo']]};
+function netHead(tab,act,bkb){if(tab==='net'||tab==='flm'||tab==='opm'||tab==='mnm')return '';const p=NETP[tab]||'net',pn=p==='net'?'Network':NETT[p],ch=NETCH[act];
+  return '<div style="display:flex;align-items:center;gap:10px;margin:0 0 8px"><button data-t="'+p+'" data-bk="1" style="background:none;border:0;color:var(--teal);padding:6px 0;font-weight:600;font-size:15px">‹ '+pn+'</button><b style="font-size:17px">'+(NETT[tab]||'Network')+'</b></div>'
+   +(ch?'<div class="seg">'+ch.map(y=>'<button data-t="'+y[0]+'" class="'+(tab===y[0]?'on':'')+'">'+y[1]+'</button>').join('')+'</div>':'')}
+const NETI={net:'<circle cx="5" cy="6" r="2"/><circle cx="19" cy="8" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 7l10 1M6 8l5 8M18 10l-5 6"/>',map:'<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',ov:'<path d="M3 11v2l12 4V7L3 11zM15 9h3a3 3 0 010 6h-3M6 14l1 5h3l-1-4"/>',fleet:'<path d="M3 12l8-1 5-7h2l-3 7 4 1v2l-4 1 3 7h-2l-5-7-8-1z"/>',log:'<path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M16 5a3 3 0 010 6M18 14c2 .7 3 2.7 3 5"/>',link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',tag:'<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',wrench:'<path d="M14 6a4 4 0 005 5l-9 9a2.5 2.5 0 01-4-4l9-9a4 4 0 003-1z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',chart:'<path d="M4 20V6M4 20h16M8 16v-5M12 16V8M16 16v-3"/>',box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',bank:'<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>'};
+function netHome(tab){tab=tab||'net';
+  const nr=(S.routes||[]).length,hb=S.hubs?(Array.isArray(S.hubs)?S.hubs.length:Object.keys(S.hubs).length):0;
+  const tile=(t,ic,ti,su,wide)=>'<button data-t="'+t+'" class="card" style="text-align:left;display:block;margin:0;padding:14px;'+(wide?'grid-column:1/3;':'')+'"><svg viewBox="0 0 24 24" width="26" height="26" style="color:var(--teal);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round">'+NETI[ic]+'</svg><div style="font-weight:700;font-size:16px;margin-top:8px">'+ti+'</div><div class="mut" style="font-size:12.5px;margin-top:2px">'+su+'</div></button>';
+  const wrap=(c,head)=>'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px">'+c+'</div>';
+  const fl=(S.fleet||[]).length,cash=(()=>{try{return money(S.cash/1e6)}catch(e){return ''}})();
+  if(tab==='flm')return wrap(tile('fleet','fleet','My aircraft',fl?fl+(fl===1?' aircraft':' aircraft')+' · status and cabins':'None yet')+tile('used','tag','Market','Buy, lease or order'));
+  if(tab==='opm')return wrap(tile('tt','cal','Timetable','Flights and planner')+tile('crew','users','Crew','Pilots and cabin crew')+tile('mxt','wrench','Maintenance','Checks and repairs')+tile('gnd','map','Ground','Handling and flight board')+tile('svc','box','Services','Cabin services and cargo',1));
+  if(tab==='mnm')return wrap(tile('log','chart','Overview','Cash '+cash)+tile('bank','bank','Bank & investors','Loans and funding')+tile('stk','chart','Stocks','Shares')+tile('tools','lock','Backup','Save and restore')+tile('settings','gear','Settings','Theme, sound, account',1));
+  if(tab==='mkt')return wrap(tile('ads','ov','Advertising','Campaigns on your routes')+tile('loy','heart','Loyalty','Frequent flyer programme')+tile('sims','users','Travellers','Your regulars and satisfaction',1),netHead('mkt'));
+  if(tab==='apm')return wrap(tile('hubs','map','Hubs',hb+(hb===1?' hub':' hubs')+' owned · buy more')+tile('ap','lock','Permits & slots','Landing rights and slots'),netHead('apm'));
+  if(tab==='rvm')return wrap(tile('riv','fleet','Rivals','Mergers and acquisitions')+tile('cx','link','Connections','Connecting passengers and partners'),netHead('rvm'));
+  let load='';try{const n=now(),v=[];(S.routes||[]).forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg);if(!f||isCg(TY[f.code]))return;const t=TY[f.code],g=geom(r,t);if(!g)return;const ex=bkExp(r,f,t,n),L=bkFlights(r,f,t,g,n,BKW*1.2).filter(x=>x.dep>n).sort((a,b)=>a.dep-b.dep)[0];if(!L||!ex.seats)return;v.push(Math.min(1,ex.pax/ex.seats)*bkSf(r,L.dep)*bkShare(r,L.dep,n))});if(v.length)load=' · '+Math.round(100*v.reduce((a,b)=>a+b,0)/v.length)+'% booked'}catch(e){}
+  return wrap(tile('routes','net','Routes',nr?nr+(nr===1?' route':' routes')+load:'Open your first route',1)
+   +tile('apm','map','Airports',hb?hb+(hb===1?' hub':' hubs')+' · permits and slots':'Choose your hub')
+   +tile('mkt','ov','Marketing','Ads, loyalty, travellers')
+   +tile('rvm','fleet','Competitors','Rivals and connections')
+   +tile('news','log','Newsroom','Latest news'))}
+
+/* Routes page: compact header + route cards that carry their own booking load */
+function rtNext(rs){const n=now();let best=null;
+  rs.forEach(r=>{try{const f=S.fleet.find(x=>x.reg===r.reg);if(!f||isCg(TY[f.code]))return;const t=TY[f.code],g=geom(r,t);if(!g)return;const ex=bkExp(r,f,t,n);
+    const L=bkFlights(r,f,t,g,n,BKW*1.2).filter(x=>x.dep>n).sort((a,b)=>a.dep-b.dep)[0];if(!L)return;
+    const sf=bkSf(r,L.dep),sh=bkShare(r,L.dep,n),bk=Math.round(ex.seats*Math.min(1,ex.pax/Math.max(1,ex.seats))*sf*sh);
+    if(!best||L.dep<best.dep)best={dep:L.dep,bk:bk,seats:Math.round(ex.seats),r:r,f:f,t:t,g:g,dir:L.dir}}catch(e){}});return best}
+routesView=(o=>function(){
+  try{if(!(S.routes||[]).length||(typeof NR!=='undefined'&&NR))return o.apply(this,arguments);
+  const free=S.fleet.slice().concat(pendAc()),n=now();
+  let pl=0,sa=0,px=0;try{plRoutes().forEach(x=>{pl+=x.pl;sa+=x.seats;px+=x.px})}catch(e){}
+  const pu=typeof PLU==='function'?PLU():1,un=S.bill==='week'?'wk':'mo',lf=sa?Math.round(100*px/sa):null,grp={};
+  S.routes.forEach(r=>{if(!S.fleet.find(x=>x.reg===r.reg))return;(grp[r.o+'-'+r.d]=grp[r.o+'-'+r.d]||[]).push(r)});
+  if(RGSEL&&!grp[RGSEL])RGSEL=null;
+  const ks=Object.keys(grp);
+  let h=mxBanner()+'<div class="card" style="padding:12px"><div class="row" style="align-items:center;gap:10px"><div style="display:flex;gap:14px;flex-wrap:wrap"><div><b style="font-size:18px">'+ks.length+'</b><div class="mut" style="font-size:11px">routes</div></div><div><b class="'+(pl<0?'rd':'ok')+'" style="font-size:18px">'+(pl<0?'-':'+')+money(Math.abs(pl*pu))+'</b><div class="mut" style="font-size:11px">per '+un+'</div></div><div><b class="'+(lf!=null&&lf<55?'am':'')+'" style="font-size:18px">'+(lf==null?'-':lf+'%')+'</b><div class="mut" style="font-size:11px">load</div></div></div><button id="nrBtn" class="pri" style="padding:11px 14px;white-space:nowrap"'+(free.length?'':' disabled')+'>+ New route</button></div>'+(free.length?'':'<div class="axs" style="margin-top:8px">Every aircraft has a route. Buy or lease another to open a new one.</div>')+'</div>';
+  if(S.pre&&S.pre.length)h+='<div class="card"><b>Starting after delivery</b>'+S.pre.map((r,i)=>{const od=S.orders.find(x=>x.reg===r.reg),t=od&&TY[od.code];return'<div class="row" style="margin-top:8px"><div><b>'+r.o+'-'+r.d+'</b><div class="mut" style="font-size:12px">'+(t?t[1]+' '+r.reg:r.reg)+'</div></div><div style="text-align:right"><span class="badge cd" data-due="'+r.created+'"></span><div><button data-prc="'+i+'" style="margin-top:4px">Cancel</button></div></div></div>'}).join('')+'</div>';
+  h+=ks.map(k=>{const rs=grp[k],pf=rs.reduce((a,r)=>a+((r.st||{rev:0,cost:0}).rev-(r.st||{rev:0,cost:0}).cost),0),fl=rs.reduce((a,r)=>a+r.rt,0),open=k===RGSEL,nx=rtNext(rs);
+    let c='<div class="card bd ac rt" style="'+(open?'border-color:var(--teal);':'')+'">'+rtHead(k,rs,pf,fl).replace(/<div class="row" style="margin-top:8px;gap:8px"><span class="mut2">LOAD<\/span>.*?<\/span><\/span><span class="mut2">[^<]*<\/span><\/div>/,'');
+    if(nx){const pc=nx.seats?Math.min(100,Math.round(100*nx.bk/nx.seats)):0;
+      c+='<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)"><div data-rtbk="'+nx.r.id+'" role="button" style="cursor:pointer"><div class="row" style="font-size:12.5px"><span class="mut">Next '+hhmm(nx.dep)+' UTC · in '+fmtD(nx.dep-n)+'</span><span><b>'+nx.bk+' / '+nx.seats+'</b> <span class="mut">booked ›</span></span></div><div style="height:5px;border-radius:3px;background:var(--line);margin-top:5px"><div style="height:5px;border-radius:3px;width:'+pc+'%;background:var(--teal)"></div></div></div></div>'}
+    if(open){c+=rs.map(r=>{const f=S.fleet.find(x=>x.reg===r.reg),t=TY[f.code],st=status(f),s=r.st||{rev:0,cost:0};
+      return '<div data-go="'+f.reg+'|'+r.id+'" style="cursor:pointer;padding:7px 0;border-top:1px solid var(--line);margin-top:7px"><div class="row"><span><b>'+f.reg+'</b> '+t[0]+'</span><span class="'+(s.rev-s.cost<0?'rd':'ok')+'">'+money((s.rev-s.cost)/1e6)+'</span></div><div class="row mut"><span>'+r.rt+'x '+dayTxt(r)+'</span><span class="'+st.cls+'">'+st.txt.split(' · ')[0]+'</span></div>'+turnTxt(r,t)+'</div>'}).join('');
+      if(nx){const r=nx.r;c+='<button data-ffo="'+r.id+'" style="margin-top:8px;width:100%">'+(FFO[r.id]?'Hide pricing ▴':'Flight pricing'+((r.sp|0)?' · smart '+FFN[r.sp|0].toLowerCase():'')+' ▾')+'</button>'+(FFO[r.id]?ffCard(r,nx.f,nx.t,nx.g,n):'')}
+      c+='<div style="margin-top:8px"><button data-aa="'+rs[0].id+'" class="pri">Add aircraft to '+k+'</button></div>'}
+    return c+'</div>'}).join('');
+  return h}catch(e){return o.apply(this,arguments)}})(routesView);
+
+/* tap the booked bar: why this load, by class */
+function rtBkSheet(rid){try{const r=S.routes.find(x=>x.id===rid);if(!r)return;const nx=rtNext([r]);if(!nx)return;const n=now(),{f,t,g}=nx;
+  const L=bkFlights(r,f,t,g,n,BKW*1.2).filter(x=>x.dep>n).sort((a,b)=>a.dep-b.dep)[0];if(!L)return;
+  const cl=bkClsFor(r,f,t,L,n),seats=cl?cl.reduce((a,c)=>a+c.s,0):(f.seats||t[3]),tot=cl?cl.reduce((a,c)=>a+c.now,0):0,fin=cl?cl.reduce((a,c)=>a+c.fin,0):0,q=seats?Math.round(100*fin/seats):0;
+  const o=L.dir?r.d:r.o,d=L.dir?r.o:r.d,m=ffCur(L.id);
+  let h='<div class="row" style="align-items:center"><b style="font-size:17px">'+o+' → '+d+'</b><button id="rtbk_x">Close</button></div><div class="mut" style="margin:2px 0 8px">'+hhmm(L.dep)+' UTC · in '+fmtD(L.dep-n)+' · '+f.reg+' · <b>'+tot+' / '+seats+'</b> booked · expected '+q+'%</div>';
+  try{h+=bkWhy(r,f,t,L,n,seats,fin)}catch(e){}
+  h+='<div class="axh" style="margin:12px 0 0"><b style="font-size:13px">By class</b><span>booked · expected</span></div>'+(cl?cl.map(c=>{const p=Math.round(100*c.now/c.s),qq=Math.round(100*c.fin/c.s);return'<div style="margin-top:8px"><div class="row"><span style="font-size:13px">'+CN[c.k]+'</span><span><b>'+c.now+'</b> <span class="mut" style="font-size:11.5px">/ '+c.s+' · exp '+c.fin+'</span></span></div><div class="axb" style="margin-top:4px"><i style="width:'+Math.min(100,p)+'%;background:var(--'+(qq>=90?'teal':qq<50?'red':'amber')+',#2dd4bf)"></i></div></div>'}).join(''):'<div class="axs">No class detail for this aircraft.</div>');
+  if(cl&&typeof smHtml==='function')h+='<div class="flb"><button id="rtbk_mf">'+(MFX[L.id]?'Hide manifest':'Manifest')+'</button><button id="rtbk_sm">'+(SMX[L.id]?'Hide seat map':'Seat map')+'</button></div>'+(MFX[L.id]&&typeof mfHtml==='function'?mfHtml(L,r,f,t,cl,n):'')+(SMX[L.id]?smHtml(L,r,f,t,cl):'');
+  h+='<div class="row" style="margin-top:12px"><span style="font-size:13px">Fare <b>'+usd(Math.round(r.fare*m))+'</b> <span class="mut">'+(m===1?'normal':(m>1?'+':'')+Math.round((m-1)*100)+'%')+'</span></span><button id="rtbk_all">All bookings ›</button></div>';
+  const old=document.getElementById('rtbk');if(old)old.remove();
+  const el=document.createElement('div');el.id='rtbk';el.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end';
+  el.innerHTML='<div style="background:var(--panel,#10161d);color:var(--ink,inherit);width:100%;max-height:82vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px;border-top:1px solid var(--line)">'+h+'</div>';
+  document.body.appendChild(el);
+  el.addEventListener('click',e=>{if(e.target===el||e.target.id==='rtbk_x')el.remove();else if(e.target.id==='rtbk_mf'||e.target.id==='rtbk_sm'){const m=e.target.id==='rtbk_mf'?MFX:SMX,sc=el.firstChild.scrollTop;m[L.id]=!m[L.id];rtBkSheet(rid);const e2=document.getElementById('rtbk');if(e2)e2.firstChild.scrollTop=sc}
+  else if(e.target.id==='rtbk_all'){el.remove();BKF=pkk(r);tab='book';render()}})}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rtbk]');if(b){e.stopPropagation();rtBkSheet(+b.dataset.rtbk)}},true);
+
+/* ---------- Network pages: long intro text moves behind an "i" ---------- */
+function netTidy(h,key,title){try{if(!h||typeof h!=='string')return h;
+  const re=/<(div|p)\b[^>]*>([^<]*(?:<(?:b|span|i)\b[^>]*>[^<]*<\/(?:b|span|i)>[^<]*)*)<\/\1>/g;let m;
+  while((m=re.exec(h))){const tx=m[2].replace(/<[^>]+>/g,'').replace(/&middot;/g,'·').trim();
+    if(tx.length>=110&&!/data-/.test(m[0])){INF[key]={c:{n:title,d:tx},x:{tg:'',ch:[]}};
+      return h.slice(0,m.index)+'<div class="row" style="align-items:center;margin:0 0 8px"><span class="mut" style="font-size:12.5px">How '+title.toLowerCase()+' works</span>'+INFI(key)+'</div>'+h.slice(m.index+m[0].length)}}
+  return h}catch(e){return h}}
+[['hubsView','nthub','Hubs'],['airportsView','ntap','Permits and slots'],['adCard','ntad','Advertising'],['loyView','ntloy','Loyalty'],['simView','ntsim','Travellers'],['rivView','ntriv','Competitors']].forEach(([fn,k,t])=>{
+  try{const o=eval(fn);if(typeof o!=='function')return;const w=function(){return netTidy(o.apply(this,arguments),k,t)};
+    if(fn==='hubsView')hubsView=w;else if(fn==='airportsView')airportsView=w;else if(fn==='adCard')adCard=w;else if(fn==='loyView')loyView=w;else if(fn==='simView')simView=w;else if(fn==='rivView')rivView=w}catch(e){}});
+
+/* the listing's detail page shows the aircraft in the seller's colours, as it is delivered */
+avOpen=(o=>function(c){let l=null;try{const id=typeof ACLID!=='undefined'?ACLID:null;if(id!=null)l=market_().find(x=>String(x.id)===String(id)&&x.t[0]===c)||null}catch(e){}
+  const r=o.apply(this,arguments);try{if(l&&!l.own&&!l.reg){const pv=mkPrevLv(l);if(pv!=null)setTimeout(()=>{const im=[...document.querySelectorAll('img[data-lvc]')].find(e=>(e.dataset.lvc||'').indexOf(c+'|s|')===0);if(im){im.dataset.lvc=c+'|'+(typeof NWIMG!=='undefined'&&NWIMG.has(c)?'sn':'s')+'|'+pv+'|1';im.removeAttribute('src');if(typeof lvScan==='function')lvScan()}},0)}}catch(e){}return r})(avOpen);
+
+/* after buying or leasing, land on Home where the next step is waiting */
+queueUsed=(o=>function(){const r=o.apply(this,arguments);try{let n=0;const iv=setInterval(()=>{if(++n>40){clearInterval(iv);return}if(typeof DEAL!=='undefined'&&DEAL)return;clearInterval(iv);tab='ov';render()},250)}catch(e){}return r})(queueUsed);
+
+/* a new route starts with a plan that fits the traffic-rights cap, so Start flying is not blocked by default */
+newRouteCard=(o=>function(free){try{if(NR&&NR.d&&NR._cf!==NR.d+'|'+trOk(S.base,NR.d)){NR._cf=NR.d+'|'+trOk(S.base,NR.d);const tri=trInfo(S.base,NR.d);if(tri&&tri.cap!==Infinity&&trOk(S.base,NR.d)){const room=tri.cap-trUsed(tri.key,0);
+  const nd=()=>(NR.days||[0,1,2,3,4,5,6]).length;while(NR.rt>1&&NR.rt*2*nd()>room)NR.rt--;
+  if(NR.rt*2*nd()>room){const keep=Math.max(1,Math.floor(room/(NR.rt*2)));NR.days=(NR.days||[0,1,2,3,4,5,6]).slice(0,keep)}}}}catch(e){}return o.apply(this,arguments)})(newRouteCard);
+
+/* with a route announced and the aircraft still on the way, hide the first-flight checklist */
+routesView=(o=>function(){let h=o.apply(this,arguments);try{if(!(S.routes||[]).length&&S.pre&&S.pre.length)h=h.replace(/<div class="card"><b>Get your first flight up<\/b>.*?Buy another hub<\/button><\/div><\/div>/,'')}catch(e){}return h})(routesView);
+
 /* ---------- airline type (passenger, cargo, charter) and network model (hub, point to point, focus cities, island hopper) ---------- */
 const NETSVG={hub:'<circle cx="30" cy="22" r="5"/><circle cx="8" cy="8" r="2.5"/><circle cx="52" cy="8" r="2.5"/><circle cx="8" cy="36" r="2.5"/><circle cx="52" cy="36" r="2.5"/><circle cx="30" cy="4" r="2.5"/><path d="M30 22L8 8M30 22L52 8M30 22L8 36M30 22L52 36M30 22L30 4"/>',
 p2p:'<circle cx="8" cy="8" r="3"/><circle cx="52" cy="8" r="3"/><circle cx="8" cy="36" r="3"/><circle cx="52" cy="36" r="3"/><circle cx="30" cy="22" r="3"/><path d="M8 8L52 8M8 36L52 36M8 8L8 36M52 8L52 36M8 8L52 36M52 8L8 36M8 8L30 22M52 36L30 22"/>',
@@ -7054,7 +7248,7 @@ drawDeal=function(){let el=document.getElementById('deal');if(!DEAL){if(el)el.re
   let h='<div class="ih"><div class="r">'+(D.i>0?'<button class="ib" data-ad="back">&lsaquo;</button>':'')+'<b>'+t[1]+(D.k==='new'?' &middot; new order':D.mode==='lease'?' &middot; lease':' &middot; purchase')+'</b><button class="ib" data-ad="x">Close</button></div><div class="ip"><i style="width:'+Math.round(100*(D.i+1)/st.length)+'%"></i></div><div class="is">Step '+(D.i+1)+' of '+st.length+' &middot; '+ACQ_LB[cur]+'</div></div>';
   const rows=()=>'<div class="ic">'+c.rows.map(r=>'<div class="kv"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('')+'</div>';
   if(cur==='terms'){
-    h+='<div class="ic">'+th(t)+'</div>';
+    h+='<div class="ic">'+th(t,D.liv==='own'?'':(mkPrevLv(c.l,D.mode==='lease'?D.ls:null)||''),1,D.fit&&D.fit.xw?0:1)+'</div>';
     if(D.k==='used')h+=(typeof mkParty==='function'?mkParty(c):'')+(D.mode==='lease'?lessorList(c):'');
     else h+='<div class="ic"><div class="kv" style="align-items:center"><span>Quantity</span><span><button class="ib" data-ad="dq:-1">&minus;</button> <b style="display:inline-block;min-width:28px;text-align:center">'+D.q+'</b> <button class="ib" data-ad="dq:1">+</button></span></div></div>'+(t[23]?'<div class="cm" style="margin:6px 14px">Freighter: '+t[23]+' t payload. Main-deck and lower-deck cargo are set after delivery.</div>':'');
     h+=rows()+'<div class="cm" style="margin:6px 14px">'+c.when+'</div>';
@@ -7368,8 +7562,8 @@ hud=(o=>function(){const r=o.apply(this,arguments);try{const f=document.getEleme
  const NPI={0:'<b>Step 1: Get aircraft.</b> Buy new, buy used or lease one. Used and leased aircraft are cheaper to start with.',1:'<b>Step 2: Open a route.</b> A route links two airports. Your aircraft earns money only once it is flying one.',2:'<b>Step 3: Fly.</b> Flights run in real time. Revenue and on-time figures appear after your first flight.'};
  ovView=(o=>function(){const h=o.apply(this,arguments);try{const st=NPS();if(st>=3)return h;hmCss();hmCssNP();
   const hub=S.base&&AP[S.base]?S.base+' · '+AP[S.base].city:'';const ord=S.orders&&S.orders.length&&!S.fleet.length,t=NPT[st];
-  let title=t[0],sub=t[1],btn=t[3],go=t[2];if(ord){const q=S.orders.slice().sort((a,b)=>a.due-b.due)[0];title='Your aircraft is on the way';sub='Delivery in <span class="badge cd" data-due="'+q.due+'"></span>';btn='Open a route';go='routes'}
-  const cur=ord?1:st,
+  let title=t[0],sub=t[1],btn=t[3],go=t[2];if(ord){const q=S.orders.slice().sort((a,b)=>a.due-b.due)[0];const ro=S.pre&&S.pre.length;title=ro?'Route announced. Flights start on delivery':'Your aircraft is on the way';sub='Delivery in <span class="badge cd" data-due="'+q.due+'"></span>'+(ro?' · tickets are on sale':'');btn=ro?'See my route':'Open a route';go='routes'}
+  const cur=ord?(S.pre&&S.pre.length?2:1):st,
   hero='<div class="card hst hm"><div class="mut" style="margin-bottom:10px">Welcome, '+(S.pnm||'Captain').split(' ')[0]+' · '+(S.name||'')+' · '+hub+'</div><b style="font-size:17px">'+title+'</b><span class="npi" data-npi="'+st+'" role="button" aria-label="More details">i</span>'
   +(ord?'<div class="mut" style="margin-top:4px">'+sub+'</div>':'')+'<div class="hsp">'+stp(0,HMI.plane,'Get aircraft',cur===0,cur>0)+'<span class="ar">&rsaquo;</span>'+stp(1,HMI.route,'Open a route',cur===1,cur>1)+'<span class="ar">&rsaquo;</span>'+stp(2,'<svg viewBox="0 0 24 24"><path d="M6 4v16M6 5h11l-2 4 2 4H6"/></svg>','Fly',cur===2,false)+'</div>'
   +'<div class="row" style="margin-top:12px;gap:8px">'+'<button data-t="'+go+'" class="pri" style="flex:1">'+btn+'</button></div></div>';
