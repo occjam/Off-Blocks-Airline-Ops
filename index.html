@@ -6108,10 +6108,10 @@ newRouteCard=(o=>function(free){
   }catch(e){return h}})(newRouteCard);
 
 /* ---------- Network: a menu of sections instead of two tab strips ---------- */
-const NETT={routes:'Routes',book:'Routes',hubs:'Hubs',ap:'Permits & slots',riv:'Rivals',cx:'Connections',ads:'Advertising',loy:'Loyalty',sims:'Travellers',news:'Newsroom',mkt:'Marketing',apm:'Airports',rvm:'Competitors',flm:'Fleet',opm:'Ops',mnm:'Money',fleet:'My aircraft',used:'Market',new:'Market',les:'Market',tt:'Timetable',plan:'Timetable',crew:'Crew',mxt:'Maintenance',gnd:'Ground',board:'Ground',svc:'Services',cargo:'Services',log:'Overview',bank:'Bank and investors',stk:'Stocks',tools:'Backup',settings:'Settings'};
-const NETP={book:'routes',hubs:'apm',ap:'apm',riv:'rvm',cx:'rvm',ads:'mkt',loy:'mkt',sims:'mkt',fleet:'flm',used:'flm',new:'flm',les:'flm',tt:'opm',plan:'opm',crew:'opm',mxt:'opm',gnd:'opm',board:'opm',svc:'opm',cargo:'opm',log:'mnm',bank:'mnm',stk:'mnm',tools:'mnm',settings:'mnm'};
+const NETT={routes:'Routes',book:'Routes',hubs:'Hubs',ap:'Permits & slots',riv:'Rivals',cx:'Connections',ads:'Advertising',loy:'Loyalty',sims:'Travellers',news:'Newsroom',mkt:'Marketing',apm:'Airports',rvm:'Competitors',flm:'Fleet',opm:'Ops',mnm:'Money',fleet:'My aircraft',used:'Market',new:'New orders',les:'Leases',tt:'Timetable',plan:'Timetable',crew:'Crew',mxt:'Maintenance',gnd:'Ground',board:'Ground',svc:'Services',cargo:'Services',log:'Overview',bank:'Bank and investors',stk:'Stocks',tools:'Backup',settings:'Settings'};
+const NETP={book:'routes',hubs:'apm',ap:'apm',riv:'rvm',cx:'rvm',ads:'mkt',loy:'mkt',sims:'mkt',fleet:'flm',used:'flm',new:'used',les:'fleet',tt:'opm',plan:'opm',crew:'opm',mxt:'opm',gnd:'opm',board:'opm',svc:'opm',cargo:'opm',log:'mnm',bank:'mnm',stk:'mnm',tools:'mnm',settings:'mnm'};
 const NETMN={net:1,mkt:1,apm:1,rvm:1,flm:1,opm:1,mnm:1};
-const NETCH={used:[['used','Used'],['new','New orders'],['les','Lessors']],gnd:[['gnd','Ground'],['board','Flight board']],tt:[['tt','Timetable'],['plan','Planner']],svc:[['svc','Services'],['cargo','Cargo']]};
+const NETCH={gnd:[['gnd','Ground'],['board','Flight board']],tt:[['tt','Timetable'],['plan','Planner']],svc:[['svc','Services'],['cargo','Cargo']]};
 function netHead(tab,act,bkb){if(tab==='net'||tab==='flm'||tab==='opm'||tab==='mnm')return '';const p=NETP[tab]||'net',pn=p==='net'?'Network':NETT[p],ch=NETCH[act];
   return '<div style="display:flex;align-items:center;gap:10px;margin:0 0 8px"><button data-t="'+p+'" data-bk="1" style="background:none;border:0;color:var(--teal);padding:6px 0;font-weight:600;font-size:15px">‹ '+pn+'</button><b style="font-size:17px">'+(NETT[tab]||'Network')+'</b></div>'
    +(ch?'<div class="seg">'+ch.map(y=>'<button data-t="'+y[0]+'" class="'+(tab===y[0]?'on':'')+'">'+y[1]+'</button>').join('')+'</div>':'')}
@@ -6204,6 +6204,15 @@ newRouteCard=(o=>function(free){try{if(NR&&NR.d&&NR._cf!==NR.d+'|'+trOk(S.base,N
 
 /* with a route announced and the aircraft still on the way, hide the first-flight checklist */
 routesView=(o=>function(){let h=o.apply(this,arguments);try{if(!(S.routes||[]).length&&S.pre&&S.pre.length)h=h.replace(/<div class="card"><b>Get your first flight up<\/b>.*?Buy another hub<\/button><\/div><\/div>/,'')}catch(e){}return h})(routesView);
+
+/* Opening a menu tile or a back arrow always starts the new page at the top (header was clipped under the top strip) */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.closest('#tabs'))return;if(b.matches('.card[data-t],button[data-bk]')||(b.parentElement&&b.parentElement.style&&b.parentElement.style.display==='flex'))setTimeout(()=>{try{window.scrollTo(0,0);const v=document.getElementById('view');if(v)v.scrollTop=0}catch(x){}},0)},false);
+
+
+/* Leases and ownership now live on My aircraft (not in Market) */
+render=(o=>function(){const r=o.apply(this,arguments);try{if(tab==='fleet'&&typeof pgLocked==='function'){const v=document.getElementById('view');if(v&&!v.querySelector('[data-lsl]')){const lk=pgLocked('les');v.insertAdjacentHTML('beforeend','<button data-lsl="1" '+(lk?'data-lk="1" ':'')+'class="card" style="display:block;width:100%;text-align:left;margin:10px 0 0;padding:12px 14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><b>Leases &amp; ownership</b><div class="mut" style="font-size:12.5px;margin-top:2px">'+(lk?'Unlocks at Level '+lk:'Lessors, buy-outs, sale and leaseback')+'</div></div><span style="color:var(--teal);font-size:20px">&rsaquo;</span></div></button>')}}}catch(e){}return r})(render);
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lsl]');if(!b||b.dataset.lk)return;e.stopPropagation();e.preventDefault();tab='les';render();try{window.scrollTo(0,0)}catch(x){}},true);
 
 /* ---------- airline type (passenger, cargo, charter) and network model (hub, point to point, focus cities, island hopper) ---------- */
 const NETSVG={hub:'<circle cx="30" cy="22" r="5"/><circle cx="8" cy="8" r="2.5"/><circle cx="52" cy="8" r="2.5"/><circle cx="8" cy="36" r="2.5"/><circle cx="52" cy="36" r="2.5"/><circle cx="30" cy="4" r="2.5"/><path d="M30 22L8 8M30 22L52 8M30 22L8 36M30 22L52 36M30 22L30 4"/>',
@@ -6411,7 +6420,7 @@ LVU.push([2,'Pages: Marketing, Planner, Ground, Crew, Services, Flight board'],[
 function pgLocked(k){if(DEV||!PGL[k])return 0;if(S.nogate===undefined)S.nogate=((S.routes&&S.routes.length)||(S.fleet&&S.fleet.length))?1:0;return S.nogate?0:(lvLevel()<PGL[k]?PGL[k]:0)}
 {const _pr=render;render=function(){const r=_pr.apply(this,arguments);try{
   const n=pgLocked(tab),v=document.getElementById('view');
-  if(n&&v){const x=S.xp||0,need=Math.max(0,LVX[n-1]-x);v.innerHTML='<div class="card"><h3>'+PGN[tab]+' unlocks at Level '+n+'</h3><div class="mut" style="margin:6px 0">You are Level '+lvLevel()+' ('+LVT[lvLevel()-1]+'). '+need+' more XP to go.</div><div class="mut">Earn XP by opening routes to new airports (+5 each), flying on time, and finishing the weekly missions.</div><button data-t="prog" style="margin-top:10px;width:100%">See my progress</button></div>'}
+  if(n&&v){const x=S.xp||0,need=Math.max(0,LVX[n-1]-x);v.innerHTML=(typeof netHead==='function'?netHead(tab,tab):'')+'<div class="card"><h3>'+PGN[tab]+' unlocks at Level '+n+'</h3><div class="mut" style="margin:6px 0">You are Level '+lvLevel()+' ('+LVT[lvLevel()-1]+'). '+need+' more XP to go.</div><div class="mut">Earn XP by opening routes to new airports (+5 each), flying on time, and finishing the weekly missions.</div><button data-t="prog" style="margin-top:10px;width:100%">See my progress</button></div>'}
   document.querySelectorAll('.seg [data-t],.qa [data-t]').forEach(b=>{const k=b.dataset.t,l=pgLocked(k);if(!l)return;if(b.closest('.qa'))b.style.display='none';else if(!b.dataset.lk){b.dataset.lk=1;b.style.opacity='.55';b.insertAdjacentText('beforeend',' L'+l)}})
  }catch(e){}return r}}
 
