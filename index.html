@@ -1622,8 +1622,8 @@ function drawFlat(g,W,H,dp){const k=MS.k,st=MSB();g.setTransform(dp,0,0,dp,0,0);
     for(let la=Math.ceil((MS.cy-H/2/k)/gs)*gs;la<=MS.cy+H/2/k;la+=gs){const y=H/2-(la-MS.cy)*k;g.moveTo(0,y);g.lineTo(W,y)}g.stroke();g.globalAlpha=1;
     const fine=FINE.rings&&k>=9,rings=fine?FINE.rings:COARSE.rings,bords=fine?FINE.bords:COARSE.bords;if(k>=9&&!FINE.rings)loadFine();
     const A=.36*k,B=W/2+(-180-MS.cx)*k,C=H/2+(MS.cy-90)*k,wx0=(x0+180)/.36,wx1=(x0+W/k+180)/.36,wy0=(90-y1)/.36,wy1=(90-(y1-H/k))/.36;
-    ringsPath(g,rings,A,B,C,wx0,wx1,wy0,wy1);g.fillStyle=cs.getPropertyValue('--land')||'#1b2c3a';g.fill();g.strokeStyle=cs.getPropertyValue('--landl')||'#2c4458';g.lineWidth=1;g.lineJoin='round';g.stroke();
-    ringsPath(g,bords,A,B,C,wx0,wx1,wy0,wy1);g.strokeStyle=cs.getPropertyValue('--landl')||'#2c4458';g.globalAlpha=.8;g.lineWidth=.7;g.stroke();g.globalAlpha=1}
+    if(!(MS.k>=12000&&typeof xhNear==='function'&&xhNear())){ringsPath(g,rings,A,B,C,wx0,wx1,wy0,wy1);g.fillStyle=cs.getPropertyValue('--land')||'#1b2c3a';g.fill();g.strokeStyle=cs.getPropertyValue('--landl')||'#2c4458';g.lineWidth=1;g.lineJoin='round';g.stroke();
+    ringsPath(g,bords,A,B,C,wx0,wx1,wy0,wy1);g.strokeStyle=cs.getPropertyValue('--landl')||'#2c4458';g.globalAlpha=.8;g.lineWidth=.7;g.stroke();g.globalAlpha=1}}
   else{const m=IMG[st==='sat'?'sat':'ter'];g.fillStyle='#10283c';g.fillRect(0,0,W,H);
     if(m&&m.ok){const iw=m.im.naturalWidth,ih=m.im.naturalHeight,sx=(x0+180)/360*iw,sy=(90-y1)/180*ih,sw=W/k/360*iw,sh=H/k/180*ih;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(m.im,sx,sy,sw,sh,0,0,W,H)}
     const fine=FINE.rings&&k>=9;if(k>=9&&!FINE.rings)loadFine();const bords=fine?FINE.bords:COARSE.bords,A=.36*k,B=W/2+(-180-MS.cx)*k,C=H/2+(MS.cy-90)*k,wx0=(x0+180)/.36,wx1=(x0+W/k+180)/.36,wy0=(90-y1)/.36,wy1=(90-(y1-H/k))/.36;
@@ -7103,7 +7103,7 @@ incOsm=(o=>function(hub){if(XPD[hub]&&!XPB[hub]){XPB[hub]=1;try{OSMC[hub]=OSMC[h
 /* ---- Airport view: gate labels on the real layout, plus clock, traffic counters, hourly bars and runway compass */
 incAf=(o=>function(P,ke,W,H){let r=o.apply(this,arguments);try{if(ke>=6000){const s=ke/111320;Object.keys(OSMC).forEach(hub=>{const A=AP[hub],O=OSMC[hub];if(!A||!O||!O.ok||!O.st||!XPD[hub])return;const q=P(A.lon,A.lat),xf=1/Math.cos(A.lat*Math.PI/180),rd=3400*s*xf+20;if(!q[2]||q[0]<-rd||q[0]>W+rd||q[1]<-rd||q[1]>H+rd)return;
   const fs=Math.max(7,Math.min(12,38*s));let g='<g style="pointer-events:none" font-family="ui-monospace,monospace" text-anchor="middle">';
-  O.st.forEach(st=>{const x=q[0]+(st.e-st.dx*26)*s*xf,y=q[1]-(st.n-st.dy*26)*s;if(x<-20||x>W+20||y<-20||y>H+20)return;g+='<text x="'+x.toFixed(1)+'" y="'+(y+fs*.35).toFixed(1)+'" font-size="'+fs.toFixed(1)+'" fill="#8fa3b8" stroke="#06101a" stroke-width="2.2" paint-order="stroke">'+st.ref+'</text>'});
+  const bx=[];[...O.st].sort((a,b)=>String(a.ref).length-String(b.ref).length||(+a.ref||0)-(+b.ref||0)).forEach(st=>{const x=q[0]+(st.e-st.dx*26)*s*xf,y=q[1]-(st.n-st.dy*26)*s;if(x<-20||x>W+20||y<-20||y>H+20)return;const w=String(st.ref).length*fs*.62+5,h=fs+3;if(bx.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-y)<(b[3]+h)/2))return;bx.push([x,y,w,h]);g+='<text x="'+x.toFixed(1)+'" y="'+(y+fs*.35).toFixed(1)+'" font-size="'+fs.toFixed(1)+'" fill="#8fa3b8" stroke="#06101a" stroke-width="2.2" paint-order="stroke">'+st.ref+'</text>'});
   r+=g+'</g>'})}}catch(e){}return r})(incAf);
 function xhNear(){if(MS.proj!=='flat'||MS.k<9000)return null;let b=null,bd=1e18;Object.keys(RWY).forEach(k=>{const A=AP[k];if(!A)return;const d=Math.hypot((A.lon-MS.cx)*MS.k,(A.lat-MS.cy)*MS.k);if(d<bd){bd=d;b=k}});return b&&bd<Math.min(MS.W,MS.H)*.75?b:null}
 let XHK='';
@@ -7128,16 +7128,17 @@ mapUpdate=(o=>function(){const r=o.apply(this,arguments);try{xhHud()}catch(e){}r
 
 /* terminal buildings for the X-Plane layouts: not in X-Plane's default scenery, so they are fetched from OpenStreetMap once and cached */
 const XPT={};
-async function xpTerm(hub){if(XPT[hub])return;XPT[hub]=1;const A=AP[hub],O=OSMC[hub];if(!A||!O||!O.D)return;const key='ob-xpt1-'+hub;
+const XPC={};
+async function xpTerm(hub){if(XPT[hub])return;if(XPC[hub]&&Date.now()-XPC[hub]<9e4)return;XPC[hub]=Date.now();XPT[hub]=1;const A=AP[hub],O=OSMC[hub];if(!A||!O||!O.D)return;const key='ob-xpt1-'+hub;
   const put=P=>{O.D.tm=P;try{tileRedraw()}catch(e){}};
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.length){put(c);return}}catch(e){}
   if(!navigator.onLine){XPT[hub]=0;return}
-  const d=.024,cl=Math.cos(A.lat*Math.PI/180),dl=d/cl,b=[A.lat-d,A.lon-dl,A.lat+d,A.lon+dl].map(v=>v.toFixed(5)).join(','),q='[out:json][timeout:25];(way["aeroway"="terminal"]('+b+');way["building"="terminal"]('+b+'););out geom qt;',
+  const d=.024,cl=Math.cos(A.lat*Math.PI/180),dl=d/cl,b=[A.lat-d,A.lon-dl,A.lat+d,A.lon+dl].map(v=>v.toFixed(5)).join(','),q='[out:json][timeout:25];(way["aeroway"="terminal"]('+b+');way["building"="terminal"]('+b+');relation["aeroway"="terminal"]('+b+');relation["building"="terminal"]('+b+'););out geom qt;',
     EP=['https://overpass-api.de/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://z.overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'],
     M=(la,lo)=>[Math.round((lo-A.lon)*111320*cl),Math.round((la-A.lat)*111320)];
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
   try{const el=await Promise.any(EP.map(ep=>fetch(ep+'?data='+encodeURIComponent(q),{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;const j=await r.json();if(j&&j.elements)return j.elements;throw 0})));ac.abort();
-    const P=el.filter(e=>e.type==='way'&&e.geometry&&e.geometry.length>2).map(e=>e.geometry.map(g=>M(g.lat,g.lon)));
+    const P=[];el.forEach(e=>{if(e.type==='way'&&e.geometry&&e.geometry.length>2)P.push(e.geometry.map(g=>M(g.lat,g.lon)));else if(e.type==='relation'&&e.members)e.members.forEach(m=>{if(m.type==='way'&&m.role!=='inner'&&m.geometry&&m.geometry.length>2)P.push(m.geometry.map(g=>M(g.lat,g.lon)))})});
     if(P.length){try{localStorage.setItem(key,JSON.stringify(P))}catch(e){}put(P)}else XPT[hub]=0}catch(e){XPT[hub]=0}clearTimeout(tm)}
 incOsm=(o=>function(hub){const r=o.apply(this,arguments);if(r&&XPD[hub]&&!XPT[hub])xpTerm(hub);return r})(incOsm);
 
