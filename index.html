@@ -7129,17 +7129,26 @@ mapUpdate=(o=>function(){const r=o.apply(this,arguments);try{xhHud()}catch(e){}r
 /* terminal buildings for the X-Plane layouts: not in X-Plane's default scenery, so they are fetched from OpenStreetMap once and cached */
 const XPT={};
 const XPC={},XPS={};
-async function xpTerm(hub){if(XPT[hub])return;if(XPC[hub]&&Date.now()-XPC[hub]<9e4)return;XPC[hub]=Date.now();XPT[hub]=1;const A=AP[hub],O=OSMC[hub];if(!A||!O||!O.D)return;const key='ob-xpt1-'+hub;
+async function xpTerm(hub){if(XPT[hub])return;if(XPC[hub]&&Date.now()-XPC[hub]<2e4)return;XPC[hub]=Date.now();XPT[hub]=1;const A=AP[hub],O=OSMC[hub];if(!A||!O||!O.D)return;const key='ob-xpt1-'+hub;
   const put=P=>{O.D.tm=P;try{tileRedraw()}catch(e){}};
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.length){XPS[hub]='ok '+c.length;put(c);return}}catch(e){}
   if(!navigator.onLine){XPT[hub]=0;return}
-  const d=.024,cl=Math.cos(A.lat*Math.PI/180),dl=d/cl,b=[A.lat-d,A.lon-dl,A.lat+d,A.lon+dl].map(v=>v.toFixed(5)).join(','),q='[out:json][timeout:25];(way["aeroway"="terminal"]('+b+');way["building"="terminal"]('+b+');relation["aeroway"="terminal"]('+b+');relation["building"="terminal"]('+b+'););out geom qt;',
-    EP=['https://overpass-api.de/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://z.overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'],
+  /* search only around the gates (plus a margin), not the whole airport: a small box is fast and kind to the free servers */
+  const cl=Math.cos(A.lat*Math.PI/180),S=(XPD[hub]&&XPD[hub].st)||[];let x0=-1500,x1=1500,y0=-1500,y1=1500;
+  if(S.length>2){x0=Math.min(...S.map(s=>s[0]))-700;x1=Math.max(...S.map(s=>s[0]))+700;y0=Math.min(...S.map(s=>s[1]))-700;y1=Math.max(...S.map(s=>s[1]))+700}
+  const b=[A.lat+y0/111320,A.lon+x0/(111320*cl),A.lat+y1/111320,A.lon+x1/(111320*cl)].map(v=>v.toFixed(5)).join(','),
+    q='[out:json][timeout:20];(way["aeroway"="terminal"]('+b+');way["building"="terminal"]('+b+');relation["aeroway"="terminal"]('+b+');relation["building"="terminal"]('+b+'););out geom qt;',
+    EP=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://z.overpass-api.de/api/interpreter'],
     M=(la,lo)=>[Math.round((lo-A.lon)*111320*cl),Math.round((la-A.lat)*111320)];
-  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
-  const ER=[];XPS[hub]='loading';try{const el=await Promise.any(EP.map(ep=>fetch(ep+'?data='+encodeURIComponent(q),{signal:ac.signal}).then(async r=>{if(!r.ok)throw 'HTTP '+r.status;const j=await r.json();if(j&&j.elements)return j.elements;throw 'bad reply'}).catch(e=>{ER.push(String(e&&e.message||e).slice(0,24));throw e})));ac.abort();
-    const P=[];el.forEach(e=>{if(e.type==='way'&&e.geometry&&e.geometry.length>2)P.push(e.geometry.map(g=>M(g.lat,g.lon)));else if(e.type==='relation'&&e.members)e.members.forEach(m=>{if(m.type==='way'&&m.role!=='inner'&&m.geometry&&m.geometry.length>2)P.push(m.geometry.map(g=>M(g.lat,g.lon)))})});
-    if(P.length){XPS[hub]='ok '+P.length;try{localStorage.setItem(key,JSON.stringify(P))}catch(e){}put(P)}else{XPS[hub]='none in OSM';XPT[hub]=0}}catch(e){XPS[hub]='failed '+ER.slice(0,2).join(', ');XPT[hub]=0}clearTimeout(tm)}
+  const ER=[];XPS[hub]='loading';
+  for(let t=0;t<3;t++){
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),22000);
+    try{const el=await Promise.any(EP.map((ep,i)=>new Promise(r=>setTimeout(r,i*1500)).then(()=>fetch(ep+'?data='+encodeURIComponent(q),{signal:ac.signal})).then(async r=>{if(!r.ok)throw 'HTTP '+r.status;const j=await r.json();if(j&&j.elements)return j.elements;throw 'bad reply'}).catch(e=>{ER.push(String(e&&e.message||e).slice(0,20));throw e})));ac.abort();clearTimeout(tm);
+      const P=[];el.forEach(e=>{if(e.type==='way'&&e.geometry&&e.geometry.length>2)P.push(e.geometry.map(g=>M(g.lat,g.lon)));else if(e.type==='relation'&&e.members)e.members.forEach(m=>{if(m.type==='way'&&m.role!=='inner'&&m.geometry&&m.geometry.length>2)P.push(m.geometry.map(g=>M(g.lat,g.lon)))})});
+      if(P.length){XPS[hub]='ok '+P.length;try{localStorage.setItem(key,JSON.stringify(P))}catch(e){}put(P)}else{XPS[hub]='none in OSM';try{localStorage.setItem(key+'n',String(Date.now()))}catch(e){}}
+      return}
+    catch(e){clearTimeout(tm);XPS[hub]='retry '+(t+1)+': '+(ER.slice(-2).join(', ')||'timeout');await new Promise(r=>setTimeout(r,6000*(t+1)))}}
+  XPS[hub]='failed '+(ER.slice(-2).join(', ')||'timeout');XPT[hub]=0}
 incOsm=(o=>function(hub){const r=o.apply(this,arguments);if(r&&XPD[hub]&&!XPT[hub])xpTerm(hub);return r})(incOsm);
 
 /* runway separation: departures at least 2.5 min apart, landings at least 2 min apart (display layer over the flight board) */
