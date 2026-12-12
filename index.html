@@ -7118,7 +7118,7 @@ function xhHud(){const sv=$('#wm');if(!sv||!sv.parentElement)return;const card=s
   cp+='</svg>';
   const bars=bk.map((v,i)=>'<i style="flex:1;border-radius:1px;height:'+Math.max(6,Math.round(v/mx*100))+'%;background:'+(i===cur?'#f5b942':'#3a4f6b')+'"></i>').join('');
   const h='<div style="margin:0 8px 8px;background:rgba(5,8,12,.82);border:1px solid #1d2a3c;border-radius:12px;padding:8px 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;color:#e6edf6">'
-   +'<div style="min-width:0;flex:1"><div style="display:flex;align-items:baseline;gap:6px"><span style="font:300 32px/1 ui-monospace,monospace;letter-spacing:.02em">'+tm[0]+'</span><span style="font-size:11px;color:#9fb0c4">'+(tm.slice(1).join(' ')||'')+'</span><span style="margin-left:auto;font-size:13px;letter-spacing:.08em;color:#9fb0c4">'+hub+'</span></div>'
+   +'<div style="min-width:0;flex:1"><div style="display:flex;align-items:baseline;gap:6px"><span style="font:300 32px/1 ui-monospace,monospace;letter-spacing:.02em">'+tm[0]+'</span><span style="font-size:11px;color:#9fb0c4">'+(tm.slice(1).join(' ')||'')+'</span><span style="margin-left:auto;font-size:13px;letter-spacing:.08em;color:#9fb0c4">'+hub+'</span></div>'+(XPS[hub]&&XPS[hub].slice(0,2)!=='ok'?'<div style="font-size:10px;color:#6b7d93;text-align:right">terminals: '+XPS[hub]+'</div>':'')
    +'<div style="font-size:12px;color:#9fb0c4;margin-top:4px"><b style="color:#e6edf6;font-weight:600">'+na+'</b> arriving &nbsp; <b style="color:#e6edf6;font-weight:600">'+nd+'</b> departing <span style="opacity:.7">next hour</span></div>'
    +'<div style="display:flex;gap:2px;align-items:flex-end;height:26px;margin-top:6px">'+bars+'</div><div style="display:flex;justify-content:space-between;font-size:9px;color:#6b7d93"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>'
    +'<div style="text-align:center;flex:none">'+cp+'<div style="font-size:11px;color:#9fb0c4">'+Math.round(w.s)+' kt'+(tp!=null?' · '+tp+'°C':'')+'</div></div></div>';
@@ -7128,19 +7128,26 @@ mapUpdate=(o=>function(){const r=o.apply(this,arguments);try{xhHud()}catch(e){}r
 
 /* terminal buildings for the X-Plane layouts: not in X-Plane's default scenery, so they are fetched from OpenStreetMap once and cached */
 const XPT={};
-const XPC={};
+const XPC={},XPS={};
 async function xpTerm(hub){if(XPT[hub])return;if(XPC[hub]&&Date.now()-XPC[hub]<9e4)return;XPC[hub]=Date.now();XPT[hub]=1;const A=AP[hub],O=OSMC[hub];if(!A||!O||!O.D)return;const key='ob-xpt1-'+hub;
   const put=P=>{O.D.tm=P;try{tileRedraw()}catch(e){}};
-  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.length){put(c);return}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.length){XPS[hub]='ok '+c.length;put(c);return}}catch(e){}
   if(!navigator.onLine){XPT[hub]=0;return}
   const d=.024,cl=Math.cos(A.lat*Math.PI/180),dl=d/cl,b=[A.lat-d,A.lon-dl,A.lat+d,A.lon+dl].map(v=>v.toFixed(5)).join(','),q='[out:json][timeout:25];(way["aeroway"="terminal"]('+b+');way["building"="terminal"]('+b+');relation["aeroway"="terminal"]('+b+');relation["building"="terminal"]('+b+'););out geom qt;',
     EP=['https://overpass-api.de/api/interpreter','https://lz4.overpass-api.de/api/interpreter','https://z.overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'],
     M=(la,lo)=>[Math.round((lo-A.lon)*111320*cl),Math.round((la-A.lat)*111320)];
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);
-  try{const el=await Promise.any(EP.map(ep=>fetch(ep+'?data='+encodeURIComponent(q),{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;const j=await r.json();if(j&&j.elements)return j.elements;throw 0})));ac.abort();
+  const ER=[];XPS[hub]='loading';try{const el=await Promise.any(EP.map(ep=>fetch(ep+'?data='+encodeURIComponent(q),{signal:ac.signal}).then(async r=>{if(!r.ok)throw 'HTTP '+r.status;const j=await r.json();if(j&&j.elements)return j.elements;throw 'bad reply'}).catch(e=>{ER.push(String(e&&e.message||e).slice(0,24));throw e})));ac.abort();
     const P=[];el.forEach(e=>{if(e.type==='way'&&e.geometry&&e.geometry.length>2)P.push(e.geometry.map(g=>M(g.lat,g.lon)));else if(e.type==='relation'&&e.members)e.members.forEach(m=>{if(m.type==='way'&&m.role!=='inner'&&m.geometry&&m.geometry.length>2)P.push(m.geometry.map(g=>M(g.lat,g.lon)))})});
-    if(P.length){try{localStorage.setItem(key,JSON.stringify(P))}catch(e){}put(P)}else XPT[hub]=0}catch(e){XPT[hub]=0}clearTimeout(tm)}
+    if(P.length){XPS[hub]='ok '+P.length;try{localStorage.setItem(key,JSON.stringify(P))}catch(e){}put(P)}else{XPS[hub]='none in OSM';XPT[hub]=0}}catch(e){XPS[hub]='failed '+ER.slice(0,2).join(', ');XPT[hub]=0}clearTimeout(tm)}
 incOsm=(o=>function(hub){const r=o.apply(this,arguments);if(r&&XPD[hub]&&!XPT[hub])xpTerm(hub);return r})(incOsm);
+
+/* runway separation: departures at least 2.5 min apart, landings at least 2 min apart (display layer over the flight board) */
+incFl=(o=>function(hub,n){const k=Math.floor(n/15000),c=INC_FL[hub],had=c&&c.k===k,L=o.apply(this,arguments);
+  if(!had&&L&&!L.__sep){L.__sep=1;try{const MN=60000,D=2.5*MN,A=2*MN;
+    let t=-1e18;[...L].sort((a,b)=>a.arr-b.arr).forEach(f=>{if(f.arr<t+A)f.arr=t+A;t=f.arr;if(f.real<f.arr+20*MN)f.real=f.arr+20*MN});
+    t=-1e18;[...L].sort((a,b)=>a.real-b.real).forEach(f=>{if(f.real<t+D)f.real=t+D;t=f.real})}catch(e){}}
+  return L})(incFl);
 
 /* ---------- airline type (passenger, cargo, charter) and network model (hub, point to point, focus cities, island hopper) ---------- */
 const NETSVG={hub:'<circle cx="30" cy="22" r="5"/><circle cx="8" cy="8" r="2.5"/><circle cx="52" cy="8" r="2.5"/><circle cx="8" cy="36" r="2.5"/><circle cx="52" cy="36" r="2.5"/><circle cx="30" cy="4" r="2.5"/><path d="M30 22L8 8M30 22L52 8M30 22L8 36M30 22L52 36M30 22L30 4"/>',
