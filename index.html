@@ -209,7 +209,7 @@ function lvTeal(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<90)retu
 const NWIMG=new Set(['A319','A320','A321','B737','B738','B739','B752','B753','B762','B763']);
 const lvBs=(c,v)=>'img/'+c+(v==='sn'?'_sidenw':v==='s'?'_side':'')+'.webp';
 function lvNavy(r,g,b){const mx=Math.max(r,g,b);if(mx<45||b!==mx)return false;const mn=Math.min(r,g,b),d=mx-mn,s=d/mx,lu=.3*r+.59*g+.11*b;if(s<.44||(lu<55&&s<.5))return false;const h=60*(4+(r-g)/d);return h>=195&&h<=250}
-const lvKey=(c,v,l,o)=>(o?'o':'')+c+'|'+v+'|'+l.c1+l.c2+l.p+l.l+(v[0]==='s'?l.n||'':'');
+const lvKey=(c,v,l,o)=>(o?'o':'')+c+'|'+v+'|'+l.c1+l.c2+(l.c3||'')+l.p+l.l+(v[0]==='s'?l.n||'':'');
 const lvBase=src=>new Promise(res=>{if(LVI.base[src])return res(LVI.base[src]);const im=new Image();im.onload=()=>{LVI.base[src]=im;res(im)};im.onerror=()=>res(null);im.src=src});
 /* licensed photographs shown on market listings only (no livery repaint). Once you own the type, the livery render is used. Credit is shown beside the photo and in Settings. */
 const PHOTOS_OFF={B39M:{src:'img/B39M_photo.webp',by:'Clemens Vasters',lic:'CC BY 2.0',lu:'https://creativecommons.org/licenses/by/2.0/',url:'https://commons.wikimedia.org/wiki/File:N7379E_-_Boeing_737_MAX_9.jpg',n:'Boeing 737 MAX 9'}};
@@ -271,7 +271,7 @@ async function lvSide(im,l,code,nat){const w=im.naturalWidth,h=im.naturalHeight,
   if(nat){for(let y=0;y<h;y++){const row=new Float32Array(w*3);for(let x=0;x<w;x++){const i=y*w+x;row[x*3]=d[i*4];row[x*3+1]=d[i*4+1];row[x*3+2]=d[i*4+2]}for(let x=0;x<w;x++){const i=y*w+x;if(!F[i])continue;let n=0,a0=0,a1=0,a2=0;for(let k=-7;k<=7;k++){const xx=x+k;if(xx<0||xx>=w||!F[y*w+xx])continue;n++;a0+=row[xx*3];a1+=row[xx*3+1];a2+=row[xx*3+2]}if(n){d[i*4]=a0/n;d[i*4+1]=a1/n;d[i*4+2]=a2/n}}}}
   {const r0=lvRefL(d,A);for(let i=0;i<N;i++)if(A[i])lvWhite(d,i*4,r0)}
   /* overlay: pattern, tail mark and name drawn as SVG in the render's own pixel space */
-  const c1=lvHex(l.c1),Lg=dd?{L:Ln,nl:1.5*D,xt:Ln-3.3*D,yTop:Bt-.66*D,yBot:Bt,yc:Bt-.66*D+.57*.66*D,fd:.66*D}:{L:Ln,nl:1.5*D,xt:Ln-3.3*D,yTop:Tp,yBot:Bt,yc:yw+.17*D,fd:D},FP='M-9,-9 H'+(w+9)+' V'+(h+9)+' H-9 Z';
+  const c1=lvHex(l.c1),shR=/^(CRJ|E1[234]|B712|MD[89]|F100|F70|T154|B722|GLF)/.test(code||'')?1.7:0,Lg=dd?{L:Ln,nl:1.5*D,xt:Ln-3.3*D,yTop:Bt-.66*D,yBot:Bt,yc:Bt-.66*D+.57*.66*D,fd:.66*D,sh:0}:{L:Ln,nl:1.5*D,xt:Ln-3.3*D,yTop:Tp,yBot:Bt,yc:yw+.17*D,fd:D,sh:shR},FP='M-9,-9 H'+(w+9)+' V'+(h+9)+' H-9 Z';
   let sv='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><g transform="translate('+x0+',0)">'+livPat(l,FP,Lg)+'</g>';
   if(hasFin)sv+=logoSVG(l,cx,cy,Math.min((Tp-fy0)*.27,chord*.3));
   const nm=String(l.n||'').replace(/[<>&"']/g,''),fs=D*.16,len=Math.min(Ln*(tprop?.2:.27),nm.length*fs*.66),hx=l.c1.replace('#',''),lum1=(parseInt(hx.slice(0,2),16)*.3+parseInt(hx.slice(2,4),16)*.59+parseInt(hx.slice(4,6),16)*.11)/255;
@@ -287,7 +287,7 @@ async function lvSide(im,l,code,nat){const w=im.naturalWidth,h=im.naturalHeight,
    {const seen=new Uint8Array(N),st=[];for(let i0=0;i0<N;i0++){if(!wc[i0]||seen[i0])continue;const comp=[];st.length=0;st.push(i0);seen[i0]=1;while(st.length){const i=st.pop();comp.push(i);const x=i%w;for(const q of[i-1,i+1,i-w,i+w,i-w-1,i-w+1,i+w-1,i+w+1]){if(q<0||q>=N||seen[q]||!wc[q])continue;const qx=q%w;if(Math.abs(qx-x)>1)continue;seen[q]=1;st.push(q)}}if(comp.length<260)for(const i of comp)wc[i]=0}}
    const bx=(src,r)=>{const o=new Uint8Array(N),t=new Uint8Array(N);for(let y=0;y<h;y++){let c=0;for(let x=0;x<w+r;x++){if(x<w&&src[y*w+x])c++;if(x-2*r-1>=0&&src[y*w+x-2*r-1])c--;const xc=x-r;if(xc>=0&&xc<w)t[y*w+xc]=c>0?1:0}}for(let x=0;x<w;x++){let c=0;for(let y=0;y<h+r;y++){if(y<h&&t[y*w+x])c++;if(y-2*r-1>=0&&t[(y-2*r-1)*w+x])c--;const yc=y-r;if(yc>=0&&yc<h)o[yc*w+x]=c>0?1:0}}return o},er=(src,r)=>{const inv=new Uint8Array(N);for(let i=0;i<N;i++)inv[i]=src[i]?0:1;const g=bx(inv,r);for(let i=0;i<N;i++)src[i]=g[i]?0:1;return src};
    const g0=new Uint8Array(N);{const lo=new Float32Array(w).fill(-1),hi=new Float32Array(w).fill(-1);for(let x=0;x<w;x++){let ra=-1,rb=-1,rc=0,ba=-1,bb=-1,bc=0,gap=99;for(let y=0;y<h;y++){if(wc[y*w+x]){if(gap>5){ra=y;rc=0}rb=y;rc++;gap=0;if(rc>bc){bc=rc;ba=ra;bb=rb}}else gap++}if(bc>=3&&bb-ba<=.6*D){lo[x]=ba;hi[x]=bb}}const sm=arr=>{const o=new Float32Array(w).fill(-1);for(let x=0;x<w;x++){let t=0,n=0;for(let k=-7;k<=7;k++){const xx=x+k;if(xx>=0&&xx<w&&arr[xx]>=0){t+=arr[xx];n++}}if(n>=5&&arr[x]>=0)o[x]=t/n}return o},L2=sm(lo),H2=sm(hi);for(let x=0;x<w;x++)if(L2[x]>=0)for(let y=Math.round(L2[x]);y<=Math.round(H2[x]);y++)if(A[y*w+x])g0[y*w+x]=1}const g1=bx(g0,1),T1=new Float32Array(N),r=2,k=1/(2*r+1);for(let y=0;y<h;y++)for(let x=0;x<w;x++){let a=0;for(let q=-r;q<=r;q++){const xx=x+q;if(xx>=0&&xx<w)a+=g1[y*w+xx]}T1[y*w+x]=a*k}for(let x=0;x<w;x++)for(let y=0;y<h;y++){let a=0;for(let q=-r;q<=r;q++){const yy=y+q;if(yy>=0&&yy<h)a+=T1[yy*w+x]}WM[y*w+x]=a*k}}
-  const BEL=['belly','fade','lower','sweep','tailwash','ribbon','trio','duo'].includes(l.p);
+  const BEL=['belly','fade','lower','sweep','tailwash','ribbon','trio','duo','dusk'].includes(l.p);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!A[i]||stab[i])continue;if(lvEng(code,x,y,x0,Ln,Tp,D))continue;if((skT[x]&&y<Tp+.4*D))continue;if(!BEL&&y>Bt-.07*D&&x>x0+.2*Ln&&x<xf-.02*Ln)continue;const eng=bot[x]>Bt+.04*D&&y>Bt-.4*D&&x>x0+.2*Ln&&x<xf;const j=i*4,r=d[j],gg=d[j+1],b=d[j+2],lu=.3*r+.59*gg+.11*b,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(eng&&lu<ref*.93)continue;if(WM[i]>.98)continue;
     if(lu<100||(mx-mn)/(mx||1)>.36)continue;let col=null,al=0;
     if(finZ(x,y)){col=c1;al=1}
@@ -7328,11 +7328,11 @@ render=(o=>function(){try{mxdTick()}catch(e){}return o.apply(this,arguments)})(r
 /* ===== Livery shop: special liveries bought once, applied per aircraft ===== */
 const spR=x=>Math.round(x*100)/100;
 const SPLP={
- jam:(V,g)=>{const{L,xt,yTop,yBot,fd}=g,x=xt-fd*.3,c=[V.c2,V.c3,V.c2];let d='';[[0,V.c2,.55],[.62,V.c3,.5],[1.18,V.c1==='#111111'?'#fff':V.c1,.12],[1.4,V.c2,.55]].forEach(([o,col,w])=>{d+='<polygon points="'+spR(x+o*fd)+','+spR(yTop-1)+' '+spR(x+(o+w)*fd)+','+spR(yTop-1)+' '+spR(x+(o+w)*fd+fd*1.5)+','+spR(yBot+1)+' '+spR(x+o*fd+fd*1.5)+','+spR(yBot+1)+'" fill="'+col+'"/>'});return d},
+ jam:(V,g)=>{const{L,xt,yTop,yBot,fd}=g,x=xt-fd*(1.5+(g.sh||0)),c=[V.c2,V.c3,V.c2];let d='';[[0,V.c2,.55],[.62,V.c3,.5],[1.18,V.c1==='#111111'?'#fff':V.c1,.12],[1.4,V.c2,.55]].forEach(([o,col,w])=>{d+='<polygon points="'+spR(x+o*fd)+','+spR(yTop-1)+' '+spR(x+(o+w)*fd)+','+spR(yTop-1)+' '+spR(x+(o+w)*fd+fd*1.5)+','+spR(yBot+1)+' '+spR(x+o*fd+fd*1.5)+','+spR(yBot+1)+'" fill="'+col+'"/>'});return d},
  retro:(V,g)=>{const{L,nl,yc,fd}=g,x0=spR(nl*.9);return[[.2,.1,V.c1,.085],[.31,.21,V.c2,.07],[.41,.31,V.c3,.05]].map(q=>'<path d="M'+x0+','+spR(yc+q[0]*fd)+' L'+spR(L+1)+','+spR(yc+q[1]*fd-.12*fd)+'" stroke="'+q[2]+'" stroke-width="'+spR(fd*q[3])+'" fill="none"/>').join('')},
  dusk:(V,g)=>{const{L,yc,yBot,fd}=g,id='spg'+(++_lvN);return'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+V.c2+'" stop-opacity="0"/><stop offset=".55" stop-color="'+V.c2+'" stop-opacity=".9"/><stop offset="1" stop-color="'+V.c1+'"/></linearGradient></defs><rect x="-1" y="'+spR(yc-.1*fd)+'" width="'+spR(L+2)+'" height="'+spR(yBot-yc+.1*fd+1)+'" fill="url(#'+id+')"/>'},
- carn:(V,g)=>{const{xt,yTop,yBot,fd}=g,cs=[V.c1,V.c2,V.c3,V.c2,V.c1];let d='';cs.forEach((c,i)=>{const x=xt-fd*.9+i*fd*.62;d+='<polygon points="'+spR(x)+','+spR(yTop-1)+' '+spR(x+fd*.42)+','+spR(yTop-1)+' '+spR(x+fd*.42+fd*1.2)+','+spR(yBot+1)+' '+spR(x+fd*1.2)+','+spR(yBot+1)+'" fill="'+c+'"/>'});return d},
- candy:(V,g)=>{const{L,xt,yTop,yBot,fd}=g;let d='';for(let i=0;i<12;i++){const x=xt-fd*2.6+i*fd*.42;d+='<polygon points="'+spR(x)+','+spR(yTop-1)+' '+spR(x+fd*.2)+','+spR(yTop-1)+' '+spR(x+fd*.2+fd*1.1)+','+spR(yBot+1)+' '+spR(x+fd*1.1)+','+spR(yBot+1)+'" fill="'+(i%2?V.c2:V.c1)+'"/>'}return d}
+ carn:(V,g)=>{const{xt,yTop,yBot,fd}=g,cs=[V.c1,V.c2,V.c3,V.c2,V.c1];let d='';cs.forEach((c,i)=>{const x=xt-fd*(2+(g.sh||0))+i*fd*.62;d+='<polygon points="'+spR(x)+','+spR(yTop-1)+' '+spR(x+fd*.42)+','+spR(yTop-1)+' '+spR(x+fd*.42+fd*1.2)+','+spR(yBot+1)+' '+spR(x+fd*1.2)+','+spR(yBot+1)+'" fill="'+c+'"/>'});return d},
+ candy:(V,g)=>{const{L,xt,yTop,yBot,fd}=g;let d='';for(let i=0;i<12;i++){const x=xt-fd*(3.7+(g.sh||0))+i*fd*.42;d+='<polygon points="'+spR(x)+','+spR(yTop-1)+' '+spR(x+fd*.2)+','+spR(yTop-1)+' '+spR(x+fd*.2+fd*1.1)+','+spR(yBot+1)+' '+spR(x+fd*1.1)+','+spR(yBot+1)+'" fill="'+(i%2?V.c2:V.c1)+'"/>'}return d}
 };
 livPat=(o=>function(V,FP,g){const fn=SPLP[V.p];if(!fn)return o.apply(this,arguments);const id='lvc'+(++_lvN);return'<clipPath id="'+id+'"><path d="'+FP+'"/></clipPath><g clip-path="url(#'+id+')">'+fn(V,g)+'</g>'})(livPat);
 const SPL=[
@@ -7346,10 +7346,11 @@ const SPL=[
  {id:'gold',n:'Gold Edition',d:'Gold crown, cream line',c1:'#b8860b',c2:'#fff7d6',c3:'#fff',p:'top',$:6,lv:12}
 ],SPLD={};SPL.forEach(x=>SPLD[x.id]=x);
 const spV=x=>({c1:x.c1,c2:x.c2,c3:x.c3,p:x.p,l:'none',n:''});
-const spSvg=(t,id)=>{try{return sideSVG(t,id?spV(SPLD[id]):LV(0))}catch(e){return''}};
+const spRid=id=>{const x=SPLD[id];return'~c1:'+x.c1+',c2:'+x.c2+',c3:'+x.c3+',p:'+x.p+',l:none'};
+const spSvg=(t,id)=>{try{return th(t,id&&SPLD[id]?spRid(id):null,1)}catch(e){return''}};
 const spOwn=id=>!!(S.spl&&S.spl[id]);
 const spSeason=x=>!x.ltd||new Date(now()).getMonth()===11;
-function thf(t,f){if(f&&f.sl&&SPLD[f.sl]){try{return'<div class="th" style="padding:6px 4px 0;box-sizing:border-box">'+spSvg(t,f.sl)+'</div>'}catch(e){}}return th(t,f.lv,1,f.wgl?0:1)}
+function thf(t,f){if(f&&f.sl&&SPLD[f.sl]){try{return spSvg(t,f.sl)}catch(e){}}return th(t,f.lv,1,f.wgl?0:1)}
 const spCost=(t)=>t[2]==='Wide'?.2:.1;
 Object.assign(MXS,{lt:1,ap:null,sel:null});
 function spTile(x){const o=spOwn(x.id),lk=lvLevel()<x.lv,t=TY.B738||TY[Object.keys(TY)[0]];
