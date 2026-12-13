@@ -294,7 +294,7 @@ async function lvSide(im,l,code,nat){const w=im.naturalWidth,h=im.naturalHeight,
     if(od){const oa=od[j+3]/255;if(oa>.02){const oc=[od[j],od[j+1],od[j+2]];if(al){col=[c1[0]+(oc[0]-c1[0])*oa,c1[1]+(oc[1]-c1[1])*oa,c1[2]+(oc[2]-c1[2])*oa]}else{col=oc;al=oa}}}
     if(WM[i]>0)al*=1-WM[i];if(!al)continue;const k=Math.max(.55,Math.min(1.12,lu/ref));d[j]+=(col[0]*k-r)*al;d[j+1]+=(col[1]*k-gg)*al;d[j+2]+=(col[2]*k-b)*al}
   g.putImageData(id,0,0);return cv}
-async function lvMake(c,v,l,o){const nat=!!(LVNAT[c]&&o&&v[0]==='s');if(LVNAT[c]&&!nat)return lvBs(c,v);const key=lvKey(c,v,l,o);if(LVI.cache[key])return LVI.cache[key];const im=await lvBase(lvBs(c,v));if(!im)return null;
+async function lvMake(c,v,l,o){const nat=!!(LVNAT[c]&&o&&v[0]==='s');if(LVNAT[c]&&!nat)return lvBs(c,v);const key=lvKey(c,v,l,o);if(LVI.cache[key])return LVI.cache[key];const im=await lvBase(v[0]==='s'&&'B736,B737,B738,B739,B38F,B37M,B38M,B39M,B3XM,B752,B788,B789,B78X,B787,B772,B777,B773,B77L,B77W,B77F,B779'.split(',').includes(c)?lvBs(c,v).replace('img/','img/clean/'):lvBs(c,v));if(!im)return null;
   const cv=v[0]==='s'?await lvSide(im,l,c,nat):lvQ(im,l);return await new Promise(res=>cv.toBlob(b=>{if(!b)return res(null);LVI.cache[key]=URL.createObjectURL(b);res(LVI.cache[key])},'image/png'))}
 function lvLiv(rid){if(typeof rid==='string'&&rid[0]==='~'){const o={};rid.slice(1).split(',').forEach(x=>{const q=x.split(':');o[q[0]]=q[1]});return Object.assign({},LV(),o)}return rid!==''&&rid!=null&&typeof AIC!=='undefined'&&AIC[+rid]?aiLiv(AIC[+rid]):LV()}
 function lvPump(){if(LVI.busy||!LVI.q.length)return;LVI.busy=1;const el=LVI.q.shift();const[c,v,rid]=(el.dataset.lvc||'').split('|'),l=lvLiv(rid);
