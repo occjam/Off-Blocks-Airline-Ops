@@ -94,7 +94,7 @@ w=measure();if(w>max){size*=max/w;w=measure()}
 const dark=darkUnder(X(u0),Y(base)-size*.7,w,size*.7);
 parts.forEach(p=>p[2]=st.ncol!='auto'?(st.ncol=='w'?'#ffffff':st[st.ncol]):dark?'#ffffff':p[0]===st.n2&&st.n1?(lum(st.c2)<.6?st.c2:'#1b2330'):(lum(st.c1)<.55?st.c1:'#1b2330'));
 let x=X(u0);for(const p of parts){set(p);g.fillStyle=p[2];g.fillText(p[0],x,Y(base));x+=g.measureText(p[0]).width+size*.25}g.letterSpacing='0px'}
-function regmark(){if(!st.reg)return;g.font='600 40px Mont';const w=g.measureText(st.reg).width,x=X(.782),y=Y(.60);
+function regmark(){if(!st.reg)return;g.font='700 54px Mont';const w=g.measureText(st.reg).width,x=X(.782),y=Y(.76);
 g.fillStyle=darkUnder(x,y-28,w,28)?'#ffffff':'#1b2330';g.fillText(st.reg.toUpperCase(),x,y)}
 function fuselage(){g.save();g.beginPath();g.rect(0,0,4096,440);g.clip();g.fillStyle=WHITE;g.fillRect(0,0,4096,440);
 SCHEMES[st.s].body(st);
