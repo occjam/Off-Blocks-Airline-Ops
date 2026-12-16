@@ -1,4 +1,4 @@
-# Off Blocks Control Centre 0.5.0 | Windows local play
+# Off Blocks Control Centre 0.6.0 | Windows local play
 
 Use a short, writable folder and keep the full extracted Off Blocks directory together. Windows, .NET Framework 4.8 and Microsoft Edge are required. The application is unsigned. Respect Windows security warnings.
 
@@ -12,3 +12,11 @@ Original uses 127.0.0.1:8080 and Development uses 127.0.0.1:8081. Do not open th
 Select a status for details. A change to the configured game or profile can invalidate previous checks. Verify again after correcting the issue. For launch problems, close other instances using the same test profile, check the two ports and inspect Logs. Leave Edge policies intact. No administrator rights, personal accounts, Node or Playwright are needed.
 
 Verification is local to this session. It checks the configured profile boundaries, blocks redirects, runs the protected game in a fresh profile, checks disabled cloud and ranking calls, loads the airport table, and confirms that a unique test save survives reload and browser restart. Prior side-by-side deletion and profile switching tests are historical evidence. No personal airline is read by Verify. Browser folder changes or a new Control Centre session may require fresh checks.
+
+## Synchronization
+
+Open Sync to see the GitHub development revision, shared tasks, possible file conflicts and recent notices. The launcher makes anonymous HTTPS requests to GitHub at startup and every 15 minutes while open. Sync now refreshes on demand. Offline play still works after local verification. The launcher sends no airline saves or browser data. Private Claude conversations and unpublished artifacts are outside this check.
+
+Close both games before changing Development. Documentation alone does not trigger installation. A compatible game change needs an exact local approval and confirmation. The launcher downloads that revision, checks its files and runs live Edge checks before making the selection permanent. Keep the prior release and approval for rollback. Each release has separate saves. Restoring a build does not transfer saves. Keep the previous launcher folder too. Never copy unknown approval files into this folder.
+
+

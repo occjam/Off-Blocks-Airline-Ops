@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -43,16 +43,18 @@ namespace OffBlocks {
             {".webp","image/webp"}, {".ttf","font/ttf"}, {".woff2","font/woff2"},
             {".css","text/css; charset=utf-8"}, {".svg","image/svg+xml"}
         };
-        public LocalServer(EnvironmentId target) {
+        public LocalServer(EnvironmentId target):this(target,ReleaseInfo.Baseline()) {}
+        internal LocalServer(EnvironmentId target,ReleaseInfo release) {
+            if(target==EnvironmentId.Original && !release.IsBase)throw new InvalidOperationException();
             if (target != EnvironmentId.Original && target != EnvironmentId.Development)
                 throw new ArgumentOutOfRangeException("target");
-            Build = new LocalBuild(target);
+            Build = new LocalBuild(target,release);
             bool original = target == EnvironmentId.Original;
             port = original ? 8080 : 8081;
-            string location = Path.GetDirectoryName(typeof(LocalServer).Assembly.Location);
-            root = Path.GetFullPath(Path.Combine(location, "..", "..", "Repository-v432",
+            string location = release.Folder;
+            root = Path.GetFullPath(Path.Combine(location, "Repository-v432",
                 original ? "Baseline" : "Development"));
-            compatibilityRoot = Path.GetFullPath(Path.Combine(location, "..", "..", "Compatibility-v432",
+            compatibilityRoot = Path.GetFullPath(Path.Combine(location, "Compatibility-v432",
                 original ? "Baseline" : "Development"));
         }
         public string Address { get { return "http://127.0.0.1:" + port + "/"; } }
@@ -104,7 +106,7 @@ namespace OffBlocks {
                 if (listener != null) throw new InvalidOperationException("Already running.");
                 if (Resolve("/index.html")==null || Resolve("/network.json")==null)
                     throw new IOException("Game directory or startup files unavailable.");
-                resourceMap = new ResourceMap(Resolve("/index.html"));
+                resourceMap = new ResourceMap(Resolve("/index.html"),Build.IndexSha256);
                 var server = new TcpListener(IPAddress.Loopback,port);
                 try {
                     server.ExclusiveAddressUse = true;

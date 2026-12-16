@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Text;
@@ -9,9 +9,9 @@ namespace OffBlocks {
         private readonly Dictionary<string,List<string>> paths =
             new Dictionary<string,List<string>>(StringComparer.Ordinal);
 
-        internal ResourceMap(string index) {
+        internal ResourceMap(string index,string reviewedHash) {
             // Use the same reviewed source as the in-memory game page. Never execute script.
-            string page = Encoding.UTF8.GetString(LocalProtection.Page(File.ReadAllBytes(index)));
+            string page = Encoding.UTF8.GetString(LocalProtection.Page(File.ReadAllBytes(index),reviewedHash));
             const string marker = "const IMGMAP={";
             int start = page.IndexOf(marker, StringComparison.Ordinal);
             if (start < 0) throw new InvalidDataException("Missing local resource table.");

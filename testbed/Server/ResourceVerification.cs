@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
@@ -46,7 +46,7 @@ namespace OffBlocks {
             string current="environment directories";
             try {
                 string folder=target==EnvironmentId.Original?"Baseline":"Development";
-                if(Build.EnvironmentName!=target.ToString() || Build.GameVersion!="v432" ||
+                if(Build.EnvironmentName!=target.ToString() ||
                    Path.GetFileName(root)!=folder || Path.GetFileName(compatibilityRoot)!=folder ||
                    port!=(target==EnvironmentId.Original?8080:8081) ||
                    !Plain(Path.GetDirectoryName(root)) || !Plain(root) ||
@@ -55,7 +55,7 @@ namespace OffBlocks {
                 current="Inventory.csv";
                 if(!Plain(InventoryPath))return "The inventory must be a regular local file.";
                 byte[] inventory=File.ReadAllBytes(InventoryPath);
-                if(Digest(inventory)!=InventoryHash)return "The inventory differs from the approved v432 inventory.";
+                if(Digest(inventory)!=Build.Release.Manifest)return "The inventory differs from the approved inventory.";
                 var expected=new Dictionary<string,string>(StringComparer.Ordinal);
                 using(var lines=new StringReader(Encoding.UTF8.GetString(inventory))) {
                     lines.ReadLine();
@@ -67,7 +67,7 @@ namespace OffBlocks {
                         expected.Add(fields[0].Trim('"'),fields[4].Trim('"'));
                     }
                 }
-                if(expected.Count!=1555 || expected["index.html"]!=Build.IndexSha256 ||
+                if(expected.Count!=Build.Release.Files || expected["index.html"]!=Build.IndexSha256 ||
                    expected["network.json"]!=ReviewedNetworkHash)
                     return "The game inventory is incomplete or belongs to another build.";
 
@@ -89,10 +89,10 @@ namespace OffBlocks {
                     }
                     if(data==null || Digest(data)!=pair.Value)return "Missing or changed resource: "+current;
                     if(current=="network.json" && !AirportTable(data))return "The airport table is invalid.";
-                    if(current=="index.html")EnvironmentBanner.Add(LocalProtection.Page(data),Build);
+                    if(current=="index.html")EnvironmentBanner.Add(LocalProtection.Page(data,Build.IndexSha256),Build);
                 }
                 current="homepage resource table";
-                var mapping=new ResourceMap(Resolve("/index.html"));
+                var mapping=new ResourceMap(Resolve("/index.html"),Build.IndexSha256);
                 var seen=new HashSet<string>(StringComparer.Ordinal);
                 int addresses=0;
                 foreach(string address in mapping.Addresses) {

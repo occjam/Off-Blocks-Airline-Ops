@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 using System.Text;
@@ -87,7 +87,7 @@ namespace OffBlocks {
             int count=0;
             for(int i=0;i<5;i++)if(approvedChecks[i,j]!=null)count++;
             var button=verifyButtons[j];
-            bool ready=count>0 && configurations[j]!=null && !verifying[j] && !closed && !playing[j] && !pending[j];
+            bool ready=!updating && count>0 && configurations[j]!=null && !verifying[j] && !closed && !playing[j] && !pending[j];
             string progress=step+" / "+total;
             verifyLabels[j].Text=verifying[j]?progress:"Verify";
             verifyLabels[j].Foreground=Ink(verifying[j]?StatusColours[1]:ready?Teal:Muted);
@@ -211,7 +211,7 @@ namespace OffBlocks {
                 "Game "+build.GameVersion+" | "+build.BuildId,
                 "Configuration "+(identity==null?"not established":identity.Substring(0,12)),
                 "Status updated "+stamp);
-            if(i==4 || i==0)cell.Details+=Environment.NewLine+Environment.NewLine+
+            if((i==4 || i==0) && build.Release.IsBase)cell.Details+=Environment.NewLine+Environment.NewLine+
                 "v432 reference test (4989b88e): both Edge profiles reopened independently. "+
                 "Deleting the Development test airline preserved Original. This earlier test does not unlock play.";
             if(state==PreflightState.Failed)cell.Details+=Environment.NewLine+Remedies[i];

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Sockets;
@@ -11,8 +11,8 @@ using System.Windows.Threading;
 namespace OffBlocks {
     public sealed partial class ControlCentreWindow {
         private readonly Queue<string> history=new Queue<string>();
-        private readonly string[] panelNames={"Versions","Backups","Logs"};
-        private static string Area(int i) { return i==0?"Baseline":"Development"; }
+        private readonly string[] panelNames={"Versions","Backups","Logs","Synchronization"};
+        private static string Area(int i) { return i<0?"Sync":i==0?"Baseline":"Development"; }
 
         // Callers supply controlled messages, never exception text, URLs or save data.
         private void Record(int slot,string message) {
@@ -139,7 +139,8 @@ namespace OffBlocks {
                 HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled});
             win.Content=shell;
             win.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape)win.Close();};
-            if(panel==0)VersionPanel(body);
+            if(panel==3){syncBody=body;DrawSync();win.Closed+=delegate{syncBody=null;};}
+            else if(panel==0)VersionPanel(body);
             else if(panel==1)BackupPanel(body);
             else {
                 body.Children.Add(LineOfText("Current session • UTC • newest first • up to 300 events",Muted,14));

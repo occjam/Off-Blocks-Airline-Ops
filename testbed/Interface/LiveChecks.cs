@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
@@ -12,7 +12,7 @@ namespace OffBlocks {
         private readonly int[] launchGeneration=new int[2];
 
         private bool LaunchAllowed(int j) {
-            if(closed || verifying[j] || resourceWatchLost || isolationProblem!=null ||
+            if(updating || closed || verifying[j] || resourceWatchLost || isolationProblem!=null ||
                configurations[j]==null || passedRevision[j]!=configurations[j])return false;
             lock(resourceGates[j]) {
                 if(resourceDirty[j] || settledChanges[j]!=resourceChanges[j])return false;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -82,6 +82,7 @@ namespace OffBlocks {
             try {
                 WatchResources(Path.GetDirectoryName(servers[0].GameRoot));
                 WatchResources(Path.GetDirectoryName(servers[0].LayoutRoot));
+                if(!syncUnavailable)WatchResources(ReleaseInfo.Store);
             } catch(IOException) { ResourceWatchFailed(); }
               catch(UnauthorizedAccessException) { ResourceWatchFailed(); }
               catch(ArgumentException) { ResourceWatchFailed(); }
@@ -89,7 +90,7 @@ namespace OffBlocks {
 
         private void UpdateResourceIdentity(int j) {
             var server=servers[j];
-            SetPreflightConfiguration(targets[j],String.Join("\n",LocalServer.InventoryHash,
+            SetPreflightConfiguration(targets[j],String.Join("\n",server.Build.Release.Manifest,
                 server.GameRoot,server.LayoutRoot,isolationIdentity,Interlocked.Read(ref resourceChanges[j]).ToString()));
         }
 
@@ -186,10 +187,10 @@ namespace OffBlocks {
                 return new PreflightEvidence(false,"Resources changed during verification.",null);
             if(resourceWatchLost)problem="Resource monitoring is unavailable. Check the folders and reopen the Control Centre.";
             return new PreflightEvidence(problem==null,problem ??
-                "Offline v432 check passed. Homepage, 4,007 airport records, local assets and PRN copy matched. "+
+                "Offline "+server.Build.GameVersion+" check passed. Homepage, 4,007 airport records, local assets and PRN copy matched. "+
                 "473 mapped paths resolved across 467 local addresses. Browser delivery was not tested."+
                 Environment.NewLine+"Data quality warning: "+LocalServer.ReviewedBlankNames+
-                " airport names are blank in the approved v432 database. This does not block verification.",revision);
+                " airport names are blank in the approved airport database. This does not block verification.",revision);
         }
 
         private void WatchResources(string folder) {

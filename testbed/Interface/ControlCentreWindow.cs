@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -170,6 +170,7 @@ namespace OffBlocks {
             // Preflight indicators read build metadata while the dashboard is constructed.
             // Creating the managers does not start their listeners.
             for(int i=0;i<targets.Length;i++) servers[i]=new LocalServer(targets[i]);
+            InitializeDevelopment();
             Title="Off Blocks | Control Centre";Width=1100;Height=810;MinWidth=850;MinHeight=650;
             WindowStartupLocation=WindowStartupLocation.CenterScreen;
             FontFamily=new FontFamily("Segoe UI");Background=Ink("#081117");
@@ -193,7 +194,7 @@ namespace OffBlocks {
             Add(head,logo);Add(head,Heading("Off Blocks",30),1);
             var title=Label("Control Centre",28,White,true);title.Margin=new Thickness(18,0,0,0);
             Add(head,new Border{Child=title,Margin=new Thickness(18,6,0,6),BorderThickness=new Thickness(1,0,0,0),BorderBrush=Ink(Line)},2);
-            Add(head,Label("LOCAL PLAY",15,"#8AA9BF",true),3);page.Children.Add(head);
+            Add(head,SyncButton(),3);page.Children.Add(head);
             var warning=Box("#241E0E","#D99923",7);warning.Margin=new Thickness(0,10,0,15);warning.Height=43;
             var w=Row();w.Margin=new Thickness(15,0,0,0);w.Children.Add(CreateVectorIcon(Symbol.Shield,"#FFC456"));
             launchHint=Label("Select Verify to check the game in Edge.",16,"#FFC456",true);
@@ -225,6 +226,7 @@ namespace OffBlocks {
             };
             Content=dashboard;
             ConnectControls();
+            ConnectSync();
         }
     }
 }

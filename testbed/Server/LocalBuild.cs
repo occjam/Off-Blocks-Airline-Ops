@@ -1,15 +1,17 @@
-using System;
+﻿using System;
 
 namespace OffBlocks {
     // Build identity is independent of game release numbering and saved game state.
     public sealed class LocalBuild {
-        public string GameVersion { get { return "v432"; } }
-        public string SourceRevision { get { return "2f04fbc6098087aba9e18d48f33598e9eb7060b9"; } }
-        public string IndexSha256 { get { return LocalProtection.Reviewed; } }
+        internal readonly ReleaseInfo Release;
+        public string GameVersion { get { return Release.Version; } }
+        public string SourceRevision { get { return Release.Commit; } }
+        public string IndexSha256 { get { return Release.Index; } }
         public string EnvironmentName { get; private set; }
         public string BuildId { get; private set; }
 
-        internal LocalBuild(LocalServer.EnvironmentId target) {
+        internal LocalBuild(LocalServer.EnvironmentId target,ReleaseInfo release) {
+            Release=release;
             EnvironmentName = target.ToString();
             // A new compilation gets a new module ID even when game files are unchanged.
             BuildId = EnvironmentName + "-" + typeof(LocalBuild).Module.ModuleVersionId.ToString("N");

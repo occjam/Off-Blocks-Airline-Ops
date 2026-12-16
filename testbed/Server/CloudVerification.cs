@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -7,7 +7,7 @@ namespace OffBlocks {
     public sealed partial class LocalServer {
         // The HTTP handler and offline inspector must construct the same local page.
         private byte[] ProtectedHomepage(string file) {
-            return EnvironmentBanner.Add(LocalProtection.Page(File.ReadAllBytes(file)),Build);
+            return EnvironmentBanner.Add(LocalProtection.Page(File.ReadAllBytes(file),Build.IndexSha256),Build);
         }
 
         // Independent reference for the approved local response policy. Any policy
@@ -27,7 +27,7 @@ namespace OffBlocks {
         private string ReadOfflinePage(EnvironmentId target,CancellationToken token,out string page) {
             page=null;
             token.ThrowIfCancellationRequested();
-            if(Build.GameVersion!="v432" || Build.EnvironmentName!=target.ToString() ||
+            if(Build.EnvironmentName!=target.ToString() ||
                port!=(target==EnvironmentId.Original?8080:8081))
                 return "The local environment identity does not match the selected build.";
             if(!String.Equals(LocalProtection.Headers,ReviewedLocalHeaders,StringComparison.Ordinal))
@@ -38,7 +38,7 @@ namespace OffBlocks {
                 if(file==null)return "The local homepage is unavailable.";
                 page=Encoding.UTF8.GetString(ProtectedHomepage(file)).Replace("\r\n","\n");
             } catch(InvalidOperationException) {
-                return "The homepage or its local transformation differs from the reviewed v432 structure.";
+                return "The homepage or its local transformation differs from the reviewed game structure.";
             } catch(IOException) {
                 return "The local homepage could not be read.";
             } catch(UnauthorizedAccessException) {
@@ -46,7 +46,7 @@ namespace OffBlocks {
             }
             token.ThrowIfCancellationRequested();
             string label=target==EnvironmentId.Original?"BASELINE":"DEVELOPMENT";
-            if(!SingleMarker(page,"<title>["+label+" v432]") || !page.Contains(Build.BuildId))
+            if(!SingleMarker(page,"<title>["+label+" "+Build.GameVersion+"]") || !page.Contains(Build.BuildId))
                 return "The protected homepage has the wrong environment label or build.";
             return null;
         }

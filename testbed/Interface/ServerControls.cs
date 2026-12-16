@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Threading;
 
@@ -29,6 +29,7 @@ namespace OffBlocks {
             ConnectPanels();
             ConnectResourceChecks();
             Toolbar[3].Click += delegate {
+                if(syncCancel!=null)syncCancel.Cancel();
                 for(int j=0;j<2;j++) {
                     launchGeneration[j]++;
                     CancelVerification(j,"Emergency stop requested.");
@@ -78,7 +79,7 @@ namespace OffBlocks {
                 verifying[0] || verifying[1]?"Checking local files and testing a disposable airline in Edge…":
                 LaunchAllowed(0) || LaunchAllowed(1)?"Select Launch on a ready game. Original and Development keep separate local saves.":
                 "Select Verify to check a game in Edge. Select a status for details.";
-            Toolbar[3].IsEnabled=any;
+            Toolbar[3].IsEnabled=any || updating;
             Toolbar[3].ToolTip="Stop both games and cancel verification";
         }
 

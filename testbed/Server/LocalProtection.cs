@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -48,9 +48,9 @@ document.addEventListener('click',function(e){
                 throw new InvalidOperationException("Unrecognised game structure.");
             return i;
         }
-        internal static byte[] Page(byte[] bytes) {
+        internal static byte[] Page(byte[] bytes,string reviewedHash) {
             using(var sha=SHA256.Create())
-                if(BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","")!=Reviewed)
+                if(BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","")!=reviewedHash)
                     throw new InvalidOperationException("Unreviewed game version.");
             string page=Encoding.UTF8.GetString(bytes);
             int start=Unique(page,"const CLU=");

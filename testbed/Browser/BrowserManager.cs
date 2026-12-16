@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using Microsoft.Win32;
@@ -7,6 +7,7 @@ using OffBlocks;
 namespace OffBlocks {
     // All browser launches use a dedicated directory and a local session.
     public sealed class BrowserManager {
+        internal string DevelopmentName="Development";
         private readonly string root;
         private readonly string edge;
 
@@ -41,7 +42,7 @@ namespace OffBlocks {
             if (target != LocalServer.EnvironmentId.Original && target != LocalServer.EnvironmentId.Development)
                 throw new ArgumentOutOfRangeException("target");
             bool original = target == LocalServer.EnvironmentId.Original;
-            string data = disposable ?? Path.Combine(root, original ? "Original" : "Development");
+            string data = disposable ?? Path.Combine(root, original ? "Original" : DevelopmentName);
             RequireDirectory(data);
             foreach (string child in new [] {"Default", "Cache"}) {
                 string path = Path.Combine(data, child);
@@ -90,7 +91,7 @@ namespace OffBlocks {
                 bool session=a[i-1].TrimEnd().EndsWith(@"\Default\Session Storage",StringComparison.OrdinalIgnoreCase);
                 if(!session && (a[i].TrimEnd()!="absent" || !long.TryParse(b[i],out stamp) || stamp<=0))return false;
                 if(original && a[i-1].StartsWith(Path.Combine(root,"Original")+"\\",StringComparison.OrdinalIgnoreCase))continue;
-                if(development && a[i-1].StartsWith(Path.Combine(root,"Development")+"\\",StringComparison.OrdinalIgnoreCase))continue;
+                if(development && a[i-1].StartsWith(Path.Combine(root,DevelopmentName)+"\\",StringComparison.OrdinalIgnoreCase))continue;
                 return false;
             }
             return true;
@@ -104,7 +105,7 @@ namespace OffBlocks {
                 foreach(var id in new[]{LocalServer.EnvironmentId.Original,LocalServer.EnvironmentId.Development}) {
                     // Prepare constructs the command only. Never start the process here.
                     var plan=Prepare(id);
-                    string data=Path.Combine(root,id==LocalServer.EnvironmentId.Original?"Original":"Development");
+                    string data=Path.Combine(root,id==LocalServer.EnvironmentId.Original?"Original":DevelopmentName);
                     string profile=Path.Combine(data,"Default");
                     string cache=Path.Combine(data,"Cache");
                     string origin=id==LocalServer.EnvironmentId.Original?"http://127.0.0.1:8080/":"http://127.0.0.1:8081/";
