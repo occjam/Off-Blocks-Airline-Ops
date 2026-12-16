@@ -12,7 +12,7 @@ namespace OffBlocks {
         internal const string InventoryHash = "5DBCFEB6B54E4EC340C4013BD84AF32E9BB24F7A7515B5122CDF9CDD96CB0AB9";
         internal string GameRoot { get { return root; } }
         internal string LayoutRoot { get { return compatibilityRoot; } }
-        internal string InventoryPath { get { return Path.Combine(Path.GetDirectoryName(root),"Inventory.csv"); } }
+        internal string InventoryPath { get { return Path.Combine(Path.GetDirectoryName(root),Build.Release.InventoryName); } }
 
         private static string Digest(byte[] bytes) {
             using(var sha=SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","");

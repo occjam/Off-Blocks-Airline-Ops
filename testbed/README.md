@@ -1,6 +1,13 @@
-﻿# Off Blocks Windows test bed · Control Centre 0.8.0
+# Off Blocks • Local maintenance preview v432-dev1
 
-Game baseline [v432](https://github.com/occjam/Off-Blocks-Airline-Ops/tree/2f04fbc6098087aba9e18d48f33598e9eb7060b9). The integration reference is development. This branch adds the Windows test bed separately. Both launch targets start with identical v432 game content. The Development button does not fetch a moving Git branch.
+Choose Verify under Development, then Launch Development. Original retains v432 for comparison. Close other copies of Control Centre first. This folder starts with new profiles. Keep your previous folder for existing airlines.
+
+Development has a new hub selection action during search, exact airport code priority and country labels for blank cities, corrected cash display and a faster offline start. Its base commit still names v432. The Development HTML fingerprint intentionally differs. No GitHub release or integration has been made. Comparisons in Sync describe the base commit. Keep this preview separate when evaluating future changes.
+
+Building this preview also requires Node.js (tested with Node 24). Build.ps1 validates the baseline archive, generates only the Development HTML and its separate inventory via Maintenance.cjs, checks both fingerprints and compiles the launcher.
+# Off Blocks Windows test bed · Control Centre 0.8.0
+
+Game baseline [v432](https://github.com/occjam/Off-Blocks-Airline-Ops/tree/2f04fbc6098087aba9e18d48f33598e9eb7060b9). The integration reference is development. This branch adds the Windows test bed separately. Development includes the four local maintenance changes. The Development button does not fetch a moving Git branch.
 
 ## Build locally
 
@@ -16,3 +23,4 @@ Independently review the commit and its pinned GitHub ZIP, including scripts, ne
 
 
 See Start here.md for automatic companion CSV checks, asset review and the manifest format.
+

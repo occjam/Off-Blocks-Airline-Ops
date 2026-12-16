@@ -26,6 +26,8 @@ try{
   }
  }
 }finally{$zip.Dispose()}
+& node "$PSScriptRoot/Maintenance.cjs" $data
+if($LASTEXITCODE -or (Get-FileHash "$data/Development/index.html").Hash -ne '16AA77DDE592F51DE8043099E3E1244DF614D8B426F694566E9EDCA5EAEEB44E' -or (Get-FileHash "$data/Development-inventory.csv").Hash -ne '740A904131A271CD7C85CD6D9F191C0580AB5AFAB525CF6FD6FD977BC217CE4C'){throw 'Unexpected preview files'}
 Push-Location $PSScriptRoot
 try{
  $fw="$env:windir\Microsoft.NET\Framework64\v4.0.30319"

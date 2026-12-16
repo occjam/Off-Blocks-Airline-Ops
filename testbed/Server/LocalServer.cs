@@ -45,7 +45,8 @@ namespace OffBlocks {
         };
         public LocalServer(EnvironmentId target):this(target,ReleaseInfo.Baseline()) {}
         internal LocalServer(EnvironmentId target,ReleaseInfo release) {
-            if(target==EnvironmentId.Original && !release.IsBase)throw new InvalidOperationException();
+            if(target==EnvironmentId.Development && release.IsBase)release=ReleaseInfo.Preview();
+            if(target==EnvironmentId.Original && (!release.IsBase||release.Maintenance))throw new InvalidOperationException();
             if (target != EnvironmentId.Original && target != EnvironmentId.Development)
                 throw new ArgumentOutOfRangeException("target");
             Build = new LocalBuild(target,release);

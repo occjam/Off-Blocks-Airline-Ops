@@ -98,7 +98,7 @@ namespace OffBlocks {
     }
     void DrawSync(){
         string status=updating?"Updating…":checkingRepo?"Checking…":syncError!=""?"Offline":
-            NeedsReview()?"Review":snapshot==null?"Open":snapshot.Eligible?"Review":snapshot.Proposals.Count>0?"Proposals":
+            servers[1].Build.Release.Maintenance?"Preview":NeedsReview()?"Review":snapshot==null?"Open":snapshot.Eligible?"Review":snapshot.Proposals.Count>0?"Proposals":
             snapshot.Summary!="Game content current"?"Review":"Current";
         var label=(TextBlock)((StackPanel)syncButton.Content).Children[1];
         label.Text="Sync   ·   "+status;
@@ -127,8 +127,9 @@ namespace OffBlocks {
         if(snapshot!=null){
             Field(card,"GitHub main",snapshot.Main);
             Field(card,"GitHub development",target);
-            card.Children.Add(LineOfText("Published 0.7 branch   ·   "+snapshot.Launcher+"   •   Local 0.8.0",Muted,14));
-            card.Children.Add(LineOfText(snapshot.Summary,available?"#FFC456":Teal,16));
+            card.Children.Add(LineOfText("Published 0.8 branch   ·   "+snapshot.Launcher+"   •   Local 0.8.0",Muted,14));
+            if(servers[1].Build.Release.Maintenance)card.Children.Add(LineOfText("Local maintenance preview • GitHub comparisons use the unchanged v432 base.","#FFC456",15));
+            card.Children.Add(LineOfText(servers[1].Build.Release.Maintenance?"Base comparison • "+snapshot.Summary:snapshot.Summary,available?"#FFC456":Teal,16));
             if(available)card.Children.Add(LineOfText(!reviewed?"Requires local review record in Approvals for this exact commit.":idle?"Review the paths below before installing.":"Stop both games and checks before updating.",Muted,14));
             var review=PanelCard(body,"Review changes",White);
             Field(review,"Incoming paths",snapshot.Changes);

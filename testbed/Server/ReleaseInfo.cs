@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -19,6 +19,15 @@ namespace OffBlocks {
     internal bool IsBase {get{return Commit==Frozen;}}
     internal string Profile {get{return IsBase?"Development":"Dev-"+Commit;}}
     internal static bool Valid(string sha){return sha!=null && Regex.IsMatch(sha,@"\A[0-9a-f]{40}\z");}
+    internal bool Maintenance {get{return Version=="v432-dev1";}}
+    internal string InventoryName {get{return Maintenance?"Development-inventory.csv":"Inventory.csv";}}
+    internal static ReleaseInfo Preview(){
+        var r=Baseline();
+        r.Version="v432-dev1";
+        r.Index="16AA77DDE592F51DE8043099E3E1244DF614D8B426F694566E9EDCA5EAEEB44E";
+        r.Manifest="740A904131A271CD7C85CD6D9F191C0580AB5AFAB525CF6FD6FD977BC217CE4C";
+        return r;
+    }
     internal static ReleaseInfo Baseline(){
         return new ReleaseInfo{Commit=Frozen,Version="v432",Manifest=LocalServer.InventoryHash,Index=LocalProtection.Reviewed,Folder=Home,Files=1555};
     }

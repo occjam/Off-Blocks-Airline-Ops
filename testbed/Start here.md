@@ -1,4 +1,10 @@
-﻿# Off Blocks Control Centre 0.8.0 | Windows local play
+# Off Blocks • Local maintenance preview v432-dev1
+
+Choose Verify under Development, then Launch Development. Original retains v432 for comparison. Close other copies of Control Centre first. This folder starts with new profiles. Keep your previous folder for existing airlines.
+
+Development has a new hub selection action during search, exact airport code priority and country labels for blank cities, corrected cash display and a faster offline start. Its base commit still names v432. The Development HTML fingerprint intentionally differs. No GitHub release or integration has been made. Comparisons in Sync describe the base commit. Keep this preview separate when evaluating future changes.
+
+# Off Blocks Control Centre 0.8.0 | Windows local play
 
 Use a short, writable folder and keep the full extracted Off Blocks directory together. Windows, .NET Framework 4.8 and Microsoft Edge are required. The application is unsigned. Respect Windows security warnings.
 
@@ -41,3 +47,4 @@ Use the exact header below. The index.html row must include the SHA-256 of the s
 Use own panel file for direct files, IMGMAP mapped asset for references, and missing only for confirmed absences. Leave size and hash blank for missing files. External URL rows from Claude are ignored. Use relative game paths with forward slashes. Never include credentials or saves. The launcher stores only path, size, fingerprint and source. It does not retrieve external assets.
 
 The check compares reported fingerprints with the selected Development release inventory. Use Verify for physical game files. A changed fingerprint or size, a confirmed absence, an extra path, an indirect reference without a hash or an unlisted asset all require review. Select Review files to search by path or status. Changing Development reruns the comparison. No comparison approves an install. Only an independently approved GitHub release can be activated.
+

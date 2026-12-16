@@ -60,7 +60,7 @@ namespace OffBlocks {
         if(!entries.TryGetValue("index.html",out index)||index[3]!="own panel file"||
            !art.Hash.Equals(index[2],StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("The report must include the SHA-256 of this exact index.html.");
-        string file=Path.Combine(release.Folder,"Repository-v432","Inventory.csv");
+        string file=Path.Combine(release.Folder,"Repository-v432",release.InventoryName);
         ReleaseInfo.Plain(file);
         using(var input=File.OpenRead(file)){
             if(ReleaseInfo.Digest(input)!=release.Manifest)throw new InvalidDataException("Development inventory failed verification.");
