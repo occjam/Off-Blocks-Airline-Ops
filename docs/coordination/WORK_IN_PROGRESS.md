@@ -20,3 +20,7 @@ These are reported differences at Stage 3E-2. No merge comparison has establishe
 - Approval references, test evidence and remaining uncertainties
 
 If direct branch access is unavailable, propose a text patch against a named commit plus a separate asset bundle. Obtain permission before transferring it. A missing panel file alone is insufficient evidence for deleting a repository file.
+
+## 16 December 2026 · ENV-01
+
+[Control Centre 0.5.0](https://github.com/occjam/Off-Blocks-Airline-Ops/tree/9157adc98bac955720f8f89955c3b85112b3269a/testbed) is available for v432. No model, paint kit, panel or finance changes were imported. Compare unpublished work separately, especially save initialization, cache versions and artwork mappings. Record the exact panel version alongside its Git base.

@@ -19,3 +19,7 @@ No new game change was integrated during these setup stages. Separate experiment
 ## Future entry format
 
 For each approved integration, record the date, task ID, commit, player-visible effect, save impact, test evidence and rollback reference. Add release and deployment details only after they occur.
+
+## 16 December 2026 · ENV-01 and TEST-01
+
+Published [Control Centre 0.5.0](https://github.com/occjam/Off-Blocks-Airline-Ops/tree/9157adc98bac955720f8f89955c3b85112b3269a/testbed) separately and updated the shared testing record. Players can verify and launch two isolated local copies. The game source and save schema are unchanged. To roll back, close both games and retain their private profiles separately. The v432 production reference remains unchanged.
