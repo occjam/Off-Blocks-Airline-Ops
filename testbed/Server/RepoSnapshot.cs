@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Net;
 using System.Linq;
@@ -13,13 +13,13 @@ namespace OffBlocks {
     const string Api="https://api.github.com/repos/"+Repo+"/";
     internal string Main,Development,Launcher,Tasks,Summary,Changes,Conflicts,CheckedFrom;
     internal DateTime Time;
-    internal bool Eligible;
+    internal bool Eligible,IndexPR,IndexChanged; internal string IndexBlob;
     internal readonly List<string> Proposals=new List<string>();
 
     static byte[] Read(string url,int max,CancellationToken token){
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         var req=(HttpWebRequest)WebRequest.Create(url);
-        req.UserAgent="OffBlocks-ControlCentre/0.6";
+        req.UserAgent="OffBlocks-ControlCentre/0.7";
         req.Timeout=20000;req.ReadWriteTimeout=15000;req.AllowAutoRedirect=false;
         req.AutomaticDecompression=DecompressionMethods.GZip;
         using(token.Register(req.Abort))
@@ -62,10 +62,13 @@ namespace OffBlocks {
         var branches=Get<Branch[]>("branches?per_page=100",token);
         Func<string,string> tip=name=>Sha(branches.Single(b=>b.name==name).commit.sha);
         snapshot.Main=tip("main");snapshot.Development=tip("development");
-        snapshot.Launcher=branches.Any(b=>b.name=="testbed-v432-control-centre")?tip("testbed-v432-control-centre"):"unavailable";
+        snapshot.Launcher=branches.Any(b=>b.name=="testbed-sync-0.6.0")?tip("testbed-sync-0.6.0"):"unavailable";
         var diff=snapshot.Development==local ? new Diff{status="identical",files=new Change[0]}:
             Get<Diff>("compare/"+local+"..."+snapshot.Development,token);
         var files=Paths(diff.files);
+        snapshot.IndexChanged=files.Contains("index.html",StringComparer.OrdinalIgnoreCase);
+        try{snapshot.IndexBlob=Sha(Get<Head>("contents/index.html?ref="+snapshot.Development,token).sha);}
+        catch(Exception){token.ThrowIfCancellationRequested();snapshot.IndexBlob=null;}
         bool complete=diff.files.Length<300 && (diff.status=="ahead"||diff.status=="identical");
         snapshot.Summary=!complete?"History diverged or comparison incomplete. Review required.":
             files.Length==0?"Game content current":"Review "+files.Length+" changed game paths";
@@ -91,7 +94,7 @@ namespace OffBlocks {
             snapshot.Proposals.Add(who+"   "+pull.title+"   "+Sha(pull.head.sha).Substring(0,8));
             var changed=Get<Change[]>("pulls/"+pull.number+"/files?per_page=100",token);
             if(changed.Length>=100)notes.Add(who+" file list may be incomplete.");
-            foreach(var file in Paths(changed))mark(file,who);
+            foreach(var file in Paths(changed)){mark(file,who);if(file.Equals("index.html",StringComparison.OrdinalIgnoreCase))snapshot.IndexPR=true;}
         }
         if(pulls.Length>4)notes.Add("Additional proposals need review on GitHub.");
         snapshot.Conflicts=notes.Count==0?"No overlapping game paths found in this comparison.":String.Join("\n",notes);
@@ -104,4 +107,5 @@ namespace OffBlocks {
     }
  }
 }
+
 

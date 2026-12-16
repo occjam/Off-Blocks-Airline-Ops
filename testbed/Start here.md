@@ -1,4 +1,4 @@
-# Off Blocks Control Centre 0.6.0 | Windows local play
+﻿# Off Blocks Control Centre 0.7.0 | Windows local play
 
 Use a short, writable folder and keep the full extracted Off Blocks directory together. Windows, .NET Framework 4.8 and Microsoft Edge are required. The application is unsigned. Respect Windows security warnings.
 
@@ -20,3 +20,10 @@ Open Sync to see the GitHub development revision, shared tasks, possible file co
 Close both games before changing Development. Documentation alone does not trigger installation. A compatible game change needs an exact local approval and confirmation. The launcher downloads that revision, checks its files and runs live Edge checks before making the selection permanent. Keep the prior release and approval for rollback. Each release has separate saves. Restoring a build does not transfer saves. Keep the previous launcher folder too. Never copy unknown approval files into this folder.
 
 
+
+
+## Comparing a Claude handoff
+
+In Sync, enter the artifact version shown in Claude or a short label, then choose Compare HTML and select a standalone HTML export on a local drive (up to 16 MB). The preview compares the exact file with the reviewed local Development index and the GitHub development index. Confirm to replace the last record, or choose No to keep it. Only the label, UTC time and fingerprints are stored in Claude-handoff.txt. The export is never executed, uploaded or installed. The label can appear in local logs.
+
+An exact match covers only that file. Separate images, datasets and saves require independent review. Formatting changes can produce a mismatch. GitHub checks refresh the comparison while the launcher is open. Reimport after each new export. Review warnings before updating. An artifact cannot grant release approval. Only reviewed GitHub revisions can be installed.

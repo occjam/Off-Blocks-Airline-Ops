@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -71,7 +71,7 @@ namespace OffBlocks {
         return syncButton;
     }
     void ConnectSync(){
-        Loaded+=async delegate{syncClock.Start();await Poll();};
+        Loaded+=async delegate{LoadArtifact();syncClock.Start();await Poll();};
         syncClock.Tick+=async delegate{await Poll();};
         Closed+=delegate{syncClock.Stop();if(syncCancel!=null)syncCancel.Cancel();};
     }
@@ -98,7 +98,7 @@ namespace OffBlocks {
     }
     void DrawSync(){
         string status=updating?"Updating…":checkingRepo?"Checking…":syncError!=""?"Offline":
-            snapshot==null?"Open":snapshot.Eligible?"Review":snapshot.Proposals.Count>0?"Proposals":
+            NeedsReview()?"Review":snapshot==null?"Open":snapshot.Eligible?"Review":snapshot.Proposals.Count>0?"Proposals":
             snapshot.Summary!="Game content current"?"Review":"Current";
         var label=(TextBlock)((StackPanel)syncButton.Content).Children[1];
         label.Text="Sync   ·   "+status;
@@ -108,7 +108,7 @@ namespace OffBlocks {
         var body=syncBody;body.Children.Clear();
         var row=new WrapPanel();
         row.Children.Add(ActionButton("Sync now",!checkingRepo&&!updating,async ()=>await Poll()));
-        bool idle=!updating&&!checkingRepo&&!syncUnavailable&&!verifying.Any(x=>x)&&!pending.Any(x=>x)&&!playing.Any(x=>x);
+        bool idle=!readingArtifact&&!updating&&!checkingRepo&&!syncUnavailable&&!verifying.Any(x=>x)&&!pending.Any(x=>x)&&!playing.Any(x=>x);
         var current=servers[1].Build.SourceRevision;
         var target=snapshot==null?null:snapshot.Development;
         bool fresh=snapshot!=null && syncError=="" && snapshot.CheckedFrom==current && (DateTime.UtcNow-snapshot.Time).TotalMinutes<=15;
@@ -120,13 +120,14 @@ namespace OffBlocks {
         body.Children.Add(LineOfText("Checks every 15 minutes while open   •   "+(snapshot==null?"No successful check yet":"Last checked "+snapshot.Time.ToLocalTime().ToString("g")),Muted,14));
         if(syncError!="")body.Children.Add(LineOfText(syncError,"#FFC456",15));
         if(syncAction!="")body.Children.Add(LineOfText(syncAction,Teal,15));
+        ArtifactCard(body,fresh);
         var card=PanelCard(body,"Game versions",Teal);
         card.Children.Add(LineOfText("Original   ·   v432   ·   "+Short(ReleaseInfo.Frozen)+"   ·   Protected",White,16));
         card.Children.Add(LineOfText("Development   ·   "+servers[1].Build.GameVersion+"   ·   "+Short(current)+"   ·   Local saves",White,16));
         if(snapshot!=null){
             Field(card,"GitHub main",snapshot.Main);
             Field(card,"GitHub development",target);
-            card.Children.Add(LineOfText("Control Centre source   ·   "+snapshot.Launcher+"   •   Local 0.6.0",Muted,14));
+            card.Children.Add(LineOfText("Published 0.6 branch   ·   "+snapshot.Launcher+"   •   Local 0.7.0",Muted,14));
             card.Children.Add(LineOfText(snapshot.Summary,available?"#FFC456":Teal,16));
             if(available)card.Children.Add(LineOfText(!reviewed?"Requires local review record in Approvals for this exact commit.":idle?"Review the paths below before installing.":"Stop both games and checks before updating.",Muted,14));
             var review=PanelCard(body,"Review changes",White);
@@ -148,12 +149,13 @@ namespace OffBlocks {
     }
 
     async Task ChangeRelease(string id,bool restore){
-        if(updating||checkingRepo||syncUnavailable||verifying.Any(x=>x)||playing.Any(x=>x)||pending.Any(x=>x))return;
+        if(readingArtifact||updating||checkingRepo||syncUnavailable||verifying.Any(x=>x)||playing.Any(x=>x)||pending.Any(x=>x))return;
         ReleaseInfo next;
         try{next=restore?ReleaseInfo.Installed(id):ReleaseInfo.Review(id);}
         catch{Notice("Review record or backup unavailable. No files changed.");DrawSync();return;}
         if(!restore && (snapshot==null||snapshot.Development!=id||!snapshot.Eligible||syncError!=""||(DateTime.UtcNow-snapshot.Time).TotalMinutes>15))return;
         var prior=servers[1].Build.Release;
+        if(!restore && NeedsReview() && MessageBox.Show(this,"Claude handoff differs or is unverified. Review index.html and any overlapping proposals first. Continue to the separate GitHub installation confirmation? No artifact data will be applied.","Handoff review",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
         if(MessageBox.Show(this,(restore?"Restore ":"Install ")+next.Version+" in Development?\n\n"+id+
             "\nReviewed index SHA-256\n"+next.Index+"\n\nThe previous build and profile will be retained. Verification will start in Edge. Original stays unchanged.",
             "Confirm Development change",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
@@ -203,4 +205,5 @@ namespace OffBlocks {
     }
  }
 }
+
 

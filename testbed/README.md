@@ -1,4 +1,4 @@
-# Off Blocks Windows test bed · Control Centre 0.6.0
+﻿# Off Blocks Windows test bed · Control Centre 0.7.0
 
 Game baseline [v432](https://github.com/occjam/Off-Blocks-Airline-Ops/tree/2f04fbc6098087aba9e18d48f33598e9eb7060b9). The integration reference is development. This branch adds the Windows test bed separately. Both launch targets start with identical v432 game content. The Development button does not fetch a moving Git branch.
 
@@ -13,3 +13,4 @@ Run `./Build.ps1 -Archive C:\path\to\game.zip` from the testbed directory. Build
 Use development as the shared reference. Check [coordination](https://github.com/occjam/Off-Blocks-Airline-Ops/tree/development/docs/coordination) and compare each contribution with its declared base. Record owner, changed paths, save compatibility and verification evidence. Conflict detection only flags potential overlaps. Check the full comparison before approval.
 
 Independently review the commit and its pinned GitHub ZIP, including scripts, network behavior, asset mappings and save changes. Run Review.ps1 -Archive <zip> -Commit <full SHA> -Version <game version> to calculate fingerprints. This calculation does not establish trust. Only after owner approval save the four output lines as UTF-8 in Approvals/<full SHA>.txt beside the Control Centre folder. Keep approvals private. The existing game structure and isolation checks must still pass. No automatic merge, publishing or production changes.
+
