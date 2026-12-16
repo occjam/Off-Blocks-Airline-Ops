@@ -12,3 +12,16 @@
 | Saves | Exact stored data on Edge restart, v432 import, Development backup restore, invalid JSON and empty object rejection, isolation on the same browser profile |
 
 Codex used disposable local Edge profiles, guest airlines and direct game functions. Final checks waited for map transitions and compared stored state before simulation resumed and applied rewards. The normal weather wait was active. Cloud saves, live weather responses, production gameplay and playing inside Claude were outside scope. HTML equality does not verify all external assets. No save migration or production release. These results apply to the named build and do not replace launcher verification.
+
+## Control Centre 0.8.1 automatic GitHub checks passed · 16 December 2026
+
+The earlier test environment could not resolve api.github.com. With network access enabled, the packaged launcher completed both read-only checks without a code change.
+
+| Check | Time (UTC) | Result |
+|---|---|---|
+| Startup | 19:02:42 | Game content current |
+| Automatic refresh | 19:02:50 | Fresh snapshot, game content current |
+
+The timer was running at its default 15-minute interval. The test shortened it to eight seconds in memory for the second check. The packaged interval remains 15 minutes.
+
+Both checks matched local Development to GitHub development at `8357f6f` and confirmed the index.html Git blob `f3a1a53424b36e5df5f801535895a4a022546368`. The test bed was at `e24653a` during verification. Production remained at v432 (`2f04fbc`). Neither check found incoming game changes or overlapping game paths. No update was installed.
