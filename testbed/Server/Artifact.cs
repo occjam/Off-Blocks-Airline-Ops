@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 
 namespace OffBlocks {
  internal sealed class Artifact {
-    internal string Label,Hash,Blob,Time;
+    internal string[] Assets=new string[0]; internal string Label,Hash,Blob,Time;
     internal static string Record {get{return Path.Combine(ReleaseInfo.Home,"Claude-handoff.txt");}}
     static bool ValidLabel(string s){return Regex.IsMatch(s,@"\A[A-Za-z0-9][A-Za-z0-9._ -]{0,63}\z");}
     internal static Artifact Inspect(string file,string label){
@@ -32,16 +32,16 @@ namespace OffBlocks {
         ReleaseInfo.Plain(ReleaseInfo.Home);
         if(!File.Exists(Record))return null;
         ReleaseInfo.Plain(Record);
-        if(new FileInfo(Record).Length>512)throw new InvalidDataException();
+        if(new FileInfo(Record).Length>4194304)throw new InvalidDataException();
         var a=File.ReadAllLines(Record);
-        if(a.Length!=4||!ValidLabel(a[0])||!Regex.IsMatch(a[1],@"\A[A-F0-9]{64}\z")||!ReleaseInfo.Valid(a[2])||
+        if(a.Length<4||a.Length>6004||!ValidLabel(a[0])||!Regex.IsMatch(a[1],@"\A[A-F0-9]{64}\z")||!ReleaseInfo.Valid(a[2])||
             !Regex.IsMatch(a[3],@"\A\d{4}-\d\d-\d\d \d\d:\d\d:\d\dZ\z"))throw new InvalidDataException();
-        return new Artifact{Label=a[0],Hash=a[1],Blob=a[2],Time=a[3]};
+        return new Artifact{Assets=System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Skip(a,4)),Label=a[0],Hash=a[1],Blob=a[2],Time=a[3]};
     }
     internal void Save(){
         ReleaseInfo.Plain(ReleaseInfo.Home);
         string tmp=Record+"."+Guid.NewGuid().ToString("N");
-        File.WriteAllLines(tmp,new[]{Label,Hash,Blob,Time});
+        File.WriteAllLines(tmp,System.Linq.Enumerable.Concat(new[]{Label,Hash,Blob,Time},Assets));
         if(File.Exists(Record)){ReleaseInfo.Plain(Record);File.Replace(tmp,Record,null);}
         else File.Move(tmp,Record);
     }
@@ -58,3 +58,4 @@ namespace OffBlocks {
     }
  }
 }
+

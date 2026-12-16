@@ -1,4 +1,4 @@
-﻿# Off Blocks Control Centre 0.7.0 | Windows local play
+﻿# Off Blocks Control Centre 0.8.0 | Windows local play
 
 Use a short, writable folder and keep the full extracted Off Blocks directory together. Windows, .NET Framework 4.8 and Microsoft Edge are required. The application is unsigned. Respect Windows security warnings.
 
@@ -24,6 +24,20 @@ Close both games before changing Development. Documentation alone does not trigg
 
 ## Comparing a Claude handoff
 
-In Sync, enter the artifact version shown in Claude or a short label, then choose Compare HTML and select a standalone HTML export on a local drive (up to 16 MB). The preview compares the exact file with the reviewed local Development index and the GitHub development index. Confirm to replace the last record, or choose No to keep it. Only the label, UTC time and fingerprints are stored in Claude-handoff.txt. The export is never executed, uploaded or installed. The label can appear in local logs.
+In Sync, enter the artifact version shown in Claude or a short label, then choose Compare HTML and select a standalone HTML export on a local drive (up to 16 MB). The preview compares the exact file with the reviewed local Development index and the GitHub development index. Confirm to replace the last record, or choose No to keep it. The label, UTC time, fingerprints and normalized asset records are stored in Claude-handoff.txt. The export is never executed, uploaded or installed. The label can appear in local logs.
 
-An exact match covers only that file. Separate images, datasets and saves require independent review. Formatting changes can produce a mismatch. GitHub checks refresh the comparison while the launcher is open. Reimport after each new export. Review warnings before updating. An artifact cannot grant release approval. Only reviewed GitHub revisions can be installed.
+An exact match covers only that file. The asset check below covers images and datasets. Saves remain separate. Formatting changes can produce a mismatch. GitHub checks refresh the comparison while the launcher is open. Reimport after each new export. Review warnings before updating. An artifact cannot grant release approval. Only reviewed GitHub revisions can be installed.
+
+
+
+## Checking images and datasets
+
+For automatic checks place the CSV alongside the HTML, for example Panel.html and Panel-manifest.csv. In Sync select Compare HTML. Review the preview before saving. Alternatively use Attach CSV after recording the HTML. Importing new HTML without a matching report clears the previous asset results on confirmation.
+
+Use the exact header below. The index.html row must include the SHA-256 of the selected export. A matching index binds the comparison to that HTML but does not authenticate the supplied asset hashes.
+
+    relative_path,size_bytes,sha256,source,blob_id_or_url,notes
+
+Use own panel file for direct files, IMGMAP mapped asset for references, and missing only for confirmed absences. Leave size and hash blank for missing files. External URL rows from Claude are ignored. Use relative game paths with forward slashes. Never include credentials or saves. The launcher stores only path, size, fingerprint and source. It does not retrieve external assets.
+
+The check compares reported fingerprints with the selected Development release inventory. Use Verify for physical game files. A changed fingerprint or size, a confirmed absence, an extra path, an indirect reference without a hash or an unlisted asset all require review. Select Review files to search by path or status. Changing Development reruns the comparison. No comparison approves an install. Only an independently approved GitHub release can be activated.

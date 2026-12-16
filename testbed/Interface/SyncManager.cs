@@ -59,7 +59,7 @@ namespace OffBlocks {
         if(refresh)server.ResourceUnavailable+=delegate(string category){Record(1,"Missing local resource in "+category+".");};
         servers[1].Dispose();servers[1]=server;
         browser.DevelopmentName=next.Profile;
-        if(refresh){
+        if(refresh){LoadArtifact();
             Versions[1].Text=next.Version;errors[1]=null;lastObservation=null;
             UpdateResourceIdentity(1);RefreshServers();
         }
@@ -120,14 +120,14 @@ namespace OffBlocks {
         body.Children.Add(LineOfText("Checks every 15 minutes while open   •   "+(snapshot==null?"No successful check yet":"Last checked "+snapshot.Time.ToLocalTime().ToString("g")),Muted,14));
         if(syncError!="")body.Children.Add(LineOfText(syncError,"#FFC456",15));
         if(syncAction!="")body.Children.Add(LineOfText(syncAction,Teal,15));
-        ArtifactCard(body,fresh);
+        ArtifactCard(body,fresh);ShowAssets(body);
         var card=PanelCard(body,"Game versions",Teal);
         card.Children.Add(LineOfText("Original   ·   v432   ·   "+Short(ReleaseInfo.Frozen)+"   ·   Protected",White,16));
         card.Children.Add(LineOfText("Development   ·   "+servers[1].Build.GameVersion+"   ·   "+Short(current)+"   ·   Local saves",White,16));
         if(snapshot!=null){
             Field(card,"GitHub main",snapshot.Main);
             Field(card,"GitHub development",target);
-            card.Children.Add(LineOfText("Published 0.6 branch   ·   "+snapshot.Launcher+"   •   Local 0.7.0",Muted,14));
+            card.Children.Add(LineOfText("Published 0.7 branch   ·   "+snapshot.Launcher+"   •   Local 0.8.0",Muted,14));
             card.Children.Add(LineOfText(snapshot.Summary,available?"#FFC456":Teal,16));
             if(available)card.Children.Add(LineOfText(!reviewed?"Requires local review record in Approvals for this exact commit.":idle?"Review the paths below before installing.":"Stop both games and checks before updating.",Muted,14));
             var review=PanelCard(body,"Review changes",White);
@@ -155,7 +155,7 @@ namespace OffBlocks {
         catch{Notice("Review record or backup unavailable. No files changed.");DrawSync();return;}
         if(!restore && (snapshot==null||snapshot.Development!=id||!snapshot.Eligible||syncError!=""||(DateTime.UtcNow-snapshot.Time).TotalMinutes>15))return;
         var prior=servers[1].Build.Release;
-        if(!restore && NeedsReview() && MessageBox.Show(this,"Claude handoff differs or is unverified. Review index.html and any overlapping proposals first. Continue to the separate GitHub installation confirmation? No artifact data will be applied.","Handoff review",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+        if(!restore && NeedsReview() && MessageBox.Show(this,"Claude handoff needs review.\n\n"+AssetSummary()+"\n\nReview the HTML, asset list and overlapping proposals first. Continue to the separate GitHub installation confirmation? No artifact data will be applied.","Handoff review",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
         if(MessageBox.Show(this,(restore?"Restore ":"Install ")+next.Version+" in Development?\n\n"+id+
             "\nReviewed index SHA-256\n"+next.Index+"\n\nThe previous build and profile will be retained. Verification will start in Edge. Original stays unchanged.",
             "Confirm Development change",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
@@ -205,5 +205,7 @@ namespace OffBlocks {
     }
  }
 }
+
+
 
 

@@ -19,7 +19,7 @@ namespace OffBlocks {
     static byte[] Read(string url,int max,CancellationToken token){
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         var req=(HttpWebRequest)WebRequest.Create(url);
-        req.UserAgent="OffBlocks-ControlCentre/0.7";
+        req.UserAgent="OffBlocks-ControlCentre/0.8";
         req.Timeout=20000;req.ReadWriteTimeout=15000;req.AllowAutoRedirect=false;
         req.AutomaticDecompression=DecompressionMethods.GZip;
         using(token.Register(req.Abort))
@@ -62,7 +62,7 @@ namespace OffBlocks {
         var branches=Get<Branch[]>("branches?per_page=100",token);
         Func<string,string> tip=name=>Sha(branches.Single(b=>b.name==name).commit.sha);
         snapshot.Main=tip("main");snapshot.Development=tip("development");
-        snapshot.Launcher=branches.Any(b=>b.name=="testbed-sync-0.6.0")?tip("testbed-sync-0.6.0"):"unavailable";
+        snapshot.Launcher=branches.Any(b=>b.name=="testbed-sync-0.7.0")?tip("testbed-sync-0.7.0"):"unavailable";
         var diff=snapshot.Development==local ? new Diff{status="identical",files=new Change[0]}:
             Get<Diff>("compare/"+local+"..."+snapshot.Development,token);
         var files=Paths(diff.files);
@@ -107,5 +107,6 @@ namespace OffBlocks {
     }
  }
 }
+
 
 

@@ -29,10 +29,11 @@ try{
 Push-Location $PSScriptRoot
 try{
  $fw="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
- $refs=@("/r:$fw\WPF\WindowsBase.dll","/r:$fw\WPF\PresentationCore.dll","/r:$fw\WPF\PresentationFramework.dll","/r:$fw\WPF\UIAutomationTypes.dll","/r:System.IO.Compression.dll","/r:System.IO.Compression.FileSystem.dll","/r:System.Xaml.dll","/r:System.Web.Extensions.dll")
+ $refs=@("/r:$fw\WPF\WindowsBase.dll","/r:$fw\WPF\PresentationCore.dll","/r:$fw\WPF\PresentationFramework.dll","/r:$fw\WPF\UIAutomationTypes.dll","/r:System.IO.Compression.dll","/r:System.IO.Compression.FileSystem.dll","/r:System.Xaml.dll","/r:Microsoft.VisualBasic.dll","/r:System.Web.Extensions.dll")
  $src=(Get-ChildItem Interface,Browser,Server -Filter *.cs).FullName
  & "$fw\csc.exe" /nologo /warn:4 /warnaserror+ /target:winexe "/out:$dir\OffBlocks.exe" /win32icon:Release\OffBlocks.ico /resource:Interface\Design.png,OffBlocks.Design.png @refs Program.cs @src
  if($LASTEXITCODE){throw 'Build failed'}
  Copy-Item Release/OffBlocks.exe.config $dir
  Write-Output "$dir\OffBlocks.exe"
 }finally{Pop-Location}
+

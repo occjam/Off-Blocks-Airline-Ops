@@ -9,8 +9,8 @@ using System.Windows;
 [assembly:AssemblyTitle("Off Blocks Control Centre")]
 [assembly:AssemblyProduct("Off Blocks Control Centre")]
 [assembly:AssemblyDescription("Local play and live Edge verification")]
-[assembly:AssemblyVersion("0.7.0.0")]
-[assembly:AssemblyFileVersion("0.7.0.0")]
+[assembly:AssemblyVersion("0.8.0.0")]
+[assembly:AssemblyFileVersion("0.8.0.0")]
 namespace OffBlocks {
     internal static class Program {
         private const string InstanceName = @"Local\OffBlocks.ControlCentre";
@@ -70,4 +70,5 @@ namespace OffBlocks {
         }
     }
 }
+
 
