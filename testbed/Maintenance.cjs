@@ -32,10 +32,6 @@ change("+(apq?'':tg)+body+bar)", "+(apq?'':tg)+(apq?src+bar+body.slice(src.lengt
 change("S.hubs=[D.start];S.base=D.start;apq='';","S.hubs=[D.start];S.base=D.start;HSEL=null;apq='';");
 // S.cash and money() already use millions.
 change("return money(S.cash/1e6)","return money(S.cash)");
-// Only the protected Development launcher injects this local-only badge.
-change("function hwStart(){try{wxLoad()}",`function hwStart(){
-  if(location.origin==='http://127.0.0.1:8081' && document.querySelector('.ob-local')){HWAIT=0;return}
-  try{wxLoad()}`);
 const bytes=Buffer.byteLength(html),hash=digest(html).toUpperCase(),git=digest('blob '+bytes+'\0'+html,'sha1');
 const before=inventory.split('\n').find(x=>x.startsWith('"index.html",'));
 if(!before||!before.toLowerCase().includes(expected))throw Error('Unexpected inventory');

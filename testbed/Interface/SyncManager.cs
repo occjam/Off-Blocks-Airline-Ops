@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -98,7 +98,7 @@ namespace OffBlocks {
     }
     void DrawSync(){
         string status=updating?"Updating…":checkingRepo?"Checking…":syncError!=""?"Offline":
-            servers[1].Build.Release.Maintenance?"Preview":NeedsReview()?"Review":snapshot==null?"Open":snapshot.Eligible?"Review":snapshot.Proposals.Count>0?"Proposals":
+            NeedsReview()?"Review":snapshot==null?"Open":snapshot.Eligible?"Review":snapshot.Proposals.Count>0?"Proposals":
             snapshot.Summary!="Game content current"?"Review":"Current";
         var label=(TextBlock)((StackPanel)syncButton.Content).Children[1];
         label.Text="Sync   ·   "+status;
@@ -120,6 +120,13 @@ namespace OffBlocks {
         body.Children.Add(LineOfText("Checks every 15 minutes while open   •   "+(snapshot==null?"No successful check yet":"Last checked "+snapshot.Time.ToLocalTime().ToString("g")),Muted,14));
         if(syncError!="")body.Children.Add(LineOfText(syncError,"#FFC456",15));
         if(syncAction!="")body.Children.Add(LineOfText(syncAction,Teal,15));
+        if(servers[1].Build.Release.Maintenance){
+            var evidence=PanelCard(body,"Gameplay and saves   •   Passed 16 Dec 2026",Teal);
+            evidence.Children.Add(LineOfText("Development 8357f6f   •   Claude 1797445839-8a93   •   Matching HTML",White,15));
+            evidence.Children.Add(LineOfText("4,007 airport codes, hub selection, cash display, six tabs and MBJ–MIA flights passed.",White,15));
+            evidence.Children.Add(LineOfText("Edge restart, v432 import, backup restore and save isolation passed. See Regression.md in the game folder.",White,15));
+            evidence.Children.Add(LineOfText("Recorded local results only. Verify this installation before play. Cloud saves and live weather were outside scope.",Muted,14));
+        }
         ArtifactCard(body,fresh);ShowAssets(body);
         var card=PanelCard(body,"Game versions",Teal);
         card.Children.Add(LineOfText("Original   ·   v432   ·   "+Short(ReleaseInfo.Frozen)+"   ·   Protected",White,16));
@@ -127,9 +134,8 @@ namespace OffBlocks {
         if(snapshot!=null){
             Field(card,"GitHub main",snapshot.Main);
             Field(card,"GitHub development",target);
-            card.Children.Add(LineOfText("Published 0.8 branch   ·   "+snapshot.Launcher+"   •   Local 0.8.0",Muted,14));
-            if(servers[1].Build.Release.Maintenance)card.Children.Add(LineOfText("Local maintenance preview • GitHub comparisons use the unchanged v432 base.","#FFC456",15));
-            card.Children.Add(LineOfText(servers[1].Build.Release.Maintenance?"Base comparison • "+snapshot.Summary:snapshot.Summary,available?"#FFC456":Teal,16));
+            card.Children.Add(LineOfText("Published 0.8 branch   ·   "+snapshot.Launcher+"   •   Local 0.8.1",Muted,14));
+            card.Children.Add(LineOfText(snapshot.Summary,available?"#FFC456":Teal,16));
             if(available)card.Children.Add(LineOfText(!reviewed?"Requires local review record in Approvals for this exact commit.":idle?"Review the paths below before installing.":"Stop both games and checks before updating.",Muted,14));
             var review=PanelCard(body,"Review changes",White);
             Field(review,"Incoming paths",snapshot.Changes);
@@ -140,7 +146,7 @@ namespace OffBlocks {
         }
         var archive=PanelCard(body,"Development backups",White);
         archive.Children.Add(LineOfText("Previous builds stay in place with separate profiles. Restore reruns verification.",Muted,14));
-        foreach(string id in revisionsSeen.Concat(new[]{ReleaseInfo.Frozen}).Distinct().Where(x=>x!=current)){
+        foreach(string id in revisionsSeen.Concat(new[]{ReleaseInfo.Frozen}).Distinct().Where(x=>x!=servers[1].Build.Release.Commit)){
             string key=id;
             archive.Children.Add(ActionButton("Restore "+Short(key),idle,async ()=>await ChangeRelease(key,true)));
         }

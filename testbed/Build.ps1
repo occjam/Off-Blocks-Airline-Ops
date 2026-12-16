@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory=$true)][string]$Archive)
+param([Parameter(Mandatory=$true)][string]$Archive)
 $ErrorActionPreference='Stop'
 $game='2f04fbc6098087aba9e18d48f33598e9eb7060b9'
 $manifest=Join-Path $PSScriptRoot Inventory.csv
@@ -27,7 +27,7 @@ try{
  }
 }finally{$zip.Dispose()}
 & node "$PSScriptRoot/Maintenance.cjs" $data
-if($LASTEXITCODE -or (Get-FileHash "$data/Development/index.html").Hash -ne '16AA77DDE592F51DE8043099E3E1244DF614D8B426F694566E9EDCA5EAEEB44E' -or (Get-FileHash "$data/Development-inventory.csv").Hash -ne '740A904131A271CD7C85CD6D9F191C0580AB5AFAB525CF6FD6FD977BC217CE4C'){throw 'Unexpected preview files'}
+if($LASTEXITCODE -or (Get-FileHash "$data/Development/index.html").Hash -ne 'C6B9BF1F5874BDF76D1A98D804E8319B3FE97613AFA2C2A4E40DC2E3A26414DF' -or (Get-FileHash "$data/Development-inventory.csv").Hash -ne 'B8F3F07689FFE0C1115749CB22D17FDF79B0031C9DBB4349A0D271AA43BF90B1'){throw 'Unexpected Development files'}
 Push-Location $PSScriptRoot
 try{
  $fw="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
@@ -35,6 +35,7 @@ try{
  $src=(Get-ChildItem Interface,Browser,Server -Filter *.cs).FullName
  & "$fw\csc.exe" /nologo /warn:4 /warnaserror+ /target:winexe "/out:$dir\OffBlocks.exe" /win32icon:Release\OffBlocks.ico /resource:Interface\Design.png,OffBlocks.Design.png @refs Program.cs @src
  if($LASTEXITCODE){throw 'Build failed'}
+ Copy-Item "$PSScriptRoot/Regression.md","$PSScriptRoot/Start here.md" $out
  Copy-Item Release/OffBlocks.exe.config $dir
  Write-Output "$dir\OffBlocks.exe"
 }finally{Pop-Location}

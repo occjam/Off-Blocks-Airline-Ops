@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 
 namespace OffBlocks {
     // Build identity is independent of game release numbering and saved game state.
     public sealed class LocalBuild {
         internal readonly ReleaseInfo Release;
         public string GameVersion { get { return Release.Version; } }
-        public string SourceRevision { get { return Release.Commit; } }
+        public string SourceRevision { get { return Release.GameCommit; } }
         public string IndexSha256 { get { return Release.Index; } }
         public string EnvironmentName { get; private set; }
         public string BuildId { get; private set; }

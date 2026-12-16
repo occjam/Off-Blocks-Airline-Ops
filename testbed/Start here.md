@@ -1,10 +1,6 @@
-# Off Blocks • Local maintenance preview v432-dev1
+# Off Blocks Control Centre 0.8.1 | Windows local play
 
-Choose Verify under Development, then Launch Development. Original retains v432 for comparison. Close other copies of Control Centre first. This folder starts with new profiles. Keep your previous folder for existing airlines.
-
-Development has a new hub selection action during search, exact airport code priority and country labels for blank cities, corrected cash display and a faster offline start. Its base commit still names v432. The Development HTML fingerprint intentionally differs. No GitHub release or integration has been made. Comparisons in Sync describe the base commit. Keep this preview separate when evaluating future changes.
-
-# Off Blocks Control Centre 0.8.0 | Windows local play
+Development matches 8357f6f. See [regression results](Regression.md) or open Sync. Use a fresh folder and keep earlier profiles in place. Building requires Node.js (tested with 24).
 
 Use a short, writable folder and keep the full extracted Off Blocks directory together. Windows, .NET Framework 4.8 and Microsoft Edge are required. The application is unsigned. Respect Windows security warnings.
 

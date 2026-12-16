@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Net;
 using System.Linq;
@@ -62,7 +62,7 @@ namespace OffBlocks {
         var branches=Get<Branch[]>("branches?per_page=100",token);
         Func<string,string> tip=name=>Sha(branches.Single(b=>b.name==name).commit.sha);
         snapshot.Main=tip("main");snapshot.Development=tip("development");
-        snapshot.Launcher=branches.Any(b=>b.name=="testbed-sync-0.8.0")?tip("testbed-sync-0.8.0"):"unavailable";
+        snapshot.Launcher=branches.Any(b=>b.name=="testbed-sync-0.8.1")?tip("testbed-sync-0.8.1"):"unavailable";
         var diff=snapshot.Development==local ? new Diff{status="identical",files=new Change[0]}:
             Get<Diff>("compare/"+local+"..."+snapshot.Development,token);
         var files=Paths(diff.files);

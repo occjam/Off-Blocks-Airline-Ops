@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using System.Text;
 
@@ -57,7 +57,7 @@ namespace OffBlocks {
                 "</strong><span>"+WebUtility.HtmlEncode(build.GameVersion)+
                 "</span><span>LOCAL SAVE ONLY</span><b>Build</b></summary>"+
                 "<div>Local test environment. Cloud saves and leaderboard access are disabled.<dl>"+
-                (build.Release.Maintenance?Entry("Weather","Offline preview"):"")+Entry("Local build",build.BuildId)+Entry("Game base commit",build.SourceRevision)+
+                (build.Release.Maintenance?Entry("Weather","Standard startup"):"")+Entry("Local build",build.BuildId)+Entry("Game base commit",build.SourceRevision)+
                 Entry("Reviewed index.html SHA-256",build.IndexSha256)+"</dl></div></details>";
             string page=Encoding.UTF8.GetString(protectedPage);
             page=InsertOnce(page,"</head>",Style,true);

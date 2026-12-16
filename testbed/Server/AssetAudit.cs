@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
@@ -48,7 +48,7 @@ namespace OffBlocks {
     }
     internal static AssetAudit Check(Artifact art,ReleaseInfo release){
         if(art.Assets.Length==0)return null;
-        var audit=new AssetAudit{Revision=release.Commit};
+        var audit=new AssetAudit{Revision=release.GameCommit};
         var entries=new Dictionary<string,string[]>(StringComparer.Ordinal);
         var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach(var line in art.Assets){
