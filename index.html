@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="off-blocks-build" content="v433">
+<html lang="en"><head><meta charset="utf-8"><meta name="off-blocks-build" content="v434">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Off Blocks: Airline Ops</title>
 <style>
@@ -55,7 +55,440 @@ button{min-height:40px}.seg button{min-height:36px}
 [data-theme=light] .ov{background:var(--bg)}[data-theme=light] .warn{background:#fff6e0;color:#7a5410}
 .empty{text-align:center;padding:22px 12px;color:var(--mut)}.empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
 .nav .ni{position:relative}.dot{position:absolute;top:2px;right:calc(50% - 20px);background:var(--red);color:#fff;border-radius:9px;font:700 10px system-ui;min-width:16px;padding:1px 4px;text-align:center}
-#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 70% at 50% 0%,#12433f 0%,#0b1015 65%);color:#e8eef4;transition:opacity .45s}#splash.out{opacity:0;pointer-events:none}#splash img{border-radius:28px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:spIn .7s ease-out both}#splash b{font-size:34px;margin-top:18px;letter-spacing:.01em}#splash span{color:#2dd4bf;font-weight:600;margin-top:4px;font-size:16px}#splash i{display:block;width:120px;height:3px;margin-top:28px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#splash i:after{content:"";display:block;height:100%;width:40%;background:#2dd4bf;border-radius:3px;animation:spBar 1.1s ease-in-out infinite}@keyframes spIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}@keyframes spBar{0%{margin-left:-40%}100%{margin-left:100%}}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f9f8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="icon" href="icons/icon-192.png"></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
+#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 70% at 50% 0%,#12433f 0%,#0b1015 65%);color:#e8eef4;transition:opacity .45s}#splash.out{opacity:0;pointer-events:none}#splash img{border-radius:28px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:spIn .7s ease-out both}#splash b{font-size:34px;margin-top:18px;letter-spacing:.01em}#splash span{color:#2dd4bf;font-weight:600;margin-top:4px;font-size:16px}#splash i{display:block;width:120px;height:3px;margin-top:28px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#splash i:after{content:"";display:block;height:100%;width:40%;background:#2dd4bf;border-radius:3px;animation:spBar 1.1s ease-in-out infinite}@keyframes spIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}@keyframes spBar{0%{margin-left:-40%}100%{margin-left:100%}}</style><link rel="manifest" href="manifest-434.webmanifest"><meta name="theme-color" content="#0f9f8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="icon" href="icons/icon-192.png"><style>html:not([data-theme=light]) body.dShell{--bg:#06131f;--panel:#0d2131;--panel2:#122b3c;--line:#234052;--tx:#f1f7ff;--mut:#a5bbcb;--teal:#36e2cc;--navbg:#091b29}
+.dShell{--rail:200px;--space:clamp(12px,2vw,32px);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+.dShell #app{max-width:1500px;padding:0 var(--space) 96px}
+.dShell:not(.dHome) #view,#dExtra,.dGuide{max-width:660px;margin:0 auto}
+.dShell .hud{padding:10px 0;background:var(--bg);margin-bottom:16px}
+.dShell .hud .top{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 8px}
+.dShell .hud h1{order:-1;flex:1;font-size:18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dShell .hud .top>.mut{font-size:0;white-space:nowrap}
+.dShell .hud .top button,#dTools button{font-size:14px!important;min-height:34px;opacity:1!important}
+#dTools{display:flex;gap:5px}#dDate{color:var(--mut)}
+.dShell .stats div{padding:6px 12px;border-radius:10px}.dShell .stats b{font:650 14px system-ui}.dShell .stats small{font-size:10px}
+.dShell button:focus-visible,.dShell summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.dShell button:hover{filter:brightness(1.14)}
+.dShell .nav{background:var(--navbg);border-color:var(--line)}
+.dShell .nav .ni{font-size:11px;gap:4px;justify-content:center}.dShell .nav .on{color:var(--teal)}
+.dShell .nav [data-t=net],.dShell .nav [data-t=mkt],.dShell .nav [data-t=mnm],.dShell .nav [data-t=crew],.dShell .nav [data-t=rvm],.dShell .nav [data-t=settings],.dbrand,.dall,.dfoot{display:none}
+#dDash{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
+#dDash button,#dDrawer button,.dShell #tabs button{cursor:pointer}
+#dDash .dHero{position:relative;overflow:hidden;isolation:isolate;min-height:190px;border-radius:18px;background:linear-gradient(90deg,#092336 5%,#0a273af0 25%,transparent 70%),radial-gradient(ellipse at 84% 75%,#ffd69a 1%,#d98a65 18%,transparent 45%),linear-gradient(160deg,#113953,#336483 53%,#eabb95 86%);color:white;padding:26px 3%;display:flex;align-items:center}
+.dHero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(174deg,transparent 71%,#16354999 71.3%,#061b29 100%);clip-path:polygon(0 100%,60% 60%,77% 88%,88% 77%,100% 86%,100% 100%)}
+.dIdentity{width:40%;overflow-wrap:anywhere}.dIdentity strong{display:block;font-size:clamp(27px,3vw,44px);line-height:1.04;letter-spacing:-1px;margin:10px 0 13px}.dIdentity small,.dfoot{font-size:10px;letter-spacing:1.6px;color:#5af1d9;font-weight:750}
+.dSky{position:absolute;right:4%;width:52%;top:8%;height:84%;transform:rotate(-5deg);filter:drop-shadow(0 12px 11px #06132060)}.dSky svg{width:100%;height:100%}
+.dHero button{position:absolute;right:10px;top:10px;background:#071c2dcc;border:none;color:white;padding:6px 10px}
+#dDash.dCompact .dHero{min-height:0;padding:12px 20px}.dCompact .dSky,.dCompact .dIdentity span{display:none}.dCompact .dIdentity{width:87%}.dCompact .dIdentity strong{font-size:20px;margin:4px 0}
+.dGuide{width:100%}.dGuide .card{margin:0 0 6px}
+#dMetrics,.dTrio,.dLegend,.dLinks{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#dDash .dBox{background:var(--panel);border:1px solid var(--line);border-radius:15px;text-align:left;min-width:0;color:var(--tx);padding:17px;font:inherit;overflow:hidden}
+#dDash button.dBox:hover,.dFlight:hover{border-color:var(--teal)}
+#dDash .dBox b{font-size:17px;font-weight:650}
+#dDash .dMetric b{font-size:clamp(19px,1.8vw,32px);letter-spacing:-.65px;display:block;overflow-wrap:anywhere;margin:4px 0}
+.dMetric span,.dBox small{font-size:13px;color:var(--mut);display:block}
+.dMetric svg,.dLinks svg{width:18px;height:18px;vertical-align:middle;stroke:var(--teal);stroke-width:1.8;fill:none;margin-right:7px}
+.dTrio{grid-template-columns:1.35fr 1fr 1fr}
+#dDash .dNetwork{display:flex;flex-direction:column;justify-content:space-between;padding:0}
+.dNetwork b{padding:14px 16px}.dNetwork svg{flex:1;max-height:240px;background:#052339}
+.dRing{display:grid;place-items:center;width:112px;height:112px;margin:12px auto;border-radius:50%}.dRing span{display:grid;place-content:center;width:88px;height:88px;border-radius:50%;background:var(--panel);text-align:center;font-size:26px;line-height:1.15;font-weight:700}
+.dLegend,.dLinks{grid-template-columns:1fr 1fr;gap:7px;font-size:12px}.dLegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.dAlerts{max-height:290px;overflow-y:auto!important}.dIssue{display:block;margin-top:10px;width:100%;font-size:13px;padding:12px;text-align:left;background:#392f22;color:#ffd090;border:1px solid #95672c;white-space:normal;overflow-wrap:anywhere}.dRed{background:#462329;border-color:#bc5454;color:#ffd4d4}
+.dFlight{display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr 1.4fr;width:100%;gap:6px;align-items:center;border:0;border-radius:0;border-top:1px solid var(--line);background:transparent;padding:12px 2px;text-align:left;overflow-wrap:anywhere;font-weight:500}
+#dDash .dFlight b,.dLabels{font-size:12px}.dLabels{border:none;color:var(--mut)}.dEmpty{color:var(--mut);padding-top:12px}
+#dExtra summary{cursor:pointer;padding:17px 4px;color:var(--teal)}
+#dDrawer{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(480px,96vw);max-height:85dvh}
+#dDrawer::backdrop{background:#010c19aa;backdrop-filter:blur(4px)}
+#dDrawer input{width:100%;margin:12px 0}#dDrawer button{min-height:42px;text-align:left}#dDrawer [hidden]{display:none}
+@media(min-width:961px){
+body.dShell{padding-left:var(--rail)}.dShell.dSlim{--rail:76px}
+.dShell .nav{width:var(--rail);top:0;right:auto;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:16px 12px;border-right:1px solid var(--line);justify-content:flex-start;overflow:auto}
+.dShell #tabs .ni,.dShell #tabs .dbrand,.dall{display:flex;align-items:center;justify-content:flex-start;gap:11px;flex:none;max-width:none;flex-direction:row;padding:11px 13px;font-size:14px;min-height:44px}
+.dShell #tabs [data-dcmd=more].ni{display:none}
+.dShell #tabs .dbrand{font-weight:800;font-size:15px;letter-spacing:.6px;background:none;border:none;margin-bottom:14px;padding:8px;color:var(--teal)}
+.dShell .dfoot{display:block;margin-top:auto;padding:12px 4px;color:var(--mut)}
+.dSlim #tabs span,.dSlim .dall,.dSlim .dfoot{display:none}
+}
+@media(max-width:1160px){.dTrio{grid-template-columns:1fr 1fr}.dNetwork{grid-column:1/-1}.dNetwork svg{height:214px}.dMetric span{font-size:12px}}
+@media(max-width:800px){#dMetrics{grid-template-columns:1fr 1fr}#dDash,#dMetrics,.dTrio{gap:10px}#dDash .dBox:not(.dNetwork){padding:13px}.dShell .hud .top{gap:4px}#dDate,#dTools span{display:none}.dShell .stats div{padding:5px;min-width:0}.dShell .stats b{font-size:12px;overflow-wrap:anywhere}.dShell .hud h1{font-size:14px}.dShell .hud .top button{padding:5px!important;margin-left:2px!important}.dShell #app{padding-top:env(safe-area-inset-top)}}
+@media(max-width:600px){#dDash .dHero{align-items:flex-end;padding:96px 16px 16px;background:linear-gradient(0deg,#082237 8%,transparent 67%),radial-gradient(ellipse at 76% 43%,#ffd494,#bf806a 18%,transparent 57%),#1b4a66}.dSky{height:88px;width:82%;top:6%;right:10%}.dIdentity{width:100%}.dIdentity strong{font-size:23px;margin:4px 0}.dIdentity span,.dBox small{font-size:11px}.dTrio{grid-template-columns:minmax(0,1fr)}.dTrio .dAlerts:has(.dIssue){order:-1}.dFlight{grid-template-columns:1fr 1.45fr .8fr 1.25fr;font-size:12px}.dFlight>:nth-child(4){display:none}#dDash .dFlight b{font-size:10px}#dDash .dBox b{font-size:15px}#dDash .dMetric b{font-size:clamp(16px,4.6vw,23px)}.dShell .hud .stats small{font-size:8px}.dShell .hud{margin-bottom:9px}.dEmpty button{margin-top:8px}}
+.dShell .dFlight{grid-template-columns:1fr 1.35fr 1.3fr 1fr 1.2fr}
+.dShell .dGuide{max-width:100%;margin-bottom:0}
+@media(min-width:1161px){.dShell .dGuide{display:flex;gap:14px;align-items:flex-start}.dGuide>*{flex:1;min-width:0}.dGuide .hst{flex:1.5}}
+@media(max-width:600px){.dShell .dFlight{grid-template-columns:.8fr 1.35fr 1fr 1fr}.dShell .dFlight span:nth-child(3){font-size:11px}.dSky{height:82px}.dShell .dMetric span{font-size:12px}}
+@media(max-width:380px){.dShell .hud .top h1{font-size:12px}.dShell .stats b{font-size:10px}.dShell .dMetric svg{display:none}.dShell .hud .top button{font-size:12px!important}.dShell .hud .top>.mut button{margin-left:0!important}}
+.dShell #tabs .dnav[data-dcmd=more]{cursor:pointer}
+.dShell .dNetwork svg{border-radius:0 0 13px 13px}
+.dShell .dSky:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,transparent 0 12px,#fff2 12px 14px);mask-image:radial-gradient(ellipse,#0000 40%,#0005 70%,#0000 78%)}
+
+</style><style>body.dShell #view.pfView{max-width:1140px;margin:auto;container-type:inline-size}
+.pfView h2{font:700 24px/1.2 "Segoe UI",sans-serif;letter-spacing:-.6px;margin:5px 0}
+.pfHub,.pfDetail>.hero,.pfTile .fli{background:radial-gradient(ellipse at 80% 120%,#46a5b1,transparent 65%),linear-gradient(120deg,#0a2436,#16476b);border-radius:18px;overflow:hidden}
+.pfHub{position:relative;isolation:isolate;color:white;padding:clamp(18px,4cqw,46px);border:1px solid var(--line)}
+.pfHub h2{font-size:clamp(32px,5cqw,56px);margin-bottom:32px}
+.pfSky{position:absolute;inset:0 2% 0 46%;display:grid;align-items:center;z-index:-1}
+.pfSky svg{width:100%;height:auto;filter:drop-shadow(0 16px 12px #00152655)}
+.pfHub small,.pfDetail>.row:first-child small{display:block;text-transform:uppercase;letter-spacing:1.6px;color:#86f6e4;font-size:11px;font-weight:700}
+.pfStats{display:flex;gap:3cqw}
+.pfStats small{color:#d2e7f4;letter-spacing:.7px}
+.pfStats strong{font-size:22px}
+.pfDoors button.card{border-radius:16px;padding:22px!important;position:relative;white-space:normal}
+.pfDoors button:after{content:'↗';position:absolute;right:16px;top:12px;font-size:21px;color:var(--teal)}
+.pfTitle,.pfTools,.pfFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0}
+.pfTools input,.pfTools select{width:auto;min-width:0;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:14px}
+.pfTools input{flex:1 1 215px}
+.pfTools .flc{margin:0;gap:4px}
+.pfTools .flc button{padding:9px 11px}
+.pfGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+.pfGrid .pfTile{margin:0;padding:16px;border-radius:16px;min-width:0}
+.pfTile[hidden],.pfNone[hidden]{display:none!important}
+.pfGrid .pfTile:hover,.pfGrid .pfTile:focus-visible,.pfDoors button:hover{border-color:var(--teal);box-shadow:0 5px 24px #00121b44}
+.pfGrid .pfTile .acr,.pfFoot b,.pfView .pfDetail>.row:first-child small{color:var(--teal)}
+.pfGrid .pfTile .mut2{color:var(--mut)}
+.pfGrid .pfTile .fli{height:clamp(88px,14cqw,158px);margin:14px 0;border-radius:10px;display:grid;place-items:center}
+.pfTile .fli svg{width:100%;height:100%;max-height:inherit}
+.pfFoot{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+.pfSummary .flh,.pfDetail .flh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pfSummary .flh>div,.pfDetail>.g>div{background:var(--panel2);padding:14px;border-radius:10px;overflow-wrap:anywhere}
+.pfSummary .flh b{font-size:clamp(17px,2.5cqw,26px)}
+.pfView .pfDetail{max-width:860px;margin:auto}
+.pfDetail>.hero{height:clamp(145px,28cqw,270px);margin:16px 0}
+.pfDetail>.hero svg{max-height:100%}
+.pfDetail>.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.pfDetail>.row{flex-wrap:wrap;gap:10px;margin:12px 0}
+.pfDetail [data-sell],.pfDetail [data-ret]{color:var(--red,#f98787)}
+@container (max-width:680px){
+.pfSky{position:relative;inset:auto;height:105px;margin-bottom:12px}
+.pfSky svg{height:105px}
+.pfHub h2{margin-bottom:16px}
+.pfStats{justify-content:space-between}
+.pfStats small{font-size:10px}
+.pfDoors button.card{padding:12px!important}
+.pfSummary .flh,.pfDetail .flh,.pfDetail>.g{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pfTools .flc{order:3;width:100%}
+.pfTools .flc button{flex:auto;padding:9px 5px;font-size:11px}
+.pfTools input,.pfTools select{flex:1 1 130px;width:100%;font-size:16px}
+.pfGrid .pfTile>.row:first-child{flex-wrap:wrap}
+}
+</style><style>#skyRotate{background:#0c2334;color:white;border:1px solid #285469;border-radius:20px;width:min(88vw,360px);text-align:center;padding:26px}
+#skyRotate::backdrop{background:#03121ef2}
+#skyRotate button{display:block;width:100%;min-height:46px;margin-top:12px}
+#skyRotate p{color:#b9d1df}
+#dDash .dHero,.pfView .pfHub{background:linear-gradient(90deg,#041528c9,transparent 51%),url(home.png) center right/cover no-repeat;color:white;min-height:clamp(175px,23vw,335px);padding:3%;display:flex;align-items:flex-start;justify-content:center;flex-direction:column}
+.pfView .pfHub{background-image:linear-gradient(90deg,#031328da,transparent 53%),url(fleet.png)}
+#dDash .dHero:after,.pfSky,.dSky{display:none}
+#dDash .dIdentity{width:36%;text-shadow:0 2px 5px #00111f}
+.pfHub .pfStats{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
+.pfHub h2{margin:5px 0 12px;font-size:clamp(25px,3vw,44px)}
+.pfHub .pfStats>div{display:flex;flex-direction:column}
+#dDash.dCompact .dHero{background:#0d293e;min-height:0}
+#dDash.dCompact .dIdentity{width:90%}
+@media(orientation:landscape) and (max-height:550px) and (max-width:1100px){
+body.dShell,body.dShell.dSlim{--rail:56px;--space:10px;padding-left:calc(var(--rail) + env(safe-area-inset-left));padding-right:env(safe-area-inset-right)}
+body.dShell #app{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.dShell #tabs.nav{display:flex;position:fixed;left:0;top:0;bottom:0;right:auto;width:calc(var(--rail) + env(safe-area-inset-left));height:100dvh;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:4px 4px env(safe-area-inset-bottom) calc(4px + env(safe-area-inset-left));gap:2px;overflow-y:auto;border-right:1px solid var(--line);background:var(--navbg);z-index:50}
+.dShell #tabs .ni,.dShell #tabs .dbrand{display:flex;align-items:center;justify-content:center;flex:0 0 44px;flex-direction:row;gap:10px;max-width:none;padding:6px;margin:0;color:var(--mut);border:none;background:transparent}
+.dShell #tabs .ni.on,.dShell #tabs .dbrand{color:var(--teal);background:var(--panel2)}
+.dShell #tabs span,.dShell #tabs .dfoot,.dShell #tabs .dall{display:none}
+.dShell.dSlim #tabs.nav{width:calc(180px + env(safe-area-inset-left));box-shadow:10px 0 26px #0007}
+.dShell.dSlim #tabs span{display:inline;font-size:14px}
+.dSlim #tabs .ni,.dSlim #tabs .dbrand{justify-content:flex-start;padding-left:12px}
+.dShell #tabs .ni[data-dcmd=more]{display:flex;order:-1}
+.dShell #tabs .dbrand{order:-2}
+.dShell .hud{position:relative;padding:4px 0;margin:0 0 6px}
+.dShell .hud .stats{margin:3px 0}
+.dShell .stats div{padding:3px 6px}
+#dDash .dHero,.pfView .pfHub{padding:12px 16px;min-height:clamp(146px,21vw,220px);background-color:#06172a}
+.pfHub .pfStats{gap:3px 16px}
+.pfHub .pfStats strong{font-size:16px}
+.pfHub small,.pfHub .pfStats small,#dDash .dIdentity small{font-size:9px;letter-spacing:.6px}
+.pfHub h2{margin:2px 0 5px}
+#dDash .dIdentity strong{font-size:clamp(20px,3vw,31px);margin:5px 0}
+#dDash .dIdentity span{font-size:12px}
+#dDash #dMetrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#dDash .dMetric b{font-size:clamp(14px,2.2vw,21px)}
+#dDash .dMetric svg{display:none}
+#dDash .dMetric span{font-size:11px}
+#dDash .dTrio{grid-template-columns:1fr 1fr}
+#dDrawer{max-height:92dvh;overflow:auto}
+.pfDoors button.card{padding:10px!important}
+}
+@media(max-width:540px){
+#dDash:not(.dCompact) .dHero,.pfView .pfHub{background-size:100% 100%,100% auto;background-position:center,center top;padding:35vw 16px 16px;background-color:#071b2b}
+#dDash .dIdentity{width:100%}
+.pfHub .pfStats{width:100%;grid-template-columns:repeat(4,1fr);gap:4px}
+}
+.dShell #tabs.nav{scrollbar-width:none}
+.dShell #tabs.nav::-webkit-scrollbar{display:none}
+@media(min-width:541px){.pfView .pfHub,#dDash:not(.dCompact) .dHero{aspect-ratio:4/1;width:100%;height:auto;box-sizing:border-box}}
+@media(orientation:landscape) and (max-height:550px) and (max-width:1100px){.dShell #tabs .ni,.dShell #tabs .dbrand{min-height:44px}.dShell .hud .top button{min-width:34px}}
+</style><style>ob-start-paint{display:block;margin-top:12px;color:var(--tx)}
+ob-start-paint .spHead,.spColors>div{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0;flex-wrap:wrap}
+.spHead select{flex:1;min-width:0;width:0}
+.spHead button,.spFields select,.spHead select{min-height:40px;font-size:14px}
+.spPreview{background:#112333;border-radius:12px;overflow:hidden;min-height:90px}
+.spPreview :is(canvas,img):not([hidden]){display:block;width:100%;height:auto}
+ob-start-paint [hidden]{display:none!important}
+ob-start-paint small{display:block;color:var(--mut);margin:4px 0 14px}
+.spColors label{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:143px}
+.spColors input{width:36px;height:34px;padding:2px}
+.spColors button{width:32px;height:32px;padding:2px;min-width:0;background:var(--paint);border:3px solid var(--panel);border-radius:50%}
+.spColors button[aria-pressed=true]{outline:2px solid var(--teal)}
+.spFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.spFields select{display:block;width:100%;margin-top:4px}
+@media(max-width:590px){.spColors label{width:100%}.spColors button{width:26px;height:28px}.spColors>div{gap:2px}}
+@media(orientation:landscape) and (max-height:550px){ob-start-paint{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-content:start}.spHead,.spPreview,ob-start-paint small{grid-column:1}.spColors{grid-column:2;grid-row:1/4}.spFields{grid-column:2;grid-row:4}.spColors label{width:100%}.spColors>div{gap:2px}.spColors button{width:26px;height:29px}.spHead select{font-size:12px}}
+.spColors>div{display:grid;grid-template-columns:138px repeat(9,minmax(0,1fr));gap:4px}
+.spColors label{min-width:0;font-size:13px}
+.spColors button{width:100%;max-width:34px;aspect-ratio:1;height:auto;min-height:0!important;justify-self:center}
+.spColors{container-type:inline-size}
+@container(max-width:455px){.spColors>div{grid-template-columns:repeat(9,minmax(0,1fr))}.spColors label{grid-column:1/-1}}
+@media(orientation:landscape) and (max-height:550px){ob-start-paint{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.spHead{min-width:0}.spHead select{min-width:100px}.spFields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#view .spColors input[type=color]{width:36px;padding:2px;height:34px}
+#view .spHead select{min-width:0}
+.spFields label{min-width:0}
+@media(orientation:landscape) and (max-height:550px){
+#app:has(ob-start-paint){max-width:1100px}
+#view:has(ob-start-paint){max-width:960px}
+#view .spHead select{padding-inline:4px}
+#view .spHead button{font-size:12px;padding-inline:8px}
+}
+@media(orientation:landscape) and (max-height:550px){
+body:has(ob-start-paint) .hud{position:static!important}
+.spHead button{white-space:normal}
+}
+ob-start-paint .spColors label input[type=color]{flex:0 0 36px;max-width:36px}
+</style><style>body:has(#createDesk){background:#061421;color:#edf6ff;padding:0;--panel:#0c2030;--panel2:#112d40;--line:#254458;--teal:#43e4ca;--mut:#a1b9ca;--tx:#edf6ff;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+body:has(#createDesk) #app{max-width:1320px;margin:auto;padding:0 max(14px,env(safe-area-inset-left)) 16px max(14px,env(safe-area-inset-right))}
+body:has(#createDesk) #view{width:100%;max-width:none;padding:0;margin:0}
+body:has(#createDesk) :is(.hud,#tabs){display:none!important}
+#createDesk{--gap:clamp(12px,1.6vw,23px);--soft:#0b1f30;max-width:1200px;margin:auto}
+#createDesk :is(input:not([type=color]),select){min-width:0;width:100%;border:1px solid #305169;background:#071929;color:#f3fbff;border-radius:9px;min-height:42px;padding:9px 11px;font:inherit;margin:6px 0 0!important}
+#createDesk button{cursor:pointer;white-space:normal}
+#createDesk :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#createDesk header,#createDesk footer,.cdLogo,.cdTitle,#createDesk ol,#createDesk li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#createDesk header{padding:20px 0;border-bottom:1px solid var(--line)}
+.cdLogo{color:var(--teal);font-weight:800;letter-spacing:1.2px}
+#createDesk ol{padding:0;list-style:none;margin:0;font-weight:600;gap:clamp(10px,2vw,32px)}
+#createDesk li{color:#819fb4;font-size:13px;gap:7px}
+#createDesk li span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--line)}
+#createDesk li.here,#createDesk li.past span{color:var(--teal)}
+#createDesk li.here span{background:var(--teal);color:#031c23}
+#createDesk small{color:var(--mut);font-size:12px}
+#createDesk :is(header,.cdTitle)>small{font:600 11px monospace;letter-spacing:1px;white-space:nowrap}
+.cdTitle{padding:clamp(14px,2vw,28px) 0}
+.cdTitle h2{font-size:clamp(22px,2.4vw,34px);margin:0;letter-spacing:-.7px;line-height:1.2}
+.cdTitle p{color:var(--mut);margin:6px 0 0}
+.cdBody{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(320px,1fr);gap:var(--gap);align-items:start}
+#createDesk ob-start-paint{display:contents}
+.cdNames,.cdEdit,.cdStage,.cdUnits section,.cdBrief,.cdHub{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:var(--gap);min-width:0}
+.cdNames,.cdEdit{grid-column:2}
+.cdNames{display:grid;grid-template-columns:1fr 1fr;gap:12px;grid-row:1}
+.cdEdit{grid-row:2}
+.cdStage{grid-column:1;grid-row:1/3;position:sticky;top:12px}
+.cdStage .spHead{margin:0 0 12px}
+.cdStage .spHead b{font-size:17px}
+.cdStage .spHead select{flex:1}
+#createDesk .cdStage .spHead select{margin:0!important}
+.cdStage .spPreview{margin:0 0 14px;min-height:0;background:#061421;border-radius:10px}
+.cdStage .spPreview canvas{display:block;width:100%;height:auto}
+.cdStage small{margin:4px 0}
+.cdStage button,#createDesk footer button,.cdEdit button[data-reset]{padding:9px 14px;border:1px solid #31526b;border-radius:10px;background:#102b3f;color:#d8ecf6;min-height:40px}
+.cdEdit button[data-reset]{width:100%;margin-top:10px}
+.cdEdit summary{color:var(--teal);padding:14px 0 4px;cursor:pointer;font-weight:600}
+.cdEdit .spColors>div{margin:0 0 12px}
+.cdEdit .spColors label{font-weight:600}
+.cdEdit .spFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cdEdit .spColors button{border-width:2px}
+.cdZoom{background:#0c2030;color:white;border:1px solid var(--line);width:min(94vw,1500px);padding:15px;border-radius:16px}
+.cdZoom::backdrop{background:#020b14dd}
+.cdZoom canvas{width:100%;max-height:72dvh;object-fit:contain}
+.cdUnits,.cdChoices{grid-column:1/-1;display:grid;gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr))}
+.cdUnits section>b{display:block;margin-bottom:10px}
+#createDesk button[data-us]{background:#102a3c;color:#d0e1ed}
+#createDesk button[data-us].on,#createDesk [aria-pressed=true].card{background:#103737;color:var(--teal);border:1px solid var(--teal)!important}
+.cdChoices{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+#createDesk .cdChoices>.card{padding:var(--gap)!important;border-radius:15px;margin:0;background:#102639;border:1px solid var(--line);min-width:0;line-height:1.55}
+.cdChoices .card>.row{margin-bottom:15px;flex-wrap:wrap;gap:6px}
+.cdChoices .card>.row b{font-size:17px}
+.cdChoices .card>div:last-child{color:#bed2df;margin-top:16px!important}
+.cdChoices .card:hover,.cdHub [role=button]:hover{border-color:var(--teal)!important}
+.cdChoices .card img{max-width:100%}
+.cdHub #hmap{width:100%;max-height:48vh}
+.cdHub .card:has([data-start]){bottom:10px!important;background:#0c333a;box-shadow:0 4px 22px #0005}
+.cdBrief{overflow:hidden;padding:0 18px 14px;position:sticky;top:12px}
+.cdBrief .cdPhoto{background:#112333;margin:0 -18px}
+.cdBrief h3{font-size:19px;margin:16px 0}
+.cdBrief div:not(.cdPhoto){display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:10px 0}
+.cdBrief b{overflow-wrap:anywhere;text-align:right}
+#createDesk footer{margin-top:var(--gap);border-top:1px solid var(--line);padding:14px 0;color:var(--mut)}
+#createDesk footer .pri,#createDesk [data-start]{margin-left:auto;background:var(--teal);color:#02202b;font-weight:750;padding:12px 25px;border:none;border-radius:10px}
+@media(max-width:960px){
+#createDesk header>small,.cdTitle>small{display:none}
+.cdBody{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.cdChoices:has([data-pos]){grid-template-columns:repeat(2,minmax(0,1fr))}
+#createDesk ol{gap:10px}
+#createDesk li{font-size:12px}
+.cdStage .spHead b{font-size:14px}
+}
+@media(max-width:770px){.cdLogo{font-size:0;gap:0}#createDesk header{gap:5px}#createDesk ol{flex:1}.cdStage .spHead button{padding:6px}.cdNames{gap:6px}.cdEdit .spFields{gap:6px}}
+@media(orientation:landscape) and (max-height:550px){
+#createDesk header{padding:6px 0}.cdTitle{padding:10px 0}.cdTitle p{display:none}.cdTitle h2{font-size:19px}
+.cdStage .spHead{margin-bottom:6px}.cdStage{top:4px}.cdStage .spPreview{margin-bottom:6px}
+.cdStage .spPreview canvas{max-height:44dvh;object-fit:contain}
+}
+@media(max-width:620px){
+.cdBody,.cdChoices,.cdUnits,.cdChoices:has([data-pos]){grid-template-columns:minmax(0,1fr)}
+.cdNames,.cdEdit,.cdStage{grid-column:1;position:static}.cdStage{grid-row:2}.cdEdit{grid-row:3}
+#createDesk li{font-size:0;gap:0}#createDesk li.here{font-size:11px}#createDesk li span{font-size:12px;width:22px;height:22px}
+#createDesk ol{gap:3px}.cdBrief{position:static}.cdStage .spHead select{max-width:60%}
+}
+.cdPhoto img{display:block;width:100%;height:auto}
+</style><style>#dDash .dHero,.pfView .pfHub{position:relative;isolation:isolate;background:radial-gradient(ellipse at 76% 120%,#47808c 0,transparent 56%),linear-gradient(120deg,#071929 10%,#16415c 75%,#235575)}
+#dDash:not(.dCompact) .dHero .dSky,.pfView .pfHub .pfSky{display:flex;align-items:center;justify-content:center;position:absolute;inset:4% 4% 4% auto;width:55%;height:auto;margin:0;transform:none;z-index:0;pointer-events:none;filter:drop-shadow(0 14px 9px #00132188)}
+.dShell .dSky:before{display:none}
+#dDash .dSky .th,.pfView .pfSky .th{width:100%;height:100%;max-width:none;display:flex;align-items:center;background:none;border:none}
+#dDash .dSky img,.pfView .pfSky img{width:100%;height:100%;object-fit:contain}
+#dDash .dIdentity,.pfHub .pfStats,.pfHub h2,.pfHub>small{position:relative;z-index:1}
+@media(max-width:600px){#dDash:not(.dCompact) .dHero .dSky,.pfView .pfHub .pfSky{width:47%;right:2%}}
+</style><style>ob-network{display:block;color:#edf7ff;--nxLine:#263d50;--nxMuted:#9bb2c6;--nxBg:#0e1f2f;--nxMint:#53e7ca;font-variant-numeric:tabular-nums}
+ob-network *{box-sizing:border-box}
+ob-network :is(.nxTop,.nxBar,.nxLinks,.nxFilters,.nxModes,.nxResult,.nxAlerts){display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+ob-network :is(.nxTop,.nxBar,.nxResult){justify-content:space-between}
+ob-network .nxTop{margin:9px 0 15px}
+ob-network h2{font-size:clamp(22px,2vw,32px);margin:4px 0;line-height:1.15;letter-spacing:-.6px}
+ob-network h3{font-size:16px;margin:0}
+ob-network label{font-size:10px;font-weight:750;letter-spacing:1.4px;color:var(--nxMint);text-transform:uppercase}
+ob-network small,ob-network .nxFoot{display:block;color:var(--nxMuted);font-size:12px;line-height:1.5}
+ob-network :is(button,input,select){width:auto;margin:0;border-radius:9px;padding:10px 13px;min-height:38px;font-size:13px;line-height:1.25;cursor:pointer;background:#152b3e;color:#eff7ff;border:1px solid #2c465b}
+ob-network button:hover,ob-network button:focus-visible,ob-network canvas:focus-visible{border-color:var(--nxMint);outline:1px solid var(--nxMint)}
+ob-network button.pri{background:var(--nxMint);color:#062523;border-color:transparent;font-weight:750}
+ob-network .chosen{background:#133d42;border-color:#2d706b;color:var(--nxMint)}
+ob-network .gain{color:var(--nxMint)}
+ob-network .loss{color:#ffb372}
+ob-network .nxGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(292px,26vw,385px);gap:14px}
+ob-network :is(.nxMetrics>div,.nxGeo,.nxSide,.nxPort){background:var(--nxBg);border:1px solid var(--nxLine);border-radius:15px;min-width:0}
+ob-network .nxMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+ob-network .nxMetrics>div{padding:14px 16px}
+ob-network .nxMetrics strong{display:block;font-size:clamp(17px,1.75vw,26px);letter-spacing:-.6px;margin-top:3px;overflow-wrap:anywhere}
+ob-network .nxGeo{display:flex;flex-direction:column}
+ob-network .nxBar{padding:12px}
+ob-network .nxFinder{position:relative;flex:1;min-width:135px}
+ob-network .nxFinder input{width:100%;cursor:text;background:#081929}
+ob-network .nxResults:not(:empty){position:absolute;right:0;top:100%;border-radius:10px;background:#142a3e;box-shadow:0 8px 25px #0007;z-index:12;width:min(310px,70vw);max-height:240px;overflow:auto;padding:6px}
+ob-network .nxResults button{width:100%;text-align:left}
+ob-network .nxResults b{color:var(--nxMint);margin-right:8px}
+ob-network .nxStage{flex:1;position:relative;min-height:320px;overflow:hidden;border-radius:0 0 14px 14px}
+ob-network[expanded] .nxStage{min-height:56vh}
+ob-network canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+ob-network canvas:active{cursor:grabbing}
+ob-network .nxZoom{display:grid;gap:5px;position:absolute;right:10px;top:10px}
+ob-network .nxZoom button{padding:5px;width:38px;background:#081a2ae6}
+ob-network .nxLegend{position:absolute;bottom:8px;left:10px;background:#071522cf;border-radius:8px;padding:6px 9px;font-size:11px;pointer-events:none}
+ob-network .nxSide{padding:18px;align-self:stretch}
+ob-network .nxSide h2 span{font-size:17px}
+ob-network .nxRange{display:block;width:100%;margin:8px 0}
+ob-network .nxSide hr{border:0;border-top:1px solid var(--nxLine);margin:12px 0}
+ob-network .nxAircraft{background:radial-gradient(ellipse at 70% 120%,#3b7887,transparent 73%),#102c40;padding:6px 12px;margin:10px 0;border-radius:12px;pointer-events:none}
+ob-network .nxAircraft :is(.th,img,svg){display:block;width:100%;height:96px!important;max-width:none;object-fit:contain;background:transparent;border:none}
+ob-network .nxFacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+ob-network .nxFacts strong{font-size:16px}
+ob-network .nxResult{border-top:1px solid var(--nxLine);padding:10px 0;font-size:14px}
+ob-network .nxResult b{font-size:19px}
+ob-network .nxSide .nxLinks{margin-top:14px}
+ob-network .nxSide .nxLinks button{flex:auto}
+ob-network .nxRelated{max-height:95px;overflow:auto}
+ob-network .nxRelated button{margin:3px}
+ob-network .nxPort{margin-top:14px;overflow:hidden}
+ob-network .nxTable{max-height:420px;overflow:auto}
+ob-network .nxLine{display:grid;width:100%;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:5px;text-align:right;align-items:center;background:transparent;border:none;border-radius:0;border-top:1px solid var(--nxLine);padding:10px 16px}
+ob-network .nxLine.chosen{box-shadow:inset 3px 0 var(--nxMint);background:#12363d}
+ob-network .nxLine>:first-child{text-align:left}
+ob-network .nxHead{position:sticky;top:0;background:#0a1826;padding-block:0}
+ob-network .nxHead button{background:none;border:none;text-align:right;padding:4px 0;color:var(--nxMuted);font-size:12px}
+ob-network .nxTable p{padding:0 15px;color:var(--nxMuted)}
+ob-network .nxFoot{margin:9px 0 15px}
+ob-network .nxAlerts:not(:empty){margin-top:10px}
+ob-network .nxBottom{padding-bottom:22px}
+@media(max-width:1100px),(max-height:560px){
+ob-network :is(.nxTop,.nxBar,.nxLinks,.nxModes,.nxFilters){gap:4px}
+ob-network .nxTop{margin:3px 0 7px}
+ob-network :is(h2,h3){font-size:17px}
+ob-network label{font-size:9px}
+ob-network :is(button,select,input){min-height:33px;font-size:11px;padding:6px 8px}
+ob-network .nxGrid{grid-template-columns:minmax(0,1fr) 239px;gap:8px}
+ob-network .nxMetrics{gap:6px;margin-bottom:8px}
+ob-network .nxMetrics>div,ob-network .nxBar{padding:6px 9px}
+ob-network .nxMetrics strong,ob-network .nxFacts strong,ob-network .nxResult b{font-size:14px}
+ob-network small,ob-network .nxFoot{font-size:10px}
+ob-network .nxSide{padding:10px}
+ob-network .nxSide .nxLinks,ob-network .nxFacts{margin:6px 0}
+ob-network .nxAircraft{margin:5px 0;padding:3px}
+ob-network .nxAircraft :is(.th,img,svg){height:55px!important}
+ob-network .nxResult{font-size:12px;padding:5px 0}
+ob-network .nxStage{min-height:210px}
+ob-network[expanded] .nxStage{min-height:60vh}
+ob-network .nxLegend{font-size:10px}
+ob-network .nxHead button{font-size:10px}
+ob-network .nxLine{padding:6px 10px}
+ob-network .nxResults:not(:empty){max-height:155px}
+}
+@media(max-width:725px){ob-network .nxGrid{grid-template-columns:minmax(0,1fr) 205px}ob-network .nxModes button{padding:5px}ob-network .nxFinder{min-width:100px}ob-network .nxLegend{font-size:9px}}
+@media(max-width:560px){ob-network .nxGrid{display:block}ob-network .nxSide{margin-top:9px}ob-network .nxMetrics{grid-template-columns:1fr 1fr}ob-network .nxStage{min-height:260px}ob-network .nxLine{font-size:10px}}
+body.dShell:not(.dHome) #view:has(ob-network){max-width:none;width:100%}
+ob-network .nxModes{gap:3px}
+ob-network .nxModes button,ob-network .nxModes select{padding-inline:9px;font-size:12px}
+ob-network .nxMarket{margin:8px 0;border-top:1px solid var(--nxLine);padding-top:7px}
+@media(max-width:1100px),(max-height:560px){
+ob-network .nxModes button,ob-network .nxModes select{font-size:11px;padding-inline:6px}
+ob-network .nxModes select{width:97px}
+ob-network .nxFinder{min-width:110px}
+ob-network .nxSide{max-height:315px;overflow:auto}
+ob-network .nxGeo{min-height:278px}
+ob-network .nxStage{min-height:215px}
+ob-network .nxSide .nxLinks{position:sticky;bottom:-10px;background:var(--nxBg);margin:4px 0 -5px;padding:6px 0}
+}
+</style><style>body.dShell:not(.dHome) #view:has(.rpDesk){max-width:none;width:100%}
+.rpDesk{max-width:1450px;margin:auto;padding-bottom:48px}
+.rpDesk header{margin:10px 0 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rpDesk header>small,.rpSide>small{color:var(--teal);font-size:11px;font-weight:800;letter-spacing:1.4px}
+.rpDesk h2{font-size:23px;margin:6px 0}
+.rpGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,30%);gap:16px;align-items:start}
+.rpMain{min-width:0;overflow-wrap:anywhere}
+.rpMain>.card,.rpSide{background:linear-gradient(130deg,#102638,#0c1b2b);border:1px solid #274356;border-radius:16px;padding:16px;margin:0 0 12px}
+.rpMain .card.rt:has([data-go]){border-color:var(--teal)}
+.rpSide{position:sticky;top:112px;color:#ecf6ff}
+.rpPlane{background:radial-gradient(ellipse at bottom right,#21536a,#0a1826);padding:10px;margin:12px 0;border-radius:12px}
+.rpPlane img,.rpPlane svg{width:100%!important;height:auto!important;max-height:126px;object-fit:contain}
+.rpItem{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:10px 0;border-bottom:1px solid #243e51;font-size:14px}
+.rpItem span,.rpSide p{color:#a6bdd1;font-size:13px;line-height:1.45}
+.rpSteps,.rpFilters{margin-left:auto;display:flex;gap:5px}
+.rpSteps span,.rpFilters button{padding:9px;color:#a6bdd1;border-bottom:2px solid #284153;font-size:12px}
+.rpSteps .done{border-color:var(--teal)}
+.rpSteps .current,.rpFilters [aria-pressed=true]{background:#124343;color:#65f0d4;border-color:var(--teal);border-radius:8px}
+.rpBar{height:5px;background:#48dfbc;border-radius:8px;overflow:hidden}.rpBar i{display:block;background:#f7b368;height:100%}
+@media(max-width:1000px){.rpGrid{grid-template-columns:minmax(0,1fr) 225px;gap:8px}.rpSide{top:6px;padding:10px}.rpDesk header{gap:6px;margin:4px 0 8px}.rpDesk h2{font-size:17px}.rpSteps span{font-size:11px;padding:6px}.rpItem{padding:6px 0;font-size:12px}.rpItem span{font-size:11px}.rpMain{overflow-x:auto}.rpDesk header>small{display:none}}
+@media(max-width:715px){.rpGrid{display:block}.rpSteps{flex-wrap:wrap;margin:0}.rpSide{position:static}}
+</style><style>body.dShell:not(.dHome) #view:has(.rotDesk){max-width:none;width:100%}
+.rotDesk{max-width:1460px;margin:auto;padding-bottom:50px;--rim:#294358}
+.rotDesk section,.rotSide{min-width:0;background:linear-gradient(135deg,#102639,#0b1b2a);border:1px solid var(--rim);border-radius:16px;padding:16px;color:#eef6ff}
+.rotDesk small{color:var(--teal);font-weight:750;letter-spacing:1.5px;font-size:11px}
+.rotDesk h2{font-size:22px;margin:5px 0}
+#rotDay{margin:8px 0 14px}
+.rotTop,.rotDays,.rotRow,.rotTimes{display:flex;align-items:center;gap:5px}
+.rotTop{justify-content:space-between;flex-wrap:wrap}
+.rotDays button,.rotRow button,.rotDesk .ttp button{font-size:12px;padding:8px;background:#132d41;border:1px solid var(--rim);border-radius:8px;color:#c0d2e2}
+.rotDays [aria-pressed=true],.rotRow .chosen,.rotDesk .ttp button.on{background:#144344;color:#56f0d1;border-color:#349c90}
+.rotStats{font-size:13px;color:#bed1e0;margin:8px 0 14px}
+.rotTimes{margin-left:95px;gap:0;font:11px monospace;color:#92afc6}.rotTimes span{flex:1}
+.rotRows{max-height:240px;overflow:auto}.rotRow{margin:5px 0}.rotRow>button{width:90px;overflow:hidden}
+.rotTrack{position:relative;flex:1;background:repeating-linear-gradient(90deg,#294356 0 1px,#081827 1px 16.66667%);height:35px;border-radius:6px;overflow:hidden}
+.rotTrack span{font-size:12px;color:#90aabe;padding-left:12px;line-height:35px}
+.rotTrack .rotBlock{position:absolute;top:1px;bottom:1px;min-width:0;min-height:0;overflow:hidden;padding:0;background:#214c73;border-color:#397bb0;color:white;white-space:nowrap}
+.rotTrack .selected{background:#167669;border-color:#55dfbf}.rotTrack .danger{background:#8b3646;border-color:#ff8787}
+.rotWeek .ttb{height:32px}.rotWeek .ttk{line-height:27px}.rotWeek .ttp{margin-top:9px;flex-wrap:wrap}.rotWeek .bar{flex-wrap:wrap}.rotWeek #tts .row{flex-wrap:wrap}.rotSide .rpPlane img{display:block;margin:auto}
+@media(max-width:1000px){.rotDesk section,.rotSide{padding:10px}.rotDesk h2{font-size:17px}.rotDays button{padding:7px}.rotStats{margin:4px 0 8px;font-size:12px}.rotWeek{overflow:auto}.rotRows{max-height:135px}.rotDesk .rpGrid{grid-template-columns:minmax(0,1fr) 210px}}
+@media(max-width:715px){.rotSide{margin-top:10px}.rotDays{flex-wrap:wrap}.rotTimes span{font-size:9px}}
+</style></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
 <div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v0.9 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
 <div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
@@ -74,7 +507,7 @@ button{min-height:40px}.seg button{min-height:36px}
 const IMGMAP={"img/A19N.webp":"/_blob/8cd624fc3c9f173a397701cfbf5138c6","img/A19N_side.webp":"/_blob/d015301da129b20965b1e0b4d7fe05bd","img/A201.webp":"/_blob/a59aad7a3fe46feddc40c623cac15c74","img/A201_side.webp":"/_blob/2266037be23add33f596020fe2add9a5","img/A20N.webp":"/_blob/b06c2f17d3de7615bd543327632cdf89","img/A20N_side.webp":"/_blob/02711bc4fe8a8bfe236e83d72a139a7c","img/A211.webp":"/_blob/43600e8f64bb583994cbcc6c321ba90e","img/A211_side.webp":"/_blob/c998139d6ea7e766e7d5b43ec98bf8e4","img/A21F.webp":"/_blob/d54a1f7b7f312c5d4410dd2862deb6a3","img/A21F_side.webp":"/_blob/5a7a570eb6d12480de15b1a92f7ae2f4","img/A21L.webp":"/_blob/53070ff643f5fe90e0d396da0cb59dcc","img/A21L_side.webp":"/_blob/4a4a0caa642fceacdbd7cb2d5442ada7","img/A21N.webp":"/_blob/69012372070d00cc7f40cd67dc7b28fc","img/A21N_side.webp":"/_blob/0f4981ac1eeb9e35581c87bd7fad3983","img/A21X.webp":"/_blob/25fbddfee204c3178884841deb73abf0","img/A21X_side.webp":"/_blob/3212b1f896513afba65c909d16b64905","img/A306.webp":"/_blob/eed22fe8c198ef1fca25f2a42bb0d0b1","img/A306_side.webp":"/_blob/1edc9d398e1120710d510a70562bab57","img/A30B.webp":"/_blob/872ea260dda9be46e4a90b333bf7f284","img/A30B_side.webp":"/_blob/be3111477f73e278d9eafe3b68f91320","img/A30F.webp":"/_blob/0abffe72b6422f588e43ced7f48ef9b8","img/A30F_side.webp":"/_blob/984ad0fb9404ed468bf139a93651bfbc","img/A310.webp":"/_blob/3dc1935b3ab6458674068636ddfe49a6","img/A310_side.webp":"/_blob/1e1811ce2330976312fe2653998aefd5","img/A312.webp":"/_blob/90e6f2a2937033f5383c3df63c5f237a","img/A312_side.webp":"/_blob/39d6bd0beb6570e60b633d2d4498feaf","img/A318.webp":"/_blob/7cf2454df137c47628bdcae5859fe94e","img/A318_side.webp":"/_blob/09fc43bf539547e2832e281823c64a36","img/A319.webp":"/_blob/3b08404c0b4c047dc4ace63582a89151","img/A319_side.webp":"/_blob/fee7d65b595e0ca6b36a5aa7e85836d0","img/A319_sidenw.webp":"/_blob/c9a6eb04d6f118c509b5afc73a91493f","img/A31F.webp":"/_blob/8147ced9d14d523c8c61f52ace4308f5","img/A31F_side.webp":"/_blob/8d9c9a5227588e1ea277cadfea858374","img/A320.webp":"/_blob/f552b02a123123c0499897466e9c05ad","img/A320_side.webp":"/_blob/a82594dfbf09839c099d149e62371893","img/A320_sidenw.webp":"/_blob/6cb40afc643b0be6cfa71eebeae0876d","img/A321.webp":"/_blob/7c861f9751fafcf4062aafaed437d121","img/A321_side.webp":"/_blob/d8003d3d514a5c5fe8281c5f39ecb094","img/A321_sidenw.webp":"/_blob/5fdc178daec5ccf54e293d0d14e8e8ce","img/A332.webp":"/_blob/3229a94de2195cde995e3310ffe5e513","img/A332_side.webp":"/_blob/c5ffab6ffaf6e9f2d135ffcbefd3367f","img/A333.webp":"/_blob/ff1d58b87dae09b6536fbd7f7f22a079","img/A333_side.webp":"/_blob/48365df5fd0a2acda7ac1a211efb436e","img/A338.webp":"/_blob/91982b4cea16154a6545e44bfd380460","img/A338_side.webp":"/_blob/8d4e8da4500a538af34c6b7e1bf149fb","img/A339.webp":"/_blob/8fbefccb1805e3c51c7b76b8582db5bb","img/A339_side.webp":"/_blob/6d081e3f69710996531b1a0a4cc49891","img/A33F.webp":"/_blob/872a5ce4838d802fb126773d7e4a4eea","img/A33F_side.webp":"/_blob/e42a7e3f024683fc6be816c9fd577419","img/A342.webp":"/_blob/92393af322b56b744a3382191314f4dc","img/A342_side.webp":"/_blob/2875d7f689db8ff6e9e9c018965858da","img/A343.webp":"/_blob/d7b2b1a7e7b92246027aa3fe59ca7e9e","img/A343_side.webp":"/_blob/5eab1299586a8519efe134480df135da","img/A345.webp":"/_blob/d6d91e6f041b5baf0599f5c100dbf004","img/A345_side.webp":"/_blob/d0a57049cbb3a93f2a76208bd42f58d5","img/A346.webp":"/_blob/dbc5914af219077fa1ed5d1a3fb40139","img/A346_side.webp":"/_blob/969e0d7af33ca9167ad84f2b02495c8b","img/A359.webp":"/_blob/e7e04ec00852d1571d8bb2d0b23965c3","img/A359_side.webp":"/_blob/7a83db30226fb4c42793ddd21cc42e56","img/A35F.webp":"/_blob/3199ed39ce321c98e1da7d84b93c4990","img/A35F_side.webp":"/_blob/09a72c5f7b9d901d292b967a2723304b","img/A35K.webp":"/_blob/bdcca97c203b94477f56884de9ba3028","img/A35K_side.webp":"/_blob/0efa6dfa741a5514c26cd1bdcfdf451a","img/A388.webp":"/_blob/a78ae564657f98c0296d2537f1428e88","img/A388_side.webp":"/_blob/8890710900b99c8c7d2653a1e686ad4f","img/AN24.webp":"/_blob/3be4605c6686b4f83248c8158b16ffb1","img/AR21.webp":"/_blob/07ffa7237640ea9b96fa2b9de674f105","img/AT42.webp":"/_blob/5731b17956d59b4fefd86d72b36bafff","img/AT42_side.webp":"/_blob/483abd4e831e7a7ec5ea7adbf8d4f10c","img/AT43.webp":"/_blob/4ace988eab2f4362569f1eafb9daf87f","img/AT43_side.webp":"/_blob/e88cd5e69ede77bdbf4983b8fe34db73","img/AT44.webp":"/_blob/837b8febeca86aa59e172e1c0b5c391b","img/AT44_side.webp":"/_blob/f34f69f4418deee9386d36e2bb865354","img/AT45.webp":"/_blob/7481ba88c88d39919182a6ca541d3c16","img/AT45_side.webp":"/_blob/468cf75db607c02c6740309d2b0d8286","img/AT46.webp":"/_blob/5731b17956d59b4fefd86d72b36bafff","img/AT46_side.webp":"/_blob/483abd4e831e7a7ec5ea7adbf8d4f10c","img/AT4F.webp":"/_blob/182f7e959fa32d321a6c37c91250b159","img/AT4F_side.webp":"/_blob/ab5ccaf018269dff7852e557be70dd67","img/AT72.webp":"/_blob/703fdfb041a7285c9960e8124c1367a4","img/AT72_side.webp":"/_blob/6b192793d710da655599f3c73b46905c","img/AT73.webp":"/_blob/bd3f62f7cf1679bc2aa2574fc3877f6e","img/AT73_side.webp":"/_blob/d75647da6d4e9100080d91e9d6ad1059","img/AT75.webp":"/_blob/7d83c99a50aa0e39b46ebd4fabcfc960","img/AT75_side.webp":"/_blob/c4bcc19df84d08506107ad2af3140e40","img/AT76.webp":"/_blob/078630a959efa4330197d63808f2546c","img/AT76_side.webp":"/_blob/cece7a241f45311a789b4b768673ae4e","img/AT7F.webp":"/_blob/d4e22c50e486661c2c299a30377c77b0","img/AT7F_side.webp":"/_blob/9d2fed79928be6ca7f46ef4d4b15b0df","img/AT7P.webp":"/_blob/8feedec21530280458689fbc3ba61152","img/AT7P_side.webp":"/_blob/4ff7b265a4a420bc0167a8174abc4cd0","img/AT7Q.webp":"/_blob/b8df6354b5c4c8dea473367be2bb4bf5","img/AT7Q_side.webp":"/_blob/09af30c582ea9c4bb18ebdbe3a6d88b5","img/B190.webp":"/_blob/373f4f1e06ae3833e73d823439583666","img/B37M.webp":"/_blob/481923913ada3988d032777bbff35bce","img/B37M_side.webp":"/_blob/d785927764f104a7899fa70997ba0541","img/B38F.webp":"/_blob/41150bcb4adde7d6e10eccc1662c097b","img/B38F_side.webp":"/_blob/177518934a3450aac410550dc9e0fc40","img/B38M.webp":"/_blob/21b13618ac60437beb5911d97d650374","img/B38M_side.webp":"/_blob/90a8b6a00611cf7930f0c10230d5aa88","img/B39M.webp":"/_blob/1cf27da236ebe2b74b4da9dd8f442230","img/B39M_photo.webp":"/_blob/77e84ea61dd9c65d5355df0a2afb7c93","img/B39M_side.webp":"/_blob/9c37305805f9848dc316bc0781f808d5","img/B3XM.webp":"/_blob/d258cfd294974c20075f5235373a7e0d","img/B3XM_side.webp":"/_blob/e71d567b2aa8718ff97fcc7df1ccd284","img/B712.webp":"/_blob/44f4d2b4c00953a145702f5696078e55","img/B712_side.webp":"/_blob/311f2fe0add32b764a03b2528a16e857","img/B722.webp":"/_blob/ee23c5c115ddd5194dca2284ba2f02db","img/B722_side.webp":"/_blob/6a555c5716ef7639dca5e26a309f54a2","img/B722_sidenw.webp":"/_blob/150e6bfb451b4d6beabc8f6160b3c5e2","img/B732.webp":"/_blob/63cfd6de87131c27ee8928a5a95cd2ca","img/B732_side.webp":"/_blob/950f04ddf3342b3a0e211d81f18248a7","img/B733.webp":"/_blob/3460bc594cdaac792a0ae39b36e4d3cb","img/B733_side.webp":"/_blob/af23cfad87ffa9d457d821667a813846","img/B733_sidenw.webp":"/_blob/aa40c3cd41d0bbc94785c306611c2f77","img/B734.webp":"/_blob/84bfe2af1d3dc8741199c15592cff18d","img/B734_side.webp":"/_blob/de98e1a99b1ea712bf453b8f479b6cea","img/B735.webp":"/_blob/20b458ab1f54f2f150302121b0639c79","img/B735_side.webp":"/_blob/146901cf7402c0a37d8c4e13fa9f85b0","img/B735_sidenw.webp":"/_blob/4ab588d0dc2500f8e1eb0cff0237a596","img/B736.webp":"/_blob/75d9ce32e29c107fcc8f61c9967c73f5","img/B736_side.webp":"/_blob/9726de2dea9b211383160fda707d07dc","img/B737.webp":"/_blob/86be36774c8d55a7b7af9d6b2a92e0b4","img/B737_side.webp":"/_blob/479d54414593e1d4b13a5e58f50b357b","img/B737_sidenw.webp":"/_blob/ed44ba8d4b20c088a037c1f6f00c879e","img/B738.webp":"/_blob/5c49a8d9f164ede0691eda8e7a5044c9","img/B738_side.webp":"/_blob/ea6c557335d457fbb349e1512389bfe9","img/B738_sidenw.webp":"/_blob/bacfa575a5a741c586c79053a4fe8158","img/B739.webp":"/_blob/e92b935cf55bf1c383c575719a8023fd","img/B739_side.webp":"/_blob/dedca33a54a1895b76de70e74f0ced47","img/B739_sidenw.webp":"/_blob/767a3f9ee0337dfc199c09082d5aac93","img/B73J.webp":"/_blob/d93f6ab086f99f2bbd01b85cb94a53bc","img/B73J_side.webp":"/_blob/c1be3e76ea271cea2b9ba4f5cf396140","img/B73J_sidenw.webp":"/_blob/d0eabcd87c4ab13608c9818cee1ccec2","img/B744.webp":"/_blob/b6189ba1ecf6a9c54ce95472ca650a32","img/B744_side.webp":"/_blob/bfb0fa0a90abbcdf38f52d52ea850b5a","img/B748.webp":"/_blob/b75167bcf6b49e0073bd435f7ba036d2","img/B748_side.webp":"/_blob/ccc99f06b992007c0552a0686deafdc7","img/B752.webp":"/_blob/ae22eaef5c86f4083e150375172df785","img/B752_side.webp":"/_blob/7588686c30ed98490ef643cf4af3248c","img/B752_sidenw.webp":"/_blob/0f290dd25433ad182825dbe12225ac43","img/B753.webp":"/_blob/fd3cd8d9d86d1a47d0b3d06f3efbd17b","img/B753_side.webp":"/_blob/8d54a9c42e7021cd78926fad3e68ecc7","img/B753_sidenw.webp":"/_blob/9c6b5b82df0696aad9784e9997c26ccc","img/B75F.webp":"/_blob/9dab208bf36cccc9fc4474d942993fa3","img/B75F_side.webp":"/_blob/84341157c906e79d4b33bb4295752b7b","img/B762.webp":"/_blob/cfe0f7afa68098ce9fe0e286cc126d6a","img/B762_side.webp":"/_blob/322c13c96d12d76f56a08261232d2e5c","img/B762_sidenw.webp":"/_blob/c6cd3dcda5ece8e7232592b1ae8a7251","img/B763.webp":"/_blob/21646bdb42075223cebfb9744e00beb0","img/B763_side.webp":"/_blob/76165bfdc20ac6709a001c44921e60c2","img/B763_sidenw.webp":"/_blob/475e9f47520d91897aea3b37189d07c3","img/B764.webp":"/_blob/76ee5b49d7fd43bc73a355d9ce68871b","img/B764_side.webp":"/_blob/ecf2a3685fc23a63b14bd24e853d1a40","img/B76F.webp":"/_blob/ca84d435f38b4149090ad7db69c77282","img/B76F_side.webp":"/_blob/b65ed4a0cf75a27ce8c9bc61aec8a3da","img/B772.webp":"/_blob/1f4f3e07724c9d8e2d3e322e11c5e869","img/B772_side.webp":"/_blob/746f1beda200abdd92b72dfe15266ce6","img/B773.webp":"/_blob/e6c7eb844240b01483b8e78643eefb0f","img/B773_side.webp":"/_blob/34e3f8382e97df482688aa5264fb1f03","img/B777.webp":"/_blob/a413b3f275b618213a973e9670d09988","img/B777_side.webp":"/_blob/09de54735af76ef0f9eef31fc905bc89","img/B779.webp":"/_blob/70b6b270688efe330f3f50f1da507d10","img/B779_side.webp":"/_blob/f5e4be22a9a281e9246bb7908c5dd9d0","img/B77F.webp":"/_blob/45e976bae4cc2f9eee862a2712efa93f","img/B77F_side.webp":"/_blob/8c4f3eff49d123203c6ea85b12846042","img/B77L.webp":"/_blob/d16083331e7cf7b34c89e9d2436ed52a","img/B77L_side.webp":"/_blob/9abdbaede25c9d83f438d52b6b7bd4b9","img/B77W.webp":"/_blob/6b440c7697ef226ff45ac113c29af271","img/B77W_side.webp":"/_blob/4a70997c04b2644bff784679449571a4","img/B787.webp":"/_blob/b2f9c8c28078449e54a0561e073d7b27","img/B787_side.webp":"/_blob/7c827ac3227c69ba31cc3794a6667c64","img/B788.webp":"/_blob/b2f9c8c28078449e54a0561e073d7b27","img/B788_side.webp":"/_blob/7c827ac3227c69ba31cc3794a6667c64","img/B789.webp":"/_blob/306104fbec19cfb0d493658ad20471ec","img/B789_side.webp":"/_blob/6f35c92502584605d926f7848baae4ff","img/B78X.webp":"/_blob/65f23be0d75ce155c9ab584796963759","img/B78X_side.webp":"/_blob/3c048293e13bec14c4bf19dc7dd42f8b","img/BCS1.webp":"/_blob/4a4bc81cedce9432e03e5ea5912a6736","img/BCS1_side.webp":"/_blob/cb518d28608202cda0a567afcaa8d6fe","img/BCS3.webp":"/_blob/ce4ae256c7a07a14be54fb8f5da2b9cd","img/BCS3_side.webp":"/_blob/70aae93b5a10124e66d4d21e3ef66628","img/C208.webp":"/_blob/e2dce617d8373b96555225579c13a053","img/C208_side.webp":"/_blob/9edfc9ae5d60b12939d42a7fc36dc21f","img/C919.webp":"/_blob/ecedf345fbbd8007cb14597d909d727d","img/C919_side.webp":"/_blob/37aeadaf804e308e7cbd88c27d015301","img/CRJ2.webp":"/_blob/ec9cba4274784c186533de2d80028a7c","img/CRJ2_side.webp":"/_blob/39b304108e85bf8539359b492872c167","img/CRJ5.webp":"/_blob/d7a4ceaca5b2b31692421af3e0286de0","img/CRJ5_side.webp":"/_blob/9f50b14afb479e73bf0e28c63c6175d8","img/CRJ7.webp":"/_blob/2727ca2949ae8134e7a695af91f7be07","img/CRJ7_side.webp":"/_blob/d6d94c86a96a906f57b37a81f4ceb4ef","img/CRJ9.webp":"/_blob/4ab9c14a098eaa1ad92133e338db28ee","img/CRJ9_side.webp":"/_blob/1f742b221b29a7994ea12aa1d06beabe","img/CRJX.webp":"/_blob/2beb1a75cb484cf903acfc8394819987","img/CRJX_side.webp":"/_blob/ab8567552aa7e6b35b43972dd0104394","img/D328.webp":"/_blob/b52c9d94ad0ac36151f1da1f3326f61c","img/DH1F.webp":"/_blob/16c4b4909c45f66ee3557f2811d801ba","img/DH1F_side.webp":"/_blob/dc4f80f8bba6016adeb31b72ba2e5328","img/DH2F.webp":"/_blob/007503cc5e13eb3207a9d79043cbeae2","img/DH2F_side.webp":"/_blob/625329870d599df6a858dcea1d6d4fbf","img/DH3F.webp":"/_blob/4243bb7fbe1cbf6df0c449eb45ee380f","img/DH3F_side.webp":"/_blob/2c92f8d0563a1b49a21f79b430941346","img/DH4F.webp":"/_blob/6c8c70cab0899897bf36157b22a4b228","img/DH4F_side.webp":"/_blob/210328aee79b771dad66bfdea018a035","img/DH8A.webp":"/_blob/d888f1716859e1f56a1ad819d69dd185","img/DH8A_side.webp":"/_blob/2bcf463a57f009c0b5002d070941f5a1","img/DH8B.webp":"/_blob/0c134d9f6e84e022d10e77f2e12ad793","img/DH8B_side.webp":"/_blob/81f0d0d71aa9a534a0263e0b70b79d04","img/DH8C.webp":"/_blob/3c867c090f87f0010b1368dc7a405986","img/DH8C_side.webp":"/_blob/e6ac8e4e532464c9eddf10661ec76c4d","img/DH8D.webp":"/_blob/0a6a68f959395dedfa3c2232ca3a57a7","img/DH8D_side.webp":"/_blob/e5ffee0bc0f29d96bc193220384f6f20","img/DHC6.webp":"/_blob/2a59c2d46d838ae37ba220e444cc4528","img/DHC6_side.webp":"/_blob/641ed40a353e5fae7a2d9c0ade5552d0","img/E120.webp":"/_blob/67ceae30b932bb3ae920ee8f6d21012f","img/E120_side.webp":"/_blob/cbab756eb92b5cabbe986fcfc3d4c8f3","img/E135.webp":"/_blob/217be8e2f9405ea837a18b1a8d9f56f6","img/E135_side.webp":"/_blob/38244464b1d0c07744bd3531b461a4f7","img/E140.webp":"/_blob/74899f5b7e6ee4e97b928aa78c2ee070","img/E140_side.webp":"/_blob/07e02afc960b46eab5e73dac6cf69e68","img/E145.webp":"/_blob/90e678e7da76db6c48368a5fda7a3be7","img/E145_side.webp":"/_blob/97a7a2aa2fa33bbb035f001095ebec27","img/E170.webp":"/_blob/43615ddd386ef2ea7ff5ad4eadb788a1","img/E170_side.webp":"/_blob/bf5c450c4fe2b3b8d149ee47a025250c","img/E175.webp":"/_blob/03ba52bac08be4229ec3c0c949d29ba5","img/E175_side.webp":"/_blob/f63a4e0fc89a38926e9ee2fa59747994","img/E190.webp":"/_blob/e39ce0171b69129d9e1233cdbd1c75a5","img/E190_side.webp":"/_blob/1da4c753f57349f143c168c145a9b9cd","img/E195.webp":"/_blob/dfc3eb669dbf23cadc8d98980cb2c196","img/E195_side.webp":"/_blob/5463d423fd7c7895a4f8bf83691fbafe","img/E290.webp":"/_blob/9b2da04c5849b9da041a80bd6cb05fcd","img/E290_side.webp":"/_blob/38d7d41b98d553e390fac304e14917a7","img/E295.webp":"/_blob/85f1faefb6f4e7d95cee062eb10b30ae","img/E295_side.webp":"/_blob/99dc2790f87166091bc6fcdb63174324","img/E45X_side.webp":"/_blob/45d8adc4e9e26b868c83b01c85b915e9","img/E55P.webp":"/_blob/4f8ee54bb576f12ef82eb6b0bfb48a14","img/E75L.webp":"/_blob/5058fddfeb0643b78b2c6687e62e74de","img/E75L_side.webp":"/_blob/423c2eadebaba6330fb11dc44687ff14","img/E75X.webp":"/_blob/753b3950fc9343a9003bc411a1492cab","img/E75X_side.webp":"/_blob/75d70fb6544055bbc8b3fddb9ec3ac2c","img/F100.webp":"/_blob/3595dd273db4cab619220d9bd959099e","img/F100_side.webp":"/_blob/a0b53b4ef45d49587ac399e81287ea3c","img/F50.webp":"/_blob/17ba19bf2016cd651667a4e406502bda","img/F50_side.webp":"/_blob/a3cfabe68344a68976c3dca6986ef983","img/F70.webp":"/_blob/8912804ab50d53d1ce27d906882637d0","img/F70_side.webp":"/_blob/f2abc720eb666cf80be53e2d70592ebc","img/G280.webp":"/_blob/4026e276571f8b53095ff9ced266a684","img/GA4C.webp":"/_blob/9d948cd2e38cc6de68faf1b299558d3a","img/GA5C.webp":"/_blob/f2879fbcfc63ab5eb9f966a3dcb12374","img/GA6C.webp":"/_blob/ca9d97d325dec7547603b3c2a89f77b1","img/GA7C.webp":"/_blob/f9804db17412c97962844d04940fce6e","img/GA8C.webp":"/_blob/b6016b5e71e9bfd4499e90e926ca1835","img/GLF4.webp":"/_blob/8160ac9434e217293baf2f5d0656d111","img/GLF5.webp":"/_blob/a64b111be67587b0c89dbf051bfe4094","img/GLF6.webp":"/_blob/7ac6a2b588f3490b416d257409230e45","img/J220.webp":"/_blob/64f1ec1b9a9299a7f7793a749992a9f3","img/J41.webp":"/_blob/2302e1e57cd620d86328e6bbf43d7fbf","img/J41_side.webp":"/_blob/4c6f4421a86f42a748802c0f4a840350","img/L410.webp":"/_blob/c315a703ac2e82cfbb69d2eb6a5fe45c","img/L410_side.webp":"/_blob/75e1be49f7ad1c2c01143285e8ae9205","img/M11P.webp":"/_blob/35a2d4c53124b42072048d8af033a34f","img/M11P_side.webp":"/_blob/5cd2d8696271951f99365b6437d46e47","img/MA60.webp":"/_blob/0a5d7a20c391450f89633f530306d568","img/MD11.webp":"/_blob/628a3bf5687293b35375bdb68e53344f","img/MD11_side.webp":"/_blob/4bfda3e34c9466b8bd093f8412fc6228","img/MD83.webp":"/_blob/c9a37febbc0434bd27c5d098fe8ef05e","img/MD83_side.webp":"/_blob/ca04d97a832236c97b437799d7f5bf1f","img/MD90.webp":"/_blob/19834deaadff47eb91b7483771391d99","img/MD90_side.webp":"/_blob/11edcbe18105f989ac5751ddd621c452","img/RJ1H.webp":"/_blob/944b99a15e516550130e3e0aa85b8aad","img/RJ1H_side.webp":"/_blob/5463dac22a9e5e93d8c02857db5db4e6","img/RJ85.webp":"/_blob/5d9e27446a513ec5766a65896391f1ee","img/RJ85_side.webp":"/_blob/e924f9652a0a203b2e616bbbefa5cfa4","img/SB20.webp":"/_blob/e0cf61e1757fadb31ac34289e84de61f","img/SB20_side.webp":"/_blob/070403874fac85f31c125d2c6df855e9","img/SF34.webp":"/_blob/79483d11ab52498bb4e84675bd0bcb99","img/SF34_side.webp":"/_blob/bf40f6ea04183a9b94401cd1c51b4006","img/T154.webp":"/_blob/ff2d83a0ae0abee95df152a4a61f3bdf","img/T154_side.webp":"/_blob/d1679ce68f1ac15a5ff9ae046f4a66f5","img/clean/A19N_side.webp":"/_blob/13c8834026af0628ac9c87e7984bf5ee","img/clean/A201_side.webp":"/_blob/bf616a1f380b397f1532d6e174ab7d81","img/clean/A20N_side.webp":"/_blob/ccb08a0754320ba727b52911447c7ddb","img/clean/A211_side.webp":"/_blob/3729db9f7ecb5ff8087a827f969dcdfa","img/clean/A21F_side.webp":"/_blob/b68e3f5e72db472282347dc4269ae75e","img/clean/A21L_side.webp":"/_blob/b13e48429add33dffe8cdda6bde736de","img/clean/A21N_side.webp":"/_blob/d8f8f67e2bc17e13b8d56b719b1b53a5","img/clean/A21X_side.webp":"/_blob/73a6baabb45acdda5d9d28bac3aa0d2c","img/clean/A306_side.webp":"/_blob/4cb93ca3f3aa1cd1979c9f14ff705703","img/clean/A30B_side.webp":"/_blob/ab17c23fc2da1d77b22e84494d5dfe4a","img/clean/A30F_side.webp":"/_blob/4fbd4d60884a7740c8a108b66dfd9774","img/clean/A310_side.webp":"/_blob/430ecf51575203d63d111457f437e1c5","img/clean/A312_side.webp":"/_blob/d06df47f38c92f1d37fa31bd643ebe7d","img/clean/A318_side.webp":"/_blob/159849f872351161c05b858977e8b450","img/clean/A319_side.webp":"/_blob/fc22912cbfacbc47021bc60a9b22be18","img/clean/A319_sidenw.webp":"/_blob/0159e2fb6dd1181db76a3948566b41a7","img/clean/A31F_side.webp":"/_blob/3e226dd0b669c20b0a3574fe38dc8a69","img/clean/A320_side.webp":"/_blob/26a5390a57ea34d2aaf22f8146136fdb","img/clean/A320_sidenw.webp":"/_blob/6462140bfb9f6bfd0de80f1ec8994fc8","img/clean/A321_side.webp":"/_blob/47c42d97ef3f508d48bb64b618380902","img/clean/A321_sidenw.webp":"/_blob/08facc96f6dda9e77090fbc15acb6777","img/clean/A332_side.webp":"/_blob/c92bf96d1d6300079130baba57ace9c9","img/clean/A333_side.webp":"/_blob/183af61a0dcebbfc42889925638cf9ef","img/clean/A338_side.webp":"/_blob/d8b8d66fc0a60239a7151e0bd45730ae","img/clean/A339_side.webp":"/_blob/03090e40dd3b1b7f45ef7f5045d98b2f","img/clean/A33F_side.webp":"/_blob/b3f3be7a22480babe6de8992b1ea9c10","img/clean/A342_side.webp":"/_blob/4c55f170c875cc9b724aeb1a3fdea9f8","img/clean/A343_side.webp":"/_blob/6f2d7dc48927cf80b69099bfc49b6502","img/clean/A345_side.webp":"/_blob/80c9e31c05afb103c192b65167ed9776","img/clean/A346_side.webp":"/_blob/50de45b58a93032c03f80e2848158eee","img/clean/A359_side.webp":"/_blob/2014e4d95e14d8830df043c32b72145d","img/clean/A35F_side.webp":"/_blob/09db878ec6240898b4d83cb21e977228","img/clean/A35K_side.webp":"/_blob/86fe4c6659bf9d220b1173fcd01708b9","img/clean/A388_side.webp":"/_blob/9a8dbe4f2b16be473ca9801df782cd2d","img/clean/AT42_side.webp":"/_blob/8420ae9a7a04f618b886c66788a5f5d1","img/clean/AT43_side.webp":"/_blob/392854bd09f3045807fb10515c881bec","img/clean/AT44_side.webp":"/_blob/b8849fa7964a8751fcbdc772ae507e53","img/clean/AT45_side.webp":"/_blob/206e8f8ae4d7b331d7fab4c8b52bd2a7","img/clean/AT46_side.webp":"/_blob/8420ae9a7a04f618b886c66788a5f5d1","img/clean/AT4F_side.webp":"/_blob/68c9cf31f400b52fb15d4b9dd80452ee","img/clean/AT72_side.webp":"/_blob/466874accc7e000f655b6cdfc502faa0","img/clean/AT73_side.webp":"/_blob/ea6966577906ab7469b4c72802a3e2e8","img/clean/AT75_side.webp":"/_blob/19472db4c0a26f828d0d06019b768bc5","img/clean/AT76_side.webp":"/_blob/64f3dbf9c85ad086f69ce438eed06d60","img/clean/AT7F_side.webp":"/_blob/ae90073f2fd84b6feffd738bb69581bd","img/clean/AT7P_side.webp":"/_blob/690e145b455b3ff74189e73749cb4cf8","img/clean/AT7Q_side.webp":"/_blob/74246d2f04f6fab6c88bf1ae804c7ce2","img/clean/B37M_side.webp":"/_blob/04d63a03d15e661caea424708dce669c","img/clean/B38F_side.webp":"/_blob/5ea5b5820dc4640874a9c8b6d2df3578","img/clean/B38M_side.webp":"/_blob/320bdf0d50d51d2408b70664e923dfb0","img/clean/B39M_side.webp":"/_blob/b37de42d5409f1b7b18755378150d57d","img/clean/B3XM_side.webp":"/_blob/a0be1673506dda0baa2f4dcc9a512191","img/clean/B712_side.webp":"/_blob/c700490640335d5c03542e0872322b1a","img/clean/B722_side.webp":"/_blob/9b701e25ba956b9c4eb9e23f78a02b59","img/clean/B722_sidenw.webp":"/_blob/789593a4abc131b5ccf27d54d9afdced","img/clean/B732_side.webp":"/_blob/d58e20072dbdb3c8b23b29719787c1fe","img/clean/B733_side.webp":"/_blob/edd2c3e1341ed81dab4b76cfc4804293","img/clean/B733_sidenw.webp":"/_blob/365e5ad7cacb99c878ee860ab1ff08f8","img/clean/B734_side.webp":"/_blob/498429c85ad925d5fa6aec27aa23ed8f","img/clean/B735_side.webp":"/_blob/d6253d33b5091123730aa20e396590d7","img/clean/B735_sidenw.webp":"/_blob/e5a385a6d63516befe4490660ed5cbd2","img/clean/B736_side.webp":"/_blob/b17a443d730ac7e9b5b5b526394e02d7","img/clean/B737_side.webp":"/_blob/9303def92cded9cc8642210f412d8c68","img/clean/B737_sidenw.webp":"/_blob/acb33d96a66835bf9956eb388ae912fb","img/clean/B738_side.webp":"/_blob/81d3eab33e2316165ec143a0d4744ab7","img/clean/B738_sidenw.webp":"/_blob/17cbdefe86f460718fa2c1b81d2c3ff7","img/clean/B739_side.webp":"/_blob/ac501349e9209002edd19a6191009f75","img/clean/B739_sidenw.webp":"/_blob/8837bb2fe17ef713589c27526f0d16a3","img/clean/B73J_side.webp":"/_blob/c4cfe394fa1c31358c3bb14fe961e71f","img/clean/B73J_sidenw.webp":"/_blob/d504b683ad06f33f31376e22ef964238","img/clean/B744_side.webp":"/_blob/98a7f31c18d005e8d908721688546341","img/clean/B748_side.webp":"/_blob/9ca290912e35c884d740b6b7f3f48d4d","img/clean/B752_side.webp":"/_blob/5cf2d73ba8d80cc0ca372d00e30cbf2b","img/clean/B752_sidenw.webp":"/_blob/a1f05f23c381508f74ba0c68fa259e0c","img/clean/B753_side.webp":"/_blob/f8303c7f058b1967cfe51c6bd9e3ee67","img/clean/B753_sidenw.webp":"/_blob/e3bd361a6a370e68b9ae57c140efb178","img/clean/B75F_side.webp":"/_blob/2808780393a7914f7a213e33dc1febb4","img/clean/B762_side.webp":"/_blob/4f4d8faab51542e4715212f969792075","img/clean/B762_sidenw.webp":"/_blob/1ea1d48280fce90b5da9af3292482d32","img/clean/B763_side.webp":"/_blob/89a42b0d4e201f9a05695997b6059881","img/clean/B763_sidenw.webp":"/_blob/2bffc337d2cfdc16c3692603c526f856","img/clean/B764_side.webp":"/_blob/e1584cc7cd2f3a8d1080c1bf5ae77e55","img/clean/B76F_side.webp":"/_blob/e2e655884d21db5d2ccbac1be5ddc30a","img/clean/B772_side.webp":"/_blob/9da7aa2754d64293103221e02f505125","img/clean/B773_side.webp":"/_blob/9ab2173a4e8ec0ad95a1e547f74f3a4f","img/clean/B777_side.webp":"/_blob/709dff615c900f7cc8915cfa2821019f","img/clean/B779_side.webp":"/_blob/88713c3860093879c6979fe42f8b1110","img/clean/B77F_side.webp":"/_blob/75aad3cc410fa4e736a8affdd340f8ba","img/clean/B77L_side.webp":"/_blob/1d75ff88119ce8c7f64f6137d9a4ccbc","img/clean/B77W_side.webp":"/_blob/0387ae0cd1e2528ed43e19ace6d4e308","img/clean/B787_side.webp":"/_blob/1d1ad864dac166387e6bb9103849ce06","img/clean/B788_side.webp":"/_blob/1d1ad864dac166387e6bb9103849ce06","img/clean/B789_side.webp":"/_blob/e4256733c4f13e008519ca072b511212","img/clean/B78X_side.webp":"/_blob/34f053d94934b0b3dbebf521873f1a65","img/clean/BCS1_side.webp":"/_blob/a8c7ae593381dd89851bd6e660c8fa23","img/clean/BCS3_side.webp":"/_blob/e2511961d8e17768693c2b0c7efb9104","img/clean/C208_side.webp":"/_blob/15103fdaba4077c53d9b542db36da063","img/clean/CRJ2_side.webp":"/_blob/4bce8d079eb340540bcf90aac8319907","img/clean/CRJ5_side.webp":"/_blob/86b3d32953d0fc6a7607a7f98524a22c","img/clean/CRJ7_side.webp":"/_blob/d21f8423dc687dd84e193aa89c3067df","img/clean/CRJ9_side.webp":"/_blob/83d7c035cb4596a99661504adff832b9","img/clean/CRJX_side.webp":"/_blob/e35c11bcca84afee4bd2fc8c45d9289f","img/clean/DH1F_side.webp":"/_blob/3cf862a4bc4d33864e4e4e662b6faed0","img/clean/DH2F_side.webp":"/_blob/c1d2a67d696108b5ce0b6e0302cb1959","img/clean/DH3F_side.webp":"/_blob/d4b4e2f2984773ab2ecb81876b54b885","img/clean/DH4F_side.webp":"/_blob/304189ab2473ec41be0f679e1bd5f555","img/clean/DH8A_side.webp":"/_blob/232bc688166c9a7f7398afbd943dc4d7","img/clean/DH8B_side.webp":"/_blob/0085911a7220518085a13a81fb15637d","img/clean/DH8C_side.webp":"/_blob/8c824b2c691ac32bbe3490ab082bac25","img/clean/DH8D_side.webp":"/_blob/52ca862476cb1e58f35a7d85baa352db","img/clean/DHC6_side.webp":"/_blob/d612347d89f1639d18e56b2f2ba7256c","img/clean/E120_side.webp":"/_blob/d8c06509c2661b035b92bc138c295c87","img/clean/E135_side.webp":"/_blob/7605a89ceed125953d623b564fe95b02","img/clean/E140_side.webp":"/_blob/0a3246450bd692fd82fd9e318d1dc4af","img/clean/E145_side.webp":"/_blob/649f79a08609a7f3ad8b1228a9a753e8","img/clean/E170_side.webp":"/_blob/d67488a77d4890ed6e5236cf94d3af74","img/clean/E175_side.webp":"/_blob/6b6bfb59cc883225e4727c3c1130bf6a","img/clean/E190_side.webp":"/_blob/3d451afc043d7d8fed040c08a3654a66","img/clean/E195_side.webp":"/_blob/522b1cf4c010d6a9dfbc5efcff681458","img/clean/E290_side.webp":"/_blob/39c44b8d6e02d4465d423c969453d6a0","img/clean/E295_side.webp":"/_blob/17dd2e289f9158e7254c4f4c496d162c","img/clean/E55P_side.webp":"/_blob/b200e8a2faf45df2f4f3b9dec4359cc0","img/clean/E75X_side.webp":"/_blob/57c95119bc6d3841291bd19ccc49c5c0","img/clean/F100_side.webp":"/_blob/37f76cc16575dcc33e8ff7d219489b73","img/clean/F50_side.webp":"/_blob/f80002eddcfc2bc0642b40715da9adbf","img/clean/F70_side.webp":"/_blob/b24c7df375c045750fbd5e6557776886","img/clean/G280_side.webp":"/_blob/e3f2edbefe81f6c3f53ac6810b0dd63f","img/clean/GA4C_side.webp":"/_blob/3f9ab381ead0380d0059cc5536443624","img/clean/GA5C_side.webp":"/_blob/274680518574d39ad06e80a0c63f2d18","img/clean/GA6C_side.webp":"/_blob/955734ad6a1ecc85595c2258cc441bfb","img/clean/GA7C_side.webp":"/_blob/71f70ba7600e27effb0343577bcab4f2","img/clean/GA8C_side.webp":"/_blob/28be98d9be4f8147fc3ed5aee4efe6ba","img/clean/GLF4_side.webp":"/_blob/967a00cd5fa74dc28f19ead2c92ecc4a","img/clean/GLF5_side.webp":"/_blob/a835972cf650f2d4a3faea0d1685a5c5","img/clean/GLF6_side.webp":"/_blob/7ea043dd74fe2ba6bbe09df9ab76d9b5","img/clean/J220_side.webp":"/_blob/06794f9fff55fc313ddae7be62c073cc","img/clean/J41_side.webp":"/_blob/cf769c3536e4bbb4cd91373b37fe46d2","img/clean/M11P_side.webp":"/_blob/2f0f8ae77e66fa9a82a96ff26bb18d96","img/clean/MD11_side.webp":"/_blob/aef89ae5710bfb3d503d4f7d5caf6bbc","img/clean/MD83_side.webp":"/_blob/0c2bae88a321e5a9772731eb034430df","img/clean/MD90_side.webp":"/_blob/16843d6b24f281eef64394360fc80f12","img/clean/RJ1H_side.webp":"/_blob/b59c874a19c01850f5cd352a3e8f282c","img/clean/RJ85_side.webp":"/_blob/d2bc8c12bd49efe034cd556926ddd502","img/clean/SB20_side.webp":"/_blob/fede1b80c0f15c325fbbc1cb4b724285","img/clean/SF34_side.webp":"/_blob/4199cea88c1433149de8604172899f90","xp/AMS.json":"/_blob/040d57fe0ae37a4bcd460ae8ccb80b87","xp/ATL.json":"/_blob/c4f7e617d8a44e9c929265c7b0017a72","xp/BCN.json":"/_blob/99ba5ad2aeb74d0ec1140691af5dc65f","xp/BER.json":"/_blob/73dcefba8992ac0610ac0defe4686226","xp/BKK.json":"/_blob/5f1f8c5dbd3916e0c5ccad08b0d93af5","xp/BOG.json":"/_blob/1db2813f61cfa6a9c341e79556febacd","xp/BOM.json":"/_blob/db6fb46038f332046faca8d6590d5d29","xp/BRU.json":"/_blob/1d374903bf449e54afb0d387f4303264","xp/BUD.json":"/_blob/a0359ae11662b81b77840a7776dc8f3c","xp/CAN.json":"/_blob/ebb2e21f5bf6b8caf375addcaa340c5c","xp/CDG.json":"/_blob/52f961a6e1fc16c21b51ab358f5cca4d","xp/CUN.json":"/_blob/0ac2dddc1a8beffd36b6c63aa90aecb5","xp/DEL.json":"/_blob/8916fbc3cccec793a4aebcdc3141e17f","xp/DFW.json":"/_blob/8cce7b3d8d8302c2e1ecafaf713b8d80","xp/DME.json":"/_blob/8542e720e9569d886e550d5ba2fcc567","xp/DXB.json":"/_blob/0197be094d6e9e07c5caf73512865b78","xp/EWR.json":"/_blob/48607a7b396dc6fa78879f121ce9f032","xp/FRA.json":"/_blob/8fe8680a53d92b746189c21dd69df677","xp/GRU.json":"/_blob/c9daf457f35a816333d0fb298df21607","xp/HKG.json":"/_blob/001f9d533dfe39b469eb6e91026ad034","xp/HND.json":"/_blob/0bdf6c6a6773051b8bb16962b1682fc7","xp/ICN.json":"/_blob/025cf17a8618f7ab44a9041c336d7102","xp/IST.json":"/_blob/ab6fcb04ba9cdd67a0e1d1c7b3fbc2fc","xp/JFK.json":"/_blob/876281197905d5d510c482f6a1a9f357","xp/JNB.json":"/_blob/53dfae9e14da2087c98217abcc85d04d","xp/KIX.json":"/_blob/376a58e73c79a706c886263c9d163225","xp/KUL.json":"/_blob/2c549bfc88ab52d73e9c9335dfbc65b0","xp/LAX.json":"/_blob/2f7a6e2923365ed486d25e39047e5ec3","xp/LHR.json":"/_blob/dfe1ab3d4dec7ed452948c868bef1ab2","xp/MAD.json":"/_blob/38d83bf2986316392d11ca259d94a23c","xp/MAN.json":"/_blob/619b45f89b92244137d86e70752bbb97","xp/MEL.json":"/_blob/e0dd19e072f94c0fad9b4bab61da748f","xp/MEX.json":"/_blob/e35ceb9513d7c64014fa4b1c14a9a90f","xp/MIA.json":"/_blob/00b8e722d8eb4ef1a1e199239efe8943","xp/NAS.json":"/_blob/f5cb1b4c30ea2689cd8775c180c25b98","xp/NRT.json":"/_blob/000976cd92ffa6348eac1e20d8c8c587","xp/ORD.json":"/_blob/687cb1fc3b0c41b5a2399a94cbee9a8c","xp/PEK.json":"/_blob/52ba4d0b32155436bacf6b5077d408e9","xp/PVG.json":"/_blob/76c89eac0f30034ca966a789c9ab5d4b","xp/SCL.json":"/_blob/bcf7ae5a0f6f90e455ba9cd6b04fba9b","xp/SHA.json":"/_blob/9121e66994309fbf2e675e2d6bf30096","xp/SIN.json":"/_blob/b39ebd63918858edba114814d5bc2b2e","xp/SJU.json":"/_blob/79df390824f5cd4d9236020ce57c78ab","xp/SVO.json":"/_blob/053667f4dcda693e9d9cca259506c035","xp/SYD.json":"/_blob/c1dbaedaf15fa8711d2b9315b240184f","xp/TLV.json":"/_blob/6ae4cda7970db8cc21a68ec49dab3f73","xp/TPE.json":"/_blob/694398037270191b7e20bef4f6880c3e","xp/YYZ.json":"/_blob/5f1ead823982765b1e4fdbdca39efc3b"};
 const IMGREV={};for(const k in IMGMAP)IMGREV[IMGMAP[k]]=k;
 const OBA=!/(^|\.)github\.io$/.test(location.hostname)&&/^https?:$/.test(location.protocol);
-const IP=p=>OBA&&IMGMAP[p]?IMGMAP[p]:p;
+const IP=p=>!p.startsWith('img/')&&OBA&&IMGMAP[p]?IMGMAP[p]:p;
 const obPth=u=>{u=String(u||'');const i=u.indexOf('/_blob/');return i>=0&&IMGREV[u.slice(i)]||u};
 document.addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG')return;const a=i.getAttribute('src')||'';
   if(i.dataset.ipf===a)return;const alt=IMGMAP[a]||IMGREV[a];if(!alt)return;i.dataset.ipf=alt;e.stopPropagation();i.src=alt},true);
@@ -342,7 +775,11 @@ async function lvMake(c,v,l,o){if(EXB[c]&&o&&v[0]==='s')return lvExecMake(c,v,l,
 function lvLiv(rid){if(typeof rid==='string'&&rid[0]==='~'){const o={};rid.slice(1).split(',').forEach(x=>{const q=x.split(':');o[q[0]]=q[1]});return Object.assign({},LV(),o)}return rid!==''&&rid!=null&&typeof AIC!=='undefined'&&AIC[+rid]?aiLiv(AIC[+rid]):LV()}
 function lvPump(){if(LVI.busy||!LVI.q.length)return;LVI.busy=1;const el=LVI.q.shift();const[c,v,rid]=(el.dataset.lvc||'').split('|'),l=lvLiv(rid);
   lvMake(c,v,l,lvOw(el)).then(u=>{if(u&&el.isConnected){el.src=u}el.style.opacity='';LVI.busy=0;setTimeout(lvPump,0)}).catch(()=>{el.style.opacity='';LVI.busy=0;setTimeout(lvPump,0)})}
-function lvScan(){document.querySelectorAll('img[data-lvc]').forEach(el=>{const[c,v,rid]=(el.dataset.lvc||'').split('|'),l=lvLiv(rid),k=lvKey(c,v,l,lvOw(el));if(LVI.cache[k]){if((el.dataset.obbase||el.getAttribute('src'))!==LVI.cache[k])el.src=LVI.cache[k];el.dataset.lvk=k;el.style.opacity='';return}
+function brandAircraft(f){
+ const c=f?.code&&TY[f.code]?f.code:'B38M'
+ return f?.reg?thf(TY[c],f):th(TY[c],f?.lvx??'',1)
+}
+function lvScan(){document.querySelectorAll('img[data-lvc]').forEach(el=>{if(window.OBP?.decorate(el))return;const[c,v,rid]=(el.dataset.lvc||'').split('|'),l=lvLiv(rid),k=lvKey(c,v,l,lvOw(el));if(LVI.cache[k]){if((el.dataset.obbase||el.getAttribute('src'))!==LVI.cache[k])el.src=LVI.cache[k];el.dataset.lvk=k;el.style.opacity='';return}
     if(el.dataset.lvk===k||el.dataset.lvq===k)return;el.dataset.lvq=k;el.style.opacity='0';LVI.q.push(el)});lvPump()}
 function lvFb(el){const[c,v,rid]=(el.dataset.lvc||'').split('|');if(TY[c])el.outerHTML=sideSVG(TY[c],lvLiv(rid),{style:'width:100%;display:block'})}
 (()=>{let t=0;new MutationObserver(()=>{if(t)return;t=setTimeout(()=>{t=0;lvScan()},30)}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(lvScan,50)})();
@@ -485,11 +922,11 @@ function liveryUI(){const l=LV(),cust=(k,c)=>'<label title="Custom colour" style
   '<div class="mut" style="margin-top:8px">Accent colour</div><div class="row" style="justify-content:flex-start;gap:8px;margin-top:4px;flex-wrap:wrap">'+LIV2.map(c=>dot('c2',c,l.c2===c)).join('')+cust('c2',l.c2)+'</div>'+
   '<div class="mut" style="margin-top:8px">Pattern</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px">'+LVP.map(p=>box('p',p[0],l.p===p[0],'<div class="th t3" style="min-height:0"><img alt="" data-lvc="A320|s|~p:'+p[0]+'|1" src="'+lvSrc('A320','s',Object.assign({},l,{p:p[0]}),1)+'" style="width:100%;display:block"></div>',p[1])).join('')+'</div>'+
   '<div class="mut" style="margin-top:8px">Tail mark</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px">'+LVL.map(p=>box('l',p[0],l.l===p[0],'<svg viewBox="-12 -12 24 24" style="width:34px;height:34px;display:block;margin:auto"><rect x="-12" y="-12" width="24" height="24" rx="5" fill="'+l.c1+'"/>'+logoSVG({c2:l.c2,l:p[0]},0,0,7.5)+'</svg>',p[1])).join('')+'</div>'}
-const th=(t,rid,own,nw)=>{const sv=(nw===undefined||nw)&&typeof NWIMG!=='undefined'&&NWIMG.has(t[0])?'sn':'s';own=own||(rid!=null&&rid!=='');const ph=PHOTOS[t[0]]&&rid==null;rid=rid==null?'':rid;if(!own&&rid==='')rid=OBLV;if(ph)return'<div class="th t3" data-av="'+t[0]+'" data-ph="1" style="position:relative"><img loading="lazy" alt="'+t[1]+'" src="'+PHOTOS[t[0]].src+'"><span style="position:absolute;right:4px;bottom:3px;font-size:9px;background:rgba(0,0,0,.55);color:#e5e7eb;padding:1px 5px;border-radius:4px">'+PHOTOS[t[0]].by+' · '+PHOTOS[t[0]].lic+'</span></div>';return'<div class="th t3" data-av="'+t[0]+'"'+(own?' data-own="1"':'')+'><img loading="lazy" alt="'+t[1]+'" data-lvc="'+t[0]+'|'+sv+'|'+rid+'|'+(own?1:0)+'" src="'+lvSrc(t[0],sv,lvLiv(rid),own)+'" onerror="imgErr(this)"></div>'};
+const th=(t,rid,own,nw)=>{const sv=(nw===undefined||nw)&&typeof NWIMG!=='undefined'&&NWIMG.has(t[0])?'sn':'s';own=own||(rid!=null&&rid!=='');const ph=PHOTOS[t[0]]&&rid==null;rid=rid==null?'':rid;if(!own&&rid==='')own=1;if(ph)return'<div class="th t3" data-av="'+t[0]+'" data-ph="1" style="position:relative"><img loading="lazy" alt="'+t[1]+'" src="'+PHOTOS[t[0]].src+'"><span style="position:absolute;right:4px;bottom:3px;font-size:9px;background:rgba(0,0,0,.55);color:#e5e7eb;padding:1px 5px;border-radius:4px">'+PHOTOS[t[0]].by+' · '+PHOTOS[t[0]].lic+'</span></div>';return'<div class="th t3" data-av="'+t[0]+'"'+(own?' data-own="1"':'')+'><img loading="lazy" alt="'+t[1]+'" data-lvc="'+t[0]+'|'+sv+'|'+rid+'|'+(own?1:0)+'" src="'+lvSrc(t[0],sv,lvLiv(rid),own)+'" onerror="imgErr(this)"></div>'};
 function imgErr(i){const p=i.parentNode,t=TY[p.dataset.av];if(!t)return;if(!i.dataset.f){i.dataset.f=1;i.src=IP('img/'+imc(t[0])+'.webp');return}p.classList.remove('t3');p.innerHTML=sideSVG(t,LV())}
 function avFb(i,c){if(!i.dataset.f){i.dataset.f=1;i.src=IP('img/'+imc(c)+'.webp');const x=document.getElementById('av2');if(x)x.remove();return}i.outerHTML=sideSVG(TY[c],LV())}
 function avOpen(c,ph,own){ph=ph&&PHOTOS[c];const t=TY[c];if(!t)return;const o=document.createElement('div');o.className='ov';o.id='ov';
-  o.innerHTML='<div class="in"><div class="row"><div><span class="code">'+t[0]+'</span> <b>'+t[1]+'</b></div><button id="ov_x">Close</button></div><div class="mut">'+t[22]+' m long · '+t[21]+' m span · '+t[3]+' seats typical</div><div class="card" style="padding:0;overflow:hidden"><img '+(OBRL?'data-obreg="'+OBRL+'" ':'')+'style="width:100%;display:block" alt="'+t[1]+'" '+(ph?'src="'+PHOTOS[c].src+'"':'data-lvc="'+c+'|s|'+(own?'':OBLV)+'|'+(own?1:0)+'" src="'+lvSrc(c,'s',own?LV():lvLiv(OBLV),own)+'" onerror="avFb(this,\''+c+'\')"')+'></div>'+(ph?'<div class="mut" style="font-size:11px;margin:-4px 2px 8px">Photo: <a href="'+PHOTOS[c].url+'" target="_blank" rel="noopener" style="color:var(--teal)">'+PHOTOS[c].n+'</a> by '+PHOTOS[c].by+', <a href="'+PHOTOS[c].lu+'" target="_blank" rel="noopener" style="color:var(--teal)">'+PHOTOS[c].lic+'</a>, via Wikimedia Commons. Cropped. This is the aircraft as delivered; once you own one, it appears in your livery.</div>':'')+(typeof tySpec==='function'?tySpec(t,1):'')+'</div>';document.body.appendChild(o)}
+  o.innerHTML='<div class="in"><div class="row"><div><span class="code">'+t[0]+'</span> <b>'+t[1]+'</b></div><button id="ov_x">Close</button></div><div class="mut">'+t[22]+' m long · '+t[21]+' m span · '+t[3]+' seats typical</div><div class="card" style="padding:0;overflow:hidden"><img '+(OBRL?'data-obreg="'+OBRL+'" ':'')+'style="width:100%;display:block" alt="'+t[1]+'" '+(ph?'src="'+PHOTOS[c].src+'"':'data-lvc="'+c+'|s|'+''+'|'+1+'" src="'+lvSrc(c,'s',LV(),1)+'" onerror="avFb(this,\''+c+'\')"')+'></div>'+(ph?'<div class="mut" style="font-size:11px;margin:-4px 2px 8px">Photo: <a href="'+PHOTOS[c].url+'" target="_blank" rel="noopener" style="color:var(--teal)">'+PHOTOS[c].n+'</a> by '+PHOTOS[c].by+', <a href="'+PHOTOS[c].lu+'" target="_blank" rel="noopener" style="color:var(--teal)">'+PHOTOS[c].lic+'</a>, via Wikimedia Commons. Cropped. This is the aircraft as delivered; once you own one, it appears in your livery.</div>':'')+(typeof tySpec==='function'?tySpec(t,1):'')+'</div>';document.body.appendChild(o)}
 function avClose(){const o=document.getElementById('ov');if(o)o.remove()}
 function scaleSVG(t,a){const r=TY.A320,Lm=Math.max(t[22],r[22]);const w=x=>'<div style="width:'+(x[22]/Lm*100).toFixed(1)+'%">'+sideSVG(x,x===r?'#7d91a4':a)+'</div>';return w(t)+(t[0]==='A320'?'':'<div style="opacity:.6;margin-top:6px">'+w(r)+'</div>')}
 let SAVT=0,RLD=0,SAVW=0;try{SAVT=+localStorage.getItem(SK+'_t')||0}catch(e){}
@@ -1046,7 +1483,7 @@ function mkTyOpts(){const mks=[...new Set(T.map(mkOf))].sort((a,b)=>a==='Other m
   return '<select id="mkf" style="flex:1;min-width:0"><option value="All">All manufacturers</option>'+mks.map(m=>'<option value="'+m+'"'+(mkF===m?' selected':'')+'>'+m+'</option>').join('')+'</select><select id="tyf" style="flex:1.3;min-width:0">'+o+'</select>'}
 const mkTyOk=t=>(mkF==='All'||mkOf(t)===mkF)&&(tyF==='All'||(tyF.startsWith('fam:')?(mkOf(t)+'|'+faOf(t))===tyF.slice(4):t[0]===tyF));
 function filt(){return catNote()+'<div class="bar">'+['All','Regional','Narrow','Mid','Wide'].map(c=>'<button data-c="'+c+'" class="'+(cat===c?'on':'')+'">'+c+'</button>').join('')+'</div><div class="bar">'+mkTyOpts()+'</div><div class="bar"><input id="q" placeholder="Search type or maker" value="'+q+'"><select id="sort"><option value="price"'+(sort==='price'?' selected':'')+'>Price</option><option value="age"'+(sort==='age'?' selected':'')+'>Age</option><option value="seats"'+(sort==='seats'?' selected':'')+'>Seats</option></select><button id="ok" class="'+(onlyOK?'on':'')+'">Fits '+S.base+'</button></div>'}
-function render(){if(tab==='tt'&&$('#ttw')&&!window.TTFORCE){hud();return}if(tab==='rmap'&&$('#rmc')&&!window.RMFORCE){hud();rmTick();return}if(PMD&&NR&&$('#pm')){hud();return}if(tab==='bank'&&document.activeElement&&document.activeElement.id==='bk_amt'){hud();return}if(tab==='map'&&$('#wm')){hud();mapUpdate();return}render0();hud();if(tab==='map')mapInit();if(tab==='bank')bankPrev();const v=$('#view');if(window.segH&&v&&!v.querySelector('.seg')&&S.hubs)v.insertAdjacentHTML('afterbegin',window.segH)}
+function render(){const centre=document.querySelector('ob-network');if(centre&&S.hubs&&centre.page===tab&&!LOCKED){centre.refresh();hud();return}if(tab==='tt'&&$('#ttw')&&!window.TTFORCE){hud();return}if(tab==='rmap'&&$('#rmc')&&!window.RMFORCE){hud();rmTick();return}if(PMD&&NR&&$('#pm')){hud();return}if(tab==='bank'&&document.activeElement&&document.activeElement.id==='bk_amt'){hud();return}if(tab==='map'&&$('#wm')){hud();mapUpdate();return}render0();hud();if(tab==='map')mapInit();if(tab==='bank')bankPrev();const v=$('#view');if(window.segH&&v&&!v.querySelector('.seg')&&S.hubs)v.insertAdjacentHTML('afterbegin',window.segH)}
 function render0(){
   hud();
   const tabs=[['routes','Routes'],['fleet','Fleet'],['used','Used'],['new','New'],['hubs','Hubs'],['ap','Airports'],['log','Finance'],['more','Tools']];
@@ -1075,7 +1512,7 @@ function render0(){
       '<div class="row" style="margin-bottom:6px"><span class="mut">Checks, cabin and upgrades live in Maintenance</span><span><button data-mxo="'+f.reg+'">Open</button></span></div>'+'<div class="row"><span class="mut">'+(f.how==='lease'?money(amtL(f.lease))+(S.bill==='week'?'/wk':'/mo')+' · next in '+fmtD((f.nextDue||now())-now()):'Value '+money(value(t,f.age,f.cond)))+'</span>'+(f.how==='own'?'<button data-sell="'+i+'">Sell</button>':'<button data-ret="'+i+'">Return</button>')+'</div></div>'}).join('')||'<div class="card empty"><b>No aircraft yet</b>Buy or lease one in the Market tab to get started.</div>';setTimeout(miniMap,0)}
   else if(tab==='routes')V.innerHTML=routesView();
   else if(tab==='settings')V.innerHTML=settingsView();
-  else if(tab==='rmap'){V.innerHTML=rmapView();rmInit()}
+  else if(tab==='rmap'){V.innerHTML='<ob-network expanded></ob-network>'}
   else if(tab==='riv')V.innerHTML=rivView();else if(tab==='board')V.innerHTML=bdCard();else if(tab==='news')V.innerHTML=foldAll(evCard(),'nr',/^Events/)+newsCard()+memoCard();
   else if(tab==='map')V.innerHTML=mapView();else if(tab==='tt')V.innerHTML=ttView();
   else if(tab==='hubs')V.innerHTML=foldAll(hubsView(),'hub',/^(Your hubs|Buy a hub)/);
@@ -1112,7 +1549,7 @@ function settingsView(){window.__sec={};const sec=(t,b)=>{const h='<div class="c
   (DEV?sec('Developer tools','<div class="mut" style="margin-top:-4px">Developer mode is on. These do not exist for players. <button id="devoff">Turn off</button></div><div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap"><button id="s1h">+1 hour</button><button id="s1d">+1 day</button><button id="topup">+$25M</button><button id="topbig">+$1B</button><button id="dvall">Deliver all orders</button><button data-tu="reset">Reset tutorial</button><button data-tu="doneall">Skip tutorial</button></div>'):'')}
 const SCN={lean:{n:'Lean start',cash:15,d:'About $15M. A tight start for a small fleet of regional or turboprop aircraft. No strings attached.'},std:{n:'Standard',cash:60,d:'About $60M. The recommended balanced start, no strings attached.'},inv:{n:'Investor-backed',cash:150,share:.08,d:'About $150M from an investor, who takes 8% of net profit each game month. You can buy them out later.'},sbx:{n:'Sandbox',cash:1000,d:'About $1,000M with no strings. For experimenting with big fleets and expensive routes.'}};
 const scCash=(k,a)=>SCN[k||'std'].cash;
-function startView(){if(!DEV&&S.scn==='sbx')S.scn='std';const L=hubList(apq);return '<h3>Set up '+(S.name&&S.name!=='New airline'?S.name:'your airline')+'</h3><div class="card"><div class="mut">Airline name</div><input id="ac_nm" value="'+(S.name&&S.name!=='New airline'?S.name:'').replace(/"/g,'')+'" placeholder="Airline name" maxlength="28" style="width:100%;margin:4px 0 8px"><div class="mut">Your name, CEO</div><input id="ac_pn" value="'+(S.pnm||'').replace(/"/g,'')+'" maxlength="30" placeholder="Your full name" style="width:100%;margin:4px 0 8px">'+liveryUI()+'</div>'+unitsStart()+'<h3>Starting position</h3>'+Object.keys(SCN).filter(k=>k!=='sbx'||DEV).map(k=>{const c=SCN[k],on=(S.scn||'std')===k;return '<div class="card" data-scn="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:9px 12px"><div class="row"><b>'+c.n+'</b><span class="badge">'+(on?'Selected':'$'+c.cash+'M')+'</span></div><div class="mut" style="margin-top:2px">'+c.d+'</div></div>'}).join('')+'<h3>Business model</h3>'+Object.keys(POS).map(k=>{const c=POS[k],on=(S.pos||'hyb')===k;return '<div class="card" data-pos="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:9px 12px"><div class="row"><b>'+c.n+'</b>'+(on?'<span class="badge">Selected</span>':'')+'</div><div class="mut" style="margin-top:2px">'+c.d+'</div></div>'}).join('')+'<h3>Choose your starting hub</h3><div class="mut" style="margin-bottom:6px">Your first hub is free. You can buy more hubs later and run routes from each.</div><div class="bar"><input id="apq" placeholder="Search airport or city" value="'+airportQueryValue(apq)+'"></div>'+
+function startView(){if(!DEV&&S.scn==='sbx')S.scn='std';const L=hubList(apq);return '<h3>Set up your airline'+''+'</h3><div class="card"><div class="mut">Airline name</div><input id="ac_nm" value="'+deskEscape(S.name&&S.name!=='New airline'?S.name:'')+'" placeholder="Airline name" maxlength="28" style="width:100%;margin:4px 0 8px"><div class="mut">Your name, CEO</div><input id="ac_pn" value="'+deskEscape(S.pnm||'')+'" maxlength="30" placeholder="Your full name" style="width:100%;margin:4px 0 8px">'+'<ob-start-paint></ob-start-paint></div>'+unitsStart()+'<h3>Starting position</h3>'+Object.keys(SCN).filter(k=>k!=='sbx'||DEV).map(k=>{const c=SCN[k],on=(S.scn||'std')===k;return '<div class="card" data-scn="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:9px 12px"><div class="row"><b>'+c.n+'</b><span class="badge">'+(on?'Selected':'$'+c.cash+'M')+'</span></div><div class="mut" style="margin-top:2px">'+c.d+'</div></div>'}).join('')+'<h3>Business model</h3>'+Object.keys(POS).map(k=>{const c=POS[k],on=(S.pos||'hyb')===k;return '<div class="card" data-pos="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:9px 12px"><div class="row"><b>'+c.n+'</b>'+(on?'<span class="badge">Selected</span>':'')+'</div><div class="mut" style="margin-top:2px">'+c.d+'</div></div>'}).join('')+'<h3>Choose your starting hub</h3><div class="mut" style="margin-bottom:6px">Your first hub is free. You can buy more hubs later and run routes from each.</div><div class="bar"><input id="apq" placeholder="Search airport or city" value="'+airportQueryValue(apq)+'"></div>'+
   L.map(a=>'<div class="card"><div class="row"><span><span class="code">'+a+'</span> '+AP[a].city+'<div class="mut">Grade '+gradeOf(eff(a))+' · '+capOf(a)+' slots/h · catchment '+(AP[a].pop>=1e6?(AP[a].pop/1e6).toFixed(1)+'M':Math.round(AP[a].pop/1000)+'k')+' · landing $'+land(a).toFixed(2)+'/t</div><div class="mut">'+rgp(a).n+'</div></span><button class="pri" data-start="'+a+'">Start here</button></div></div>').join('')||'<div class="mut">No match.</div>'}
 function hubsView(){const L=hubList(apq).filter(a=>!S.hubs.includes(a));
   const fee=c=>amt(c*0.01);
@@ -4652,7 +5089,7 @@ function bdFlightCard(key){try{const n=now(),k=key.split('|'),own=k[0]==='o',mod
   const ap=(c,al)=>'<div style="flex:1;text-align:'+al+'"><div style="font-size:42px;font-weight:700;line-height:1">'+c+'</div><div class="mut" style="font-size:14px;margin-top:4px;text-transform:uppercase">'+city(c)+'</div><div class="mut" style="font-size:11px">UTC</div></div>';
   const row2=(a,b)=>'<div style="display:flex;gap:8px;margin-top:8px">'+a+b+'</div>';
   let h='<div class="row" style="align-items:center"><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:26px;color:#fbbf24">'+fn+'</b>'+(reg?'<span class="badge">'+reg+'</span>':'')+(t?'<span class="badge" style="background:#1d4ed8;color:#fff">'+t[0]+'</span>':'')+'</div><button data-ac="x">Close</button></div><div class="mut" style="margin:2px 0 8px">'+who+'</div>';
-  if(own&&f&&typeof th==='function')h+='<div class="card" style="padding:6px">'+(f.dz||obBare(f)?thf(t,f):obRg(f,th(t,'',1)))+'</div>';else if(k[0]==='m'&&BDR&&t&&typeof th==='function')h+='<div class="card" style="padding:6px">'+th(t,AIC[BDR.ci]?AIC.indexOf(AIC[BDR.ci]):0)+'</div>';
+  if(own&&f&&typeof th==='function')h+='<div class="card" style="padding:6px">'+(thf(t,f))+'</div>';else if(k[0]==='m'&&BDR&&t&&typeof th==='function')h+='<div class="card" style="padding:6px">'+th(t,AIC[BDR.ci]?AIC.indexOf(AIC[BDR.ci]):0)+'</div>';
   h+='<div class="row" style="margin-top:10px;align-items:flex-start;gap:6px">'+ap(o,'left')+'<div style="width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin-top:6px;flex:none;font-size:20px">&#9992;&#65039;</div>'+ap(d,'right')+'</div>';
   h+=row2(box('SCHEDULED',bdHm(s0)),box('SCHEDULED',bdHm(sta)));
   if(!cx){const e1=dep?['ACTUAL',atd]:dlD>=5?['ESTIMATED',atd]:null,e2=done?[DVD?'LANDED '+DV.alt:'ACTUAL',ata]:(dep||late>=5)?['ESTIMATED',ata]:null;
@@ -5214,7 +5651,7 @@ function newRouteCard(free){
   const r={id:0,reg:NR.reg,o:S.base,d:NR.d,via:NR.via||undefined,ret:NR.via&&NR.ret==='direct'?'direct':undefined,dep:NR.dep,rt:NR.rt,dw:ndw(),days:(NR.days||ALLD).slice(),fare:Math.round(ref*NR.fm),created:0};if(NR.via&&NR.mf){r.mf=NR.mf;r.fare=vaFareSum(S.base,NR.via,NR.d,vaFmOf(r))}r.deps=xDeps(NR,r);if(NR.sch){r.sch=NR.sch.map(x=>(x||[]).slice());schSync(r)}const g=geom(r,t);
   const e=econ(r,f,t,0,.5),e2=econ(r,f,t,1,.5),slot=slotCheck(r,t,0)||acConflict(r,f,0),avT=wkRT(r)/Math.max(1,r.days.length),rev=(e.rev+e2.rev)*avT,cost=(e.cost+e2.cost)*avT,fxd=(window.__fx=((x=>x.cb?x.cb.fuel+x.cb.crew+x.cb.mxr+x.cb.land+x.cb.nav+x.cb.turn:0)(e)+(x=>x.cb?x.cb.fuel+x.cb.crew+x.cb.mxr+x.cb.land+x.cb.nav+x.cb.turn:0)(e2))*avT);
   const V=!!NR.via,vI=V?vaIssues(S.base,NR.via,NR.d):[],noR=!V&&!hasRights(NR.d),rc=rightsCost(NR.d),tri=trInfo(S.base,NR.d),trCap=!V&&tri.cap!==Infinity&&trOk(S.base,NR.d)&&(trUsed(tri.key,0)+NR.rt*2*ndw()>tri.cap),trNo=!V&&!trOk(S.base,NR.d),sn=slotNeeds(r,t),sc=slotCost(sn);
-  const bad=!!(slot||noR||trNo||trCap||(!V&&tri.t==='blocked')||vI.length||S.cash<sc),pro=rev-cost;
+  if(!NR.aa)routeQuote={r,f,t,e,e2,slot,sc};const bad=!!(slot||noR||trNo||trCap||(!V&&tri.t==='blocked')||vI.length||S.cash<sc),pro=rev-cost;
   /* step 1 */
   let s1='<span class="lab">Aircraft</span><select id="nr_reg" style="width:100%">'+free.map(x=>'<option value="'+x.reg+'"'+(x.reg===NR.reg?' selected':'')+'>'+x.reg+' &middot; '+TY[x.code][1]+(x.pend?' &middot; on order':'')+(()=>{const n=S.routes.filter(r=>r.reg===x.reg);return x.pend?'':n.length?' &middot; '+n.map(r=>r.d+(r.days&&r.days.length<7?' '+r.days.length+'/wk':'')).join(', '):' &middot; idle'})()+'</option>').join('')+'</select>';
   if(f.pend)s1+='<div class="axs" style="margin-top:6px">This aircraft is on order. Tickets go on sale now; flights start after delivery.</div>';
@@ -6051,7 +6488,7 @@ document.addEventListener('click',function(e){const b=e.target.closest('[data-tt
     if(D.ttb==='nr'&&typeof NR!=='undefined'&&NR){NR.dep=m;NR.manual=1;e.stopPropagation();render();return}
     if(D.ttb==='tt'){if(!TT.open)return;const f=S.fleet.find(x=>x.reg===TT.reg),r=S.routes.find(x=>x.id===TT.sel);if(!f||!r)return;ttSet(r,m);ttNorm(r);e.stopPropagation();const sl=$('#tt_s');if(sl)sl.value=ttVal(r);ttLive();return}return}
   e.stopPropagation();
-  if(D.ttr){TT.reg=D.ttr;TT.sel=null;TT.k=null;TT.open=false;TT.ed={};ttFull()}
+  if(D.ttr){if(S.routes.some(x=>x.reg===TT.reg&&ttChg(x)))return toast('Save or reset this aircraft before switching.',1);TT.reg=D.ttr;TT.sel=null;TT.k=null;TT.open=false;TT.ed={};ttFull()}
   else if(D.ttop!=null){TT.open=D.ttop==='1';ttFull()}
   else if(D.ttsp)ttSplit(D.ttsp==='all');
   else if(D.ttk2!=null){TT.k=D.ttk2==='all'?null:+D.ttk2;ttFull()}
@@ -6301,7 +6738,7 @@ newRouteCard=(o=>function(free){
   try{if(typeof NR==='undefined'||!NR||NR.aa||(NR.step||1)!==1||free.length<2)return h;
     const re=/<span class="lab">Aircraft<\/span>(<select id="nr_reg"[\s\S]*?<\/select>)/;if(!re.test(h))return h;
     const chips='<div style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch">'+free.map(x=>{const on=x.reg===NR.reg,t=TY[x.code],n=S.routes.filter(r=>r.reg===x.reg).length;
-      return'<button data-nrreg="'+x.reg+'" class="'+(on?'pri':'')+'" style="flex:0 0 auto;width:112px;padding:6px 8px;text-align:center"><div style="height:34px;overflow:hidden;display:flex;align-items:center;justify-content:center">'+(x.dz||obBare(x)?thf(t,x):obRg(x,th(t,'',1,1)))+'</div><div style="font-weight:700;font-size:13px;margin-top:2px">'+x.reg+'</div><div style="font-size:11px;opacity:.75">'+t[1].replace(/^(Boeing|Airbus|Embraer|Bombardier|ATR|De Havilland) /,'')+' · '+(x.pend?'on order':n?n+(n===1?' route':' routes'):'idle')+'</div></button>'}).join('')+'</div>';
+      return'<button data-nrreg="'+x.reg+'" class="'+(on?'pri':'')+'" style="flex:0 0 auto;width:112px;padding:6px 8px;text-align:center"><div style="height:34px;overflow:hidden;display:flex;align-items:center;justify-content:center">'+(thf(t,x))+'</div><div style="font-weight:700;font-size:13px;margin-top:2px">'+x.reg+'</div><div style="font-size:11px;opacity:.75">'+t[1].replace(/^(Boeing|Airbus|Embraer|Bombardier|ATR|De Havilland) /,'')+' · '+(x.pend?'on order':n?n+(n===1?' route':' routes'):'idle')+'</div></button>'}).join('')+'</div>';
     h=h.replace(re,'<div style="display:none">$1</div>'+chips)}catch(e){}
   return h})(newRouteCard);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nrreg]');if(!b||typeof NR==='undefined'||!NR)return;e.stopPropagation();e.preventDefault();NR.reg=b.dataset.nrreg;if(!NR.aa)NR.d=null;NR.manual=NR.aa?1:0;NR.autoKey=null;render()},true);
@@ -6392,7 +6829,7 @@ newRouteCard=(o=>function(free){
       const cur=free.find(x=>x.reg===NR.reg)||free[0];
       const cards=free.map(x=>{const on=x.reg===cur.reg,t=TY[x.code],n=S.routes.filter(r=>r.reg===x.reg).length;
         const stt=x.pend?'On order':n?n+(n===1?' route':' routes'):'Idle';
-        return'<button data-nrreg="'+x.reg+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 8px;padding:8px 10px;border:2px solid '+(on?'var(--teal)':'var(--line)')+';background:'+(on?'rgba(45,212,191,.10)':'var(--card)')+'"><div style="flex:0 0 84px;height:36px;display:flex;align-items:center;justify-content:center;overflow:hidden">'+(x.dz||obBare(x)?thf(t,x):obRg(x,th(t,'',1,1)))+'</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">'+x.reg+'</b><span style="font-size:12px;opacity:.75">'+stt+'</span></div><div style="font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+t[1].replace(/^(Boeing|Airbus|Embraer|Bombardier|ATR|De Havilland) /,'')+' · '+(x.seats||t[3])+' seats · '+Math.round(t[9]).toLocaleString()+' nm</div></div><div style="flex:0 0 22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;'+(on?'background:var(--teal);color:#06201c':'border:2px solid var(--line)')+'">'+(on?'&#10003;':'')+'</div></button>'}).join('');
+        return'<button data-nrreg="'+x.reg+'" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 8px;padding:8px 10px;border:2px solid '+(on?'var(--teal)':'var(--line)')+';background:'+(on?'rgba(45,212,191,.10)':'var(--card)')+'"><div style="flex:0 0 84px;height:36px;display:flex;align-items:center;justify-content:center;overflow:hidden">'+(thf(t,x))+'</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">'+x.reg+'</b><span style="font-size:12px;opacity:.75">'+stt+'</span></div><div style="font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+t[1].replace(/^(Boeing|Airbus|Embraer|Bombardier|ATR|De Havilland) /,'')+' · '+(x.seats||t[3])+' seats · '+Math.round(t[9]).toLocaleString()+' nm</div></div><div style="flex:0 0 22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;'+(on?'background:var(--teal);color:#06201c':'border:2px solid var(--line)')+'">'+(on?'&#10003;':'')+'</div></button>'}).join('');
       return'<div class="card" style="border-color:var(--teal)">'+prog+'<div style="margin-top:4px">'+cards+'</div><div style="margin-top:12px"><button class="pri" data-nrs="1" style="width:100%;padding:13px;font-size:15px">Next: select destination &rsaquo;</button><div style="margin-top:4px;text-align:center"><button id="nr_x" style="background:none;border:0;padding:6px 16px">Cancel</button></div></div></div>'}
   }catch(e){}
   return h})(newRouteCard);
@@ -7332,7 +7769,7 @@ function mxUp(L){if(MXS.liv&&typeof liveryUI==='function')return rbCard();let x=
 function mxStats(L){const n=now(),h=L.length?Math.round(L.reduce((a,x)=>a+mxWear(x.f,x.t).all,0)/L.length):100,W=mxWarns();
   const led=S.led||{},cost=(led['Scheduled maintenance']&&led['Scheduled maintenance'].cash)||0,plan=(led['Maintenance plan']&&led['Maintenance plan'].cash)||0;
   let hh='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px"><div class="card" style="margin:0;text-align:center"><div style="font-size:10.5px;opacity:.6;letter-spacing:.06em">FLEET HEALTH</div><div style="margin:6px auto 0;width:max-content">'+mxRing(h,64)+'</div></div><div class="card" style="margin:0"><div style="font-size:10.5px;opacity:.6;letter-spacing:.06em">SPENT ON CHECKS</div><b style="font-size:21px">'+money(Math.abs(cost))+'</b><div style="font-size:11px;opacity:.65">plan fees '+money(Math.abs(plan))+'</div></div></div>';
-  hh+='<div class="card"><div class="axh" style="margin:0 0 6px"><b>Health by aircraft</b><span>'+L.length+'</span></div>'+[...L].sort((a,b)=>mxWear(a.f,a.t).all-mxWear(b.f,b.t).all).map(x=>{const w=mxWear(x.f,x.t);return'<div data-mxo="'+x.f.reg+'" style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;cursor:pointer"><img src="'+mxImg(x.f.code)+'" alt="" style="width:64px" onerror="this.style.display=\'none\'"><span style="min-width:54px;font-weight:600">'+x.f.reg+'</span><span style="flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden"><i style="display:block;height:100%;width:'+w.all+'%;background:'+mxC(w.all)+'"></i></span><b style="min-width:30px;text-align:right;color:'+mxC(w.all)+'">'+w.all+'%</b></div>'}).join('')+'</div>';
+  hh+='<div class="card"><div class="axh" style="margin:0 0 6px"><b>Health by aircraft</b><span>'+L.length+'</span></div>'+[...L].sort((a,b)=>mxWear(a.f,a.t).all-mxWear(b.f,b.t).all).map(x=>{const w=mxWear(x.f,x.t);return'<div data-mxo="'+x.f.reg+'" style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;cursor:pointer"><div style="width:64px">'+thf(TY[x.f.code],x.f)+'</div><span style="min-width:54px;font-weight:600">'+x.f.reg+'</span><span style="flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden"><i style="display:block;height:100%;width:'+w.all+'%;background:'+mxC(w.all)+'"></i></span><b style="min-width:30px;text-align:right;color:'+mxC(w.all)+'">'+w.all+'%</b></div>'}).join('')+'</div>';
   const pl=[0,1,2].map(p=>L.filter(x=>(x.f.mp||0)===p).length);
   hh+='<div class="card"><div class="axh" style="margin:0 0 6px"><b>Maintenance plans</b><span>'+L.length+' aircraft</span></div>'+['Pay as you go','Fixed rate','Full service'].map((nm,p)=>'<div style="display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px"><span style="min-width:96px">'+nm+'</span><span style="flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden"><i style="display:block;height:100%;width:'+(L.length?Math.round(pl[p]/L.length*100):0)+'%;background:#2dd4bf"></i></span><b>'+pl[p]+'</b></div>').join('')+'<div class="axs">Open an aircraft to change its plan.</div></div>';
   return hh}
@@ -7419,7 +7856,7 @@ function spSheet(){const id=MXS.ap,x=id==='own'?null:SPLD[id],n=now(),ls=(S.flee
  if(!MXS.sel)MXS.sel=ls.filter(ok).map(q=>q.f.reg);
  const sel=ls.filter(q=>MXS.sel.includes(q.f.reg)&&ok(q)),tot=sel.reduce((a,q)=>a+spCost(q.t),0),prev=ls[0]?ls[0].t:TY.B738;
  return'<div class="card" style="border-color:var(--teal)"><div class="row"><b>Apply '+(x?x.n:'your colours')+'</b><button data-spx="1">Close</button></div><div style="border-radius:14px;background:linear-gradient(#16273a,#0f1822);padding:10px;margin:8px 0">'+spSvg(prev,x?x.id:null)+'</div>'
-  +ls.map(q=>{const on=sel.includes(q),en=ok(q),busy=q.f.mx&&q.f.mx.until>n;return'<div '+(en?'data-spk="'+q.f.reg+'"':'')+' style="display:flex;gap:10px;align-items:center;border:1px solid var(--line,#1f2d3b);border-radius:14px;padding:8px;margin-top:8px;'+(en?'cursor:pointer':'opacity:.5')+'"><div style="width:96px;flex:none;background:#0f1822;border-radius:8px;padding:2px">'+(q.f.dz||obBare(q.f)?thf(q.t,q.f):obRg(q.f,spSvg(q.t,q.f.sl||null)))+'</div><div style="flex:1"><b>'+q.f.reg+'</b><div class="mut" style="font-size:12px">'+q.t[1]+' &middot; '+(busy?'in work':!psOpen(q.f.code)?'locked, paint shop opens in a later update':obKey(q.f)===(x?x.id:null)?'already wearing':'ready')+'</div></div><span style="width:22px;height:22px;border-radius:50%;border:2px solid '+(on?'#2dd4bf':'#3a4b5d')+';background:'+(on?'#2dd4bf':'none')+'"></span></div>'}).join('')
+  +ls.map(q=>{const on=sel.includes(q),en=ok(q),busy=q.f.mx&&q.f.mx.until>n;return'<div '+(en?'data-spk="'+q.f.reg+'"':'')+' style="display:flex;gap:10px;align-items:center;border:1px solid var(--line,#1f2d3b);border-radius:14px;padding:8px;margin-top:8px;'+(en?'cursor:pointer':'opacity:.5')+'"><div style="width:96px;flex:none;background:#0f1822;border-radius:8px;padding:2px">'+(thf(q.t,q.f))+'</div><div style="flex:1"><b>'+q.f.reg+'</b><div class="mut" style="font-size:12px">'+q.t[1]+' &middot; '+(busy?'in work':!psOpen(q.f.code)?'locked, paint shop opens in a later update':obKey(q.f)===(x?x.id:null)?'already wearing':'ready')+'</div></div><span style="width:22px;height:22px;border-radius:50%;border:2px solid '+(on?'#2dd4bf':'#3a4b5d')+';background:'+(on?'#2dd4bf':'none')+'"></span></div>'}).join('')
   +'<div style="margin-top:12px"><b>'+sel.length+' aircraft</b><div class="mut" style="font-size:12px">'+money(spCost(prev))+' each, wide-bodies double &middot; '+fmtD(6*MIN)+' out of service each</div></div><button class="pri" data-spg="1" style="width:100%;height:46px;margin-top:8px;border-radius:12px"'+(sel.length?'':' disabled')+'>Repaint &middot; '+money(tot)+'</button></div>'}
 function mxLiv(){const t=TY.B738||TY[Object.keys(TY)[0]];let h=spSeg();
  if(MXS.ap)return h+spSheet();
@@ -7436,7 +7873,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
  if(b=q('[data-spk]')){e.stopPropagation();const r=b.dataset.spk,s=MXS.sel||[];MXS.sel=s.includes(r)?s.filter(x=>x!==r):s.concat(r);render();return}
  if(q('[data-spg]')){e.stopPropagation();const id=MXS.ap==='own'?null:MXS.ap,n=now();let c=0,k=0;(S.fleet||[]).forEach(f=>{const t=TY[f.code];if(!t||!(MXS.sel||[]).includes(f.reg)||!psOpen(f.code)||(f.mx&&f.mx.until>n)||obKey(f)===id)return;const p=spCost(t);if(S.cash<p)return;LG('Repaint').cash-=p;f.sl=id;f.pt=1;delete f.dz;f.mx={kind:'R',until:n+6*MIN,from:n,cost:p,why:'Repaint retrofit'};c+=p;k++});if(!k)return toast('Nothing to repaint',1);log('Repainted '+k+' aircraft');save();toast(k+' aircraft repainting, '+money(c));MXS.ap=null;MXS.sel=null;render();return}
 },true);
-mxHero=(o=>function(f,t,x){const h=o.apply(this,arguments);if(obBare(f))return h.replace(/<img [^>]*src="(?:img\/|blob:|\/_blob\/)[^>]*>/,'<img src="'+IP('img/clean/AT76_side.webp')+'" style="width:100%;display:block">');if(f.dz&&window.OBP)return h.replace(/<img [^>]*src="(?:img\/|blob:|\/_blob\/)[^>]*>/,'<div style="width:88%;padding:26px 6px 0 6%;box-sizing:content-box">'+OBP.pic(f)+'</div>');if(!f.sl||!SPLD[f.sl])return h;return h.replace(/<img src="(?:img\/[^"]*_side\.webp|\/_blob\/[^"]*)"[^>]*>/,'<div style="width:88%;padding:26px 6px 0 6%;box-sizing:content-box">'+spSvg(t,f.sl)+'</div>')})(mxHero);
+mxHero=(o=>function(f,t,x){const h=o.apply(this,arguments);if(obBare(f))return h.replace(/<img [^>]*src="(?:img\/|blob:|\/_blob\/)[^>]*>/,'<img src="'+IP('img/clean/AT76_side.webp')+'" style="width:100%;display:block">');if(!f.sl&&window.OBP&&(f.dz||f.lv==null))return h.replace(/<img [^>]*src="(?:img\/|blob:|\/_blob\/)[^>]*>/,'<div style="width:88%;padding:26px 6px 0 6%;box-sizing:content-box">'+OBP.pic(f)+'</div>');if(!f.sl||!SPLD[f.sl])return h;return h.replace(/<img src="(?:img\/[^"]*_side\.webp|\/_blob\/[^"]*)"[^>]*>/,'<div style="width:88%;padding:26px 6px 0 6%;box-sizing:content-box">'+spSvg(t,f.sl)+'</div>')})(mxHero);
 
 /* Registrations: each owned aircraft carries its own reg, placed per type as on the real aircraft */
 const RGP={"A19N":[699,255,10],"A201":[722,249,10],"A20N":[720,248,10],"A211":[752,239,10],"A21F":[752,239,10],"A21L":[752,239,10],"A21N":[752,239,10],"A21X":[752,239,10],"A306":[705,251,9],"A30B":[702,253,9],"A30F":[702,252,9],"A310":[672,264,9],"A312":[672,264,9],"A318":[672,269,10],"A319":[699,256,10],"A31F":[672,264,9],"A320":[722,249,10],"A321":[752,239,10],"A332":[718,255,9],"A333":[732,245,9],"A338":[717,255,9],"A339":[733,245,9],"A33F":[718,255,9],"A342":[718,253,9],"A343":[732,247,9],"A345":[732,241,9],"A346":[748,235,9],"A359":[723,237,9],"A35F":[723,234,9],"A35K":[743,231,9],"A388":[715,253,9],"AT42":[650,228,11],"AT43":[650,228,11],"AT44":[650,228,11],"AT45":[650,228,11],"AT46":[650,228,11],"AT4F":[650,228,11],"AT72":[690,220,11],"AT73":[690,220,11],"AT75":[690,220,11],"AT76":[690,220,11],"AT7F":[690,220,11],"AT7P":[690,220,11],"AT7Q":[690,220,11],"B37M":[722,265,10],"B38F":[744,260,10],"B38M":[742,257,10],"B39M":[754,252,10],"B3XM":[760,249,10],"B712":[585,202,9],"B722":[598,198,9],"B732":[689,263,10],"B733":[709,256,10],"B734":[727,250,10],"B735":[694,261,10],"B736":[679,275,10],"B737":[710,274,10],"B738":[744,260,10],"B739":[754,255,10],"B73J":[754,255,10],"B744":[722,253,9],"B748":[737,247,9],"B752":[743,241,9],"B753":[768,233,9],"B75F":[745,241,9],"B762":[685,265,9],"B763":[713,255,9],"B764":[737,247,9],"B76F":[713,255,9],"B772":[750,251,9],"B773":[775,241,9],"B777":[750,251,9],"B779":[780,239,9],"B77F":[750,250,9],"B77L":[750,251,9],"B77W":[775,241,9],"B787":[708,256,9],"B788":[708,256,9],"B789":[730,249,9],"B78X":[745,244,9],"BCS1":[690,255,10],"BCS3":[714,247,10],"C208":[712,213,14,[686,201,747,221,682]],"C919":[712,243,9],"CRJ2":[590,198,9],"CRJ5":[634,197,9],"CRJ7":[628,197,9],"CRJ9":[668,196,9],"CRJX":[683,196,9],"DH1F":[765,243,11],"DH2F":[765,243,11],"DH3F":[760,243,11],"DH4F":[755,244,10],"DH8A":[765,243,11],"DH8B":[765,243,11],"DH8C":[760,243,11],"DH8D":[755,244,10],"DHC6":[745,248,11],"E120":[742,219,11],"E135":[610,199,9],"E140":[634,199,9],"E145":[645,199,9],"E170":[664,263,10],"E175":[679,259,10],"E190":[709,245,10],"E195":[724,241,10],"E290":[709,240,10],"E295":[735,233,10],"E45X":[640,200,9],"E55P":[660,209,14],"E75L":[680,259,10],"E75X":[680,253,10],"F100":[679,208,10],"F50":[712,261,9],"F70":[623,209,10],"G280":[640,215,14],"GA4C":[650,210,14],"GA5C":[670,207,14],"GA6C":[687,206,14],"GA7C":[707,203,14],"GA8C":[680,204,14],"C510":[614,220,14],"C25M":[632,224,14],"C25A":[654,220,13],"C25B":[680,218,12],"C25C":[680,216,13],"C56X":[656,216,14],"C680":[721,212,14],"C68P":[718,212,14],"C68A":[670,216,14],"C750":[762,208,15],"C75P":[806,207,10],"C700":[703,214,13],"GLF4":[690,211,14],"GLF5":[712,209,14],"GLF6":[682,207,14],"J220":[690,255,10],"J41":[742,226,11],"L410":[728,207,11],"M11P":[745,248,9],"MD11":[745,248,9],"MD83":[636,198,9],"MD90":[640,199,9],"RJ1H":[722,257,11],"RJ85":[708,262,11],"SB20":[718,213,10],"SF34":[692,258,11],"T154":[748,224,12]};
@@ -7454,7 +7891,7 @@ function obRg(f,h){if(!f||!f.reg||!h||h.indexOf('data-obp=')>=0||h.indexOf('data
   for(let i=0;i<d.length;i+=4)if(d[i+3]>128){L+=.3*d[i]+.59*d[i+1]+.11*d[i+2];n++}
   g.fillStyle=n&&L/n<140?'#ffffff':'#1f3660';g.fillText(reg,x,y+cap/2);
   return new Promise(r=>cv.toBlob(b=>r(b?URL.createObjectURL(b):null),'image/webp',.95))}
- async function apply(i){if(i.tagName!=='IMG'||!i.dataset.obreg)return;const src=i.getAttribute('src')||'';
+ async function apply(i){if(i.tagName!=='IMG'||!i.dataset.obreg||i.dataset.painted)return;const src=i.getAttribute('src')||'';
   if(src===i.dataset.obout||i.naturalWidth!==1000||i.naturalHeight!==375)return;
   const sp=obPth(src);if(!/^blob:|^data:|_side(nw)?\.webp$/.test(sp))return;
   const[reg,code]=i.dataset.obreg.split('|'),m=sp.match(/([A-Z0-9]+)_side(?:nw)?\.webp$/),p=RGP[m?m[1]:code];if(!p)return;
@@ -7510,12 +7947,12 @@ netHead=(o=>function(t){try{if(t==='settings')return''}catch(e){}return o.apply(
 render=(o=>function(){const r=o.apply(this,arguments);try{if(tab==='settings')document.querySelectorAll('[data-bkrow]').forEach(x=>x.remove())}catch(e){}return r})(render);
 
 /* Paint shop: every model is listed. A model opens only after an update adds it here. */
-const PAINT_OPEN={AT72:1,AT73:1,AT75:1,AT76:1};
+const PAINT_OPEN={AT72:1,AT73:1,AT75:1,AT76:1,A19N:1,A20N:1,A21L:1,A21N:1,A21X:1,A318:1,A319:1,A320:1,A321:1,B37M:1,B38M:1,B39M:1,B3XM:1,B736:1,B737:1,B738:1,B739:1,B73J:1};
 const psOpen=c=>!!PAINT_OPEN[c];
 MXS.mkr='All';
 function psLock(s){return '<svg viewBox="0 0 24 24" width="'+(s||14)+'" height="'+(s||14)+'" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'}
 function psTile(t,own){const op=psOpen(t[0]),n=own[t[0]]||0,nm=String(t[1]).replace(/^(Boeing|Airbus|Embraer|Bombardier|De Havilland|McDonnell Douglas|Fokker|Saab|Cessna) /,'');
- return '<button '+(op?'data-obp-open="1"':'data-psl="'+t[0]+'"')+' class="card" style="text-align:left;display:block;margin:0;padding:8px 10px 10px;position:relative;'+(op?'border-color:var(--teal)':'')+'">'
+ return '<button '+(op?'data-obp-open="'+t[0]+'"':'data-psl="'+t[0]+'"')+' class="card" style="text-align:left;display:block;margin:0;padding:8px 10px 10px;position:relative;'+(op?'border-color:var(--teal)':'')+'">'
   +'<div style="'+(op?'':'opacity:.4;filter:grayscale(.6);')+'min-height:54px">'+th(t,'',1)+'</div>'
   +'<div style="position:absolute;right:8px;top:8px">'+(op?'<span class="badge" style="color:var(--teal);border-color:var(--teal)">Open</span>':'<span style="color:var(--mut)">'+psLock(15)+'</span>')+'</div>'
   +'<div style="font-weight:700;font-size:14px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+nm+'</div>'
@@ -7545,7 +7982,7 @@ p2p:'<circle cx="8" cy="8" r="3"/><circle cx="52" cy="8" r="3"/><circle cx="8" c
 foc:'<circle cx="14" cy="22" r="5"/><circle cx="46" cy="22" r="5"/><circle cx="6" cy="6" r="2.5"/><circle cx="24" cy="4" r="2.5"/><circle cx="36" cy="40" r="2.5"/><circle cx="54" cy="6" r="2.5"/><path d="M14 22L46 22M14 22L6 6M14 22L24 4M46 22L36 40M46 22L54 6M14 22L36 40"/>',
 isl:'<circle cx="6" cy="30" r="3"/><circle cx="20" cy="18" r="3"/><circle cx="34" cy="26" r="3"/><circle cx="46" cy="10" r="3"/><circle cx="56" cy="22" r="3"/><path d="M6 30L20 18L34 26L46 10L56 22" stroke-dasharray="3 2"/>',
 cgo:'<rect x="8" y="12" width="14" height="14" rx="2"/><rect x="38" y="12" width="14" height="14" rx="2"/><path d="M22 19L38 19M33 14L38 19L33 24"/>'};
-function netImg(k,c){const g=NETSVG[k].replace(/<path /g,'<path fill="none" ');return'<div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 60 44" width="64" height="48" stroke="var(--teal)" stroke-width="1.4" fill="var(--teal)" style="flex:none">'+g+'</svg><img src="'+IP('img/'+sdc(c.im)+'_side.webp')+'" alt="" style="flex:1;min-width:0;max-height:56px;object-fit:contain" onerror="this.style.display=\'none\'"></div>'}
+function netImg(k,c){const g=NETSVG[k].replace(/<path /g,'<path fill="none" ');return'<div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 60 44" width="64" height="48" stroke="var(--teal)" stroke-width="1.4" fill="var(--teal)" style="flex:none">'+g+'</svg><img data-lvc="'+c.im+'|s||1" src="'+IP('img/clean/'+sdc(c.im)+'_side.webp')+'" alt="" style="flex:1;min-width:0;max-height:56px;object-fit:contain" onerror="this.style.display=\'none\'"></div>'}
 const NETM={
  hub:{n:'Hub and spoke',im:'B38M',tg:'One big hub, full feed',ch:['1 hub', 'Full feed', 'Banks'],d:'One home hub that everything routes through. Connecting passengers, hub banks and partner deals matter. A second hub unlocks at Level 3. The classic way to build a big network.'},
  p2p:{n:'Point to point',im:'A320',tg:'Every route stands alone',ch:['3 bases', 'No feed', 'Quick turns'],d:'No hub and no connections: every route stands on its own demand. Up to 3 bases from day one at about a third of the hub price, quicker turns and lower overheads, but fares run about 6% lower and there is no connecting feed.',hubs:[3,3,4,5,6,8,10,12,12],bc:.35,feed:0,yld:.94,turn:.8,ovh:.9},
@@ -7636,7 +8073,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-acmi]');if
   const x=e.target.closest('[data-chx]');if(x){e.preventDefault();const f=S.fleet.find(z=>z.reg===x.dataset.chx);if(!f||!f.chr)return;const c=f.chr,pen=c.pay*.25;if(!confirm('Cancel this contract? You forfeit 25% of the fee ('+money(pen)+').'))return;LG('Cost: Charter cancellation').cash-=pen;delete f.chr;save();toast('Contract cancelled');render();return}
   const o=e.target.closest('[data-op]');if(o){e.preventDefault();S.op=o.dataset.op;if(S.op==='cgo'&&S.net==='isl')S.net='hub';nmApply();save();render();return}
   const n=e.target.closest('[data-net]');if(n){e.preventDefault();S.net=n.dataset.net;nmApply();save();render()}});
-function nmCardHtml(attr,k,c,on,svg){const g=svg.replace(/<path (?!fill)/g,'<path fill="none" ');const soon=attr==='data-soon';return'<div class="card" '+attr+'="'+k+'" style="'+(soon?'opacity:.5;':'cursor:pointer;')+(on?'border-color:var(--teal);':'')+'padding:10px 12px"><div class="row"><b>'+c.n+'</b>'+(on?'<span class="badge">Selected</span>':'')+(soon?'<span class="badge">Coming soon</span>':'')+'</div><div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 60 44" width="64" height="48" stroke="var(--teal)" stroke-width="1.4" fill="var(--teal)" style="flex:none">'+g+'</svg><img src="'+IP('img/'+sdc(c.im)+'_side.webp')+'" alt="" style="flex:1;min-width:0;max-height:56px;object-fit:contain" onerror="this.style.display=\'none\'"></div><div class="mut" style="margin:4px 0">'+c.tg+'</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+c.ch.map(x=>'<span class="badge">'+x+'</span>').join('')+'</div><details style="margin-top:6px" onclick="event.stopPropagation()"><summary class="mut" style="cursor:pointer">Details</summary><div class="mut" style="margin-top:4px">'+c.d+'</div></details></div>'}
+function nmCardHtml(attr,k,c,on,svg){const g=svg.replace(/<path (?!fill)/g,'<path fill="none" ');const soon=attr==='data-soon';return'<div class="card" '+attr+'="'+k+'" style="'+(soon?'opacity:.5;':'cursor:pointer;')+(on?'border-color:var(--teal);':'')+'padding:10px 12px"><div class="row"><b>'+c.n+'</b>'+(on?'<span class="badge">Selected</span>':'')+(soon?'<span class="badge">Coming soon</span>':'')+'</div><div style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 60 44" width="64" height="48" stroke="var(--teal)" stroke-width="1.4" fill="var(--teal)" style="flex:none">'+g+'</svg><img data-lvc="'+c.im+'|s||1" src="'+IP('img/clean/'+sdc(c.im)+'_side.webp')+'" alt="" style="flex:1;min-width:0;max-height:56px;object-fit:contain" onerror="this.style.display=\'none\'"></div><div class="mut" style="margin:4px 0">'+c.tg+'</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+c.ch.map(x=>'<span class="badge">'+x+'</span>').join('')+'</div><details style="margin-top:6px" onclick="event.stopPropagation()"><summary class="mut" style="cursor:pointer">Details</summary><div class="mut" style="margin-top:4px">'+c.d+'</div></details></div>'}
 {const _sv=startView;startView=function(){let h=_sv.apply(this,arguments);NM();if(!DEV&&((S.op&&S.op!=='pax')||(S.net&&S.net!=='hub'))){S.op='pax';S.net='hub';nmApply()}const op=S.op||'pax',net=S.net||'hub';
   let sec='<h3>Airline type</h3>'+Object.keys(OPM).map(k=>nmCardHtml(k==='pax'||DEV?'data-op':'data-soon',k,OPM[k],op===k,OPSVG[k])).join('');
   if(op!=='chr')sec+='<h3>Network model</h3>'+Object.keys(NETM).filter(k=>k!=='isl'||op==='pax').map(k=>nmCardHtml(k==='hub'||DEV?'data-net':'data-soon',k,NETM[k],net===k,NETSVG[k])).join('');
@@ -7652,7 +8089,7 @@ const BMX_={};{const BMX={lcc:{im:'B38M',tg:'Cheapest seats, fastest turns',m:[[
   Object.assign(BMX_,BMX);const dots=n=>'<span style="display:inline-flex;gap:2px">'+[1,2,3,4,5].map(i=>'<i style="width:7px;height:7px;border-radius:50%;background:'+(i<=n?'var(--teal)':'var(--line,#2a3a4a)')+'"></i>').join('')+'</span>';
   const cards='<h3>Business model</h3><div class="mut" style="margin-bottom:6px">Sets your product, pricing power and cost per passenger. Chosen once at the start.</div>'+Object.keys(POS).map(k=>{const c=POS[k],x=BMX[k],on=cur===k;
    return'<div class="card" data-pos="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:8px 12px"><div class="row"><b>'+c.n+'</b><span style="display:flex;gap:8px;align-items:center">'+(on?'<span class="badge">Selected</span>':'')+'<span data-bmi="'+k+'" role="button" aria-label="More details" style="width:22px;height:22px;border-radius:50%;border:1.5px solid var(--teal);color:var(--teal);display:inline-flex;align-items:center;justify-content:center;font:italic 700 13px serif">i</span></span></div>'+
-   '<div style="display:flex;align-items:center;gap:10px;margin-top:2px"><img src="'+IP('img/'+sdc(x.im)+'_side.webp')+'" alt="" style="width:38%;max-height:48px;object-fit:contain" onerror="this.style.display=\'none\'">'+
+   '<div style="display:flex;align-items:center;gap:10px;margin-top:2px"><img data-lvc="'+x.im+'|s||1" src="'+IP('img/clean/'+sdc(x.im)+'_side.webp')+'" alt="" style="width:38%;max-height:48px;object-fit:contain" onerror="this.style.display=\'none\'">'+
    '<div style="flex:1;display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;font-size:12px" class="mut">'+x.m.map(r=>'<span>'+r[0]+'</span>'+dots(r[1])).join('')+'</div></div>'+
    '<div style="margin-top:4px;font-size:13px">'+x.tg+'</div></div>'}).join('');
   return h.replace(/<h3>Business model<\/h3>[\s\S]*?(?=<h3>Choose your starting hub)/,cards)}}
@@ -7664,7 +8101,7 @@ const BMX_={};{const BMX={lcc:{im:'B38M',tg:'Cheapest seats, fastest turns',m:[[
  const _s2=startView;startView=function(){let h=_s2.apply(this,arguments);const cur=S.scn||'std';
   const cards='<h3>Starting position</h3><div class="mut" style="margin-bottom:8px">How much money you begin with.</div>'+['lean','std','inv'].map(k=>{const c=SCN[k],x=SX[k],on=cur===k;
    return'<div class="card" data-scn="'+k+'" style="cursor:pointer;'+(on?'border-color:var(--teal);':'')+'padding:10px 12px"><div class="row"><b>'+c.n+'</b><span style="display:flex;gap:8px;align-items:center"><span class="badge" style="font-size:15px">$'+c.cash+'M</span>'+(INF['scn_'+k]={c:c,x:x},INFI('scn_'+k))+'</span></div>'+
-   '<div style="display:flex;justify-content:center;gap:2px;margin:4px 0">'+x.im.map((m,i)=>'<img src="'+IP('img/'+sdc(m)+'_side.webp')+'" alt="" style="flex:1;min-width:0;max-height:'+(k==='lean'?64:k==='std'?58:54)+'px;object-fit:contain" onerror="this.style.display=\'none\'">').join('')+'</div>'+
+   '<div style="display:flex;justify-content:center;gap:2px;margin:4px 0">'+x.im.map((m,i)=>'<img data-lvc="'+m+'|s||1" src="'+IP('img/clean/'+sdc(m)+'_side.webp')+'" alt="" style="flex:1;min-width:0;max-height:'+(k==='lean'?64:k==='std'?58:54)+'px;object-fit:contain" onerror="this.style.display=\'none\'">').join('')+'</div>'+
    '<div style="margin:2px 0 2px">'+x.tg+'</div></div>'}).join('');
   return h.replace(/<h3>Starting position<\/h3>[\s\S]*?(?=<h3>Business model|<h3>Choose your starting hub)/,cards)}}
 
@@ -7722,16 +8159,76 @@ document.addEventListener('click',e=>{if(HDRAG&&e.target.closest&&e.target.close
  const c=e.target.closest('[data-hsel]');if(c&&!e.target.closest('[data-inf]')){e.stopPropagation();e.preventDefault();HSEL=c.dataset.hsel;render()}},true);
 
 /* setup wizard: one section per page, picking a card advances */
+function updateCompany(k,val){
+ if(!S.setupPaint)return
+ const d=S.setupPaint
+ d.blank=false
+ if(k==='p')d.s=({none:'clean',top:'full',lower:'rear',cheat2:'pins',flash:'speed',chev:'blocks',band:'rings'})[val]||val
+ else if(k==='l')d.mark=val
+ else d[k]=val
+}
+let deskPortrait=''
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#createDesk[data-page="0"] [data-wz="1"]'))return
+ const cv=document.querySelector('#createDesk .spPreview canvas')
+ deskPortrait=''
+ if(cv&&!cv.hidden)try{if(!S.setupPaint){document.querySelector("ob-start-paint")?.commit()}deskPortrait=cv.toDataURL('image/jpeg',.9)}catch{}
+},true)
+function deskEscape(s){return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function createDesk(parts,i){
+ const pages=[
+ ['Identity','Design your airline','Name your airline and see its colours on a range of aircraft.'],
+ ['Units','Choose your units','These preferences can be changed later in Settings.'],
+ ['Funding','Choose your starting position','Compare the available capital and the aircraft you can start with.'],
+ ['Strategy','Choose a business model','Compare service, pricing and operating costs. This choice is fixed once you start.'],
+ ['Home hub','Where will you fly from?','Search by airport or city, or explore the map. Select a hub to launch your airline.']]
+ const names=parts.map((s,j)=>j===0?pages[0]:s.includes('data-us=')?pages[1]:s.includes('data-scn=')?pages[2]:s.includes('data-pos=')?pages[3]:s.includes('id="apq"')?pages[4]:['Options','Operating preferences','Choose how your airline operates.'])
+ const [kind,title,sub]=names[i],last=i===parts.length-1
+ const steps=names.map(([label],j)=>'<li class="'+(j<i?'past':j===i?'here':'')+'" '+(j===i?'aria-current="step"':'')+'><span>'+(j<i?'✓':j+1)+'</span>'+label+'</li>').join('')
+ let body=parts[i].replace(/^<h3[^>]*>[\s\S]*?<\/h3>/,'')
+ const info=body.match(/^<div class="mut"[^>]*>[\s\S]*?<\/div>/)?.[0]||''
+ if(info&&!last&&kind!=='Units')body=body.slice(info.length)
+ if(!i){
+ const inputs=body.match(/<input id="ac_(?:nm|pn)"[^>]*>/g)
+ body='<section class="cdNames"><label>Airline name'+inputs[0]+'</label><label>CEO name'+inputs[1]+'</label></section><ob-start-paint></ob-start-paint>'
+ }else if(kind==='Units'){
+ body='<div class="cdUnits">'+body.replace(/<div class="mut"[^>]*>([^<]+)<\/div>(<div style="display:flex;gap:8px">[\s\S]*?<\/button><\/div>)/g,'<section><b>$1</b>$2</section>')+'</div>'
+ }else if(last){
+ const hub=HSEL&&AP[HSEL]&&(!apq||hubList(apq).includes(HSEL))?HSEL:null
+ const summary=[['Airline',S.name],['CEO',S.pnm],['Funding',SCN[S.scn||'std'].n],['Business model',POS[S.pos||'hyb'].n],['Home hub',hub?hub+' · '+AP[hub].city:'Select an airport']]
+ body='<div class="cdHub">'+body.replace('placeholder="Search airport or city"','aria-label="Search airport or city" placeholder="Search airport or city"').replace('Start here','Launch airline →')+'</div><aside class="cdBrief"><div class="cdPhoto"></div><h3>Launch summary</h3>'+summary.map(([l,v])=>'<div><small>'+l+'</small><b>'+deskEscape(v)+'</b></div>').join('')+'</aside>'
+ }else body='<div class="cdChoices">'+body+'</div>'
+ const advance=last?'':'<button class="pri" data-wz="1">Continue &nbsp; →</button>'
+ return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v434</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
+}
+document.addEventListener('keydown',e=>{
+ const el=e.target.closest('#createDesk [data-scn],#createDesk [data-pos],#createDesk [data-hmode],#createDesk div[data-hreg],#createDesk div[data-hsel]')
+ if(el&&e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.click()}
+})
+new MutationObserver(()=>{
+ const desk=document.getElementById('createDesk')
+ if(!desk)return
+ const photo=desk.querySelector('.cdPhoto');if(photo&&deskPortrait){const image=new Image();image.alt='Your livery';image.src=deskPortrait;photo.replaceChildren(image)}
+ for(const el of desk.querySelectorAll('[data-scn],[data-pos],[data-hmode],div[data-hreg],div[data-hsel]')){
+ el.tabIndex=0;el.setAttribute('role','button')
+ if(el.dataset.scn||el.dataset.pos){
+ const selected=el.dataset.scn?el.dataset.scn===(S.scn||'std'):el.dataset.pos===(S.pos||'hyb')
+ el.setAttribute('aria-pressed',String(selected))
+ }
+ }
+}).observe(document.getElementById('view'),{childList:true})
+
+
 let WZI=0;
 {const _sv=startView;startView=function(){const h=_sv.apply(this,arguments);const parts=h.split('<h3>').filter(x=>x.trim()).map(x=>'<h3>'+x).filter(x=>(S.op||'pax')==='pax'||!x.startsWith('<h3>Business model'));if((S.op||'pax')!=='pax')S.pos='hyb';
   parts.forEach((pt,i)=>{const m=pt.match(/^<h3>([^<]*)<\/h3><div class="mut"[^>]*>([\s\S]*?)<\/div>/);if(!m)return;const key='hd_'+i;INF[key]={c:{n:m[1],d:m[2]},x:{tg:'',ch:[]}};parts[i]='<h3 style="display:flex;align-items:center;gap:8px">'+m[1]+INFI(key)+'</h3>'+pt.slice(m[0].length)});
   const n=parts.length;if(WZI>=n)WZI=n-1;if(WZI<0)WZI=0;const last=WZI===n-1;
   const dots='<div style="display:flex;gap:5px;margin:2px 0 8px">'+parts.map((_,i)=>'<span style="flex:1;height:4px;border-radius:2px;background:'+(i<=WZI?'var(--teal)':'var(--line,#2a3a4a)')+'"></span>').join('')+'</div><div class="mut" style="margin-bottom:4px">Step '+(WZI+1)+' of '+n+'</div>';
   const nav='<div style="display:flex;gap:8px;margin:10px 0">'+(WZI>0?'<button data-wz="-1" style="flex:1">Back</button>':'')+(last?'':'<button class="pri" data-wz="1" style="flex:2">Next</button>')+'</div>';
-  return dots+parts[WZI]+nav+'<div style="height:190px"></div>'}}
+  return createDesk(parts,WZI)}}
 document.addEventListener('click',e=>{if(e.target.closest('details,summary'))return;
   const b=e.target.closest('[data-wz]');if(b){e.preventDefault();WZI+=+b.dataset.wz;render();window.scrollTo(0,0);return}
-  if(e.target.closest('[data-scn],[data-pos],[data-op],[data-net]')){WZI++;render();window.scrollTo(0,0)}});
+  if(e.target.closest('[data-op],[data-net]')){WZI++;render();window.scrollTo(0,0)}});
 
 /* per-route recent-flight trend for the Home alert */
 {const _rl=runLeg;runLeg=function(L){const r=L&&L.r,s0=r&&r.st,b=s0?s0.rev-s0.cost:0;const o=_rl.apply(this,arguments);try{const s=L.r.st;if(s){const d=s.rev-s.cost-b;if(d){(s.l=s.l||[]).push(Math.round(d));if(s.l.length>10)s.l.shift()}}}catch(e){}return o}}
@@ -7759,7 +8256,7 @@ function pgLocked(k){if(DEV||!PGL[k])return 0;if(S.nogate===undefined)S.nogate=(
  }catch(e){}return ch}}
 
 /* custom livery colour picker */
-document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-lvcol]');if(!i)return;S.lv=Object.assign({},LV());S.lv[i.dataset.lvcol]=i.value;S.livery=S.lv.c1;save();render()});
+document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-lvcol]');if(!i)return;S.lv=Object.assign({},S.lv,LV());S.lv[i.dataset.lvcol]=i.value;updateCompany(i.dataset.lvcol,i.value);S.livery=S.lv.c1;save();render()});
 
 /* ---------- level-up splash: what is now available ---------- */
 function lvSplashItems(b){const out=[];LVU.filter(x=>x[0]===b).forEach(x=>{const t=x[1],m=t.match(/^Pages?: (.*)$/);if(m)m[1].split(', ').forEach(q=>out.push('The '+q+' page'));else t.split(', ').forEach(q=>out.push(q.charAt(0).toUpperCase()+q.slice(1)))});return out}
@@ -9137,7 +9634,7 @@ acLock=(o=>function(t){try{if(S.unlT&&S.unlT.indexOf(t[0])>=0)return''}catch(e){
  mkPickStore=()=>{S.unlT=pick();save();return S.unlT};
  mkHome=(o=>function(){let h=o.apply(this,arguments);try{if(S.fleet.length||(S.orders&&S.orders.length)||S.routes.length)return h;const P=pick();if(!P.length)return h;if(!S.unlT||S.unlT.join()!==P.join())S.unlT=P;
   INF.starter={c:{n:'Recommended for your start',d:'Two direct competitors that suit your starting budget. You can still browse the whole market below.'},x:{tg:'',ch:[]}};
-  const cards='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+P.map(c=>{const t=TY[c],n=mkMk().filter(l=>l.t[0]===c).length;return'<div class="card" data-mkst="'+c+'" style="cursor:pointer;padding:10px;margin:0;text-align:center"><img src="'+IP('img/'+sdc(c)+'_side.webp')+'" alt="" style="width:100%;max-height:54px;object-fit:contain" onerror="this.style.display=\'none\'"><b style="display:block;margin-top:4px;font-size:14px">'+t[1]+'</b><div class="mut" style="font-size:12px">'+(t[3]===t[4]?t[3]:t[3]+'–'+t[4])+' seats</div><span class="badge" style="margin-top:4px">from $'+(from(c)<10?from(c).toFixed(1):Math.round(from(c)))+'M</span></div>'}).join('')+'</div>';
+  const cards='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+P.map(c=>{const t=TY[c],n=mkMk().filter(l=>l.t[0]===c).length;return'<div class="card" data-mkst="'+c+'" style="cursor:pointer;padding:10px;margin:0;text-align:center"><img data-lvc="'+c+'|s||1" src="'+IP('img/clean/'+sdc(c)+'_side.webp')+'" alt="" style="width:100%;max-height:54px;object-fit:contain" onerror="this.style.display=\'none\'"><b style="display:block;margin-top:4px;font-size:14px">'+t[1]+'</b><div class="mut" style="font-size:12px">'+(t[3]===t[4]?t[3]:t[3]+'–'+t[4])+' seats</div><span class="badge" style="margin-top:4px">from $'+(from(c)<10?from(c).toFixed(1):Math.round(from(c)))+'M</span></div>'}).join('')+'</div>';
   return'<h3 style="display:flex;align-items:center;gap:8px;margin:2px 0 8px">Recommended for your start'+INFI('starter')+'</h3>'+cards+'<div class="mut" style="margin:14px 0 6px">Or browse the full market</div>'+h}catch(e){return h}})(mkHome);
  document.addEventListener('click',e=>{const c=e.target.closest('[data-mkst]');if(!c||e.target.closest('[data-inf]'))return;e.stopPropagation();e.preventDefault();const k=c.dataset.mkst;MKS.mode='used';MKS.mk=mkOf(TY[k]);MKS.ty=k;MKS.kind=null;render()},true)}
 
@@ -9198,7 +9695,7 @@ document.addEventListener('click',e=>{const ps_=e.target.closest('[data-pos]');i
   const go=e.target.closest('[data-go]');if(go){const [rg,id]=go.dataset.go.split('|');FSEL=rg;RSEL=+id;tab='fleet';render();scrollTo(0,0);return}
   const fsb=e.target.closest('[data-fs]');if(fsb&&!e.target.closest('button')){FSEL=FSEL===fsb.dataset.fs?null:fsb.dataset.fs;const rs0=S.routes.filter(r=>r.reg===FSEL);if(rs0.length&&!rs0.some(r=>r.id===RSEL))RSEL=rs0[0].id;render();return}
   const rsd=e.target.closest('[data-rs]');if(rsd&&!e.target.closest('button')){RSEL=RSEL==rsd.dataset.rs?null:+rsd.dataset.rs;render();return}
-  const av=e.target.closest('[data-av]');if(av){avOpen(av.dataset.av,av.dataset.ph==='1',av.dataset.own==='1');return}if(e.target.id==='ov_x'){avClose();return}const sw=e.target.closest('[data-lv]');if(sw){const[k,v]=sw.dataset.lv.split('|');S.lv=Object.assign({},LV());S.lv[k]=v;S.livery=S.lv.c1;save();render();return}const b=e.target.closest('button,.card[data-t]'),c=e.target.closest('[data-ap]');
+  const av=e.target.closest('[data-av]');if(av){avOpen(av.dataset.av,av.dataset.ph==='1',av.dataset.own==='1');return}if(e.target.id==='ov_x'){avClose();return}const sw=e.target.closest('[data-lv]');if(sw){const[k,v]=sw.dataset.lv.split('|');S.lv=Object.assign({},S.lv,LV());S.lv[k]=v;updateCompany(k,v);S.livery=S.lv.c1;save();render();return}const b=e.target.closest('button,.card[data-t]'),c=e.target.closest('[data-ap]');
   if(b){const D=b.dataset;
     if(D.fly){NR={reg:null,d:D.fly,dep:480,rt:2,fm:1};FSEL=null;RSEL=null;tab='routes';render()}else if(D.addr){NR={reg:D.addr,d:null,dep:480,rt:2,fm:1,step:1};FSEL=null;RSEL=null;tab='routes';render()}else if(D.t){if(D.t!==tab){FSEL=null;RSEL=null}if(D.t==='ov'||e.target.closest('#tabs'))BACKTO=null;else if(tab==='ov')BACKTO='ov';tab=D.t;shown=25;render()}else if(D.c){cat=D.c;shown=25;render()}else if(D.buy)openDeal('used',D.buy,'buy');else if(D.lease)openDeal('used',D.lease,'lease');else if(D.ord)openDeal('new',D.ord);else if(D.mx){const [i,k]=D.mx.split('|');startCheck(+i,k)}else if(D.sell!==undefined)sell(+D.sell);else if(D.ret!==undefined)ret(+D.ret);else if(D.can!==undefined)cancelOrder(+D.can);
     else if(D.fm){const [id,s]=D.fm.split('|'),r=S.routes.find(x=>x.id==id);const nf=Math.max(30,Math.round(r.fare*(1+.05*s)));S.routes.concat(S.pre||[]).forEach(x=>{if(pkk(x)===pkk(r)){if(x.via&&typeof vaScale==='function')vaScale(x,nf/x.fare);else x.fare=nf}});save();render()}
@@ -9274,8 +9771,562 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(!
     if(p&&p.cid&&typeof CL!=='undefined'&&CL.ses){Promise.race([clApi('saves?slot=eq.'+encodeURIComponent(p.cid),{method:'DELETE'}).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>location.reload());return}}
   location.reload()}
 },true);
-document.addEventListener('input',e=>{if(e.target.id==='ac_nm'){const v=e.target.value.trim();const p=PR.find(x=>x.id===CUR);S.name=v||'My airline';if(p){p.name=S.name;prSave()}save();document.querySelector('h1').textContent=S.name}});
+document.addEventListener('input',e=>{if(e.target.id==='ac_nm'){const v=e.target.value.trim();const p=PR.find(x=>x.id===CUR);S.name=v||'New airline';if(p){p.name=S.name;prSave()}save();document.querySelector('h1').textContent=S.name}});
+/* v434 presentation. No writes to the simulation or profile. */
+;(()=>{
+const by=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const menus=[
+ ['ov','Home','ov prog','M3 10L12 3 21 10V21H15V14H9V21H3Z'],
+ ['mpm','Map','mpm map rmap','M2 6L9 3 15 6 22 3V18L15 21 9 18 2 21ZM9 3V18M15 6V21'],
+ ['flm','Fleet','flm fleet used new les','M10 10L2 15V17L10 15V19L7 21H17L14 19V15L22 17V15L14 10V5Q12 0 10 5Z'],
+ ['opm','Ops','opm tt mxt gnd board plan','M2 12H7L10 4 14 20 17 12H22'],
+ ['net','Network','net hubs ap apm routes cx avw','M9 3H15V9H9ZM12 9V13M5 16V13H19V16M2 16H8V22H2ZM16 16H22V22H16Z'],
+ ['mkt','Commercial','mkt ads loy book svc cargo sims','M3 7H21V20H3ZM9 7V4H15V7M3 12H21M12 11V14'],
+ ['mnm','Finance','mnm log bank inv stk ins rbd','M3 9L12 3 21 9ZM5 12V18M12 12V18M19 12V18M2 21H22'],
+ ['crew','People','crew','M3 20Q3 13 10 13T17 20M10 4A3.5 3.5 0 1 0 10.1 4M16 5Q22 8 16 11M18 14Q22 15 22 20'],
+ ['rvm','Corporate','rvm riv news','M4 21V3H15V21M15 9H21V21M8 7H11M8 11H11M8 15H11M2 21H22'],
+ ['settings','Settings','settings tools','M3 6H21M3 12H21M3 18H21M7 4V8M16 10V14M10 16V20'],
+ ['','More','','M3 6H21M3 12H21M3 18H21']]
+const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+menus[i][3]+'"/></svg>'
+const nav=i=>{const [t,l,subs]=menus[i],on=subs.split(' ').includes(tab)||(i===10&&!menus.slice(0,4).some(m=>m[2].split(' ').includes(tab)))
+return '<button class="ni dnav '+(on?'on':'')+'" '+(on?'aria-current="page" ':'')+(i===10?'data-dcmd="more"':'data-t="'+t+'"')+' aria-label="'+l+'" title="'+l+'">'+icon(i)+'<span>'+l+'</span></button>'}
+const drawer=document.createElement('dialog');drawer.id='dDrawer';document.body.append(drawer)
+const core=render,home=ovView,att=ovAtt,clock=hud
+let nextHub=null;let alerts=[],last=0,oldOpen=false,compact=false,collapsed=false
+ovAtt=function(a){alerts=a.slice(0,8);return att(a)}
+function shell(){
+ const show=!!(NETOK&&S.hubs?.length&&!LOCKED)
+ document.body.classList.toggle('dShell',show)
+ document.body.classList.toggle('dHome',show&&tab==='ov')
+ if(!show)return
+ const N=by('tabs')
+ N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">All screens &nbsp; ↗</button><small class="dfoot">v434</small>'
+ const top=document.querySelector('.hud .top')
+ if(!by('dTools'))top.insertAdjacentHTML('afterbegin','<div id="dTools"><button title="Search" data-dcmd="more" aria-label="Find a screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg> <span>Search</span></button><button data-dcmd="alerts">Alerts</button></div>')
+ document.querySelector('.hud h1').textContent=S.name
+ if(!by('dDate'))top.insertAdjacentHTML('afterbegin','<small id="dDate"></small>')
+ by('dDate').textContent=new Date(now()).toISOString().slice(0,10)+' UTC'
+}
+function network(){
+ const hub=AP[S.base],keys=[...new Set([S.base,...S.hubs,...S.routes.flatMap(r=>[r.o,r.d])])].filter(k=>AP[k])
+ if(!hub)return ''
+ const x=k=>((AP[k].lon-hub.lon+540)%360)-180,y=k=>-AP[k].lat
+ const xs=keys.map(x),ys=keys.map(y),w=Math.max(18,(Math.max(...xs)-Math.min(...xs))*1.35,(Math.max(...ys)-Math.min(...ys))*2.4)
+ const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2
+ const X=a=>200+(a-cx)*400/w,Y=a=>108+(a-cy)*400/w
+ const pt=k=>X(x(k))+','+Y(y(k))
+ let map='<svg viewBox="0 0 400 216" aria-hidden="true" width="100%" style="display:block;background:#052339">'
+ for(let i=-1;i<=1;i++)map+='<image href="mapimg/sat.webp" x="'+X(-180-hub.lon+360*i)+'" y="'+Y(-90)+'" width="'+144000/w+'" height="'+72000/w+'" preserveAspectRatio="none" opacity=".73"/>'
+ for(const r of S.routes)if(AP[r.o]&&AP[r.d])map+='<path d="M'+pt(r.o)+' Q'+(X(x(r.o))+X(x(r.d)))/2+' '+(Math.min(Y(y(r.o)),Y(y(r.d)))-21)+' '+pt(r.d)+'" fill="none" stroke="#46ffe4" stroke-width="2"/>'
+ const labels=[]
+ keys.forEach(k=>{const a=X(x(k)),b=Y(y(k)),tx=a+(a>340?-42:9),ty=b+(b<40?22:-8)
+ map+='<circle cx="'+a+'" cy="'+b+'" r="'+(S.hubs.includes(k)?5:3)+'" fill="#15d5bb" stroke="white" stroke-width="2"/>'
+ if(labels.length<10&&!labels.some(([u,v])=>Math.abs(u-tx)<42&&Math.abs(v-ty)<19)){labels.push([tx,ty]);map+='<text x="'+tx+'" y="'+ty+'" font-size="14" font-weight="700" stroke="#071d29" stroke-width="4" paint-order="stroke" fill="white">'+esc(k)+'</text>'}})
+ return map+'</svg>'
+}
+function hero(){
+ const f=S.fleet[0]||S.orders[0],t=f&&TY[f.code],h=AP[S.base]
+ const a=brandAircraft(f)
+ return '<div class="dHero"><div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v434</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
+}
+function metrics(){
+ const w=actWin(),st=S.stat
+ function box(i,k,l,v,h){return '<button class="dBox dMetric" data-t="'+k+'"><span>'+icon(i)+l+'</span><b>'+esc(v)+'</b><small>'+h+'</small></button>'}
+ return box(6,'mnm','Available cash',usdM(S.cash),'Current balance')+
+ box(3,'log','Flight result',w&&st.n?usdM(w.rev-w.cost):'—',w&&st.n?'Recorded · '+w.hrs+' h':'Awaiting flight history')+
+ box(7,'book','Load factor',st.seats?(100*st.pax/st.seats).toFixed(1)+'%':'—','Passenger seats · lifetime')+
+ box(2,'opm','On time',st.n?Math.round(100*st.ot/st.n)+'%':'—',st.n+' flights · lifetime')
+}
+function operations(){
+ let counts=[0,0,0,0]
+ for(const f of S.fleet){let st=status(f);counts[st.air?0:f.mx&&f.mx.until>now()?1:S.routes.some(r=>r.reg===f.reg)?2:3]++}
+ let n=S.fleet.length,k=0,colors=['#30e0c6','#ffc36c','#498fce','#547286']
+ const arcs=counts.map((c,i)=>colors[i]+' '+100*k/(n||1)+'% '+100*(k+=c)/(n||1)+'%')
+ return '<div class="dRing" style="background:'+(n?'conic-gradient('+arcs.join(',')+')':'var(--line)')+'"><span>'+n+'<small>Aircraft</small></span></div><div class="dLegend">'+counts.map((c,i)=>'<span><i style="background:'+colors[i]+'"></i>'+c+' '+['Airborne','In check','Assigned','Unassigned'][i]+'</span>').join('')+'</div>'
+}
+function issues(){return alerts.length?alerts.map((a,i)=>'<button class="dIssue '+(a[0]==='rd'?'dRed':'')+'" data-hmal="'+i+'">'+esc(a[1])+' ›</button>').join(''):'<p class="mut">No active warnings. Check back after your next operation.</p>'}
+function updateNext(){
+ if(tab!=='ov'||!by('fc'))return
+ if(nextHub&&nextHub.t>=now()){
+ const fc=by('fc'),v=uTime(nextHub.t).split(' ')[0]+' '+nextHub.far
+ fc.dataset.u=v;fc.textContent=v;fc.parentElement.querySelector('small').textContent='Next · '+S.base
+ }}
+function departures(){
+ const n=now(),rows=bdRows(S.base,'dep').filter(x=>x.t+bdVis(x,'dep',n).dl*MIN>=n).slice(0,5)
+ nextHub=rows.find(x=>!x.cx)||null
+ updateNext()
+ if(!rows.length)return '<div class="dEmpty">No departures from '+esc(S.base)+' in the next 12 hours. <button data-t="routes">Manage routes ›</button></div>'
+ return '<div class="dFlight dLabels"><span>Flight</span><span>Route</span><span>Time</span><span>Aircraft</span><span>Status</span></div>'+rows.map(x=>{let st=bdStat(x,'dep',n);return '<button class="dFlight" data-t="board"><strong>'+esc(x.fn)+'</strong><span>'+esc(S.base)+' → '+esc(x.far)+'</span><span>'+esc(uTime(x.t))+'</span><span>'+esc(x.reg)+'</span><b class="'+st[1]+'">'+esc(st[0])+'</b></button>'}).join('')
+}
+function dashboard(old){
+ const first=!S.routes.length||!S.stat.n
+ return '<section id="dDash" class="'+(compact?'dCompact':'')+'">'+hero()+
+ (first?'<div class="dGuide">'+old+'</div>':'')+
+ '<div id="dMetrics">'+metrics()+'</div><div class="dTrio"><button class="dBox dNetwork" data-t="rmap"><b>Network · '+S.routes.length+(S.routes.length===1?' route':' routes')+' ↗</b>'+network()+'</button>'+
+ '<button class="dBox" data-t="opm"><b>Fleet operations ↗</b><div id="dOps">'+operations()+'</div></button><div class="dBox dAlerts"><b>Needs attention · '+alerts.length+'</b>'+issues()+'</div></div>'+
+ '<div class="dBox dBoard"><div class="row"><b>Departures · '+esc(S.base)+'</b><button data-t="board">Flight board ›</button></div><div id="dDeps">'+departures()+'</div></div></section>'+
+ (first?'':'<details id="dExtra" '+(oldOpen?'open':'')+'><summary>More reports · progress, fleet, arrivals & news</summary>'+old+'</details>')
+}
+ovView=function(){alerts=[];const old=home();if(!S.hubs?.length||!NETOK||LOCKED)return old
+ try{last=Date.now();return dashboard(old)}catch(e){console.error('Dashboard',e);return old}}
+render=function(){const extra=by('dExtra');if(extra)oldOpen=extra.open;const r=core.apply(this,arguments);shell();return r}
+hud=function(){const r=clock.apply(this,arguments)
+ if(tab==='ov'&&by('dDash')&&Date.now()-last>15000){last=Date.now()
+ for(const [id,fn] of [['dOps',operations],['dDeps',departures],['dMetrics',metrics]]){let el=by(id);if(el&&!el.contains(document.activeElement))el.innerHTML=fn()}}
+ if(by('dDeps'))updateNext();return r}
+const shortcuts={routes:'Routes',book:'Bookings',used:'Market',fleet:'My aircraft',hubs:'Hubs',ap:'Airports',tt:'Timetable',plan:'Planner',board:'Flight board',gnd:'Ground handling',mxt:'Maintenance',map:'Live map',rmap:'Route map',log:'Financial overview',bank:'Bank',ads:'Advertising',loy:'Loyalty',riv:'Competitors',svc:'Services',cargo:'Cargo',news:'News',tools:'Backups',prog:'Progress'}
+document.addEventListener('click',e=>{
+ const cmd=e.target.closest('[data-dcmd]')?.dataset.dcmd
+ if(!cmd)return
+ if(cmd==='compact'){compact=!compact;by('dDash').classList.toggle('dCompact',compact);e.target.textContent=compact?'＋':'−'}
+ if(cmd==='collapse'){collapsed=!collapsed;document.body.classList.toggle('dSlim',collapsed)}
+ if(cmd==='more'||cmd==='alerts'){
+ drawer.innerHTML='<div class="row"><b>'+(cmd==='more'?'Departments':'Needs attention')+'</b><button data-dcmd="close">Close ×</button></div>'+(cmd==='more'?'<input type="search" placeholder="Find a screen" aria-label="Find a screen"><div class="dLinks">'+menus.slice(0,10).map((_,i)=>nav(i)).join('')+Object.entries(shortcuts).map(([t,l])=>'<button data-t="'+t+'">'+l+'</button>').join('')+'</div>':(tab==='ov'?issues():'<button data-t="ov">Open Home for live alerts ›</button>'))
+ drawer.showModal()
+ }
+ if(cmd==='close')drawer.close()
+},true)
+drawer.addEventListener('input',e=>{for(const b of drawer.querySelectorAll('[data-t]'))b.hidden=!b.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase())})
+document.addEventListener('click',e=>{if(drawer.contains(e.target)&&e.target.closest('[data-t],[data-hmal]'))drawer.close()},true)
+})();
+
+;(()=>{
+const home=netHome,baseRender=render
+let query=''
+const art=f=>sideSVG(TY[f.code],LV(),{})
+const label=(title,value)=>'<div><small>'+title+'</small><strong>'+value+'</strong></div>'
+netHome=function(k){
+ if(k==='net')return '<ob-network></ob-network>';if(k!=='flm')return home.apply(this,arguments)
+ const a=S.fleet,first=a[0]||S.orders[0],leased=a.filter(f=>f.how==='lease').length
+ return '<section class="pfHub"><div class="pfSky">'+brandAircraft(first)+'</div><small>Fleet management</small><h2>'+a.length+' aircraft</h2><div class="pfStats">'+label('Owned',a.length-leased)+label('Leased',leased)+label('Airborne',a.filter(f=>status(f).air).length)+label('Incoming',S.orders.reduce((n,o)=>n+(o.n||1),0))+'</div></section><div class="pfDoors">'+home.apply(this,arguments)+'</div>'
+}
+function filter(v){
+ let shown=0
+ for(const c of v.querySelectorAll('.pfTile')){
+ const f=S.fleet.find(f=>f.reg===c.dataset.fs)
+ c.hidden=!(c.textContent+' '+f.code).toLowerCase().includes(query.trim().toLowerCase())
+ if(!c.hidden)shown++
+ }
+ const msg=v.querySelector('.pfNone')
+ if(msg)msg.hidden=shown>0
+}
+function enhance(){
+ const v=document.getElementById('view')
+ if(!v)return
+ v.classList.toggle('pfView',tab==='fleet'||tab==='flm')
+ if(tab!=='fleet'){query='';return}
+ const detail=v.querySelector('[data-fsx]'),f=S.fleet.find(f=>f.reg===FSEL)
+ if(detail&&f){
+ const c=v.querySelector('.hero')?.parentElement
+ if(!c)return
+ c.classList.add('pfDetail')
+ const row=c.querySelector('.row'),name=row?.querySelector('span')
+ if(name){name.style.visibility='visible';name.innerHTML='<small>Aircraft profile</small><h2>'+TY[f.code][1]+'</h2>'}
+ const mx=c.querySelector('[data-mxo]')
+ if(mx)mx.textContent='Maintenance ›'
+ return
+ }
+ const tiles=[...v.querySelectorAll('.ac[data-fs]')]
+ const top=v.querySelector('.flh')?.closest('.card')
+ if(top){top.classList.add('pfSummary');const slots=top.querySelector('.mut');if(slots&&flCap()>=999)slots.textContent=flUsed()+' aircraft slots used · Unlimited capacity'}
+ const box=document.createElement('section')
+ box.innerHTML='<div class="pfTitle"><h2>Fleet overview</h2><button class="pri" data-t="used">Browse market ↗</button></div>'
+ if(top)top.before(box);else if(v.querySelector('.card'))v.querySelector('.card').before(box);else v.append(box)
+ if(!S.fleet.length)return
+ const grid=document.createElement('div')
+ grid.className='pfGrid'
+ const tool=document.createElement('div')
+ tool.className='pfTools'
+ tool.innerHTML='<input type="search" aria-label="Find aircraft" placeholder="Find aircraft"><div class="flc">'+[['all','All'],['air','Airborne'],['idle','On ground'],['attn','Attention']].map(([k,l])=>'<button aria-pressed="'+(FLF===k)+'" class="'+(FLF===k?'on':'')+'" data-flf="'+k+'">'+l+'</button>').join('')+'</div><select aria-label="Sort aircraft">'+[['reg','Registration'],['profit','Highest profit'],['cond','Lowest condition'],['chk','Next A-check']].map(([k,l])=>'<option value="'+k+'" '+(FLS===k?'selected':'')+'>'+l+'</option>').join('')+'</select>'
+ tool.querySelector('select').onchange=e=>{FLS=e.target.value;render()}
+ const input=tool.querySelector('input');input.value=query;input.oninput=()=>{query=input.value;filter(v)}
+ v.append(tool,grid)
+ if(FLS==='reg')tiles.sort((a,b)=>a.dataset.fs.localeCompare(b.dataset.fs))
+ for(const c of tiles){
+ const f=S.fleet.find(f=>f.reg===c.dataset.fs),t=TY[f.code]
+ c.classList.add('pfTile');c.tabIndex=0;c.setAttribute('role','button')
+ c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click()}}
+ c.insertAdjacentHTML('beforeend','<div class="pfFoot"><span>'+(isCg(t)?t[23]+' t payload':(f.seats||t[3])+' seats')+' · A-check '+Math.round(f.aFH)+' FH</span><b>Manage ›</b></div>')
+ grid.append(c)
+ }
+ grid.insertAdjacentHTML('afterend','<div class="pfNone card">No matching aircraft. <button>Clear filters</button></div>')
+ v.querySelector('.pfNone button').onclick=()=>{query='';FLF='all';render()}
+ filter(v)
+}
+render=function(){
+ const active=document.activeElement,restore=active?.closest('.pfTools')&&active.type==='search',pos=restore&&active.selectionStart
+ if(tab==='fleet'&&FSEL&&FLF!=='all')FLF='all'; const r=baseRender.apply(this,arguments)
+ enhance()
+ if(restore){const el=document.querySelector('.pfTools input');if(el){el.focus({preventScroll:true});el.setSelectionRange(pos,pos)}}
+ return r
+}
+})();
+
+
+
+;(()=>{
+const e=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const unit=n=>{const u=uGet('du');return Math.round(n*(u==='km'?1.852:u==='mi'?1.15078:1)).toLocaleString('en-US')+' '+u}
+const cash=x=>Number.isFinite(x)?(x<0?'−':'')+usdM(Math.abs(x)):'—',tone=x=>x<0?'loss':x>0?'gain':''
+const link=(k,s)=>'<button data-t="'+k+'">'+s+'</button>',button=(k,s,c='')=>'<button class="'+c+'" data-ncmd="'+k+'">'+s+'</button>'
+const kv=(l,v,c='')=>'<div><small>'+l+'</small><strong class="'+c+'">'+v+'</strong></div>'
+const pct=x=>Number.isFinite(x)?Math.round(100*x)+'%':'—'
+const airport=k=>AP[k]?.city||k,routeName=r=>r.o+' → '+(r.via?r.via+' → ':'')+r.d
+const delta=x=>((x+540)%360+360)%360-180
+class NetworkDesk extends HTMLElement{
+ q(s){return this.querySelector(s)}
+ connectedCallback(){
+ this.page=tab;this.layer='Routes';this.filter='All';this.sort='result';this.desc=true;this.key=null;this.port=null;this.cam=null;this.held=new Map()
+ this.innerHTML='<div class="nxTop"><div><label>'+e(S.base)+' &nbsp; / &nbsp; '+e(airport(S.base))+'</label><h2>'+(this.page==='net'?'Network':'Route map')+'</h2></div><div class="nxLinks">'+link(this.page==='net'?'rmap':'net',this.page==='net'?'Route map ↗':'Network ↗')+link('map','Flight radar')+button('new','＋ New route','pri')+'</div></div>'+
+ '<div class="nxMetrics"></div><div class="nxGrid"><section class="nxGeo"><div class="nxBar"><div class="nxModes"></div><div class="nxFinder"><input type="search" autocomplete="off" placeholder="Airport or city" aria-label="Find an airport"><div class="nxResults"></div></div></div><div class="nxStage"><canvas aria-label="Interactive network map. Use the airport search or routes below to select a destination." tabindex="0"></canvas><div class="nxZoom">'+button('plus','＋')+button('minus','−')+button('fit','Fit')+'</div><div class="nxLegend"></div></div></section><aside class="nxSide"></aside></div><div class="nxAlerts"></div>'+
+ '<section class="nxPort"><div class="nxBar"><h3>Route performance</h3><div class="nxFilters"></div></div><div class="nxTable"></div></section><div class="nxFoot"></div>'+
+ '<div class="nxLinks nxBottom">'+[['routes','Manage routes'],['tt','Timetable'],['plan','Planner'],['apm','Airports'],['mkt','Marketing'],['rvm','Competitors'],['news','Newsroom'],['avw','Aviation watch']].map(([k,s])=>link(k,s)).join('')+'</div>'
+ this.onclick=ev=>{const b=ev.target.closest('[data-ncmd]');if(b){ev.preventDefault();this.command(b.dataset.ncmd)}}
+ const input=this.q('input')
+ input.oninput=()=>{const list=input.value.trim()?airportMatches(input.value,true).slice(0,8):[];this.q('.nxResults').innerHTML=list.map(k=>button('ap:'+k,'<b>'+k+'</b> '+e(airport(k))+' · '+e(AP[k].cc))).join('')||(input.value.trim()?'<small>No matching airport</small>':'')}
+ input.onkeydown=ev=>{if(ev.key==='Enter')this.q('.nxResults button')?.click();if(ev.key==='Escape')this.clearSearch()}
+ this.onfocusout=ev=>{if(!this.q('.nxFinder').contains(ev.relatedTarget))this.q('.nxResults').innerHTML=''}
+ this.events();this.refresh(true)
+ this.resize=new ResizeObserver(()=>{this.cam=null;this.paint()});this.resize.observe(this.q('.nxStage'))
+ this.timer=setInterval(()=>{if(!document.hidden&&this.isConnected)this.refresh()},5000)
+ if(!FINE.rings)loadFine()
+ }
+ disconnectedCallback(){this.resize?.disconnect();clearInterval(this.timer);cancelAnimationFrame(this.frame)}
+ clearSearch(){this.q('input').value='';this.q('.nxResults').innerHTML=''}
+ refresh(force=false){
+ const sig=S.base+'|'+S.bill+'|'+S.fleet.length+'|'+S.routes.length+'|'+(S.pre||[]).length
+ if(!force&&this.sig===sig&&performance.now()-this.last<19500)return
+ this.last=performance.now();this.sig=sig
+ const P=new Map(plRoutes().map(x=>[x.r.id,x]))
+ this.period=S.bill==='week'?'week':'month'
+ this.rows=[...S.routes,...(S.pre||[])].filter(r=>AP[r.o]&&AP[r.d]).map((r,i)=>{
+ const planned=!S.routes.includes(r),x=planned?null:P.get(r.id),f=S.fleet.find(a=>a.reg===r.reg),n=wkRT(r)
+ return {r,i,planned,x,f,n,key:(planned?'p':'r')+r.id+'_'+i,name:routeName(r),result:x?x.pl*PLU():null,load:x?.seats&&!isCg(x.t)?x.lf:null}
+ })
+ if(!this.rows.some(a=>a.key===this.key))this.key=this.rows.find(a=>this.layer!=='Planned'||a.planned)?.key
+ const active=this.rows.filter(a=>!a.planned),fin=active.filter(a=>a.x),pass=fin.filter(a=>a.load!=null),total=k=>pass.reduce((n,a)=>n+a.x[k]*a.n,0)
+ this.idle=S.fleet.filter(f=>!f.pend&&!S.routes.some(r=>r.reg===f.reg)&&!(f.mx?.until>now())).length
+ this.losses=fin.filter(a=>a.result<0).length
+ const result=fin.length?fin.reduce((v,a)=>v+a.result,0):null
+ this.q('.nxMetrics').innerHTML=kv('Active routes',new Set(active.map(a=>a.r.o+'|'+a.r.d)).size)+kv('Destinations',new Set(active.map(a=>a.r.d)).size)+kv('Est. passenger load',pct(total('px')/total('seats')))+kv('Est. result / '+this.period,cash(result),tone(result))
+ this.q('.nxAlerts').innerHTML=(this.losses?button('filter:Losses',this.losses+' projected '+(this.losses===1?'loss':'losses')+' ↘','loss'):'')+(this.idle?link('fleet',this.idle+' unassigned aircraft ↗'):'')+(this.rows.length>active.length?button('filter:Planned',(this.rows.length-active.length)+' after delivery'):'')
+ this.q('.nxFoot').textContent='Estimates use current fares and operating costs. Passenger load is weighted by weekly seats. '+(active.length-fin.length? (active.length-fin.length)+' services without forecasts excluded. ':'')+'Planned services are excluded from totals.'
+ this.update()
+ }
+ get selected(){return this.rows.find(a=>a.key===this.key)}
+ update(){
+ this.q('.nxModes').innerHTML=['Routes','Profit','Airports'].map(k=>button('mode:'+k,k,k===this.layer?'chosen':'')).join('')+'<select aria-label="Additional map layers"><option disabled '+(['Routes','Profit','Airports'].includes(this.layer)?'selected':'')+'>Layers</option>'+['Range','Demand','Rivals','Permits','Planned'].map(k=>'<option '+(k===this.layer?'selected':'')+'>'+k+'</option>').join('')+'</select>'
+ this.q('.nxModes select').onchange=ev=>this.command('mode:'+ev.target.value)
+ this.q('.nxFilters').innerHTML=['All','Losses','Planned'].map(k=>button('filter:'+k,k,k===this.filter?'chosen':'')).join('')
+ this.q('.nxLegend').textContent=({Routes:'Gold hub · Dashed planned',Profit:'Mint gain · Amber loss · Grey unknown',Airports:'Select a dot or search by city',Range:'Nominal range from '+S.base,Demand:'Larger dots · more known demand from '+S.base,Rivals:'Amber · competing service on your routes',Permits:'Mint covered · amber permit required',Planned:'Dashed · scheduled after delivery'})[this.layer]
+ this.details();this.table();this.paint()
+ }
+ table(){
+ const rows=this.rows.filter(a=>this.filter==='All'||(this.filter==='Planned'?a.planned:a.result<0))
+ const k=this.sort
+ rows.sort((a,b)=>a[k]==null?b[k]==null?0:1:b[k]==null?-1:(this.desc?-1:1)*(k==='name'?a.name.localeCompare(b.name):a[k]-b[k]))
+ this.q('.nxTable').innerHTML=rows.length?'<div class="nxLine nxHead">'+[['name','Route'],['n','Returns / wk'],['load','Est. load'],['result','Est. / '+this.period]].map(([id,t])=>button('sort:'+id,t+(k===id?(this.desc?' ↓':' ↑'):''))).join('')+'</div>'+rows.map(a=>button('row:'+a.i,'<span><b>'+e(a.name)+'</b><small>'+e(a.r.reg)+(a.planned?' · After delivery':'')+'</small></span><span>'+a.n+'</span><span>'+pct(a.load)+'</span><b class="'+tone(a.result)+'">'+cash(a.result)+'</b>','nxLine '+(a.key===this.key&&!this.port?'chosen':''))).join(''):'<p>'+(this.filter==='All'?'Your first scheduled route will appear here.':this.filter==='Losses'?'No projected losses.':'No routes waiting for delivery.')+'</p>'
+ }
+ details(){
+ const a=this.selected,r=a?.r,x=a?.x,k=this.port||(!a?S.base:null),f=a?.f||S.fleet[0],base=S.base
+ let s=''
+ if(this.layer==='Range'){
+ const idx=Math.max(0,S.fleet.findIndex(o=>o.reg===this.rangeReg)),ac=S.fleet[idx]
+ this.rangeReg=ac?.reg
+ s='<label>Range from '+base+'</label>'+(ac?'<select aria-label="Aircraft range" class="nxRange">'+S.fleet.map((o,i)=>'<option value="'+i+'" '+(idx===i?'selected':'')+'>'+e(o.reg)+' · '+e(TY[o.code][1])+'</option>').join('')+'</select><small>'+unit(TY[ac.code][9])+' nominal · Payload, weather and airport limits still apply.</small>':'<small>Add an aircraft to see its nominal range.</small>')+'<hr>'
+ }
+ const market=(o,d)=>{
+ const pair=PAIR[o+'|'+d],known=pair?Math.round(pair[3]).toLocaleString('en-US'):'Unknown'
+ const rivals=aiRivals(o,d)
+ return '<small class="nxMarket">Base demand · '+known+' &nbsp; / &nbsp; Rivals · '+rivals.length+(this.layer==='Rivals'&&rivals.length?'<br>'+e(rivals.map(x=>x.c.name).join(', ')):'')+'</small>'
+ }
+ if(k){
+ const p=AP[k],hub=S.hubs.includes(k),distance=gcKm(AP[base],p)/1.852,ac=S.fleet.find(v=>v.reg===this.rangeReg)
+ s+='<label>'+(hub?'Hub':'Airport')+' · '+e(p.cc)+'</label><h2>'+k+' <span>'+e(airport(k))+'</span></h2>'
+ if(!a&&f&&this.layer!=='Range')s+='<div class="nxAircraft">'+thf(TY[f.code],f)+'</div>'
+ if(k!==base)s+='<div class="nxFacts">'+kv('From '+base,unit(distance))+kv('Airport grade',p.tier)+kv('Landing permit',hasRights(k)?'Covered':'Required')+kv('Traffic rights',trOk(base,k)?'Covered':'Required')+'</div>'
+ if(k!==base)s+=market(base,k);if(this.layer==='Range'&&ac&&k!==base)s+='<small>'+e(ac.reg)+' · '+(distance>TY[ac.code][9]?'Outside nominal range':lim(TY[ac.code],k)<=0?'Runway unsuitable':'Within nominal range')+'</small>'
+ if(k===base)s+='<p>'+(this.layer==='Planned'&&!this.rows.some(a=>a.planned)?'No services waiting for delivery.':this.rows.length?'Search for an airport or select a service below.':S.fleet.length?'Choose a destination on the map or search by airport code.':'Get your first aircraft, then plan a route from '+e(airport(k))+'.')+'</p>'
+ const related=this.rows.filter(v=>v.r.d===k||v.r.o===k)
+ if(related.length)s+='<div class="nxRelated">'+related.map(v=>button('row:'+v.i,e(v.name)+' · '+e(v.r.reg))).join('')+'</div>'
+ s+='<div class="nxLinks">'+(S.fleet.length||pendAc().length?button('new',k===base?'New route':'Plan to '+k,'pri'):link('used','Get aircraft'))+link('ap','Permits & slots')+'</div>'
+ }else{
+ const nx=!a.planned&&rtNext([r])
+ s+='<label>'+(a.planned?'After delivery':'Active service')+' · '+e(r.reg)+'</label><h2>'+e(a.name)+'</h2><small>'+e(airport(r.o))+' to '+e(airport(r.d))+'</small>'
+ if(a.f&&this.layer!=='Range')s+='<div class="nxAircraft">'+thf(TY[a.f.code],a.f)+'</div>'
+ s+='<div class="nxFacts">'+kv('Returns / week',a.n)+kv('Est. load',pct(a.load))+kv('Est. revenue',cash(x?x.rev*PLU():null))+kv('Est. costs',cash(x?x.cost*PLU():null))+'</div><div class="nxResult">Est. / '+this.period+' <b class="'+tone(a.result)+'">'+cash(a.result)+'</b></div>'
+ if(this.layer==='Demand'||this.layer==='Rivals')s+=market(r.o,r.d);if(r.st?.fl)s+='<small>Flown to date · '+r.st.fl+' flights · '+usd(r.st.rev-r.st.cost)+'</small>'
+ if(nx)s+='<small>Next · '+(nx.dir?r.d:r.o)+' · '+uTime(nx.dep)+' · '+fmtD(Math.max(0,nx.dep-now()))+' from now</small>'
+ s+='<div class="nxLinks">'+button('manage','Manage route','pri')+link('tt','Timetable')+'</div>'
+ }
+ const panel=this.q('.nxSide')
+ if(this.html!==s&&document.activeElement!==panel.querySelector("select")){panel.innerHTML=s;this.html=s}
+ const sel=panel.querySelector('select')
+ if(sel)sel.onchange=()=>{this.rangeReg=S.fleet[+sel.value]?.reg;sel.blur();this.cam=null;this.details();this.paint()}
+ }
+ command(v){
+ const [k,t]=v.split(':'),a=this.rows[+t]
+ if(k==='new'||k==='manage'){
+ if(k==='new'&&!S.fleet.length&&!pendAc().length){this.go('used');return}
+ if(k==='new')NR={reg:null,d:this.port&&this.port!==S.base?this.port:null,dep:480,rt:2,fm:1}
+ else{NR=null;RGSEL=this.selected.r.o+'-'+this.selected.r.d}
+ this.go('routes');return}
+ if(k==='fit'){this.cam=null;this.paint();return}
+ if(k==='plus'||k==='minus'){this.zoom(k==='plus'?1.45:1/1.45);return}
+ if(k==='mode'){this.layer=t;this.cam=null;if(t==='Planned'){this.filter='Planned';this.key=this.rows.find(a=>a.planned)?.key;this.port=null}else if(this.filter==='Planned'){this.filter='All';this.key??=this.rows[0]?.key}}
+ if(k==='row'&&a){if(this.layer==='Planned'&&!a.planned)this.layer='Routes';this.key=a.key;this.port=null;this.cam=null}
+ if(k==='filter'){if(this.layer==='Planned'&&t!=='Planned')this.layer='Routes';this.filter=t;const match=this.rows.find(a=>t==='Losses'?a.result<0:t==='Planned'&&a.planned);if(match){this.key=match.key;this.port=null;this.cam=null}}
+ if(k==='sort'){this.desc=this.sort===t?!this.desc:t!=='name';this.sort=t}
+ if(k==='ap'&&AP[t]){this.port=t;this.cam=null;this.clearSearch()}
+ this.q('.nxSide').querySelector(':focus')?.blur()
+ this.update()
+ if(k==='row'||k==='filter')this.q('.nxGrid').scrollIntoView({block:'nearest'})
+ }
+ go(k){FSEL=null;RSEL=null;tab=k;shown=25;render();window.scrollTo(0,0)}
+ fit(w,h){
+ const hub=AP[S.base],keys=[...S.hubs,...this.rows.flatMap(a=>[a.r.o,a.r.via,a.r.d]).filter(Boolean)]
+ if(this.port)keys.push(this.port)
+ const points=keys.filter(k=>AP[k]).map(k=>[hub.lon+delta(AP[k].lon-hub.lon),AP[k].lat])
+ let west=Math.min(...points.map(p=>p[0])),east=Math.max(...points.map(p=>p[0])),south=Math.min(...points.map(p=>p[1])),north=Math.max(...points.map(p=>p[1]))
+ if(this.layer==='Range'&&this.rangeReg){const f=S.fleet.find(o=>o.reg===this.rangeReg);if(f){const r=TY[f.code][9]/60;west=Math.min(west,hub.lon-r/Math.max(.3,Math.cos(hub.lat*RAD)));east=Math.max(east,hub.lon+r/Math.max(.3,Math.cos(hub.lat*RAD)));north=Math.max(north,hub.lat+r);south=Math.min(south,hub.lat-r)}}
+ this.cam={lon:(west+east)/2,lat:(south+north)/2,z:Math.min(65,(w-110)/Math.max(12,east-west),(h-90)/Math.max(8,north-south))}
+ }
+ paint(){
+ const c=this.q('canvas'),w=c.clientWidth,h=c.clientHeight
+ if(!w||!h)return
+ if(!this.cam)this.fit(w,h)
+ const {lon,lat,z}=this.cam,g=c.getContext('2d'),q=Math.min(2,devicePixelRatio||1)
+ c.width=Math.round(w*q);c.height=Math.round(h*q);g.scale(q,q)
+ const x=L=>w/2+delta(L-lon)*z,y=L=>h/2+(lat-L)*z
+ const sea=g.createRadialGradient(w*.46,h*.42,0,w*.46,h*.42,Math.max(w,h)*.7);sea.addColorStop(0,'#103a4b');sea.addColorStop(1,'#061729');g.fillStyle=sea;g.fillRect(0,0,w,h)
+ const U=z*.36,cy=h/2+(lat-90)*z,geo=FINE.rings&&z>5?FINE:COARSE
+ for(let n=-1;n<=1;n++){
+ const B=w/2+(-180-delta(lon)+360*n)*z
+ if(B>w||B+360*z<0)continue
+ const path=list=>ringsPath(g,list,U,B,cy,-B/U,(w-B)/U,-cy/U,(h-cy)/U)
+ path(geo.rings);g.fillStyle='#203e52';g.fill();g.strokeStyle='#476176';g.lineWidth=.85;g.stroke();path(geo.bords);g.strokeStyle='#486075';g.lineWidth=.6;g.stroke()
+ }
+ g.beginPath();for(let i=0;i<w;i+=44){g.moveTo(i,0);g.lineTo(i,h)}for(let i=0;i<h;i+=44){g.moveTo(0,i);g.lineTo(w,i)}
+ g.strokeStyle='#adcce712';g.stroke()
+ const af=S.fleet.find(f=>f.reg===this.rangeReg)
+ if(af&&this.layer==='Range'){
+ const p=AP[S.base],d=TY[af.code][9]/60*RAD,b=p.lat*RAD;let prev
+ g.beginPath()
+ for(let i=0;i<=360;i+=2){const a=i*RAD,L=Math.asin(Math.sin(b)*Math.cos(d)+Math.cos(b)*Math.sin(d)*Math.cos(a)),M=p.lon+Math.atan2(Math.sin(a)*Math.sin(d)*Math.cos(b),Math.cos(d)-Math.sin(b)*Math.sin(L))/RAD,X=x(M);g[i&&Math.abs(X-prev)<180*z?'lineTo':'moveTo'](X,y(L/RAD));prev=X}
+ g.setLineDash([6,5]);g.strokeStyle='#fbb960';g.lineWidth=1.8;g.stroke();g.setLineDash([])
+ }
+ const focus=this.port?null:this.selected
+ this.segs=[];this.hits=[]
+ const nodes=new Set([this.port,focus?.r.o,focus?.r.d,...S.hubs].filter(Boolean))
+ for(const a of this.rows.slice().sort((a,b)=>(a===focus)-(b===focus))){
+ const r=a.r,on=a===focus,keys=[r.o,r.via,r.d].filter(k=>AP[k])
+ keys.forEach(k=>nodes.add(k))
+ if(this.layer==='Planned'&&!a.planned)continue;const col=a.planned?'#c7a4ff':this.layer==='Rivals'&&aiRivals(r.o,r.d).length?'#ffb267':this.layer==='Profit'?(a.result==null?'#9aafc0':a.result<0?'#ffb267':'#48e1b2'):on?'#46efd1':'#78b6ff'
+ g.strokeStyle=col;g.globalAlpha=on?1:.78;g.lineWidth=on?3.6:1.7;g.setLineDash(a.planned?[6,5]:[])
+ for(let j=1;j<keys.length;j++){
+ const o=AP[keys[j-1]],d=AP[keys[j]],ax=x(o.lon),ay=y(o.lat),bx=x(d.lon),by=y(d.lat)
+ const dist=Math.hypot(bx-ax,by-ay),bend=Math.abs(ax-bx)<z*180?Math.min(32,dist*.12):0
+ g.beginPath();let prev
+ for(let i=0;i<=36;i++){
+ const t=i/36,p=gcPt(o,d,t),off=4*t*(1-t)*bend/(dist||1),X=x(p[1])+(by-ay)*off,Y=y(p[0])-(bx-ax)*off
+ if(prev&&Math.abs(prev[0]-X)<180*z){g.lineTo(X,Y);this.segs.push([prev[0],prev[1],X,Y,a.i])}else g.moveTo(X,Y)
+ prev=[X,Y]
+ }
+ g.stroke()
+ }
+ }
+ g.globalAlpha=1;g.setLineDash([])
+ if(['Airports','Range','Demand','Permits'].includes(this.layer)||!this.rows.length){
+ const occupied=new Set()
+ for(const k of this.airports??=Object.keys(AP).sort((a,b)=>AP[a].tier-AP[b].tier||AP[b].pop-AP[a].pop)){
+ const p=AP[k],X=x(p.lon),Y=y(p.lat),cell=Math.floor(X/25)+'/'+Math.floor(Y/23)
+ if(nodes.has(k)||X<0||Y<0||X>w||Y>h||occupied.has(cell))continue
+ const pair=PAIR[S.base+'|'+k]
+ if(this.layer==='Demand'&&!pair)continue
+ occupied.add(cell);g.fillStyle=this.layer==='Permits'?(hasRights(k)?'#58ebc6':'#f4ac69'):this.layer==='Demand'?'#55d9e9ab':'#acc9e09c';g.beginPath();g.arc(X,Y,this.layer==='Demand'?Math.min(11,2+Math.sqrt(pair[3])/6):2.8,0,7);g.fill();this.hits.push([X,Y,k])
+ }
+ }
+ g.font='bold 12px system-ui';g.textAlign='center';g.textBaseline='middle'
+ const placed=[]
+ for(const k of nodes){
+ const p=AP[k];if(!p)continue
+ const X=x(p.lon),Y=y(p.lat),hub=S.hubs.includes(k),on=k===this.port||k===focus?.r.d,color=hub?'#ffd087':this.layer==='Permits'?(hasRights(k)?'#58ebc6':'#f4ac69'):on?'#50ebc8':'#c7e4ff'
+ if(X<0||Y<0||X>w||Y>h)continue
+ this.hits.push([X,Y,k]);g.beginPath();g.arc(X,Y,hub?6:this.layer==='Demand'?Math.min(12,2+Math.sqrt(PAIR[S.base+'|'+k]?.[3]||0)/6):4,0,7);g.fillStyle='#061323';g.fill();g.strokeStyle=color;g.lineWidth=2;g.stroke()
+ for(const [dx,dy] of [[0,-20],[0,21],[-32,0],[32,0]]){
+ const u=X+dx,v=Y+dy
+ if(u<22||v<11||u>w-22||v>h-11||u>w-72&&v<134||placed.some(([px,py])=>Math.abs(px-u)<44&&Math.abs(py-v)<22))continue
+ placed.push([u,v]);g.fillStyle=on||hub?color:'#0a1a2e';g.beginPath();g.roundRect(u-20,v-10,40,20,5);g.fill();g.fillStyle=on||hub?'#061726':color;g.fillText(k,u,v);this.hits.push([u,v,k]);break
+ }
+ }
+ }
+ zoom(f,x=0,y=0){const m=this.cam;if(!m)return;const z=Math.max(.7,Math.min(230,m.z*f));m.lon=delta(m.lon+x*(1/m.z-1/z));m.lat=Math.max(-85,Math.min(85,m.lat-y*(1/m.z-1/z)));m.z=z;this.schedule()}
+ schedule(){cancelAnimationFrame(this.frame);this.frame=requestAnimationFrame(()=>this.paint())}
+ events(){
+ const c=this.q('canvas'),points=this.held
+ c.onpointerdown=ev=>{c.setPointerCapture(ev.pointerId);points.set(ev.pointerId,[ev.clientX,ev.clientY]);this.moved=points.size>1?100:0}
+ c.onpointermove=ev=>{
+ const p=points.get(ev.pointerId),m=this.cam
+ if(!p||!m)return
+ const dx=ev.clientX-p[0],dy=ev.clientY-p[1],other=[...points].find(([id])=>id!==ev.pointerId)?.[1]
+ this.moved+=Math.hypot(dx,dy)
+ points.set(ev.pointerId,[ev.clientX,ev.clientY])
+ if(other){this.zoom(Math.hypot(ev.clientX-other[0],ev.clientY-other[1])/Math.max(1,Math.hypot(p[0]-other[0],p[1]-other[1])));return}
+ if(this.moved>5){m.lon=delta(m.lon-dx/m.z);m.lat=Math.max(-85,Math.min(85,m.lat+dy/m.z));this.schedule()}
+ }
+ c.onpointercancel=c.onlostpointercapture=ev=>points.delete(ev.pointerId)
+ c.onpointerup=ev=>{
+ if(!points.delete(ev.pointerId)||this.moved>5||points.size)return
+ const x=ev.offsetX,y=ev.offsetY;let hit='',best=13
+ for(const [u,v,k] of this.hits){const d=Math.hypot(u-x,v-y);if(d<=best){best=d;hit='ap:'+k}}
+ if(!hit){best=10;for(const [u,v,a,b,i] of this.segs){const dx=a-u,dy=b-v,t=Math.min(1,Math.max(0,((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(x-u-dx*t,y-v-dy*t);if(d<=best){best=d;hit='row:'+i}}}
+ if(hit)this.command(hit)
+ }
+ c.onwheel=ev=>{ev.preventDefault();this.zoom(ev.deltaY<0?1.25:.8,ev.offsetX-c.clientWidth/2,ev.offsetY-c.clientHeight/2)}
+ c.onkeydown=ev=>{if(['+','=','-','0'].includes(ev.key))this.command(ev.key==='0'?'fit':ev.key==='-'?'minus':'plus')}
+ }
+}
+customElements.define('ob-network',NetworkDesk)
+})()
+
+
+let routeQuote=null;
+;(()=>{
+const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const dollars=n=>Number.isFinite(n)?(n<0?'−':'')+usd(Math.abs(n)):'—'
+const item=(label,value,cls='')=>'<div class="rpItem"><span>'+label+'</span><strong class="'+cls+'">'+value+'</strong></div>'
+function analysis(f,r,n,rev,cost,load,known,extra){
+ const result=rev-cost
+ return '<section class="rpSide"><small>'+escape(f.reg)+' &nbsp; / &nbsp; '+escape(f.code)+'</small><h2>'+[r.o,r.via,r.d].filter(Boolean).map(escape).join(' → ')+'</h2><div class="rpPlane">'+thf(TY[f.code],f)+'</div>'+item('Returns per week',n)+(known?((load!=null?item('Estimated load',Math.round(load*100)+'%'):'')+item('Weekly revenue',dollars(rev))+item('Weekly costs',dollars(cost))+'<div class="rpBar"><i style="width:'+Math.min(100,100*cost/Math.max(1,rev))+'%"></i></div>'+item('Est. weekly result',dollars(result),result<0?'rd':'ok')+item('Margin',rev>0?(100*result/rev).toFixed(1)+'%':'—')):'<p>Financial estimates unavailable. Check market research and route details.</p>')+extra+'</section>'
+}
+function preview(){
+ if(!routeQuote||!NR.step)return '<section class="rpSide"><small>Route planning</small><h2>Choose an aircraft</h2><p>Aircraft range and available capacity determine which destinations you can serve.</p></section>'
+ const {f,r,t,e,e2,slot,sc}=routeQuote,n=wkRT(r),seats=e.seats+e2.seats
+ return analysis(f,r,n,n*(e.rev+e2.rev),n*(e.cost+e2.cost),!isCg(t)&&seats?(e.pax+e2.pax)/seats:null,rtKnown(r.d)&&(!r.via||rtKnown(r.via)),item('Slot purchase',dollars(sc*1e6))+'<p class="'+(slot?'am':'')+'">'+escape(slot||'Draft estimate · Review all requirements before confirming.')+'</p>')
+}
+let filter='All',lastPage=null
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-rpf]')
+ if(b){filter=b.dataset.rpf;render()}
+})
+routesView=(original=>function(){
+ routeQuote=null
+ if(RGSEL&&lastPage!==RGSEL)filter="All";lastPage=RGSEL;const html=original.apply(this,arguments)
+ try{
+ if(NR?.aa)return html
+ let side='',head='',content=html
+ if(NR){
+ head='<div class="rpSteps">'+['Aircraft','Destination','Schedule','Pricing','Checks'].map((s,i)=>'<span class="'+(i===(NR.step||0)?'current':i<(NR.step||0)?'done':'')+'">'+(i+1)+' · '+s+'</span>').join('')+'</div>'
+ side=preview()
+ }else{
+ const rows=plRoutes(),key=x=>x.r.o+'-'+x.r.d
+ const groups=new Map()
+ for(const x of rows){const k=key(x);groups.set(k,(groups.get(k)||0)+x.pl)}
+ const match=k=>filter==='All'||(filter==='Losses'?groups.get(k)<0:groups.get(k)>=0)
+ if(!rows.length)filter='All'
+ head='<div class="rpFilters">'+['All','Profitable','Losses'].map(k=>'<button data-rpf="'+k+'" aria-pressed="'+(filter===k)+'">'+k+'</button>').join('')+'</div>'
+ const tmp=document.createElement('template');tmp.innerHTML=html
+ for(const card of tmp.content.querySelectorAll('.card.rt')){const k=card.querySelector('[data-rg]')?.dataset.rg;if(k&&groups.has(k)&&!match(k))card.remove()}
+ content=tmp.innerHTML
+ const k=RGSEL&&match(RGSEL)?RGSEL:[...groups.keys()].find(match),list=rows.filter(x=>key(x)===k)
+ if(list.length){
+ const sum=fn=>list.reduce((a,x)=>a+fn(x),0),ac=list[0],seats=sum(x=>isCg(x.t)?0:x.seats*wkRT(x.r))
+ side=analysis(ac.f,list.length>1?{...ac.r,via:null}:ac.r,sum(x=>wkRT(x.r)),sum(x=>x.rev)*1e6*7/30,sum(x=>x.cost)*1e6*7/30,seats?sum(x=>isCg(x.t)?0:x.px*wkRT(x.r))/seats:null,true,item('Services',list.length)+'<p>Weekly forecast for all services on this city pair. Select a route to manage its aircraft and pricing.</p>')
+ }else side='<section class="rpSide"><small>Route portfolio</small><h2>'+(rows.length?'No matching routes':'Your first service')+'</h2><p>'+(rows.length?'Select All to see the full network.':'Choose an aircraft and destination to preview weekly earnings.')+'</p></section>'
+ }
+ return '<div class="rpDesk"><header><small>'+escape(S.base)+' / NETWORK</small><h2>'+(NR?'Route planner':'Manage routes')+'</h2>'+head+'</header><div class="rpGrid"><div class="rpMain">'+content+'</div>'+side+'</div></div>'
+ }catch(err){console.warn('Route layout',err);return html}
+})(routesView)
+})()
+
+;(()=>{
+let day=null
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const today=()=>((dayIdx(now())+3)%7+7)%7
+const amt=n=>(n<0?'−':'')+usd(Math.abs(n))
+function board(){
+ const d=day??today(),start=d*1440
+ let count=0,active=0,conflicts=0
+ const rows=S.fleet.map((f,i)=>{
+  const list=ttList(f),t=TY[f.code],bad=ttClash(list,t)
+  let bars=''
+  conflicts+=bad.size
+  for(const r of list)wkIv(r,t).forEach(([a,b],j)=>{
+   for(const offset of [-10080,0,10080]){
+    const x=a+offset-start,y=b+offset-start
+    if(y<=0||x>=1440)continue
+    if(x>=0)count++
+    const label=esc(f.reg+' · '+r.o+' → '+r.d+' · '+mm2((x%1440+1440)%1440)+' UTC'+(x<0?' · previous day':''))
+    bars+='<button class="rotBlock '+(bad.has(r.id)?'danger':r.id===TT.sel?'selected':'')+'" data-rot="'+i+','+r.id+','+(j%Math.max(1,r.rt))+'" title="'+label+'" aria-label="'+label+'" style="left:'+Math.max(0,x)/14.4+'%;width:'+(Math.min(y,1440)-Math.max(x,0))/14.4+'%">'+(x<0?'‹ ':'')+esc(r.d)+(y>1440?' ›':'')+'</button>'
+   }
+  })
+  if(bars)active++
+  return '<div class="rotRow"><button data-ttr="'+esc(f.reg)+'" class="'+(TT.reg===f.reg?'chosen':'')+'">'+esc(f.reg)+'</button><div class="rotTrack">'+(bars||'<span>No rotation</span>')+'</div></div>'
+ }).join('')
+ return '<div class="rotTop"><div><small>NETWORK &nbsp; / &nbsp; UTC</small><h2>Aircraft rotations</h2></div><div class="rotDays">'+WD.map((w,i)=>'<button data-rotd="'+i+'" aria-pressed="'+(d===i)+'">'+w+'</button>').join('')+'</div></div><div class="rotStats">'+count+(count===1?' departure':' departures')+' &nbsp; · &nbsp; '+active+' of '+S.fleet.length+' scheduled &nbsp; · &nbsp; <span class="'+(conflicts?'rd':'ok')+'">'+(conflicts?conflicts+' services with weekly clashes':'No weekly clashes')+'</span></div><div class="rotTimes">'+['00','04','08','12','16','20'].map(x=>'<span>'+x+':00</span>').join('')+'</div><div class="rotRows">'+rows+'</div>'
+}
+function forecast(f){
+ const list=ttList(f),t=TY[f.code]
+ let rev=0,cost=0,n=0,mins=0
+ for(const r of list){
+ const legs=wkIv(r,t);n+=legs.length
+ for(const [a,b] of legs)mins+=b-a
+ for(const dir of [0,1]){const e=econ(r,f,t,dir,.5);rev+=e.rev*legs.length;cost+=e.cost*legs.length}
+ }
+ return '<small>WEEKLY FORECAST</small><h2>'+esc(f.reg)+' · '+esc(f.code)+'</h2><div class="rpPlane">'+thf(t,f)+'</div>'+[['Round trips',n],['Scheduled incl. turns',(mins/60).toFixed(1)+' h'],['Revenue',amt(rev)],['Costs',amt(cost)],['Est. result',amt(rev-cost)]].map(([k,v],i)=>'<div class="rpItem"><span>'+k+'</span><strong class="'+(i===4?rev<cost?'rd':'ok':'')+'">'+v+'</strong></div>').join('')
+}
+const old=ttView,live=ttLive
+ttView=function(){
+ const html=old()
+ if(!S.fleet.length)return '<div class="rotDesk"><h2>Aircraft rotations</h2>'+html+'<button class="pri" data-t="used">Find aircraft</button></div>'
+ const f=S.fleet.find(x=>x.reg===TT.reg)
+ return '<div class="rotDesk"><section id="rotDay">'+board()+'</section><div class="rpGrid"><section class="rotWeek"><small>WEEKLY TIMETABLE &nbsp; / &nbsp; UTC</small>'+html+'</section><aside class="rotSide">'+forecast(f)+'</aside></div></div>'
+}
+ttLive=function(){
+ live()
+ const b=document.getElementById('rotDay'),f=S.fleet.find(x=>x.reg===TT.reg)
+ if(b&&f){const scroll=b.querySelector('.rotRows').scrollTop;b.innerHTML=board();b.querySelector('.rotRows').scrollTop=scroll;document.querySelector('.rotSide').innerHTML=forecast(f)}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.rotDesk [data-rot],.rotDesk [data-rotd]')
+ if(!b)return
+ e.stopImmediatePropagation()
+ if(b.dataset.rotd!=null){day=+b.dataset.rotd;document.getElementById('rotDay').innerHTML=board();return}
+ const [idx,id,k]=(b.dataset.rot||'').split(',').map(Number),reg=b.dataset.ttr||S.fleet[idx]?.reg
+ if(reg!==TT.reg&&S.routes.some(r=>r.reg===TT.reg&&ttChg(r)))return toast('Save or reset this aircraft’s changes before switching.',1)
+ if(reg!==TT.reg)TT.ed={}
+ TT.reg=reg;TT.sel=id??null;TT.k=k??null;TT.open=false;ttFull()
+ if(id)document.querySelector('.rotWeek')?.scrollIntoView({block:'nearest'})
+},true)
+})()
+
+
 if(LOCKED){if(!CUR)loginView();else pinView(CUR)}
 document.querySelector('h1').textContent=S.name||'Off Blocks';
 render();setInterval(()=>{if(document.hidden)return;if(NETOK&&tick())render();else hud()},2000);
-</script><script src="studio/obpaint.js"></script></body></html>
+</script><script src="studio/obpaint-434.js"></script><dialog id="skyRotate" aria-labelledby="skyTitle">
+<svg width="64" height="52" viewBox="0 0 64 52" fill="none" stroke="#50e4d3" stroke-width="2.5"><rect x="6" y="19" width="50" height="28" rx="5"/><path d="M49 29v8M19 13Q27 -2 46 9l-8 2m8-2-3-8"/></svg>
+<h2 id="skyTitle">Turn your phone sideways</h2>
+<p>Use landscape for a wider dashboard and side navigation.</p>
+<button class="pri" id="skyFull">Try full screen</button>
+<button id="skySkip">Continue in portrait</button>
+</dialog>
+<script>
+;(()=>{
+const dlg=document.getElementById('skyRotate'),mq=matchMedia('(orientation:portrait) and (max-width:600px)')
+let skip=false
+function update(){
+ if(!mq.matches){if(dlg.open)dlg.close();return}
+ if(!skip&&!dlg.open)dlg.showModal()
+}
+dlg.querySelector('#skySkip').onclick=()=>{skip=true;dlg.close()}
+dlg.oncancel=()=>skip=true
+dlg.querySelector('#skyFull').onclick=async()=>{
+ try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.()}catch{}
+ try{await screen.orientation.lock('landscape')}catch{}
+ if(mq.matches)dlg.querySelector('p').textContent='Turn off rotation lock and rotate your phone, or continue in portrait.'
+}
+mq.addEventListener('change',update);update()
+})()
+</script>
+</body></html>
