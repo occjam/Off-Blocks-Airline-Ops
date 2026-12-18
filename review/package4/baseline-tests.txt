@@ -1,0 +1,379 @@
+Package 4 Option A | 18 December 2026 | Development only
+Hold release pending backup repair. 330 passed, 4 failed across 334 browser assertions. Repeated scenarios and setup checks included.
+Five disposable local origins. Cloud writes and restores simulated. Physical phones and production accounts excluded. The stress network was generated from a purchased aircraft and a created route. Layout checks measure widths, not visual quality.
+The alternate backup failed to load as expected. Original airline fingerprint recovered, though the final stored snapshot differed. The browser run did not capture the exact intervening write.
+Separate deterministic replay below uses the unmodified save and import functions with memory storage and controlled scheduling. Both versions reproduce the overwrite. The side-by-side browser retry was interrupted.
+Recommended repair pending approval: prevent old state writes after a successful import until restart. Keep the existing airline usable on rejected or failed imports. Repeat both backup switches under concurrent saves, then rerun these suites.
+
+v433 migration and gameplay | 62 passed, 0 failed
+PASS standard rules
+PASS purchase and delivery
+PASS rights granted
+PASS route created
+PASS standard rules
+PASS v433 migration
+PASS balance movement reconciled
+PASS saved network
+PASS home shell
+PASS dashboard
+PASS fleet
+PASS network
+PASS financial data
+PASS map path
+PASS profit and fit
+PASS range and aircraft
+PASS Demand
+PASS Rivals
+PASS Permits
+PASS Planned
+PASS Airports
+PASS exact airport search
+PASS airport details
+PASS route details
+PASS expanded map
+PASS read only
+PASS planned excluded
+PASS loss filter
+PASS loss list
+PASS planned list
+PASS aircraft painted
+PASS portfolio
+PASS filter
+PASS reset
+PASS aircraft picker
+PASS step 1
+PASS width 1
+PASS step 2
+PASS width 2
+PASS step 3
+PASS fare response
+PASS width 3
+PASS step 4
+PASS width 4
+PASS draft isolation
+PASS weekly board
+PASS overnight
+PASS switch
+PASS block selection
+PASS forecast change
+PASS protected draft
+PASS reset schedule
+PASS clash blocked
+PASS draft isolated
+PASS departure saved
+PASS fit
+PASS priced slots
+PASS mock cloud push
+PASS conflict protected
+PASS errors 
+COMPLETE
+PASS slot debit
+PASS mock restore
+COMPLETE
+
+New airline, flight simulation and backup recovery | 72 passed, 4 failed
+Phase create 43623
+PASS normal mode
+PASS fresh guest and network
+PASS setup artwork
+PASS wizard step 2
+PASS wizard step 3
+PASS wizard step 4
+PASS wizard step 5
+PASS airport index
+PASS missing city fallback
+PASS literal $&
+PASS literal $1
+PASS literal $$
+PASS literal A"<&>
+PASS stale hub removed
+PASS clear hub
+PASS launch
+PASS screen ov
+PASS screen mpm
+PASS screen flm
+PASS screen opm
+PASS screen net
+PASS screen mnm
+PASS purchase A320
+PASS delivery
+PASS rights active
+PASS MBJ to MIA route
+PASS both forecast directions
+PASS assigned aircraft sale blocked
+PASS screen ov
+PASS screen mpm
+PASS screen flm
+PASS screen opm
+PASS screen net
+PASS screen mnm
+PASS dashboard balance and departure
+PASS network map
+flight stats [0,2,287,300,590613.7006590315,291516.19104748603]
+PASS two flight legs and passenger accounting
+PASS registration order
+PASS condition order
+PASS search
+PASS leased aircraft
+PASS fleet management preserved route and balance
+PASS lease deposit
+PASS lease delivery
+PASS repaint and charge
+PASS default livery and second aircraft isolated
+PASS maintenance blocks departure
+PASS six minute repaint elapsed
+PASS post repaint maintenance released
+PASS post repaint flight recorded
+PASS custom paint visible on Home
+PASS profile name and storage key
+PASS save matches exported airline
+PASS malformed backups rejected
+PASS runtime exceptions 
+Phase restart 43623
+PASS serialized save at startup
+PASS airline, hub, fleet, route, statistics and liveries reloaded
+PASS cash reconciles to ledger
+PASS painted home after restart
+PASS declined import leaves save untouched
+PASS confirmed import restores every field except timestamps
+Phase restore 43623
+PASS serialized save at startup
+PASS airline, hub, fleet, route, statistics and liveries reloaded
+PASS cash reconciles to ledger
+PASS painted home after restart
+Phase alternate 43623
+FAIL serialized save at startup
+FAIL airline, hub, fleet, route, statistics and liveries reloaded
+PASS cash reconciles to ledger
+PASS painted home after restart
+FAIL alternate backup name and colours
+Phase original 43623
+FAIL serialized save at startup
+PASS airline, hub, fleet, route, statistics and liveries reloaded
+PASS cash reconciles to ledger
+PASS painted home after restart
+PASS original backup recovered after alternate
+PASS no runtime errors after restore 
+FINISHED WITH FAILURES
+
+v434 migration and gameplay | 62 passed, 0 failed
+PASS standard rules
+PASS purchase and delivery
+PASS rights granted
+PASS route created
+PASS standard rules
+PASS v434 migration
+PASS balance movement reconciled
+PASS saved network
+PASS home shell
+PASS dashboard
+PASS fleet
+PASS network
+PASS financial data
+PASS map path
+PASS profit and fit
+PASS range and aircraft
+PASS Demand
+PASS Rivals
+PASS Permits
+PASS Planned
+PASS Airports
+PASS exact airport search
+PASS airport details
+PASS route details
+PASS expanded map
+PASS read only
+PASS planned excluded
+PASS loss filter
+PASS loss list
+PASS planned list
+PASS aircraft painted
+PASS portfolio
+PASS filter
+PASS reset
+PASS aircraft picker
+PASS step 1
+PASS width 1
+PASS step 2
+PASS width 2
+PASS step 3
+PASS fare response
+PASS width 3
+PASS step 4
+PASS width 4
+PASS draft isolation
+PASS weekly board
+PASS overnight
+PASS switch
+PASS block selection
+PASS forecast change
+PASS protected draft
+PASS reset schedule
+PASS clash blocked
+PASS draft isolated
+PASS departure saved
+PASS fit
+PASS priced slots
+PASS mock cloud push
+PASS conflict protected
+PASS errors 
+COMPLETE
+PASS slot debit
+PASS mock restore
+COMPLETE
+
+Operations workflows | 51 passed, 0 failed
+Phase create 43625
+PASS normal mode
+PASS fresh guest and network
+PASS setup artwork
+PASS wizard step 2
+PASS wizard step 3
+PASS wizard step 4
+PASS wizard step 5
+PASS airport index
+PASS missing city fallback
+PASS literal $&
+PASS literal $1
+PASS literal $$
+PASS literal A"<&>
+PASS stale hub removed
+PASS clear hub
+PASS launch
+PASS screen ov
+PASS screen mpm
+PASS screen flm
+PASS screen opm
+PASS screen net
+PASS screen mnm
+PASS purchase A320
+PASS delivery
+PASS rights active
+PASS MBJ to MIA route
+PASS live flights
+PASS 1366 Overview layout 1351
+PASS 1366 Flight board layout 1366
+PASS 1366 Rotations layout 1366
+PASS 1366 Briefing layout 1366
+PASS 1366 Decisions layout 1366
+PASS 844 Overview layout 829
+PASS 844 Flight board layout 829
+PASS 844 Rotations layout 829
+PASS 844 Briefing layout 829
+PASS 844 Decisions layout 844
+PASS 667 Overview layout 652
+PASS 667 Flight board layout 652
+PASS 667 Rotations layout 652
+PASS 667 Briefing layout 652
+PASS 667 Decisions layout 667
+PASS no mutation before confirmation
+PASS cancel saved
+PASS restore saved
+PASS recovery policy saved
+PASS maintenance conflict
+PASS tools
+PASS home
+PASS errors 
+Phase occ 43625
+PASS restart and restore
+ALL PASS
+
+Generated international network | 83 passed, 0 failed
+Phase create 43626
+PASS normal mode
+PASS fresh guest and network
+PASS setup artwork
+PASS wizard step 2
+PASS wizard step 3
+PASS wizard step 4
+PASS wizard step 5
+PASS airport index
+PASS missing city fallback
+PASS literal $&
+PASS literal $1
+PASS literal $$
+PASS literal A"<&>
+PASS stale hub removed
+PASS clear hub
+PASS launch
+PASS screen ov
+PASS screen mpm
+PASS screen flm
+PASS screen opm
+PASS screen net
+PASS screen mnm
+PASS purchase A320
+PASS delivery
+PASS rights active
+PASS MBJ to MIA route
+PASS all fixture airports available
+legs 112 hubs 60
+PASS all 54 international network routes represented
+PASS unique flight IDs
+PASS both directions
+PASS 24 hour horizon
+large map load ms 834
+PASS 60 airport markers
+PASS valid map geometry
+PASS route overlays
+PASS large 1440 Overview
+PASS large 1440 Rotations
+PASS all 60 rotation rows 1440
+PASS large 1440 Briefing
+PASS large 1440 Decisions
+PASS large 1440 Flight board
+PASS large 844 Overview
+PASS large 844 Rotations
+PASS all 60 rotation rows 844
+PASS large 844 Briefing
+PASS large 844 Decisions
+PASS large 844 Flight board
+PASS large 667 Overview
+PASS large 667 Rotations
+PASS all 60 rotation rows 667
+PASS large 667 Briefing
+PASS large 667 Decisions
+PASS large 667 Flight board
+PASS every board row
+PASS filter MBJ
+PASS filter LHR
+PASS filter HND
+PASS filter SYD
+PASS filter JNB
+PASS filter DXB
+PASS browsing preserves money and stats
+PASS stale departure rejected
+PASS stale aircraft rejected
+PASS stale policy rejected
+PASS one hour guard
+PASS maintenance warning
+PASS available spare forecast
+PASS disable fleet spare policy
+PASS enable fleet spare policy
+PASS strike notice
+PASS diversion cancellation protected
+PASS bounded history
+PASS large cancellation
+PASS double cancellation blocked
+PASS decisions preserve balance
+PASS export retains all fields
+PASS runtime errors 
+Phase create 43626
+PASS large save loaded
+PASS large serialized save exact at startup
+PASS large decision log survived restart
+PASS cancelled leg survived restart
+PASS policy survives restart
+PASS large fleet and route fingerprint
+PASS reload errors 
+ALL PASS
+
+Controlled replay | excluded from browser totals
+v434 ad98f34c77f0876ac0eb8d96fff771cca3eb109821c5b03372a6b727ecd9f16d reference
+Reload delay 400 ms | intervening save none | immediately Imported | restart Imported | cash 9
+Reload delay 400 ms | intervening save 60 | immediately Imported | restart Original | cash 1
+Reload delay 400 ms | intervening save 399 | immediately Imported | restart Original | cash 1
+Package 4D Development ad98f34c77f0876ac0eb8d96fff771cca3eb109821c5b03372a6b727ecd9f16d identical
+Reload delay 400 ms | intervening save none | immediately Imported | restart Imported | cash 9
+Reload delay 400 ms | intervening save 60 | immediately Imported | restart Original | cash 1
+Reload delay 400 ms | intervening save 399 | immediately Imported | restart Original | cash 1

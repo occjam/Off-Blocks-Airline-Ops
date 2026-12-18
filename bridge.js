@@ -1,0 +1,85 @@
+(()=>{
+let host,skip=false,last,cache
+const original=netHome
+netHome=function(page){
+ const html=original.apply(this,arguments)
+ return page==='opm'?'<button class="pri" id="openOCC">Operations Control Centre ↗</button>'+html:html
+}
+function sync(){
+ if(tab!=='opm'||LOCKED||!NETOK||!S.hubs?.length){skip=false;close();return}
+ if(host||skip)return
+ host=document.createElement('iframe')
+ host.title='Operations Control Centre'
+ host.id='occ'
+ host.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:none;background:#081722;z-index:99999'
+ host.src='occ.html'
+ document.body.append(host)
+}
+function close(){host?.remove();host=null;cache?.remove();cache=null;last=null}
+document.addEventListener('click',e=>{if(e.target.id==='openOCC'){skip=false;sync()}})
+const prev=render
+render=function(){const result=prev.apply(this,arguments);sync();return result}
+function snapshot(){
+ const n=now(),di=dayIdx(n),list=[],alerts=[],coords={}
+ const put=k=>{if(AP[k])coords[k]=[AP[k].lon,AP[k].lat]}
+ put(S.base)
+ for(const r of S.routes){
+ const f=S.fleet.find(x=>x.reg===r.reg)
+ if(!f||!AP[r.o]||!AP[r.d])continue
+ const t=TY[f.code],g=geom(r,t)
+ if(!g)continue
+ for(let d=di-2;d<=di+1;d++)for(let k=0;k<nD(r,d);k++)for(let dir=0;dir<2;dir++){
+ const dep=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN,id=r.id+':'+d+':'+k+':'+dir
+ if(dep<r.created||dep>n+DAY||S.early?.[id]||S.ran?.[id])continue
+ const arr=dep+(dir&&g.rb?g.rb:g.b)*MIN
+ const user=!!S.cxl?.[id],blocked=dvCx(id),cx=user||blocked,mx=!cx&&f.mx?.until>dep
+ const chain=!cx&&dep<=n+75*MIN?flLeg(f,id):null
+ const c=chain&&Math.abs(chain.std-dep)<MIN?chain:null
+ const late=Math.max(0,Math.round(c?.push||0)),at=dep+late*MIN
+ const p=S.dvs?.[id],div=p&&dvKn(p)&&p.alt!==p.dst
+ const eta=div?p.tA:c?.ata||arr+late*MIN
+ if((cx?dep:eta)<=n)continue
+ const o=dir?r.d:r.o,dst=div?p.alt:dir?r.o:r.d
+ put(o);put(dst)
+ const state=cx?'Cancelled':mx?'Maintenance':div?'Diverted':at<=n?'Airborne':late?'Delayed':dep-n<=45*MIN?'Upcoming':'Scheduled'
+ const spare=mx?mxSpare({r,f,t,g,id,dir,dep,arr}):null
+ const reason=blocked?'Diversion disruption':user?'Cancelled by airline':mx?(spare?'Possible cover • '+spare.f.reg+' +'+spare.dly+' min':'No automatic spare forecast'):div?'Diverted from '+p.dst:late?(c.tc>=late?'Technical delay':c.gk>=c.gd?'Late inbound':'Ground handling'):''
+ list.push({id,code:fltNo(S.name,r.id,dir+2*k),tail:f.reg,o,d:dst,home:r.o,dep:dep/MIN,at:cx?null:at/MIN,dur:(eta-at)/MIN,state,late,reason,pending:!!reason&&!user,can:!blocked&&!div&&dep-n>=HRMS,user,r,dir,f})
+ }}
+ for(const [link,rows] of [['crew',crAlerts()],['gnd',gnAlerts()],['mxt',mxWarns().map(a=>[a[2],a[0]+' '+a[3]])]])for(const [,msg] of rows)alerts.push({link,msg})
+ for(const hub of S.hubs){if(incAct(hub,n))alerts.push({link:'gnd',msg:'Active disruption at '+hub})}
+ return {n:n/MIN,name:S.name,base:S.base,coords,alerts,list:list.sort((a,b)=>a.dep-b.dep),fleet:S.fleet.map(f=>({reg:f.reg,type:f.code,until:f.mx?.until/MIN})),rec:S.rec!==false,log:S.occLog||[]}
+}
+window.ops={
+ snapshot,land:()=>LANDD,
+ image(id){
+ const f=snapshot().list.find(a=>a.id===id)?.f
+ if(!f)return
+ if(!cache){cache=document.createElement('div');cache.style.cssText='position:fixed;top:0;left:0;width:240px;pointer-events:none;opacity:0';document.body.append(cache)}
+ if(last!==f){cache.innerHTML=thf(TY[f.code],f);last=f}
+ return cache.querySelector('img')
+ },
+ go(page){skip=true;close();tab=page;render();window.scrollTo(0,0)},
+ info(id){
+ const a=snapshot().list.find(x=>x.id===id)
+ if(!a)return
+ const alt=rbAlt(a.r,a.dir,a.dep*MIN,id)
+ return {a,other:alt.n,seats:Math.round(alt.seats)}
+ },
+ apply(id,expected){
+ if(!host||LOCKED||tab!=='opm')return false
+ const s=snapshot(),a=s.list.find(x=>x.id===id)
+ let msg
+ if(id==='policy'){
+ if(s.rec!==expected)return false
+ S.rec=!expected;msg='Automatic spares '+(S.rec?'on':'off')
+ }else{
+ if(!a?.can||a.user!==expected.user||a.dep!==expected.dep||a.tail!==expected.tail||a.o!==expected.o||a.d!==expected.d)return false
+ msg=a.code+' '+a.o+'–'+a.d+(a.user?' restored':' cancelled')
+ }
+ S.occLog=[{time:s.n,msg},...s.log].slice(0,30)
+ if(id==='policy'){save();render()}else rbToggle(id)
+ return true
+ }
+}
+})()

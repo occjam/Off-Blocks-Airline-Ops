@@ -4140,7 +4140,7 @@ document.addEventListener('click',e=>{if(e.target.id!=='ntf_t')return;if(S.ntf){
   if(Notification.permission==='granted')on();else if(Notification.permission==='denied')toast('Blocked in browser settings',1);else Notification.requestPermission().then(p=>{if(p==='granted')on();else{toast('Permission not granted',1);render()}}).catch(()=>toast('Notifications unavailable here',1))});
 
 /* offline shell + map tile cache (only on the GitHub Pages / local copy, not inside the Claude artifact frame) */
-try{if('serviceWorker' in navigator&&/(github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
+try{if('serviceWorker' in navigator&&/(github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname))window.addEventListener('load',()=>Promise.resolve().catch(()=>{}))}catch(e){}
 /* ---------- order details and show-on-map ---------- */
 const ordMf=t=>{const m=t[1].match(/^(De Havilland Canada|De Havilland|Airbus|Boeing|Embraer|Bombardier|ATR|Saab|Fokker|McDonnell Douglas|BAe|British Aerospace|Cessna|COMAC|Sukhoi|Tupolev|Antonov|Mitsubishi|Dornier|Beechcraft)/i);return m?m[1]:t[1].split(' ')[0]};
 const ordDt=ms=>{const d=new Date(ms),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return d.getUTCDate()+' '+M[d.getUTCMonth()]+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' UTC'};
@@ -6341,7 +6341,7 @@ loginView=function(msg){
   if(cloud.length)h+='<div class="mut" style="margin:14px 2px 6px;font-size:12px;letter-spacing:.06em">SAVED IN YOUR CLOUD</div>'+cloud.map(x=>'<div class="card"><div class="row"><div><b>'+esc(x.airline||'Airline')+'</b><div class="mut" style="font-size:12px">Saved '+clAgo(x.saved_at)+'</div></div><div style="display:flex;gap:6px"><button data-cl="dl|'+x.slot+'">Delete</button><button class="pri" data-cl="rs|'+x.slot+'">Restore</button></div></div></div>').join('');
   if(!s)h+='<div class="card" style="margin-top:14px"><b>'+(first?'Save your progress online':'Sign in to restore or back up')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">Sign in once to keep your airline safe and carry it to any device.</div><button class="pri" data-cl="in" style="width:100%;min-height:46px">'+wlG()+'Sign in with Google</button></div><div class="mut" style="text-align:center;margin:10px 0 2px;font-size:12px">or</div>';
   else h+='<div class="row" style="margin:12px 2px 2px;font-size:13px"><span class="mut">Signed in as '+esc(s.email||'your account')+'</span><button data-cl="out">Sign out</button></div>';
-  h+='<div class="card" style="margin-top:8px"><b>'+(s?(PR.length||cloud.length?'Start another airline':'Start your airline'):'Play as a guest')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">'+(s?'Your airline will back up to your account automatically.':'Your airline stays on this device. You can sign in later from Settings to back it up.')+'</div><button class="pri" data-ac="guest" style="width:100%;min-height:46px">'+(s?'Start an airline':'Play as guest')+'</button></div>';
+  h+='<div class="card" style="margin-top:8px"><b>'+(s?(PR.length||cloud.length?'Start another airline':'Start your airline'):'Play as a guest')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">'+(s?'Your airline will back up to your account automatically.':'Your airline stays on this device. Package 4D Development · local saves only.')+'</div><button class="pri" data-ac="guest" style="width:100%;min-height:46px">'+(s?'Start an airline':'Play as guest')+'</button></div>';
   h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v0.9</div>';
   AO(h);wlBg()};
 {const _u=clUi;clUi=function(){_u();if(document.getElementById('lgw')&&!CUR)loginView()}}
@@ -10329,4 +10329,4 @@ dlg.querySelector('#skyFull').onclick=async()=>{
 mq.addEventListener('change',update);update()
 })()
 </script>
-</body></html>
+<style>[data-cl]{display:none!important}</style><script src="bridge.js"></script></body></html>
