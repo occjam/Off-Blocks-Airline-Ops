@@ -1,6 +1,6 @@
 // Keep the game shell and its offline assets together. Change BUILD for a new release.
-const BUILD='v434-rc1', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
-const legacy=['ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
+const BUILD='v434-rc2', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
+const legacy=['ob-v434-rc1@'+ROOT,'ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
 const url=p=>new URL(p,ROOT).href;
 const assets={
   "fleet.png": "275IZ5GcFcfkUa1LT6hRaIQJ50xJoLhyc7RmrHd6aZs=",
@@ -730,8 +730,8 @@ const assets={
   "studio/m/B73J/side_k.jpg": "/rzJBD2Rg9PpDIBqhu2OPf/LjvRwZ0gDNx/3+LE/u+Y=",
   "studio/m/B73J/side_map.png": "gD7G/9vXHyDGOCn8TFmyITlupzel3Byr/GWwSodtO4E=",
   "studio/m/B73J/side_w.jpg": "r4hxN6LjizCjXAIO1Y+V2Gp/KG8SE2vOEM6ml4qM4p0=",
-  "manifest-434-rc1.webmanifest": "b6MESd67qACXJ6gpbm5cjB0Qc82tapfmeDEhZzmFDlY=",
-  "studio/obpaint-434-rc1.js": "5fmX39qTsW4L6cEMwSgOUuJQ/YxTO7U0tz7IS3YugdI="
+  "manifest-434-rc2.webmanifest": "b6MESd67qACXJ6gpbm5cjB0Qc82tapfmeDEhZzmFDlY=",
+  "studio/obpaint-434-rc2.js": "5fmX39qTsW4L6cEMwSgOUuJQ/YxTO7U0tz7IS3YugdI="
 };
 async function valid(response,hash){
   if(!response||!response.ok||response.redirected)return false;

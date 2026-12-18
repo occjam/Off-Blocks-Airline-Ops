@@ -1,0 +1,2 @@
+All 6 embedded images match v433 pixel for pixel [(4096, 2048), (2048, 1024), (450, 66), (520, 137), (520, 318), (300, 63)]
+697 standalone images decoded

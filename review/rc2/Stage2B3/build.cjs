@@ -1,0 +1,25 @@
+const fs=require('fs'),path=require('path'),crypto=require('crypto')
+const root=process.env.ROOT,src=process.env.SRC,kit=process.env.KIT
+const read=p=>fs.readFileSync(p,'utf8'),write=(p,d)=>fs.writeFileSync(path.join(root,p),d)
+const mod=s=>s.includes('name="off-blocks-build" content=')&&s.includes('<title>DEV ')?require('../release-fields.cjs').labels(s,"P2A","2B.3","43480","43482","v434-p2a-sky01","v434-2b3-paint01"):s.replaceAll('43480','43482').replace(/PACKAGE 2A/gi,'STAGE 2B.3').replaceAll('P2A','2B.3').replaceAll('v434-p2a-sky01','v434-2b3-paint01')
+for(let f of ['server.cjs','launcher.cjs','game/manifest.webmanifest'])write(f,mod(read(src+'/'+f)).replaceAll(' 2A',' 2B.3').replace("woff2:","jpg:'image/jpeg',ttf:'font/ttf',woff2:"))
+let s=mod(read(src+'/game/index.html'))
+function swap(a,b){if(!s.includes(a))throw Error(a);s=s.replace(a,()=>b)}
+const diff=read(kit+'/source/index.html.diff')
+swap('const PAINT_OPEN={AT72:1,AT73:1,AT75:1,AT76:1};',diff.match(/const PAINT_OPEN=\{[^;]+;/g).at(-1))
+swap('data-obp-open="1"',`data-obp-open="'+t[0]+'"`)
+swap("+liveryUI()+'</div>'+unitsStart()", "+'<ob-start-paint></ob-start-paint></div>'+unitsStart()")
+s=s.replaceAll('S.lv=Object.assign({},LV());','S.lv=Object.assign({},S.lv,LV());')
+swap('</head>','<style>'+read('preview.css')+'</style></head>')
+write('game/index.html',s)
+let js=read(kit+'/assets/studio/obpaint.js')
+js=js.replace('window.OBP={open,pic,eligible};',()=>read('preview.js')+'\nwindow.OBP={open,pic,eligible};')
+js=js.replace('async function view(name,c=$(name),cutout=0)','async function view(name,c=$(name),cutout=0,preview=false)').replace('(cutout?cuts:views).push(api)','if(!preview)(cutout?cuts:views).push(api)')
+js=js.replace("const pr=gl.createProgram()", "if(!gl)throw Error('WebGL 2 unavailable');const pr=gl.createProgram()")
+write('game/studio/obpaint.js',js)
+let sw=mod(read(src+'/game/sw.js')),a=JSON.parse(sw.match(/const assets=(\{[\s\S]*?\n\});/)[1])
+for(const p of ['manifest.webmanifest','studio/obpaint.js',...fs.readdirSync(root+'/game/studio/m',{recursive:true}).map(f=>'studio/m/'+f.replaceAll('\\','/'))]){
+ let file=root+'/game/'+p;if(fs.statSync(file).isFile())a[p]=crypto.createHash('sha256').update(fs.readFileSync(file)).digest('base64')
+}
+write('game/sw.js',sw.replace(/const assets=\{[\s\S]*?\n\};/,()=> 'const assets='+JSON.stringify(a,null,2)+';'))
+console.log('cached',Object.keys(a).length)
