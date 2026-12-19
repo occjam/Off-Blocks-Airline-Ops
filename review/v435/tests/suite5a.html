@@ -1,0 +1,19 @@
+<!doctype html><title>Development regression</title><pre id="statusbox"></pre><script>
+const p=location.port,targets=p==='43751'?['/check.html']:['43752','43754'].includes(p)?['/qa/?old','/qa/?extra']:['/qa/?fresh']
+let i=0
+function run(){
+ const f=document.createElement('iframe');f.width=i===0?844:1280;f.height=i===0?390:800;f.src=targets[i];document.body.append(f)
+ const t=setInterval(()=>{
+ const s=f.contentDocument?.body?.innerText||''
+ statusbox.textContent=targets[i]+' '+s.slice(-160)
+ if(/\bCOMPLETE\b|ALL PASS/.test(s)){
+ clearInterval(t);if(++i<targets.length)setTimeout(()=>{f.remove();run()},600)
+ }
+ },300)
+}
+setTimeout(run, 2000+(Number(p)-43752)*5000)
+</script>
+
+
+
+

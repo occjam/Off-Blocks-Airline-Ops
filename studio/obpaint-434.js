@@ -293,7 +293,13 @@ function decorate(el){
   if(el.isConnected&&el.dataset.lvc===tag){el.dataset.failedPaint=tag;lvScan()}
   console.warn('Using standard aircraft artwork',c,err)
  }))
- observer.observe(el)
+ // The Home hero must paint even if a containing frame is outside the viewport.
+ if(el.closest('.dSky')){
+  observer.unobserve(el)
+  const task=pending.get(el)
+  pending.delete(el)
+  task()
+ }else observer.observe(el)
  return true
 }
 
