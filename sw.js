@@ -1,11 +1,40 @@
 // Keep the game shell and its offline assets together. Change BUILD for a new release.
-const BUILD='v435', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
-const legacy=['ob-v435-rc1@'+ROOT,'ob-v434-rc1@'+ROOT,'ob-v434-rc2@'+ROOT,'ob-v435-rc2@'+ROOT,'ob-v434@'+ROOT,'ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
+const BUILD='v436-rc1', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
+const legacy=['ob-v435-p12-dev@'+ROOT,'ob-v435-p9-dev@'+ROOT,'ob-v435-p11-dev@'+ROOT,'ob-v435-p10-dev@'+ROOT,'ob-v435-p8-dev@'+ROOT,'ob-v435-p7-connection-dev@'+ROOT,'ob-v435-p7-dev@'+ROOT,'ob-v435-p6g-dev@'+ROOT,'ob-v435-p6f-dev@'+ROOT,'ob-v435-p6e-dev@'+ROOT,'ob-v435-p6d-dev@'+ROOT,'ob-v435-p6-dev@'+ROOT,'ob-v435@'+ROOT,'ob-v435-rc1@'+ROOT,'ob-v434-rc1@'+ROOT,'ob-v434-rc2@'+ROOT,'ob-v435-rc2@'+ROOT,'ob-v434@'+ROOT,'ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
 const url=p=>new URL(p,ROOT).href;
 const assets={
-  "bridge.js": "eJUWvjyWHp3BzIS3wki9001DRxVo128I7cSJa8eYC9o=",
-  "dispatch.html": "PiaNo0ebC+Nfkl/TsKNC4PHHnprzl1Eg4QMDWo3+8ck=",
-  "dispatch.js": "90IhfL7f+2sQx1l4ZpJDSa7TeMk3P2Yji3/d1M2Xl10=",
+  "renewal-ui.v436-rc1.js": "DPSb4oMWOx1ZmSbEL17DCN1wCeOKyq6sZf+lA42tRcM=",
+  "renewal-12.v436-rc1.js": "Dfgmbi16wmNtLEFMx0TWqTRXB4E4ckWTqMjVNkgW5ZQ=",
+  "recovery.v436-rc1.css": "02m37V0BlyXk5CPYp30moFcpvuVL0TMuh+pzG/GPswU=",
+  "recovery-ui.v436-rc1.js": "927J0hZPgn541g/A51/s8rMe5a3PbBgbvTWcWaaOnj4=",
+  "recovery-9.v436-rc1.js": "VuYJhlVbHMRVcP3aAmGSd9xEhOFyMKuCcMGk4uRcA1M=",
+  "launch-11.v436-rc1.js": "cvuTjaOQ9jSshvhA/3NUpfvSrHTJXUkXDrmBiKZUIu8=",
+  "maintenance-ui.v436-rc1.js": "c6k3gsjWotRy28owM/ApdUabv/3F5vN6y5g348rBp70=",
+  "maintenance-10.v436-rc1.js": "sED65IubsDXhe8DiOYFQTP7W0OAay0uI1SAILgKBfcs=",
+  "planning.v436-rc1.css": "YI/2ZIqbWOLY348XyTrz9n0ONWZWTIvxzAhiXNX0WTc=",
+  "timetable-ui.v436-rc1.js": "3CwRGPZ59QgZAEry77BKUUWvWOsrJPnhthVa+HEy/B4=",
+  "timetable-8.v436-rc1.js": "m1F1BrL1ONp5v7D8IqfnnNLH3bcyivGQjuzhk2U0M3Q=",
+  "last-connection-ui.v436-rc1.js": "pc4QPk0/dRDIvXG70XijAjdByZK19T4Hzr7eqwYCfdc=",
+  "last-connection.v436-rc1.js": "QOOChU0JdOJ31OV4hL+lRVqhL3kbxD0lhSFZ036TeNA=",
+  "last-connection.v436-rc1.html": "H8baeZsaNDJndeGnnRWUSK7LbsHN09HzfLGl14xLxro=",
+  "dispatch-scenario-ui.v436-rc1.js": "wnQi48pTB+/2zo2iolEQb3zfOgH5wt5TqN8yepM1hfk=",
+  "dispatch-challenges.v436-rc1.js": "+uhlp0lnsWXV9J1g4ZsfZdg2Or69ofE13MNu0l5co3c=",
+  "dispatch-challenges.v436-rc1.html": "pVjoqO6z4nlIvZqfCCNmpVKGITkMB14jTyjEiz2dRAM=",
+  "challenge-bridge.v436-rc1.js": "PgsMcSUz4yIag6HUIZro62QrnHPxUf6cEfiIQs7x+7g=",
+  "morning-rush.v436-rc1.css": "0I/OZrGQHg230JW0QOTbRJKql++EyayG3OzinU9m34M=",
+  "morning-rush-ui.v436-rc1.js": "Q+ACvMwcuDRD2zdMb3ZJ0wp+uK7MBx0AZS63L+Xy9TQ=",
+  "morning-rush.v436-rc1.js": "NhyIzB20wnPZ0O/npEIphSm/E/2iQuE6pDd9GfmAwnk=",
+  "morning-rush.v436-rc1.html": "avIMYLnWUd3tQ8OnVe/esLooUbfeNjN9tI2APgBZmy4=",
+  "performance-6g.v436-rc1.js": "KGsSkhln5QVIQaHK94Tzx/ScwzrQUMp9xzI9EirhwfI=",
+  "revenue-6f.v436-rc1.js": "IvfHFQi6nRGZkkeLI7u6Onw0klFDuCImKM3up8f03iQ=",
+  "booking-6d.v436-rc1.js": "/aZd0WQDSS1/QTmra52+Fv6sb5EgCHzVfWdtt7koKxs=",
+  "commercial-bridge.v436-rc1.js": "8q0hCz2SwH7vz/XmlEQ/riG76l05zzG1OBpzpo+EcCo=",
+  "commercial.v436-rc1.html": "cNiUOSwxECl/HCj7hjLpvdLFcKN3iR68FiBwSsP7WJE=",
+  "commercial.v436-rc1.js": "l8k67xq/nFa8HqugQralUhHVMi5MOMjdMEBjx8dnO4E=",
+  "commercial.v436-rc1.css": "VgNSJXItAp/ixK+JAPaW0/xIG2B19/i3Jbsrb2+Kyv0=",
+  "bridge.v436-rc1.js": "eBPxlyvD0ONh1gD9/jw6XktqjP5jjsiQAZ0P9fYTfuQ=",
+  "dispatch.v436-rc1.html": "j+CHiPLIv6gTmNSz0ndkmhsVqlehOTz4E84SyDKBxrw=",
+  "dispatch.v436-rc1.js": "Fnfy2Y5drbakops4hyHHP38iEvo92CYcR7LcGIYlzsM=",
   "fleet.png": "275IZ5GcFcfkUa1LT6hRaIQJ50xJoLhyc7RmrHd6aZs=",
   "home.png": "vOnqT0r3aeD/0vNgoaENuSMJYshmTPK8f17dPsr73GE=",
   "icons/icon-192.png": "8QA2bZwFRls9mFEp2FPkR3Jakt6I52JyFfyveoWqZuI=",
@@ -492,13 +521,13 @@ const assets={
   "img/clean/RJ85_side.webp": "jEeikOddlQVWaN0LXxHUH/f5roQJgrxwWzxHiNhHn3M=",
   "img/clean/SB20_side.webp": "i18T2ocNu6+HS+AGcP0wJkJteVrw5JQhnvTrUZytIGg=",
   "img/clean/SF34_side.webp": "Bqb8bqCx9RU/t7aHVOVHvtSbTq0/KPIcpWHUNPciYns=",
-  "manifest-435.webmanifest": "tpTJWIzLl/Sr9Q8rgjOsh/mErkUe+1LLSxXvSywoWmw=",
+  "manifest-435.v436-rc1.webmanifest": "tpTJWIzLl/Sr9Q8rgjOsh/mErkUe+1LLSxXvSywoWmw=",
   "mapimg/detail.json": "7xiqp/ys/slUNP9lISicLbVopTYwrnA6VND5/2FPlkw=",
   "mapimg/sat.webp": "M4GFej5XntR5B/3bGB9YDZo2P4MzWaKcnblQBRtJi4M=",
   "mapimg/terrain.webp": "fZ34R2AIO04XF5YA6GMjzkHHMwrUKqUr9mTlTrm6chk=",
   "network.json": "me8Oys56823abKqi7oMSquIO8eOJkNis9sxowSPWqBI=",
-  "occ.html": "+eNGdTEc1FsNNWnmGs+FqhaJQaFF9k8A0bdGAka9E3k=",
-  "ops.js": "0mRb1jsM4X1WL4MzWJqJsjbVFmuyHawy6clEg6jr7jE=",
+  "occ.v436-rc1.html": "jQu36zczrMxNFnussaLXe7zRJACbj3x+g+ccXG0c5QY=",
+  "ops.v436-rc1.js": "Uv+P1c3/eoL4z4+UGkOGVkiP6vRXVTw/fAdVlGN5p/Q=",
   "studio/cut_a.png": "Y0Ppn4WqL9uwaWJfUGJSkRwGi6iBJL5ZXF/iQrROtks=",
   "studio/cut_k.jpg": "aGcRmQBRRgqPl05xNoGny4/npH6SjhvrkqBBNUl1hPA=",
   "studio/cut_map.png": "Xehg/DhYSovTZbpgA1dpq4F0V1hMQh007CG4yrZMa+I=",
@@ -1002,8 +1031,7 @@ self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method
           e.waitUntil(c.put(url('index.html'),live.clone()).catch(()=>{}));
           return live;
         }
-        // A newer online release must be able to register its own worker.
-        if(live.ok&&await live.clone().text().then(t=>t.includes('name="off-blocks-build"')&&t.trimEnd().endsWith('</html>')))return live;
+        // Keep this shell available while the browser installs and activates a different worker.
       }catch(_){}finally{clearTimeout(timer)}
       return (await c.match(url('index.html')))||Response.error();
     })());

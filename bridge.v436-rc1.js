@@ -3,7 +3,7 @@ let host,skip=false,last,cache
 const original=netHome
 netHome=function(page){
  const html=original.apply(this,arguments)
- return page==='opm'?'<button class="pri" id="openOCC">Operations Control Centre ↗</button>'+html:html
+ return page==='opm'?'<button class="pri" id="openOCC">Operations Control Centre ↗</button> <button id="openDispatchChallenge" type="button">Dispatch Challenges</button> <button id="openPassengerRecovery" type="button">Passenger Recovery</button>'+html:html
 }
 function sync(){
  if(tab!=='opm'||LOCKED||!NETOK||!S.hubs?.length){skip=false;close();return}
@@ -12,7 +12,7 @@ function sync(){
  host.title='Operations Control Centre'
  host.id='occ'
  host.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:none;background:#081722;z-index:99999'
- host.src='occ.html'
+ host.src='occ.v436-rc1.html'
  document.body.append(host)
 }
 function close(){host?.remove();host=null;cache?.remove();cache=null;last=null}
@@ -59,6 +59,8 @@ function snapshot(){
  return {n:n/MIN,name:S.name,base:S.base,coords,alerts,list:list.sort((a,b)=>a.dep-b.dep),fleet:S.fleet.map(f=>({reg:f.reg,type:f.code,until:f.mx?.until/MIN})),rec:S.rec!==false,log:S.occLog||[]}
 }
 window.ops={
+ challenge(){window.openDispatchChallenge()},
+ passengerRecovery(){window.openPassengerRecovery()},
  snapshot,quote:recovery5.quote,commit:recovery5.commit,land:()=>LANDD,
  image(id){
  const f=snapshot().list.find(a=>a.id===id)?.f

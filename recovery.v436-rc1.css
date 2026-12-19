@@ -1,0 +1,14 @@
+html:has(#pr9[open]){overflow:hidden}
+#pr9{box-sizing:border-box;width:min(94vw,880px);max-height:92dvh;overflow:auto;margin:auto;padding:clamp(10px,2vw,22px);
+  border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--tx);z-index:1}
+#pr9::backdrop{background:#020a12cf}
+#pr9 h2,#pr9 h3{margin:0 0 6px}
+#pr9 p,#pr9 small{color:var(--mut);display:block;overflow-wrap:anywhere}
+#pr9 button{min-height:40px;white-space:normal;max-width:100%}
+.pr9-header,.pr9-entry{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pr9-entry{border-top:1px solid var(--line);padding:8px 0}
+.pr9-work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);gap:8px}
+.pr9-incidents button{display:block;text-align:left;width:100%;margin:4px 0}
+.pr9-decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pr9-decisions button{width:100%}
+@media(max-width:650px){.pr9-work{grid-template-columns:minmax(0,1fr)}}
