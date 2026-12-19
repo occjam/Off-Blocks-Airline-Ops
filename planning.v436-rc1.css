@@ -1,0 +1,10 @@
+.planning-panel h3{margin:0 0 6px}
+.planning-panel p{margin:6px 0;color:var(--mut);overflow-wrap:anywhere}
+.planning-panel button{min-height:40px;white-space:normal}
+.planning-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:10px 0}
+.planning-fields label{min-width:0;display:grid;gap:3px}
+.planning-fields input,.planning-fields select{width:100%;min-width:0;min-height:40px}
+.planning-review{margin-top:8px;padding:6px 0;border-top:1px solid var(--line)}
+.launch-steps{display:grid;gap:7px;margin:10px 0;padding-inline-start:22px}
+.launch-steps span{color:var(--mut);padding-inline-start:5px}
+@media(max-width:460px){.planning-fields{grid-template-columns:minmax(0,1fr)}}
