@@ -49,7 +49,7 @@ return '<section class="queue"><div class="cap"><h2>Needs attention <i>'+total()
 function selected(){
 const f=get(focusId)
 if(!f)return '<section><p>No flights in this window. '+btn('go:'+(fleet.length?'routes':'used'),fleet.length?'Plan a route':'Find aircraft','primary')+'</p></section>'
-return '<section class="selected"><div class="cap"><h2>'+f.code+' &nbsp; '+route(f)+'</h2>'+badge(f)+'</div><div class="pick"><div class="jet" id="livery"></div><div><b>'+f.tail+' · '+f.f.code+'</b><small>'+(f.at===null?'Cancelled':time(f.at)+' → '+time(f.at+f.dur)+' UTC')+'</small></div>'+btn('open:'+f.id,'Details','primary')+'</div></section>'
+return '<section class="selected"><div class="cap"><h2>'+f.code+' &nbsp; '+route(f)+'</h2>'+badge(f)+'</div><div class="pick"><div class="jet" id="livery"></div><div><b>'+f.tail+' · '+f.f.code+'</b><small>'+(f.at===null?'Cancelled':time(f.at)+' → '+time(f.at+f.dur)+' UTC')+'</small></div>'+btn('open:'+f.id,'Details','primary')+(f.can&&!f.user&&f.passenger?btn('dispatch:'+f.id,'Recovery','primary'):'')+'</div></section>'
 }
 function impact(){
 return '<section class="impact"><div class="cap"><h2>Operational impact</h2>'+btn('go:board','Airport board ↗','link')+'</div><div class="facts">'+[['Known departure delay',flights().reduce((v,f)=>v+f.late,0)+' min'],['Diverted',flights().filter(f=>f.state==='Diverted').length],['In maintenance',s.fleet.filter(x=>x.until>s.n).length],['Automatic spares',s.rec?'On':'Off']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div></section>'
@@ -105,7 +105,7 @@ function details(id){
  if(!info)return modal('Schedule updated','Flight unavailable')
  const {a,other,seats}=info
  focusId=id;draw()
- modal(esc(a.code)+' · '+route(a),badge(a)+'<p>'+esc(a.tail)+' · '+new Date(a.dep*60000).toISOString().slice(5,10)+' · STD '+time(a.dep)+' UTC'+(a.at?' · ETA '+time(a.at+a.dur):'')+'</p><p>'+esc(a.reason)+'</p>'+btn('rotation','View rotation','link')+btn('go:gnd','Ground control ↗','link')+(a.state==='Maintenance'?btn('policy','Spare policy','link'):'')+(a.can?'<p>'+other+' alternative flights · ~'+seats+' seats available for rebooking.</p>'+btn('review:'+id,a.user?'Restore flight':'Cancel flight','primary'):'<p>Changes require at least one hour before scheduled departure and an eligible flight.</p>'))
+ modal(esc(a.code)+' · '+route(a),badge(a)+'<p>'+esc(a.tail)+' · '+new Date(a.dep*60000).toISOString().slice(5,10)+' · STD '+time(a.dep)+' UTC'+(a.at?' · ETA '+time(a.at+a.dur):'')+'</p><p>'+esc(a.reason)+'</p>'+(a.can&&!a.user&&a.passenger?btn('dispatch:'+id,'Plan recovery','primary'):'')+btn('rotation','View rotation','link')+btn('go:gnd','Ground control ↗','link')+(a.state==='Maintenance'?btn('policy','Spare policy','link'):'')+(a.can?'<p>'+other+' alternative flights · ~'+seats+' seats available for rebooking.</p>'+btn('review:'+id,a.user?'Restore flight':'Cancel flight','primary'):'<p>Changes require at least one hour before scheduled departure and an eligible flight.</p>'))
  confirmAction=[id,a]
 }
 document.addEventListener('click',e=>{
@@ -113,6 +113,14 @@ document.addEventListener('click',e=>{
  if(!el)return
  const [k,...rest]=el.dataset.do.split(':'),v=rest.join(':')
  if(k==='go')return api.go(v)
+ if(k==='dispatch'){
+ if(dlg.open)dlg.close();if(document.querySelector('#dispatch'))return;const panel=document.createElement('iframe')
+ panel.id='dispatch';panel.title='Disruption management'
+ panel.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#071521'
+ panel.src='dispatch.html#'+encodeURIComponent(v)
+ window.exitPlan=()=>{panel.remove();draw()}
+ document.body.append(panel);return
+ }
  if(k==='open')return details(v)
  if(k==='policy'){confirmAction=['policy',s.rec];return modal('Automatic spare aircraft','<p>This affects every eligible maintenance conflict. When enabled, the game looks for available cover at dispatch. A forecast does not reserve an aircraft.</p>'+btn('apply',s.rec?'Disable across fleet':'Enable across fleet','primary'))}
  if(k==='review'){

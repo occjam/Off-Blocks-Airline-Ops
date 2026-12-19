@@ -35,23 +35,23 @@ function snapshot(){
  const user=!!S.cxl?.[id],blocked=dvCx(id),cx=user||blocked,mx=!cx&&f.mx?.until>dep
  const chain=!cx&&dep<=n+75*MIN?flLeg(f,id):null
  const c=chain&&Math.abs(chain.std-dep)<MIN?chain:null
- const late=Math.max(0,Math.round(c?.push||0)),at=dep+late*MIN
+ const plan=S.dispatch5?.[id],late=Math.max(0,Math.round(c?.push||plan?.delay||0)),at=dep+late*MIN
  const p=S.dvs?.[id],div=p&&dvKn(p)&&p.alt!==p.dst
- const eta=div?p.tA:c?.ata||arr+late*MIN
+ const eta=div?p.tA:c?.ata||(plan?plan.end:arr+late*MIN)
  if((cx?dep:eta)<=n)continue
  const o=dir?r.d:r.o,dst=div?p.alt:dir?r.o:r.d
  put(o);put(dst)
- const state=cx?'Cancelled':mx?'Maintenance':div?'Diverted':at<=n?'Airborne':late?'Delayed':dep-n<=45*MIN?'Upcoming':'Scheduled'
+ const state=cx?'Cancelled':mx&&!plan?'Maintenance':div?'Diverted':at<=n?'Airborne':late?'Delayed':dep-n<=45*MIN?'Upcoming':'Scheduled'
  const spare=mx?mxSpare({r,f,t,g,id,dir,dep,arr}):null
- const reason=blocked?'Diversion disruption':user?'Cancelled by airline':mx?(spare?'Possible cover • '+spare.f.reg+' +'+spare.dly+' min':'No automatic spare forecast'):div?'Diverted from '+p.dst:late?(c.tc>=late?'Technical delay':c.gk>=c.gd?'Late inbound':'Ground handling'):''
- list.push({id,code:fltNo(S.name,r.id,dir+2*k),tail:f.reg,o,d:dst,home:r.o,dep:dep/MIN,at:cx?null:at/MIN,dur:(eta-at)/MIN,state,late,reason,pending:!!reason&&!user,can:!blocked&&!div&&dep-n>=HRMS,user,r,dir,f})
+ const reason=plan&&!cx?'Dispatch · '+plan.name:blocked?'Diversion disruption':user?'Cancelled by airline':mx?(spare?'Possible cover • '+spare.f.reg+' +'+spare.dly+' min':'No automatic spare forecast'):div?'Diverted from '+p.dst:late?(c.tc>=late?'Technical delay':c.gk>=c.gd?'Late inbound':'Ground handling'):''
+ list.push({id,code:fltNo(S.name,r.id,dir+2*k),tail:plan?.kind==="swap"?plan.reg:f.reg,o,d:dst,home:r.o,dep:dep/MIN,at:cx?null:at/MIN,dur:(eta-at)/MIN,state,late,reason,pending:!!reason&&!user,can:!blocked&&!div&&dep-n>=HRMS,user,r,dir,f,passenger:!isCg(t)})
  }}
  for(const [link,rows] of [['crew',crAlerts()],['gnd',gnAlerts()],['mxt',mxWarns().map(a=>[a[2],a[0]+' '+a[3]])]])for(const [,msg] of rows)alerts.push({link,msg})
  for(const hub of S.hubs){if(incAct(hub,n))alerts.push({link:'gnd',msg:'Active disruption at '+hub})}
  return {n:n/MIN,name:S.name,base:S.base,coords,alerts,list:list.sort((a,b)=>a.dep-b.dep),fleet:S.fleet.map(f=>({reg:f.reg,type:f.code,until:f.mx?.until/MIN})),rec:S.rec!==false,log:S.occLog||[]}
 }
 window.ops={
- snapshot,land:()=>LANDD,
+ snapshot,quote:recovery5.quote,commit:recovery5.commit,land:()=>LANDD,
  image(id){
  const f=snapshot().list.find(a=>a.id===id)?.f
  if(!f)return
