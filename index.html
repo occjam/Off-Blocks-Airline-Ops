@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="off-blocks-build" content="v434">
+<html lang="en"><head><meta charset="utf-8"><meta name="off-blocks-build" content="v435">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Off Blocks: Airline Ops</title>
 <style>
@@ -55,7 +55,7 @@ button{min-height:40px}.seg button{min-height:36px}
 [data-theme=light] .ov{background:var(--bg)}[data-theme=light] .warn{background:#fff6e0;color:#7a5410}
 .empty{text-align:center;padding:22px 12px;color:var(--mut)}.empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
 .nav .ni{position:relative}.dot{position:absolute;top:2px;right:calc(50% - 20px);background:var(--red);color:#fff;border-radius:9px;font:700 10px system-ui;min-width:16px;padding:1px 4px;text-align:center}
-#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 70% at 50% 0%,#12433f 0%,#0b1015 65%);color:#e8eef4;transition:opacity .45s}#splash.out{opacity:0;pointer-events:none}#splash img{border-radius:28px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:spIn .7s ease-out both}#splash b{font-size:34px;margin-top:18px;letter-spacing:.01em}#splash span{color:#2dd4bf;font-weight:600;margin-top:4px;font-size:16px}#splash i{display:block;width:120px;height:3px;margin-top:28px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#splash i:after{content:"";display:block;height:100%;width:40%;background:#2dd4bf;border-radius:3px;animation:spBar 1.1s ease-in-out infinite}@keyframes spIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}@keyframes spBar{0%{margin-left:-40%}100%{margin-left:100%}}</style><link rel="manifest" href="manifest-434.webmanifest"><meta name="theme-color" content="#0f9f8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="icon" href="icons/icon-192.png"><style>html:not([data-theme=light]) body.dShell{--bg:#06131f;--panel:#0d2131;--panel2:#122b3c;--line:#234052;--tx:#f1f7ff;--mut:#a5bbcb;--teal:#36e2cc;--navbg:#091b29}
+#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 70% at 50% 0%,#12433f 0%,#0b1015 65%);color:#e8eef4;transition:opacity .45s}#splash.out{opacity:0;pointer-events:none}#splash img{border-radius:28px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:spIn .7s ease-out both}#splash b{font-size:34px;margin-top:18px;letter-spacing:.01em}#splash span{color:#2dd4bf;font-weight:600;margin-top:4px;font-size:16px}#splash i{display:block;width:120px;height:3px;margin-top:28px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#splash i:after{content:"";display:block;height:100%;width:40%;background:#2dd4bf;border-radius:3px;animation:spBar 1.1s ease-in-out infinite}@keyframes spIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}@keyframes spBar{0%{margin-left:-40%}100%{margin-left:100%}}</style><link rel="manifest" href="manifest-435.webmanifest"><meta name="theme-color" content="#0f9f8a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="icon" href="icons/icon-192.png"><style>html:not([data-theme=light]) body.dShell{--bg:#06131f;--panel:#0d2131;--panel2:#122b3c;--line:#234052;--tx:#f1f7ff;--mut:#a5bbcb;--teal:#36e2cc;--navbg:#091b29}
 .dShell{--rail:200px;--space:clamp(12px,2vw,32px);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
 .dShell #app{max-width:1500px;padding:0 var(--space) 96px}
 .dShell:not(.dHome) #view,#dExtra,.dGuide{max-width:660px;margin:0 auto}
@@ -488,8 +488,34 @@ ob-network .nxSide .nxLinks{position:sticky;bottom:-10px;background:var(--nxBg);
 .rotWeek .ttb{height:32px}.rotWeek .ttk{line-height:27px}.rotWeek .ttp{margin-top:9px;flex-wrap:wrap}.rotWeek .bar{flex-wrap:wrap}.rotWeek #tts .row{flex-wrap:wrap}.rotSide .rpPlane img{display:block;margin:auto}
 @media(max-width:1000px){.rotDesk section,.rotSide{padding:10px}.rotDesk h2{font-size:17px}.rotDays button{padding:7px}.rotStats{margin:4px 0 8px;font-size:12px}.rotWeek{overflow:auto}.rotRows{max-height:135px}.rotDesk .rpGrid{grid-template-columns:minmax(0,1fr) 210px}}
 @media(max-width:715px){.rotSide{margin-top:10px}.rotDays{flex-wrap:wrap}.rotTimes span{font-size:9px}}
+</style><style>.hubNumber,.hubKeys{display:none}
+@media(max-width:960px),(max-width:1100px) and (max-height:550px){
+:root{color-scheme:dark}
+#createDesk .hubKeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#createDesk .hubKeys button{background:#102839;color:#effaff;border:1px solid #285066;border-radius:10px;min-height:44px;display:flex;align-items:center;gap:5px;text-align:left;font-size:12px;padding:5px;overflow-wrap:anywhere}
+.hubKeys b{background:#144c51;color:#70f4df;padding:4px;border-radius:6px}
+.hubKeys small{margin-left:auto;color:#a6c3ce}
+#createDesk #hmap [data-hreg] text:not(.hubNumber){display:none}
+#createDesk #hmap .hubNumber{display:block;stroke:none!important;fill:white!important}
+#createDesk #hmap [data-hreg] circle{fill:#006960;stroke:#79fbe1}
+#createDesk #hmap:has([data-hreg]){height:auto!important;aspect-ratio:2;touch-action:pan-y!important}
+#createDesk #hmap [data-hsel] text{stroke-width:1px;vector-effect:non-scaling-stroke;paint-order:stroke fill}
+#createDesk .cdBrief{position:static;padding-bottom:8px}
+#createDesk .cdBrief .cdPhoto img{width:100%;max-height:115px;object-fit:contain}
+#createDesk .cdBrief h3{font-size:16px;margin:10px 0}
+#createDesk .cdBrief>div:not(.cdPhoto){padding-block:6px;font-size:13px}
+#createDesk .cdStage,.cdEdit,.cdNames label,.spHead>*{min-width:0}
+#createDesk .cdStage select{flex:1;width:0;max-width:100%;font-size:13px}
+#createDesk .cdStage button{font-size:12px;min-height:40px;padding:6px}
+#createDesk .spColors [data-col]{background:var(--paint)!important;opacity:1;filter:none}
+#createDesk .spColors [aria-pressed=true]{outline:2px solid white;outline-offset:1px}
+#createDesk .spColors>div{margin-bottom:8px}
+#createDesk footer .pri:disabled{opacity:.6}
+}
+@media(max-width:370px) and (orientation:portrait){#createDesk .cdNames{grid-template-columns:1fr}#createDesk .cdStage .spHead:has(select){flex-wrap:wrap}#createDesk .cdStage select{flex-basis:100%;width:100%}#createDesk .hubKeys small{display:none}}
+@media(orientation:landscape) and (max-height:550px){#createDesk .hubKeys{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#createDesk .cdStage{position:static}#createDesk .cdTitle p{margin:3px 0}}
 </style></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
-<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v0.9 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
+<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v435 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
 <div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
 <script>
@@ -929,9 +955,29 @@ function avOpen(c,ph,own){ph=ph&&PHOTOS[c];const t=TY[c];if(!t)return;const o=do
   o.innerHTML='<div class="in"><div class="row"><div><span class="code">'+t[0]+'</span> <b>'+t[1]+'</b></div><button id="ov_x">Close</button></div><div class="mut">'+t[22]+' m long · '+t[21]+' m span · '+t[3]+' seats typical</div><div class="card" style="padding:0;overflow:hidden"><img '+(OBRL?'data-obreg="'+OBRL+'" ':'')+'style="width:100%;display:block" alt="'+t[1]+'" '+(ph?'src="'+PHOTOS[c].src+'"':'data-lvc="'+c+'|s|'+''+'|'+1+'" src="'+lvSrc(c,'s',LV(),1)+'" onerror="avFb(this,\''+c+'\')"')+'></div>'+(ph?'<div class="mut" style="font-size:11px;margin:-4px 2px 8px">Photo: <a href="'+PHOTOS[c].url+'" target="_blank" rel="noopener" style="color:var(--teal)">'+PHOTOS[c].n+'</a> by '+PHOTOS[c].by+', <a href="'+PHOTOS[c].lu+'" target="_blank" rel="noopener" style="color:var(--teal)">'+PHOTOS[c].lic+'</a>, via Wikimedia Commons. Cropped. This is the aircraft as delivered; once you own one, it appears in your livery.</div>':'')+(typeof tySpec==='function'?tySpec(t,1):'')+'</div>';document.body.appendChild(o)}
 function avClose(){const o=document.getElementById('ov');if(o)o.remove()}
 function scaleSVG(t,a){const r=TY.A320,Lm=Math.max(t[22],r[22]);const w=x=>'<div style="width:'+(x[22]/Lm*100).toFixed(1)+'%">'+sideSVG(x,x===r?'#7d91a4':a)+'</div>';return w(t)+(t[0]==='A320'?'':'<div style="opacity:.6;margin-top:6px">'+w(r)+'</div>')}
-let SAVT=0,RLD=0,SAVW=0;try{SAVT=+localStorage.getItem(SK+'_t')||0}catch(e){}
-const save=()=>{if(RLD||!SK)return;try{const o=+localStorage.getItem(SK+'_t')||0;if(o>SAVT){RLD=1;location.reload();return}
-  localStorage.setItem(SK,JSON.stringify(S));SAVT=Math.max(Date.now(),SAVT+1);localStorage.setItem(SK+'_t',String(SAVT))}catch(e){if(!SAVW){SAVW=1;try{toast('Could not save progress: device storage is full',1)}catch(x){}}}};
+let SAVT=0,RLD=0,SAVW=0,cloudSaving435=false;try{SAVT=+localStorage.getItem(SK+'_t')||0}catch(e){}
+// Reserve the revision before the payload. A failed reservation never changes the airline.
+function persist435(airline){
+ const key=SK+'_t',data=JSON.stringify(airline),prior=localStorage.getItem(key)
+ if((+prior||0)>SAVT){RLD=1;location.reload();throw Error('A newer save exists. Reloading.')}
+ const revision=Math.max(Date.now(),SAVT+1),stamp=String(revision)
+ localStorage.setItem(key,stamp)
+ try{
+  if(localStorage.getItem(key)!==stamp)throw Error('Save changed in another tab')
+  localStorage.setItem(SK,data)
+ }catch(err){
+  try{
+   if(localStorage.getItem(key)!==stamp)RLD=1
+   else if(prior==null)localStorage.removeItem(key)
+   else localStorage.setItem(key,prior)
+  }catch(rollback){RLD=1}
+  if(RLD)try{toast('Save interrupted. Reload before continuing.',1)}catch(_){}
+  throw err
+ }
+ SAVT=revision
+}
+const save=()=>{if(RLD||!SK)return;try{persist435(S)}catch(e){
+ if(!RLD&&!SAVW){SAVW=1;try{toast('Could not save progress. Check device storage.',1)}catch(x){}}}};
 const mIdx=()=>Math.max(0,Math.floor((now()-S.t0)/(7*86400000)));
 const fmtD=ms=>{ms=Math.max(0,ms);const m=Math.ceil(ms/MIN),h=Math.floor(m/60);if(h>=48)return Math.floor(h/24)+'d '+(h%24)+'h';return h?h+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};
 const money=m=>{const a=Math.abs(m),s=m<0?'-':'';return a>=1?s+'$'+(a>=100?a.toFixed(0):a.toFixed(1))+'M':s+'$'+Math.round(a*1000)+'k'};
@@ -1345,10 +1391,95 @@ function slotCheck(r,t,skipId){const g=geom(r,t);if(!g)return'No route data';con
       if(aiUse(a,h)+used+extra>capOf(a)+1e-9)return'No slot at '+a+' around '+String(h).padStart(2,'0')+':00 (capacity '+capOf(a)+'/h)'}}}
   if(!r.sch&&r.rt*g.cyc>1440)return'Rotation too long: '+r.rt+' round trips need '+fmtD(r.rt*g.cyc*MIN)+' of a 24 h day';return null}
 /* ---------- settlement ---------- */
+const recovery5=(()=>{
+const get=id=>S.dispatch5?.[id]
+const cost=(q,n)=>n*([0,15,110][q.care]||0)*ECO()
+function valid(q,L){
+ if(!q||q.tail!==L.f.reg||q.dep!==L.dep||q.route!==L.r.o+'-'+L.r.d||q.id!==L.id)return false
+ if(q.kind==='cancel')return !!S.cxl?.[L.id]
+ if(S.cxl?.[L.id]||dvCx(L.id))return false
+ if(!Number.isFinite(q.delay)||q.delay<0||!Number.isFinite(q.dur)||q.dur<1)return false
+ if(q.kind==='lease')return lvLevel()>=4&&L.g.b>=45&&S.wl!=='off'
+ if(q.kind==='wait')return !(L.f.mx?.until>L.dep+q.delay*MIN)&&!mxRisk(L.f,L.t).ground
+ if(q.kind==='swap'){
+ const sp=mxSpare(L,q.reg,q.hold)
+ return sp&&sp.f.reg===q.reg&&sp.dly+q.hold===q.delay
+ }
+ return false
+}
+function quote(id,hold=0,care=1){
+ const s=ops.snapshot(),a=s.list.find(x=>x.id===id)
+ if(!a||!a.can||a.user||isCg(TY[a.f.code])||!Number.isInteger(care)||care<0||care>2||![0,15,30,45,60].includes(hold))return
+ const {r,f,dir}=a,tail=f.reg,t=TY[f.code],g=geom(r,t),dep=a.dep*MIN,L={id,r,f,t,g,dir,dep,arr:dep+g.b*MIN}
+ const estimate=x=>econ(r,x,TY[x.code],dir,rng(hs(id))(),dep)
+ const e=estimate(f),total=Math.round(e.pax),plans=[],route=r.o+'-'+r.d
+ const add=(kind,name,x,base)=>{
+ const reg=x?.reg||'',delay=x?base+hold:null,q={id,dep,tail,route,kind,reg,hold,care,delay}
+ 
+ const gx=x?geom(r,TY[x.code]):g
+ if(!gx)return
+ const dur=(dir&&gx.rb)||gx.b,end=dep+((delay||0)+dur)*MIN
+ q.dur=dur; if(x&&!valid(q,L))return; if(kind==='swap'&&Object.values(S.dispatch5||{}).some(v=>v.id!==id&&v.kind==='swap'&&v.reg===reg&&v.end+30*MIN>dep&&v.dep<end+30*MIN))return
+ const b=x&&x!==f?estimate(x):e,pax=x?Math.min(total,b.seats??x.seats??t[3]):0,left=total-pax
+ const fee=kind==='lease'?Math.max(2,g.b/60)*(1500+(f.seats||t[3])*12)-(b.cb?.crew||0)-(b.cb?.mxr||0):kind==='swap'&&dir?['fuel','crew','land','nav'].reduce((n,k)=>n+(b.cb?.[k]||0),0):0
+ const extra=Math.round(cost(q,left)+hold*(x?40:0)*ECO()+(kind==='swap'||kind==='lease'?pax*(15+delay/6)*ECO()+fee:kind==='wait'?base*40*ECO():dep-now()<12*HRMS?left*85*ECO():0))
+ const profit=Math.round((x?b.rev*(kind==='wait'?1:.97)-b.cost:0)-extra)
+ plans.push({...q,name,pax,left,cost:extra,profit,end,dur,type:x?.code,aid:Math.round(cost(q,left))})
+ }
+ const wait=Math.max(0,Math.ceil(((f.mx?.until||0)-dep)/MIN))
+ if(wait<=720)add('wait',wait?'Wait for release':'Keep aircraft',f,wait)
+ for(const x of S.fleet){if(x===f)continue
+ const sp=mxSpare(L,x.reg,hold)
+ if(sp)add('swap',x.code+' · '+x.reg,x,sp.dly)}
+ if(lvLevel()>=4&&g.b>=45&&S.wl!=='off')add('lease','Wet lease',f,180)
+ add('cancel','Cancel flight',null,0)
+ return {s,a,total,plans,hold,care,prior:JSON.stringify(get(id)||null),base:Math.round(e.rev-e.cost)}
+}
+function commit(data,p){
+ if(tab!=='opm'||LOCKED||RLD||!SK||!document.querySelector('#occ')||+localStorage.getItem(SK+'_t')>SAVT)return false
+ const fresh=quote(data.a.id,data.hold,data.care)
+ if(!fresh||fresh.prior!==data.prior||p&&!fresh.plans.some(x=>JSON.stringify(x)===JSON.stringify(p)))return false
+ const id=data.a.id,old=get(id),log0=S.occLog,rev=SAVT
+ if(!p&&!old)return false
+ S.dispatch5??={}
+ if(p)S.dispatch5[id]=p;else delete S.dispatch5[id]
+ if(p?.kind==='cancel')(S.cxl??={})[id]=now()
+ S.occLog=[{time:now()/MIN,msg:fresh.a.code+' · '+(p?p.name+' · '+(p.delay==null?'cancelled':'+'+p.delay+' min'):'Recovery removed')},...(log0||[])].slice(0,30)
+ FLC.clear();save()
+ if(RLD||SAVT===rev){if(old)S.dispatch5[id]=old;else delete S.dispatch5[id];if(p?.kind==='cancel')delete S.cxl[id];S.occLog=log0;return false}
+ return true
+}
+function settle(L){
+ const q=get(L.id)
+ if(!q)return
+ delete S.dispatch5[L.id]
+ if(!valid(q,L)){log('Recovery no longer eligible · '+L.id+' · standard dispatch applies');return}
+ return q
+}
+function overflow(q,L,e){
+ if(!q||q.kind!=='swap'||!q.left)return
+ const {r,dir,id,dep}=L,n=Math.min(q.left,Math.max(0,q.pax+q.left-e.pax))
+ if(!n)return
+ if((S.rbq??=[]).some(x=>x.id===id))return
+ S.rbq.push({id,key:pk(r),from:dir?r.d:r.o,to:dir?r.o:r.d,pax:n,p0:n,rpp:e.rev/Math.max(1,e.pax),t:dep,why:'Smaller replacement',adv:0,r:r.o+'-'+r.d})
+ rbS().pax+=n;e.cost+=cost(q,n)
+}
+return {quote,commit,settle,get,overflow,cost}
+})()
+
+
+
 function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes(f)||!S.routes.includes(r))return;const STA=arr,CL=(()=>{try{return flLeg(f,L.id)}catch(e){return null}})();if(CL)arr=CL.ata;const rs=r.st||(r.st={rev:0,cost:0,fl:0,pax:0,seats:0,canc:0});const nm=(dir?r.d+'-'+r.o:r.o+'-'+r.d);
   if(dvWl(L.id)){rcv={o:f,dly:180,why:'earlier diversion',wl:1};arr=dep+180*MIN+((dir&&g.rb)?g.rb:g.b)*MIN}else if(dvCx(L.id)){rbCx(L,'cancelled after an earlier diversion',false);rs.canc++;S.stat.canc++;log(f.reg+' '+nm+' cancelled: aircraft delayed by an earlier diversion');return}
-  if(S.cxl&&S.cxl[L.id]){rbCx(L,'cancelled by you',dep-S.cxl[L.id]>=12*HRMS);rs.canc++;S.stat.canc++;log(f.reg+' '+nm+' cancelled by you');return}
-  if(f.mx&&dep<f.mx.until){let sp=null;try{sp=mxSpare(L)}catch(x){}
+  const plan5=recovery5.settle(L)
+  if(S.cxl&&S.cxl[L.id]){rbCx(L,'cancelled by you',dep-S.cxl[L.id]>=12*HRMS);if(plan5){const n=S.rbq?.find(x=>x.id===L.id)?.pax||0;LG('Passenger care and refunds').cash-=recovery5.cost(plan5,n)/1e6}rs.canc++;S.stat.canc++;log(f.reg+' '+nm+' cancelled by you');return}
+  if(plan5){
+    if(plan5.kind==='swap'||plan5.kind==='lease'){
+      rcv={o:f,dly:plan5.delay,why:'Dispatch decision',wl:plan5.kind==='lease'}
+      if(!rcv.wl){f=S.fleet.find(x=>x.reg===plan5.reg);t=TY[f.code];g=geom(r,t)}
+    }
+    arr=CL?.ata||dep+(plan5.delay+plan5.dur)*MIN
+  }else if(f.mx&&dep<f.mx.until){let sp=null;try{sp=mxSpare(L)}catch(x){}
     if(!sp&&(S.wl||'auto')!=='off'&&lvLevel()>=4&&g.b>=45){rcv={o:f,dly:180,why:mxName(f.mx),wl:1};arr=dep+180*MIN+((dir&&g.rb)?g.rb:g.b)*MIN}else{if(!sp){log(f.reg+' '+nm+' cancelled: '+(mxName(f.mx)==='being painted'?'':'in ')+mxName(f.mx)+', no spare aircraft available');rbCx(L,'aircraft in maintenance');rs.canc++;S.stat.canc++;return}
     rcv={o:f,dly:sp.dly,why:mxName(f.mx)};f=sp.f;t=TY[f.code];g=geom(r,t)||g;arr=dep+sp.dly*MIN+((dir&&g.rb)?g.rb:g.b)*MIN}}
   if(f.mx&&dep>=f.mx.until)f.mx=null;
@@ -1373,7 +1504,7 @@ function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes
   let gk=0;try{if(dep-(f.lastArr||0)>4*HRMS)f.carry=0;gk=CL&&CL.gk!=null?CL.gk:Math.max(0,Math.round((f.carry||0)-.33*(g.turn||40)));if(gk>0){e.cost+=gk*55*ECO();if(gk>=20)log(f.reg+' '+nm+' departs '+gk+' min late: knock-on from the previous flight')}}catch(x){}
   let ax=0,tc=0,dt=0;try{ax=disAtc(dir?r.o:r.d,STA,L.id);tc=disTech(f,L.id,dep);if(tc>=30&&disSwap(f,nm)){tc=Math.min(tc,20);e.cost+=15000*ECO()}dt=disDuty(f,t,g,dep,L.id,gk);if(dt>0)log(f.reg+' '+nm+' delayed '+dt+' min: crew reached duty limit');if(ax>=20)log(f.reg+' '+nm+' held '+ax+' min by air traffic control flow restrictions');if(tc>=30)log(f.reg+' '+nm+' delayed '+tc+' min: technical fault');if(tc>0)e.cost+=tc*40*ECO();disTally({wx:Math.min(wd,90),atc:ax,tech:tc,gnd:gd,crew:od+dt+(rcv?rcv.dly:0),knock:gk})}catch(x){}
   try{insEvents(f,t,L,nm,e,arr)}catch(x){}try{const dl=(wd||0)+gk;if(dl>=180&&e.pax>0){const rt=dl>=360?300:dl>=240?200:120,cm=e.pax*rt;e.cost+=cm;try{insDisr(f,cm/1e6,'delay compensation')}catch(x){}log(f.reg+' '+nm+' delayed about '+Math.round(dl/60*10)/10+' h: passenger compensation '+usd(cm))}}catch(x){}const gt0=Math.min(150,gd+gk+od+ax+tc+dt+Math.min(wd,90)+(rcv?rcv.dly:0)),gt=Math.max(0,gt0+Math.round(CL?CL.wA:0)-(g.pad||0));try{scFeeder(r,e,dir,gt,L)}catch(x){}f.carry=Math.max(0,gt-5)+Math.max(0,wd-90);f.lastArr=arr;
-  log(f.reg+' '+nm+' landed '+hhmm(arr)+': '+(e.cgT!=null?e.cgT.toFixed(1)+'/'+e.cgCap.toFixed(1)+' t cargo':e.pax+'/'+e.seats+' pax')+', revenue '+usd(e.rev)+', cost '+usd(e.cost)+', result '+usd(e.rev-e.cost));
+  if(plan5){e.cost+=(plan5.kind==='wait'?plan5.delay:plan5.hold)*40*ECO();recovery5.overflow(plan5,L,e)}log(f.reg+' '+nm+' landed '+hhmm(arr)+': '+(e.cgT!=null?e.cgT.toFixed(1)+'/'+e.cgCap.toFixed(1)+' t cargo':e.pax+'/'+e.seats+' pax')+', revenue '+usd(e.rev)+', cost '+usd(e.cost)+', result '+usd(e.rev-e.cost));
   try{S.sav=S.sav||{};S.sav.step=(S.sav.step||0)+(e.stepSave||0)/1e6;const lf=lvM('fuel');if(lf<1&&e.cb)S.sav.fuel=(S.sav.fuel||0)+e.cb.fuel*(1/lf-1)/1e6}catch(x){}
   LG('*').cash+=(e.rev-e.cost)/1e6;ledFl(e);rs.rev+=e.rev;rs.cost+=e.cost;rs.fl++;if(e.cgT==null){rs.pax+=e.pax;rs.seats+=e.seats}else{rs.ct=(rs.ct||0)+e.cgT;rs.cc=(rs.cc||0)+e.cgCap;S.cg=S.cg||{ag:{},tot:{t:0,rev:0}};S.cg.tot.t+=e.cgT;S.cg.tot.rev+=e.rev}
   S.stat.rev+=e.rev;S.stat.cost+=e.cost;S.stat.fl++;if(e.cgT==null){S.stat.pax+=e.pax;S.stat.seats+=e.seats}
@@ -1392,7 +1523,7 @@ function settle(n){const from=Math.max(S.sim,n-14*DAY);const legs=[];
       const dep=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN,arr=dep+g.b*MIN;
       const id=r.id+':'+d+':'+k+':'+dir;if(dep<r.created||(S.early&&S.early[id])||(S.ran&&S.ran[id])||arr<=from-12*HRMS)continue;if(!S.ranV&&arr<=S.sim)continue;let C=null;try{C=flChain(f,d)[id]}catch(e){}const ata=C?C.ata:arr;if(ata<=n&&(ata>from||arr>from)){(S.ran||(S.ran={}))[id]=arr;legs.push({r,f,t,g,dep,arr,dir,id})}}});
   S.ranV=1;if(S.ran)for(const k in S.ran)if(S.ran[k]<n-20*DAY)delete S.ran[k];
-  legs.sort((a,b)=>a.dep-b.dep);legs.forEach(runLeg);if(S.dvs)for(const k in S.dvs)if(S.dvs[k].tA<n-15*DAY)delete S.dvs[k];try{rbExpire(n)}catch(x){}S.sim=n;if(S.cxl)for(const k in S.cxl)if(S.cxl[k]<n-16*DAY)delete S.cxl[k];if(S.early)for(const k in S.early)if(S.early[k]<n-16*DAY)delete S.early[k];return legs.length}
+  legs.sort((a,b)=>a.dep-b.dep);legs.forEach(runLeg);if(S.dispatch5)for(const [id,p] of Object.entries(S.dispatch5))if(p.dep<n-2*DAY)delete S.dispatch5[id];if(S.dvs)for(const k in S.dvs)if(S.dvs[k].tA<n-15*DAY)delete S.dvs[k];try{rbExpire(n)}catch(x){}S.sim=n;if(S.cxl)for(const k in S.cxl)if(S.cxl[k]<n-16*DAY)delete S.cxl[k];if(S.early)for(const k in S.early)if(S.early[k]<n-16*DAY)delete S.early[k];return legs.length}
 (function(){if(!S.utc){S.utc=1;(S.routes||[]).forEach(r=>{r.dep=(r.dep||0)+300})}})();
 const DEV=/[?&]dev=1/.test(location.search)||(()=>{try{return localStorage.getItem('gdev')==='1'}catch(e){return false}})();
 (function(){if(!DEV&&S.skew){S.sim=Math.min(S.sim||0,Date.now());S.skew=0}})();
@@ -1537,10 +1668,52 @@ const airportMatches=(query,byTier=false)=>{
 const airportQueryValue=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const hubList=q=>{const pop=['MBJ','KIN','OCJ','MIA','FLL','JFK','ATL','YYZ','LHR','NAS','GCM','SXM','BGI','POS','SJU','PUJ','CUN','PTY','BOG','MEX','SYD','MEL','AKL','SIN','HKG','NRT','DXB','DOH','JNB','GRU','LIM','FRA','CDG','AMS','MAD','LAX','ORD','DFW'];
   return(q?airportMatches(q,true):pop.filter(a=>AP[a])).slice(0,25)};
+const phone5=(()=>{
+ const short=matchMedia('(orientation:landscape) and (max-width:1100px) and (max-height:550px)')
+ const sizes=['Compact','Standard','Comfortable']
+ const read=(key,def)=>{try{return localStorage.getItem('ob.mobile.'+key)||def}catch{return def}}
+ const store=(key,v)=>{try{localStorage.setItem('ob.mobile.'+key,v)}catch{}}
+ let density=read('density','Standard')
+ if(!sizes.includes(density))density='Standard'
+ document.documentElement.dataset.density=density.toLowerCase()
+ document.body.classList.toggle('m5hidden',read('rail','show')==='hide')
+ const panel=()=>'<section class="m5scale"><b>Display size</b><div role="group" aria-label="Display size">'+sizes.map(s=>'<button type="button" data-msize="'+s+'" aria-pressed="'+(s===density)+'">'+s+'</button>').join('')+'</div></section>'
+ function sync(){
+ const hide=document.body.classList.contains('m5hidden')
+ for(const b of document.querySelectorAll('.m5rail,#tabs .dbrand')){
+ const title=short.matches?(hide?'Show navigation':'Hide navigation'):'Toggle sidebar'
+ b.title=title;b.setAttribute('aria-label',title)
+ if(b.matches('.m5rail')){b.textContent=hide?'☰':'‹';b.setAttribute('aria-expanded',String(!hide))}
+ }}
+ function rail(){const v=document.body.classList.toggle('m5hidden');store('rail',v?'hide':'show');sync();resize()}
+ function resize(){requestAnimationFrame(()=>{if(document.querySelector('#mwrap')){mapSize();mapUpdate()}})}
+ function expand(b){
+ const box=b.closest('.nxGeo,.card');if(!box)return
+ const on=box.classList.toggle('m5focus')
+ b.setAttribute('aria-expanded',String(on));b.textContent=on?'Close ×':'Expand'
+ resize()
+ }
+ document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.matches('[data-msize]')){
+ density=b.dataset.msize;if(!sizes.includes(density))return
+ store('density',density);document.documentElement.dataset.density=density.toLowerCase()
+ document.querySelectorAll('[data-msize]').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.msize===density)))
+ resize()
+ }
+ if(b.matches('.m5rail'))rail()
+ if(b.matches('.m5expand'))expand(b)
+ },true)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.querySelector('.m5focus .m5expand');if(b)expand(b)}})
+ short.addEventListener('change',sync)
+ addEventListener('resize',()=>{const b=document.querySelector('.m5focus .m5expand');if(b&&getComputedStyle(b).display==='none')expand(b);resize()})
+ return {panel,sync,rail,short}
+})()
+
 function settingsView(){window.__sec={};const sec=(t,b)=>{const h='<div class="card"><b>'+t+'</b><div style="margin-top:8px;display:grid;gap:10px">'+b+'</div></div>';window.__sec[t]=h;return h};
   const rw=(l,c)=>'<div class="row"><span>'+l+'</span><span>'+c+'</span></div>';
   const sel=(id,opts,v)=>'<select id="'+id+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
-  return '<h3 style="margin:4px 0 8px">Settings</h3>'+
+  return '<h3 style="margin:4px 0 8px">Settings</h3>'+phone5.panel()+
 
   sec('Game','<div class="mut" style="margin-top:-4px">UTC clock, synced to the server.'+(S.pace2?' Money pace starts fast and eases to the standard pace by Level 8.':'')+'</div>'+rw('Active hub',S.hubs?sel('base',S.hubs.map(a=>[a,'Hub '+a]),S.base):'-')+rw('Game month (deliveries, maintenance, builds)',sel('ratio',[[15,'1 month = 15 min'],[60,'1 month = 1 hour']],S.ratio))+rw('Rival pace',sel('aipace',[[.3,'Slow'],[.6,'Normal'],[1.2,'Fast']],S.aiPace||.6)+'<div class="mut" style="margin:-2px 0 6px">Rivals, market, leases and dividends update once per real week.</div>')+rw('Lease billing',sel('bill',[['week','Weekly'],['month','Monthly']],S.bill))+((S.op||'pax')==='pax'?rw('Business model',DEV?sel('pos',Object.keys(POS).map(k=>[k,POS[k].n]),S.pos||'hyb'):'<span>'+POS[S.pos||'hyb'].n+' (set at start)</span>'):'')+rw('Auto checks','<button id="automx">'+(S.autoMx?'ON (+25%)':'OFF')+'</button>'))+
   sec('Appearance',rw('Theme','<button id="theme">'+(document.documentElement.dataset.theme==='light'?'Light':'Dark')+' · switch</button>')+rw('Units','<button data-unp="1">'+unitsSum()+' ›</button>'))+
@@ -1828,7 +2001,7 @@ function routeGet(o,d){const ra=k=>{try{const b=rwyActive(k.iata,now());return b
 function gcPtD(o,d,f){const R=routeGet(o,d);if(!R)return gcPt(o,d,f);f=Math.max(0,Math.min(1,f));const s=f*R.tot,C=R.cum;let lo=0,hi=C.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(C[m]<=s)lo=m;else hi=m}const sg=C[hi]-C[lo]||1,u=(s-C[lo])/sg,a=R.P[lo],b=R.P[hi];let lon=a[1]+(b[1]-a[1])*u;lon=((lon+540)%360+360)%360-180;return[a[0]+(b[0]-a[0])*u,lon]}
 function routeLine(o,d,n){let s='',pl=null;n=n||80;for(let i=0;i<=n;i++){const p=gcPtD(o,d,i/n),q=P(p[1],p[0]);const brk=!q[2]||(MS.proj==='flat'&&pl!==null&&Math.abs(p[1]-pl)>180);s+=(brk||i===0?'M':'L')+q[0].toFixed(1)+' '+q[1].toFixed(1);pl=p[1]}return s}
 function gcPath(a,b){let s='',pl=null;for(let i=0;i<=48;i++){const p=gcPt(a,b,i/48),X=mx(p[1]),Y=my(p[0]);s+=(pl===null||Math.abs(p[1]-pl)>180?'M':'L')+X.toFixed(1)+' '+Y.toFixed(1);pl=p[1]}return s}
-function recFlight(f){try{if(S.rec===false)return null;const n=now(),t=TY[f.code];for(const r of S.routes){if(r.reg!==f.reg)continue;const g=geom(r,t);if(!g)continue;for(let d=dayIdx(n)-1;d<=dayIdx(n);d++)for(let k=0;k<nD(r,d);k++)for(let dir=0;dir<2;dir++){const dep=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN,arr=dep+(dir&&g.rb?g.rb:g.b)*MIN,lid=r.id+':'+d+':'+k+':'+dir;if(dep<r.created||(S.early&&S.early[lid])||dep>n||!(f.mx.until>dep))continue;const sp=mxSpare({id:lid,r,f,t,g,dep,arr,dir});if(!sp&&(S.wl||'auto')!=='off'&&g.b>=45)sp={f:Object.assign({},f,{reg:'WL-'+f.reg}),dly:180};if(!sp)continue;const t2=TY[sp.f.code],g2=geom(r,t2)||g,a2=dep+sp.dly*MIN,b2=a2+g2.b*MIN;if(a2<=n&&n<b2)return{f:sp.f,r,t:t2,dir,dep:a2,arr:b2,p:(n-a2)/(b2-a2),lid:lid+'r',rec:f.reg,rdl:sp.dly,rwhy:mxName(f.mx)}}}}catch(e){}return null}
+function recFlight(f){try{if(S.rec===false&&!S.dispatch5)return null;const n=now(),t=TY[f.code];for(const r of S.routes){if(r.reg!==f.reg)continue;const g=geom(r,t);if(!g)continue;for(let d=dayIdx(n)-1;d<=dayIdx(n);d++)for(let k=0;k<nD(r,d);k++)for(let dir=0;dir<2;dir++){const dep=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN,arr=dep+(dir&&g.rb?g.rb:g.b)*MIN,lid=r.id+':'+d+':'+k+':'+dir;if(dep<r.created||(S.early&&S.early[lid])||dep>n||!(f.mx.until>dep))continue;if(S.cxl?.[lid])continue;const plan=S.dispatch5?.[lid];let sp=plan?{f:plan.kind==='lease'?{...f,reg:'WL-'+f.reg}:S.fleet.find(x=>x.reg===plan.reg),dly:plan.delay}:mxSpare({id:lid,r,f,t,g,dep,arr,dir});if(sp&&!sp.f)continue;if(!sp&&S.rec!==false&&(S.wl||'auto')!=='off'&&g.b>=45)sp={f:Object.assign({},f,{reg:'WL-'+f.reg}),dly:180};if(!sp)continue;const t2=TY[sp.f.code],g2=geom(r,t2)||g,a2=dep+sp.dly*MIN,b2=a2+g2.b*MIN;if(a2<=n&&n<b2)return{f:sp.f,r,t:t2,dir,dep:a2,arr:b2,p:(n-a2)/(b2-a2),lid:lid+'r',rec:f.reg,rdl:sp.dly,rwhy:mxName(f.mx)}}}}catch(e){}return null}
 function airFlight(f,noRec){if(!NETOK)return null;const t=TY[f.code],n=now();
   try{const P=dvActive(f.reg,n);if(P)return dvFl(f,t,P,n)}catch(e){}try{const z=dvFerry(f,t,n);if(z)return z}catch(e){}
   if(f.mx&&now()<f.mx.until)return noRec?null:recFlight(f);
@@ -1924,7 +2097,7 @@ function P(lon,lat){if(MS.proj==='flat')return[MS.W/2+(lon-MS.cx)*MS.k,MS.H/2-(l
 function mapView(){const rs=S.routes.filter(r=>AP[r.o]&&AP[r.d]);
   const bt='style="background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px"';
   return '<div class="card" style="padding:0;overflow:hidden;position:relative"><div id="mwrap" style="position:relative;width:100%;height:'+MAPH+';min-height:380px"><canvas id="mcv" style="position:absolute;inset:0;width:100%;height:100%;display:block;background:#05080c"></canvas><svg id="wm" viewBox="0 0 360 500" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none"></svg></div>'
-   +'<div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:78%"><div style="display:flex;gap:6px"><button id="mfit" '+bt+'>Fit</button><button id="mmenu" '+bt+'>Map options &#9662;</button></div><div id="mpanel" style="display:'+(MS.menu?'grid':'none')+';grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.45)"><button id="mproj" '+bt+'></button><button id="mstyle" '+bt+'></button><button id="mworld" '+bt+'>World</button><button id="mnight" '+bt+'>Day/night</button><button id="mrad" '+bt+'></button><button id="mrv" '+bt+'></button><button id="mspd" '+bt+'></button><button id="mwnd" '+bt+'></button></div></div>'
+   +'<div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:78%"><div style="display:flex;gap:6px"><button type="button" class="m5expand" aria-expanded="false">Expand</button><button id="mfit" '+bt+'>Fit</button><button id="mmenu" '+bt+'>Map options &#9662;</button></div><div id="mpanel" style="display:'+(MS.menu?'grid':'none')+';grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.45)"><button id="mproj" '+bt+'></button><button id="mstyle" '+bt+'></button><button id="mworld" '+bt+'>World</button><button id="mnight" '+bt+'>Day/night</button><button id="mrad" '+bt+'></button><button id="mrv" '+bt+'></button><button id="mspd" '+bt+'></button><button id="mwnd" '+bt+'></button></div></div>'
    +'<div style="position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button id="mzi" '+bt+'>+</button><button id="mzo" '+bt+'>&minus;</button></div>'
    +'<div style="position:absolute;left:8px;bottom:8px;display:flex;gap:8px;font-size:10.5px;background:rgba(5,8,12,.62);padding:4px 8px;border-radius:99px;color:#cfd8e3"><span><b style="color:#4ade80">&#9679;</b> earning</span><span><b style="color:#fbbf24">&#9679;</b> weak</span><span><b style="color:#f87171">&#9679;</b> losing</span></div>'
    +'</div><div id="minfo"></div><div id="mlist"></div>'+(rs.length?'':'<div class="mut">No routes yet. Tap an airport on the map, or use the Routes tab.</div>')}
@@ -2885,9 +3058,9 @@ function mxBanner(){const w=mxWarns();if(!w.length)return'';return '<div class="
 document.addEventListener('click',e=>{if(e.target.id==='automx'){S.autoMx=!S.autoMx;save();e.target.textContent=(S.autoMx?'ON (+25%)':'OFF')}});
 
 function mxBusy(x,a,b){const t=TY[x.code];for(const r of S.routes){if(r.reg!==x.reg)continue;const g=geom(r,t);if(!g)continue;for(let d=dayIdx(a)-1;d<=dayIdx(b);d++){if(!opd(r,d))continue;for(let k=0;k<r.rt;k++)for(let dir=0;dir<2;dir++){const s=dayStart(d)+(rdp(r,g,k)+dir*(g.b+g.turn))*MIN,e=s+(g.b+30)*MIN;if(s-30*MIN<b&&e>a)return true}}}return false}
-function mxSpare(L){const {r,f,t,g,dep,arr}=L;if(S.rec===false)return null;let best=null;const need=f.seats||t[3];
-  for(const x of S.fleet){if(x===f)continue;const tx=TY[x.code];if(!tx)continue;if(!!tx[23]!==!!t[23])continue;if(x.mx&&x.mx.until>dep)continue;if(Object.values(S.dvs||{}).some(P=>P.reg===x.reg&&P.tA>dep-30*MIN&&P.dep<dep))continue;if(tx[9]<(g.dm||g.d)*1.05)continue;if(r.via&&typeof lim==='function'&&(!lim(tx,r.via)||!lim(tx,r.d)))continue;if((x.seats||tx[3])<need*.6)continue;let gr=false;try{gr=mxRisk(x,tx).ground}catch(e){}if(gr)continue;
-    const gx=geom(r,tx)||g,dly=Math.round(75+rng(hs(L.id+'rc'))()*75+(L.dir?(r.via?((geom(Object.assign({},r,{via:null,ret:null}),tx)||gx).b):gx.b):0));if(mxBusy(x,dep+dly*MIN,dep+dly*MIN+(((L.dir&&gx.rb)?gx.rb:gx.b))*MIN))continue;
+function mxSpare(L,target,hold=0){const {r,f,t,g,dep,arr}=L;if(!target&&S.rec===false)return null;let best=null;const need=f.seats||t[3];
+  for(const x of S.fleet){if(x===f||target&&x.reg!==target)continue;const tx=TY[x.code];if(!tx)continue;if(!!tx[23]!==!!t[23])continue;if(x.mx&&x.mx.until>dep)continue;if(Object.values(S.dvs||{}).some(P=>P.reg===x.reg&&P.tA>dep-30*MIN&&P.dep<dep))continue;if(tx[9]<(g.dm||g.d)*1.05)continue;if(r.via&&typeof lim==='function'&&(!lim(tx,r.via)||!lim(tx,r.d)))continue;if((x.seats||tx[3])<need*.6)continue;let gr=false;try{gr=mxRisk(x,tx).ground}catch(e){}if(gr)continue;
+    const gx=geom(r,tx)||g,dly=Math.round(75+rng(hs(L.id+'rc'))()*75+(L.dir?(r.via?((geom(Object.assign({},r,{via:null,ret:null}),tx)||gx).b):gx.b):0));if(Object.values(S.dispatch5||{}).some(p=>p.id!==L.id&&p.kind==='swap'&&p.reg===x.reg&&p.end+30*MIN>dep&&p.dep<dep+(dly+hold+gx.b+30)*MIN))continue;if(mxBusy(x,dep+(dly+hold)*MIN,dep+(dly+hold)*MIN+(((L.dir&&gx.rb)?gx.rb:gx.b))*MIN))continue;
     const sc=Math.abs((x.seats||tx[3])-need)+(S.routes.some(q=>q.reg===x.reg)?60:0);if(!best||sc<best.sc)best={f:x,dly,sc}}
   return best}
 function mxtView(){const n=now(),L=S.fleet.map((f,i)=>({f,i,t:TY[f.code],st:status(f)})),inM=L.filter(x=>x.f.mx&&x.f.mx.until>n),W=mxWarns(),od=W.filter(w=>w[2]==='rd').length,due=W.filter(w=>w[2]==='am').length;
@@ -3915,9 +4088,9 @@ function bkCode(){const p=PR.find(x=>x.id===CUR);return JSON.stringify({gom:1,na
 function bkCard(){let sz=0;try{sz=Math.round(bkCode().length/1024)}catch(e){}
   return'<div class="card"><b>Backup and transfer</b><div class="mut" style="font-size:12px;margin:3px 0">Your airline is stored on this device only. Export it to keep a copy, or to move it to another phone or browser. Importing replaces the airline you have open now.</div><div class="bar"><button id="bk_dl">Download file</button><button id="bk_cp">Copy save code</button></div><div class="mut" style="font-size:11px;margin-top:4px">Save size about '+sz+' KB</div>'
    +'<div style="margin-top:8px"><label class="mut" style="font-size:12px">Import from file</label><input type="file" id="bk_file" accept=".json,application/json" style="display:block;width:100%;margin:4px 0"><label class="mut" style="font-size:12px">or paste a save code</label><textarea id="bk_ta" rows="3" style="width:100%;margin:4px 0;font-family:var(--mono);font-size:11px" placeholder="Paste save code here"></textarea><button id="bk_im" class="pri">Import and restart</button><div id="bk_msg" class="mut" style="font-size:12px;margin-top:4px"></div></div>'+(typeof ntfCard==='function'?ntfCard():'')+'</div>'}
-function bkImport(txt){const m=document.getElementById('bk_msg'),say=(t,e)=>{if(m){m.textContent=t;m.className=e?'rd':'ok'}};let j;try{j=JSON.parse(txt)}catch(e){say('That is not a valid save.',1);return}
+function bkImport(txt){if(RLD||!SK)return;const m=document.getElementById('bk_msg'),say=(t,e)=>{if(m){m.textContent=t;m.className=e?'rd':'ok'}};if(cloudSaving435){say('Cloud save in progress. Please retry the import once it finishes.',1);return}let j;try{j=JSON.parse(txt)}catch(e){say('That is not a valid save.',1);return}
   const s=j&&j.gom?j.S:j;if(!s||typeof s!=='object'||!Array.isArray(s.fleet)||!Array.isArray(s.routes)||s.cash==null){say('This does not look like an airline save.',1);return}
-  if(!confirm('Replace the airline you have open with the imported one? This cannot be undone.'))return;try{s.last=s.sim=Date.now();localStorage.setItem(SK,JSON.stringify(s));say('Imported. Restarting...');setTimeout(()=>location.reload(),400)}catch(e){say('Could not store the save: '+e.message,1)}}
+  if(!confirm('Replace the airline you have open with the imported one? This cannot be undone.'))return;try{s.last=s.sim=Date.now();persist435(s);RLD=1;say('Imported. Restarting...');setTimeout(()=>location.reload(),400)}catch(e){say('Could not store the save: '+e.message,1)}}
 document.addEventListener('click',e=>{const b=e.target.id;if(b==='bk_dl'){const fn=(S.name||'airline').replace(/[^a-z0-9]+/gi,'-')+'-save.json';(async()=>{try{const d=window.claude&&claude.use?await claude.use('downloads'):null;if(d){await d.save({filename:fn,data:bkCode()});toast('Save downloaded');return}}catch(x){if(x&&/declin|cancel|denied/i.test(String(x.message||x.code||x))){toast('Download cancelled');return}}
     try{const bl=new Blob([bkCode()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Save downloaded')}catch(x){toast('Download blocked. Use Copy save code instead.',1)}})()}
   else if(b==='bk_cp'){const t=bkCode();const ok=()=>toast('Save code copied');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(()=>{const ta=document.getElementById('bk_ta');if(ta){ta.value=t;ta.select();toast('Copy blocked. Code placed in the box, copy it from there.',1)}});else{const ta=document.getElementById('bk_ta');if(ta){ta.value=t;ta.select();toast('Code placed in the box, copy it from there.')}}}
@@ -4738,8 +4911,8 @@ function flChain(f,d0){const n=now(),key=f.reg+'|'+d0+'|'+Math.floor(n/10000)+'|
     let gd=0;try{if(S.hubs&&S.hubs.includes(orig))gd=gnDelay(orig,l.std0,lid).d||0}catch(e){}
     let tc=0;try{tc=disTech(f,lid,l.std0)||0}catch(e){}
     if(std-lastA>4*HRMS)carry=0;const gk=sh?0:Math.max(0,Math.round(carry-.33*(g.turn||40)));
-    const push=gd+tc+gk;let ax=0,hold=0;try{ax=disAtc(dest,sta,lid)||0}catch(e){}try{const wo=wxOps(dest,t,sta,lid,0);if(wo&&!wo.div&&wo.hold>0)hold=wo.hold}catch(e){}
-    const air=Math.max(20,(g.ab||g.b)+Math.round(l.wA)+ax+hold),atd=std+push*MIN,ata=atd+air*MIN,late=Math.max(0,Math.round((ata-sta)/MIN));
+    const dispatch=S.dispatch5?.[lid],push=gd+tc+gk+(dispatch?.tail===f.reg&&dispatch.dep===l.std0?dispatch.delay||0:0);let ax=0,hold=0;try{ax=disAtc(dest,sta,lid)||0}catch(e){}try{const wo=wxOps(dest,t,sta,lid,0);if(wo&&!wo.div&&wo.hold>0)hold=wo.hold}catch(e){}
+    const air=Math.max(20,(dispatch?.tail===f.reg&&dispatch.dep===l.std0?dispatch.dur:g.ab||g.b)+Math.round(l.wA)+ax+hold),atd=std+push*MIN,ata=atd+air*MIN,late=Math.max(0,Math.round((ata-sta)/MIN));
     C[lid]={lid,std,atd,ata,sta,push,air,late,gk,gd,tc,ax,hold,wA:l.wA};carry=Math.max(0,Math.min(150,late)-5);lastA=ata});
   FLC.set(key,C);if(FLC.size>300)FLC.delete(FLC.keys().next().value);return C}
 function flLeg(f,lid){try{const d=+String(lid).split(':')[1];return flChain(f,d)[lid]||null}catch(e){return null}}
@@ -4840,7 +5013,7 @@ function rbFill(r,e,dir,dep,L){try{const q=S.rbq;if(!q||!q.length||e.cgT!=null)r
 function rbExpire(n){try{slLoanTick(n)}catch(e){}try{csTick(n)}catch(e){}try{const q=S.rbq;if(!q||!q.length)return;const keep=[];q.forEach(z=>{if(n-z.t<=RBW){keep.push(z);return}
     const lost=Math.floor(z.pax),re=z.re||0;if(lost>0&&!z.mc){const c=z.adv?0:lost*(60+25)*ECO()/1e6;if(c>0)LG('Passenger care and refunds').cash-=c;rbS().lost+=lost;rbSat(z.key,z.id+'lost',Math.ceil(lost/3),z.adv?-8:-16,'Could not be rebooked after '+z.r+' disruption');rbS().c+=c;if(!z.adv)S.repPen=Math.min(.12,(S.repPen||0)+Math.min(.006,lost/z.p0*.002))}
     if(z.mc){log('Missed connections on '+z.r+' ('+z.why+'): '+re+' of '+Math.round(z.p0)+' rebooked on later flights'+(z.fee&&re?', change fees '+usd(re*z.fee):'')+(lost>0?', '+lost+' did not travel':''));return}log('Cancelled '+z.r+' ('+z.why+'): '+re+' of '+Math.round(z.p0)+' passengers rebooked on later flights'+(lost>0?', '+lost+' lost ('+(z.adv?'refunded in advance':'refund and care '+money(lost*(60+25)*ECO()/1e6))+')':''))});S.rbq=keep}catch(x){}}
-function rbToggle(id){S.cxl=S.cxl||{};if(S.cxl[id])delete S.cxl[id];else{S.cxl[id]=now()}save();render()}
+function rbToggle(id){if(S.dispatch5)delete S.dispatch5[id];FLC.clear();S.cxl=S.cxl||{};if(S.cxl[id])delete S.cxl[id];else{S.cxl[id]=now()}save();render()}
 function rbPanel(r){try{const n=now(),L=rbFl(r,n+HRMS,n+4*DAY).slice(0,6);if(!L.length)return'';const t0=n;
   return'<div style="margin:6px 0"><div class="mut" style="font-size:12px">Upcoming flights. Cancelling one rebooks its passengers onto later flights on the same city pair.</div>'+L.map(l=>{const a=rbAlt(r,l.dir,l.dep,l.id),from=l.dir?r.d:r.o,to=l.dir?r.o:r.d,dn=new Date(l.dep+LOC).toUTCString().slice(0,3);let e=null;try{e=econ(r,l.f,l.t,l.dir,.5,l.dep)}catch(z){}
     const adv=l.dep-n>=12*HRMS;return'<div class="row" style="gap:8px;align-items:center;margin-top:4px;'+(l.cx?'opacity:.7':'')+'"><span style="font-size:12px"><b>'+from+'-'+to+'</b> '+dn+' '+hhmm(l.dep)+' <span class="mut">'+(e?'~'+Math.round(e.pax)+' pax · ':'')+(a.n?a.n+' alt flight'+(a.n>1?'s':'')+', '+Math.round(a.seats)+' free seats':'no alternative flights')+(l.cx?' · <span class="rd">cancelled</span>':adv?'':' · short notice')+'</span></span><button data-rbx="'+l.id+'" style="font-size:12px;padding:3px 8px">'+(l.cx?'Restore':'Cancel flight')+'</button></div>'}).join('')+'</div>'}catch(x){return''}}
@@ -6285,21 +6458,25 @@ function clJwt(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').r
 const clSv=()=>{try{CL.ses?localStorage.setItem('gom_sb',JSON.stringify(CL.ses)):localStorage.removeItem('gom_sb')}catch(e){}};
 async function clTok(){const s=CL.ses;if(!s)return null;if(s.exp-Date.now()>60000)return s.at;if(!s.rt){CL.ses=null;clSv();return null}
   try{const r=await fetch(CLU+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CLK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})});if(!r.ok)throw 0;const d=await r.json(),j=clJwt(d.access_token);CL.ses={at:d.access_token,rt:d.refresh_token,exp:(j.exp||0)*1000,email:j.email||s.email,uid:j.sub||s.uid};clSv();return CL.ses.at}catch(e){if(!navigator.onLine)return s.at;CL.ses=null;clSv();return null}}
-async function clApi(path,opt){const t=await clTok();if(!t)throw new Error('Signed out');const o=opt||{};const r=await fetch(CLU+'/rest/v1/'+path,{method:o.method||'GET',headers:Object.assign({apikey:CLK,Authorization:'Bearer '+t,'Content-Type':'application/json'},o.h||{}),body:o.body?JSON.stringify(o.body):undefined});if(!r.ok)throw new Error('Cloud error '+r.status);const x=await r.text();return x?JSON.parse(x):null}
+async function clApi(path,opt){const t=await clTok();if(!t)throw new Error('Signed out');const o=opt||{};if(o.current&&!o.current())return null;if(o.writing)cloudSaving435=true;try{const r=await fetch(CLU+'/rest/v1/'+path,{method:o.method||'GET',headers:Object.assign({apikey:CLK,Authorization:'Bearer '+t,'Content-Type':'application/json'},o.h||{}),body:o.body?JSON.stringify(o.body):undefined});if(!r.ok)throw new Error('Cloud error '+r.status);const x=await r.text();return x?JSON.parse(x):null}finally{if(o.writing)cloudSaving435=false}}
 function clSignIn(){const to=location.origin+location.pathname;location.href=CLU+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(to)}
 function clOut(){CL.ses=null;CL.list=null;CL.conf=null;clSv();CL.msg='Signed out.';clUi()}
 const clPf=()=>PR.find(p=>p.id===CUR);
 const clWorth=()=>{try{return Math.round((S.cash+S.fleet.reduce((a,f)=>a+value(TY[f.code],f.age,f.cond)*.92,0))*10)/10}catch(e){return 0}};
 async function clList(){const l=await clApi('saves?select=slot,airline,saved_at,device&order=saved_at.desc');CL.list=l||[];return CL.list}
-async function clPush(force){const p=clPf();if(!p||!CL.ses||CL.busy)return;CL.busy=1;
-  try{const l=await clList();if(!p.cid){p.cid=(crypto.randomUUID?crypto.randomUUID():'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));prSave()}
+async function clPush(force){
+  const p=clPf(),key=SK,airline=S,user=CL.ses?.uid
+  const current=()=>!RLD&&key&&SK===key&&S===airline&&CL.ses?.uid===user&&clPf()===p&&!(+localStorage.getItem(key+'_t')>SAVT)
+  if(!p||!CL.ses||CL.busy||!current())return
+  CL.busy=1;
+  try{const l=await clList();if(!current())return;if(!p.cid){p.cid=(crypto.randomUUID?crypto.randomUUID():'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));prSave()}
     const r=l.find(x=>x.slot===p.cid);
     if(r&&!force&&p.cs&&r.saved_at!==p.cs){CL.conf=r;CL.msg='';return}
     if(r&&!force&&!p.cs){CL.conf=r;CL.msg='';return}
-    CL.conf=null;save();
-    const out=await clApi('saves?on_conflict=user_id,slot',{method:'POST',h:{Prefer:'resolution=merge-duplicates,return=representation'},body:{user_id:CL.ses.uid,slot:p.cid,airline:S.name||'',data:S,saved_at:new Date().toISOString(),device:(/Android/i.test(navigator.userAgent)?'Android':/iPhone|iPad/i.test(navigator.userAgent)?'iOS':'Web')}});
-    p.cs=out&&out[0]?out[0].saved_at:'';prSave();CL.last=Date.now();CL.msg='Synced just now.';
-    try{await clApi('board?on_conflict=user_id',{method:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:CL.ses.uid,airline:S.name||'',level:lvLevel(),net_worth:clWorth(),updated_at:new Date().toISOString()}})}catch(e){}
+    CL.conf=null;const before=SAVT;save();if(!current()||before===SAVT)return;
+    const out=await clApi('saves?on_conflict=user_id,slot',{current,writing:true,method:'POST',h:{Prefer:'resolution=merge-duplicates,return=representation'},body:{user_id:CL.ses.uid,slot:p.cid,airline:S.name||'',data:S,saved_at:new Date().toISOString(),device:(/Android/i.test(navigator.userAgent)?'Android':/iPhone|iPad/i.test(navigator.userAgent)?'iOS':'Web')}});
+    if(!current()||!out)return;p.cs=out&&out[0]?out[0].saved_at:'';prSave();CL.last=Date.now();CL.msg='Synced just now.';
+    try{await clApi('board?on_conflict=user_id',{current,method:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:CL.ses.uid,airline:S.name||'',level:lvLevel(),net_worth:clWorth(),updated_at:new Date().toISOString()}})}catch(e){}
     await clList()}
   catch(e){CL.msg='Sync failed: '+(e.message||'offline')}
   finally{CL.busy=0;clUi()}}
@@ -6354,7 +6531,7 @@ const lbM=n=>{n=+n||0;return n>=1000?'$'+(n/1000).toFixed(2)+'B':'$'+n.toFixed(1
 async function lbOpen(){
   const esc=x=>String(x).replace(/</g,'&lt;'),hd='<button data-ac="x" style="background:none;border:0;color:var(--teal);padding:2px 0 8px;font-weight:600">&lsaquo; Back</button><h2 style="margin:0 0 2px">Leaderboard</h2><div class="mut" style="font-size:13px;margin-bottom:10px">Ranked by net worth: cash plus fleet value.</div>';
   AO(hd+'<div class="mut" style="padding:20px 0;text-align:center">Loading&hellip;</div>');
-  try{if(CL.ses)await clPush(1)}catch(e){}
+  try{if(CL.ses&&!RLD)await clPush(1)}catch(e){}
   let rows;try{rows=await clApi('board?select=user_id,airline,level,net_worth&order=net_worth.desc&limit=50')}catch(e){AO(hd+'<div class="warn">Could not load the leaderboard. Check your connection and try again.</div><button data-cl="lb" style="margin-top:8px">Retry</button>');return}
   const me=CL.ses&&CL.ses.uid,i=(rows||[]).findIndex(r=>r.user_id===me);
   AO(hd+(rows&&rows.length?rows.map((r,k)=>'<div class="card" style="margin:6px 0;'+(r.user_id===me?'border-color:var(--teal)':'')+'"><div class="row"><div style="display:flex;gap:12px;align-items:center"><b style="min-width:26px;color:'+(k<3?'var(--teal)':'inherit')+'">'+(k+1)+'</b><div><b>'+esc(r.airline||'Airline')+(r.user_id===me?' <span class="badge">You</span>':'')+'</b><div class="mut" style="font-size:12px">Level '+r.level+'</div></div></div><b>'+lbM(r.net_worth)+'</b></div></div>').join(''):'<div class="mut">No airlines on the board yet.</div>')+(i<0&&rows&&rows.length&&me?'<div class="mut" style="font-size:12px;text-align:center;margin-top:8px">Your airline is outside the top 50.</div>':''));
@@ -7922,7 +8099,7 @@ let SETP='';
 function setTile(k,ic,ti,su){return '<button data-setp="'+k+'" class="card" style="text-align:left;display:block;margin:0;padding:14px"><svg viewBox="0 0 24 24" width="26" height="26" style="color:var(--teal);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round">'+ic+'</svg><div style="font-weight:700;font-size:16px;margin-top:8px">'+ti+'</div><div class="mut" style="font-size:12.5px;margin-top:2px">'+su+'</div></button>'}
 function setHome(){const I={game:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',look:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16"/>',snd:'<path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',alr:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0"/>',bk:'<path d="M7 18a4 4 0 010-8 5 5 0 019.6 1A3.5 3.5 0 0117 18z"/>',ac:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>'};
   const hub=S.base||'-',th0=document.documentElement.dataset.theme==='light'?'Light':'Dark';
-  return '<h3 style="margin:4px 0 8px">Settings</h3>'+rbHead()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">'
+  return '<h3 style="margin:4px 0 8px">Settings</h3>'+phone5.panel()+rbHead()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">'
    +setTile('game',I.game,'Game','Hub '+hub+' · 1 month = 1 h')+setTile('look',I.look,'Appearance',th0+' · units')+setTile('snd',I.snd,'Sound',(S.mus&&S.mus.on===false)?'Music off':'Music')+setTile('alr',I.alr,'Alerts','Maintenance reminders')+setTile('bk',I.bk,'Backup','Cloud save, credits')+setTile('ac',I.ac,'Account','Log out, PIN, reset')+'</div>'
    +'<div style="display:flex;gap:16px;justify-content:center;margin:18px 0 6px;font-size:13px"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--teal)">Privacy</a><a href="terms.html" target="_blank" rel="noopener" style="color:var(--teal)">Terms</a></div>'}
 function rbHead(){const code=(S.fleet&&S.fleet[0]&&S.fleet[0].code)||'B738',t=TY[code]||TY.B738||T[0];
@@ -7947,7 +8124,7 @@ netHead=(o=>function(t){try{if(t==='settings')return''}catch(e){}return o.apply(
 render=(o=>function(){const r=o.apply(this,arguments);try{if(tab==='settings')document.querySelectorAll('[data-bkrow]').forEach(x=>x.remove())}catch(e){}return r})(render);
 
 /* Paint shop: every model is listed. A model opens only after an update adds it here. */
-const PAINT_OPEN={AT72:1,AT73:1,AT75:1,AT76:1,A19N:1,A20N:1,A21L:1,A21N:1,A21X:1,A318:1,A319:1,A320:1,A321:1,B37M:1,B38M:1,B39M:1,B3XM:1,B736:1,B737:1,B738:1,B739:1,B73J:1};
+const PAINT_OPEN={B763:1,B77W:1,B789:1,B752:1,B744:1,B762:1,B764:1,B753:1,B772:1,B77L:1,B773:1,B779:1,B788:1,B78X:1,B748:1,AT72:1,AT73:1,AT75:1,AT76:1,A19N:1,A20N:1,A21L:1,A21N:1,A21X:1,A318:1,A319:1,A320:1,A321:1,B37M:1,B38M:1,B39M:1,B3XM:1,B736:1,B737:1,B738:1,B739:1,B73J:1};
 const psOpen=c=>!!PAINT_OPEN[c];
 MXS.mkr='All';
 function psLock(s){return '<svg viewBox="0 0 24 24" width="'+(s||14)+'" height="'+(s||14)+'" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'}
@@ -8127,7 +8304,7 @@ let HREG=null,HSEL=null,HMODE='map',HVB=null,zoomTo,vbHook;
  vbHook=r=>vbOf(RB[r]);
  const WC={CAR:[-72,19,-1],NAM:[-100,42,-1],CAM:[-99,18,1],SAM:[-60,-15,1],EUR:[12,50,-1],ME:[45,27,1],AFR:[18,4,1],ASIA:[100,32,1],OCE:[145,-25,1]};
  const mapHtml=()=>{const vb=HVB||(HREG?vbOf(RB[HREG]):WORLD),k=vb[2]/390,R=byReg();let g='';
-  if(!HREG){g=RO.filter(r=>R[r]&&R[r].length).map(r=>{const c=WC[r],cx=(c[0]+180)/.36,cy=(90-c[1])/.36;return'<g data-hreg="'+r+'" style="cursor:pointer"><circle cx="'+cx+'" cy="'+cy+'" r="'+13*k+'" fill="rgba(45,212,191,.35)" stroke="#2dd4bf" stroke-width="'+1.2*k+'"/><text x="'+cx+'" y="'+(cy+4*k)+'" text-anchor="middle" font-size="'+11*k+'" fill="#e8fffb" font-weight="700">'+R[r].length+'</text><text x="'+cx+'" y="'+(cy+(c[2]<0?-19:26)*k)+'" text-anchor="middle" font-size="'+10*k+'" fill="#cfe" stroke="#06131c" stroke-width="'+2.5*k+'" paint-order="stroke">'+REGP[r].n+'</text></g>'}).join('')}
+  if(!HREG){g=RO.filter(r=>R[r]&&R[r].length).map((r,i)=>{const c=WC[r],cx=(c[0]+180)/.36,cy=(90-c[1])/.36;return'<g data-hreg="'+r+'" style="cursor:pointer"><circle cx="'+cx+'" cy="'+cy+'" r="'+13*k+'" fill="rgba(45,212,191,.35)" stroke="#2dd4bf" stroke-width="'+1.2*k+'"/><text x="'+cx+'" y="'+(cy+4*k)+'" text-anchor="middle" font-size="'+11*k+'" fill="#e8fffb" font-weight="700">'+R[r].length+'</text><text class="hubNumber" x="'+cx+'" y="'+(cy+5*k)+'" fill="#fff" font-weight="700" font-size="'+15*k+'" text-anchor="middle">'+(i+1)+'</text><text x="'+cx+'" y="'+(cy+(c[2]<0?-19:26)*k)+'" text-anchor="middle" font-size="'+10*k+'" fill="#cfe" stroke="#06131c" stroke-width="'+2.5*k+'" paint-order="stroke">'+REGP[r].n+'</text></g>'}).join('')}
   else{const base=vbOf(RB[HREG]),z=base[2]/vb[2],mx=vb[2]*.04,inn=a=>{const [x,y]=XY(a);return x>=vb[0]-mx&&x<=vb[0]+vb[2]+mx&&y>=vb[1]-mx&&y<=vb[1]+vb[3]+mx};
    const L=(R[HREG]||[]).filter(inn).slice(0,Math.min(160,Math.round(40*z*z)));const boxes=[];
    const place=(x,y,t,fs)=>{const w=t.length*fs*.58,h=fs*1.1,bx=[x-w/2,y-fs*2.3,w,h];if(boxes.some(o=>bx[0]<o[0]+o[2]&&bx[0]+bx[2]>o[0]&&bx[1]<o[1]+o[3]&&bx[1]+bx[3]>o[1]))return false;boxes.push(bx);return true};
@@ -8135,7 +8312,7 @@ let HREG=null,HSEL=null,HMODE='map',HVB=null,zoomTo,vbHook;
     const lab=on||place(x,y,nm,fs);
     return'<g data-hsel="'+a+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="'+r*3.2+'" fill="transparent"/><circle cx="'+x+'" cy="'+y+'" r="'+(on?r*1.7:r)+'" fill="'+(on?'#facc15':'#2dd4bf')+'" stroke="#06131c" stroke-width="'+.8*k+'"/>'+(lab?'<text x="'+x+'" y="'+(y-r*1.9)+'" text-anchor="middle" font-size="'+fs+'" fill="#fff" stroke="#06131c" stroke-width="'+2*k+'" paint-order="stroke" font-weight="700">'+nm+'</text>':'')+'</g>'}).join('')}
   const zb=HREG?'<div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px"><div data-hz="in" style="width:34px;height:34px;border-radius:8px;background:#06131c;border:1px solid var(--teal);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer">+</div><div data-hz="out" style="width:34px;height:34px;border-radius:8px;background:#06131c;border:1px solid var(--teal);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer">\u2212</div></div>':'';
-  return'<div style="position:relative"><svg id="hmap" viewBox="'+vb.join(' ')+'" style="width:100%;height:'+(HREG?300:190)+'px;border-radius:12px;background:#0a2230;display:block;margin:6px 0;touch-action:none"><path d="'+LANDD+'" transform="translate(0,0)" fill="#1f3b4a" stroke="#2f5568" stroke-width="'+.4*k+'"/>'+g+'</svg>'+zb+'</div>'};
+  return'<div style="position:relative"><svg id="hmap" viewBox="'+vb.join(' ')+'" style="width:100%;height:'+(HREG?300:190)+'px;border-radius:12px;background:#0a2230;display:block;margin:6px 0;touch-action:none"><path d="'+LANDD+'" transform="translate(0,0)" fill="#1f3b4a" stroke="#2f5568" stroke-width="'+.4*k+'"/>'+g+'</svg>'+zb+'</div>'+(HREG?'':'<div class="hubKeys">'+RO.filter(r=>R[r]?.length).map((r,i)=>'<button type="button" data-hreg="'+r+'"><b>'+(i+1)+'</b> '+REGP[r].n+' <small>'+R[r].length+'</small></button>').join('')+'</div>')};
  zoomTo=(r,done)=>{const sv=document.getElementById('hmap');if(!sv){done();return}sv.style.height='300px';const a=(sv.getAttribute('viewBox')||'').split(' ').map(Number),b=r?vbOf(RB[r]):WORLD,t0=performance.now(),D=550;
   const st=t=>{const f=Math.min(1,(t-t0)/D),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;sv.setAttribute('viewBox',a.map((v,i)=>v+(b[i]-v)*e).join(' '));if(f<1)requestAnimationFrame(st);else done()};requestAnimationFrame(st)};
  const _hv=startView;startView=function(){let h=_hv.apply(this,arguments);if(!/<h3>Choose your starting hub/.test(h))return h;
@@ -8199,7 +8376,7 @@ function createDesk(parts,i){
  body='<div class="cdHub">'+body.replace('placeholder="Search airport or city"','aria-label="Search airport or city" placeholder="Search airport or city"').replace('Start here','Launch airline →')+'</div><aside class="cdBrief"><div class="cdPhoto"></div><h3>Launch summary</h3>'+summary.map(([l,v])=>'<div><small>'+l+'</small><b>'+deskEscape(v)+'</b></div>').join('')+'</aside>'
  }else body='<div class="cdChoices">'+body+'</div>'
  const advance=last?'':'<button class="pri" data-wz="1">Continue &nbsp; →</button>'
- return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v434</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
+ return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v435</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
 }
 document.addEventListener('keydown',e=>{
  const el=e.target.closest('#createDesk [data-scn],#createDesk [data-pos],#createDesk [data-hmode],#createDesk div[data-hreg],#createDesk div[data-hsel]')
@@ -9743,8 +9920,8 @@ function fareMig(){const v=S.fareV||1;if(v>=4)return;if(v===3){S.fareV=4;S.route
 /* Gatwick: secondary London airport, demand ~55% of the Heathrow pair, same great-circle method */
 function lgwPairs(){if(!AP.LGW)return;Object.keys(AP).forEach(x=>{if(x==='LGW'||x==='LHR'||PAIR[x+'|LGW']||!PAIR[x+'|LHR'])return;const h=PAIR[x+'|LHR'],A=AP[x],B=AP.LGW,r=v=>v*Math.PI/180,dl=Math.sin(r(B.lat-A.lat)/2)**2+Math.cos(r(A.lat))*Math.cos(r(B.lat))*Math.sin(r(B.lon-A.lon)/2)**2,d=Math.round(3440.065*2*Math.asin(Math.sqrt(dl))),p=[A.i,B.i,d,Math.round(h[3]*.95),0];PAIR[x+'|LGW']=PAIR['LGW|'+x]=p})}
 function start(){NETOK=true;rightsInit();slotsInit();fareMig();tick();render()}
-fetch('network.json').then(r=>r.json()).then(j=>{j.ap.forEach((a,i)=>{AP[a[0]]={i,iata:a[0],city:(a[1]||'').trim()||('Country: '+a[2]),cc:a[2],lat:a[3],lon:a[4],eff:a[5],paved:a[6],grade:a[7],tier:a[8],pop:a[9],land:a[10],psc:a[11],cap:a[12],rw:a[13],m:a[14]}});RK=j.K;
-  j.pairs.forEach(p=>{const a=j.ap[p[0]][0],b=j.ap[p[1]][0];PAIR[a+'|'+b]=PAIR[b+'|'+a]=p});lgwPairs();researchApply();start()}).catch(()=>{$('#view').innerHTML='<div class="warn">Could not load network.json.</div>'});
+fetch('network.json').then(r=>{if(!r.ok)throw Error('network');return r.json()}).then(j=>{j.ap.forEach((a,i)=>{AP[a[0]]={i,iata:a[0],city:(a[1]||'').trim()||('Country: '+a[2]),cc:a[2],lat:a[3],lon:a[4],eff:a[5],paved:a[6],grade:a[7],tier:a[8],pop:a[9],land:a[10],psc:a[11],cap:a[12],rw:a[13],m:a[14]}});RK=j.K;
+  j.pairs.forEach(p=>{const a=j.ap[p[0]][0],b=j.ap[p[1]][0];PAIR[a+'|'+b]=PAIR[b+'|'+a]=p});lgwPairs();researchApply();try{start()}catch(e){console.error(e);$('#view').textContent='Airline startup failed. Reload to try again.'}}).catch(()=>{$('#view').innerHTML='<div class="warn">Could not load network.json.</div>'});
 
 /* accounts: local profiles on this device */
 const pinH=x=>{let h=5381;for(const c of 'gom'+x)h=((h<<5)+h+c.charCodeAt(0))|0;return h};
@@ -9772,7 +9949,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(!
   location.reload()}
 },true);
 document.addEventListener('input',e=>{if(e.target.id==='ac_nm'){const v=e.target.value.trim();const p=PR.find(x=>x.id===CUR);S.name=v||'New airline';if(p){p.name=S.name;prSave()}save();document.querySelector('h1').textContent=S.name}});
-/* v434 presentation. No writes to the simulation or profile. */
+/* v435 presentation. No writes to the simulation or profile. */
 ;(()=>{
 const by=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const menus=[
@@ -9800,9 +9977,10 @@ function shell(){
  document.body.classList.toggle('dHome',show&&tab==='ov')
  if(!show)return
  const N=by('tabs')
- N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">All screens &nbsp; ↗</button><small class="dfoot">v434</small>'
+ N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">All screens &nbsp; ↗</button><small class="dfoot">v435</small>'
  const top=document.querySelector('.hud .top')
  if(!by('dTools'))top.insertAdjacentHTML('afterbegin','<div id="dTools"><button title="Search" data-dcmd="more" aria-label="Find a screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg> <span>Search</span></button><button data-dcmd="alerts">Alerts</button></div>')
+ if(!top.querySelector('.m5rail'))top.insertAdjacentHTML('afterbegin','<button type="button" class="m5rail" aria-controls="tabs">☰</button>');phone5.sync()
  document.querySelector('.hud h1').textContent=S.name
  if(!by('dDate'))top.insertAdjacentHTML('afterbegin','<small id="dDate"></small>')
  by('dDate').textContent=new Date(now()).toISOString().slice(0,10)+' UTC'
@@ -9827,7 +10005,7 @@ function network(){
 function hero(){
  const f=S.fleet[0]||S.orders[0],t=f&&TY[f.code],h=AP[S.base]
  const a=brandAircraft(f)
- return '<div class="dHero"><div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v434</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
+ return '<div class="dHero"><div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v435</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
 }
 function metrics(){
  const w=actWin(),st=S.stat
@@ -9879,9 +10057,10 @@ document.addEventListener('click',e=>{
  const cmd=e.target.closest('[data-dcmd]')?.dataset.dcmd
  if(!cmd)return
  if(cmd==='compact'){compact=!compact;by('dDash').classList.toggle('dCompact',compact);e.target.textContent=compact?'＋':'−'}
- if(cmd==='collapse'){collapsed=!collapsed;document.body.classList.toggle('dSlim',collapsed)}
+ if(cmd==='collapse'){if(phone5.short.matches){phone5.rail();return}collapsed=!collapsed;document.body.classList.toggle('dSlim',collapsed)}
  if(cmd==='more'||cmd==='alerts'){
  drawer.innerHTML='<div class="row"><b>'+(cmd==='more'?'Departments':'Needs attention')+'</b><button data-dcmd="close">Close ×</button></div>'+(cmd==='more'?'<input type="search" placeholder="Find a screen" aria-label="Find a screen"><div class="dLinks">'+menus.slice(0,10).map((_,i)=>nav(i)).join('')+Object.entries(shortcuts).map(([t,l])=>'<button data-t="'+t+'">'+l+'</button>').join('')+'</div>':(tab==='ov'?issues():'<button data-t="ov">Open Home for live alerts ›</button>'))
+ if(cmd==='more')drawer.querySelector('input').insertAdjacentHTML('beforebegin',phone5.panel())
  drawer.showModal()
  }
  if(cmd==='close')drawer.close()
@@ -9978,7 +10157,7 @@ class NetworkDesk extends HTMLElement{
  connectedCallback(){
  this.page=tab;this.layer='Routes';this.filter='All';this.sort='result';this.desc=true;this.key=null;this.port=null;this.cam=null;this.held=new Map()
  this.innerHTML='<div class="nxTop"><div><label>'+e(S.base)+' &nbsp; / &nbsp; '+e(airport(S.base))+'</label><h2>'+(this.page==='net'?'Network':'Route map')+'</h2></div><div class="nxLinks">'+link(this.page==='net'?'rmap':'net',this.page==='net'?'Route map ↗':'Network ↗')+link('map','Flight radar')+button('new','＋ New route','pri')+'</div></div>'+
- '<div class="nxMetrics"></div><div class="nxGrid"><section class="nxGeo"><div class="nxBar"><div class="nxModes"></div><div class="nxFinder"><input type="search" autocomplete="off" placeholder="Airport or city" aria-label="Find an airport"><div class="nxResults"></div></div></div><div class="nxStage"><canvas aria-label="Interactive network map. Use the airport search or routes below to select a destination." tabindex="0"></canvas><div class="nxZoom">'+button('plus','＋')+button('minus','−')+button('fit','Fit')+'</div><div class="nxLegend"></div></div></section><aside class="nxSide"></aside></div><div class="nxAlerts"></div>'+
+ '<div class="nxMetrics"></div><div class="nxGrid"><section class="nxGeo"><div class="nxBar"><div class="nxModes"></div><button type="button" class="m5expand" aria-expanded="false">Expand</button><div class="nxFinder"><input type="search" autocomplete="off" placeholder="Airport or city" aria-label="Find an airport"><div class="nxResults"></div></div></div><div class="nxStage"><canvas aria-label="Interactive network map. Use the airport search or routes below to select a destination." tabindex="0"></canvas><div class="nxZoom">'+button('plus','＋')+button('minus','−')+button('fit','Fit')+'</div><div class="nxLegend"></div></div></section><aside class="nxSide"></aside></div><div class="nxAlerts"></div>'+
  '<section class="nxPort"><div class="nxBar"><h3>Route performance</h3><div class="nxFilters"></div></div><div class="nxTable"></div></section><div class="nxFoot"></div>'+
  '<div class="nxLinks nxBottom">'+[['routes','Manage routes'],['tt','Timetable'],['plan','Planner'],['apm','Airports'],['mkt','Marketing'],['rvm','Competitors'],['news','Newsroom'],['avw','Aviation watch']].map(([k,s])=>link(k,s)).join('')+'</div>'
  this.onclick=ev=>{const b=ev.target.closest('[data-ncmd]');if(b){ev.preventDefault();this.command(b.dataset.ncmd)}}
@@ -10304,29 +10483,143 @@ document.addEventListener('click',e=>{
 if(LOCKED){if(!CUR)loginView();else pinView(CUR)}
 document.querySelector('h1').textContent=S.name||'Off Blocks';
 render();setInterval(()=>{if(document.hidden)return;if(NETOK&&tick())render();else hud()},2000);
-</script><script src="studio/obpaint-434.js"></script><dialog id="skyRotate" aria-labelledby="skyTitle">
-<svg width="64" height="52" viewBox="0 0 64 52" fill="none" stroke="#50e4d3" stroke-width="2.5"><rect x="6" y="19" width="50" height="28" rx="5"/><path d="M49 29v8M19 13Q27 -2 46 9l-8 2m8-2-3-8"/></svg>
-<h2 id="skyTitle">Turn your phone sideways</h2>
-<p>Use landscape for a wider dashboard and side navigation.</p>
-<button class="pri" id="skyFull">Try full screen</button>
-<button id="skySkip">Continue in portrait</button>
-</dialog>
-<script>
+</script><script src="studio/obpaint-435.js"></script><script>
+// Installed apps request fullscreen through the manifest. Browser tabs require a user gesture.
 ;(()=>{
-const dlg=document.getElementById('skyRotate'),mq=matchMedia('(orientation:portrait) and (max-width:600px)')
-let skip=false
-function update(){
- if(!mq.matches){if(dlg.open)dlg.close();return}
- if(!skip&&!dlg.open)dlg.showModal()
-}
-dlg.querySelector('#skySkip').onclick=()=>{skip=true;dlg.close()}
-dlg.oncancel=()=>skip=true
-dlg.querySelector('#skyFull').onclick=async()=>{
- try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.()}catch{}
- try{await screen.orientation.lock('landscape')}catch{}
- if(mq.matches)dlg.querySelector('p').textContent='Turn off rotation lock and rotate your phone, or continue in portrait.'
-}
-mq.addEventListener('change',update);update()
+ const root=document.documentElement
+ if(!matchMedia('(pointer: coarse) and (max-width: 1100px), (pointer: coarse) and (max-height: 600px)').matches)return
+ const active=()=>document.fullscreenElement||document.webkitFullscreenElement||matchMedia('(display-mode: fullscreen)').matches
+ const enter=root.requestFullscreen||root.webkitRequestFullscreen
+ if(active()||!enter||document.fullscreenEnabled===false)return
+ function firstTap(e){
+  if(!e.isTrusted||e.target.closest?.('input,textarea,select,a,[contenteditable=true],[data-cl],[data-ac]:not([data-ac=guest])'))return
+  document.removeEventListener('click',firstTap,true)
+  if(active())return
+  try{Promise.resolve(enter.call(root)).catch(()=>{})}catch{}
+ }
+ document.addEventListener('click',firstTap,true)
 })()
 </script>
-</body></html>
+<style>.m5scale,.m5rail,.m5expand{display:none}
+@media (max-width:960px) and (orientation:portrait),(orientation:landscape) and (max-width:1100px) and (max-height:550px){
+:root{--pad5:9px;--gap5:7px;--type5:14px;--hit5:42px;--pic5:64px;--cap5:16px;--hero5:82px}
+:root[data-density=compact]{--pad5:6px;--gap5:5px;--type5:13px;--hit5:40px;--pic5:48px;--cap5:15px;--hero5:65px}
+:root[data-density=comfortable]{--pad5:13px;--gap5:10px;--type5:16px;--hit5:47px;--pic5:80px;--cap5:18px;--hero5:100px}
+html{scroll-padding-top:calc(92px + env(safe-area-inset-top));scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+body.dShell{--space:var(--pad5);font-size:var(--type5);line-height:1.35}
+body.dShell #app{padding-inline:var(--pad5)}
+body.dShell .hud{position:sticky;top:0;z-index:41;background:var(--bg);padding:calc(3px + env(safe-area-inset-top)) 0 4px;margin:0 0 var(--gap5)}
+body.dShell .hud .top{margin:0;gap:4px}
+.dShell .hud .top h1{font-size:var(--cap5);min-width:0}
+.dShell #dDate,.dShell #dTools span{display:none}
+.dShell .hud .top button,.dShell #dTools button{margin:0!important;min-height:var(--hit5);min-width:38px;padding:3px 6px!important;font-size:13px!important}
+.dShell .hud .stats{gap:4px;margin:3px 0 0;grid-template-columns:1.25fr .8fr 1fr}
+body.dShell .stats div{min-width:0;padding:3px 5px;border-radius:7px}
+body.dShell .stats b{font-size:clamp(11px,3.2vw,var(--type5));overflow-wrap:anywhere}
+body.dShell .stats small{font-size:9px;letter-spacing:.02em}
+body.dShell #view .card,body.dShell #dDash .dBox:not(.dNetwork){padding:var(--pad5);margin-block:var(--gap5)}
+body.dShell #dDash,body.dShell #dMetrics,body.dShell .dTrio{gap:var(--gap5)}
+body.dShell #dDash .dMetric{padding:var(--pad5)}
+body.dShell #dDash .dMetric b{font-size:calc(var(--cap5) + 2px)}
+body.dShell .pfHub h2{font-size:calc(var(--cap5) + 9px);margin:4px 0 9px}
+body.dShell .pfHub{padding:var(--pad5);min-height:0}
+body.dShell .pfHub .pfStats strong{font-size:var(--cap5)}
+body.dShell .pfTile,body.dShell .pfDetail .card{padding:var(--pad5)}
+body.dShell #view .mhc{display:flex;align-items:center;gap:var(--gap5);padding:var(--pad5);border-radius:13px;margin-bottom:var(--gap5)}
+body.dShell #view .mhc .pic{width:28%;height:var(--pic5);padding:0;flex:none;display:grid;place-items:center;border-radius:9px;overflow:hidden}
+body.dShell #view .mhc .pic svg,body.dShell #view .mhc .pic img{width:100%;height:100%;max-height:var(--pic5);object-fit:contain}
+body.dShell #view .mhc .bd2{flex:1;padding:0;min-width:0}
+body.dShell #view .mhc .ch{gap:4px;margin-top:4px}
+body.dShell #view .mhc .mch{font-size:calc(var(--type5) - 2px);padding:3px 6px}
+body.dShell #view .mhc h3{font-size:var(--cap5)}
+body.dShell #view .card:has(>#mwrap){padding:0}
+.dShell #mwrap{height:clamp(230px,calc(100dvh - 235px),680px)!important;min-height:0!important}
+.dShell #mwrap button,.dShell ob-network .nxZoom button{min-width:38px!important;min-height:38px!important;font-size:12px!important;padding:5px!important}
+.dShell #mpanel{max-height:calc(100dvh - 238px);overflow:auto;overscroll-behavior:contain}
+.dShell ob-network .nxLine{padding:calc(var(--pad5)*.68) var(--pad5);font-size:calc(var(--type5) - 1px);gap:4px;grid-template-columns:1.5fr .85fr .75fr 1.5fr;min-height:var(--hit5);overflow-wrap:anywhere}
+.dShell ob-network .nxLine>*{min-width:0;white-space:normal}
+.dShell ob-network .nxHead{padding-block:0;z-index:2}
+.dShell ob-network .nxHead button{font-size:11px;line-height:1.1}
+.dShell ob-network .nxTable{max-height:clamp(170px,58dvh,490px)}
+.dShell ob-network .nxBar{padding:5px;gap:4px;flex-wrap:wrap}
+.dShell ob-network .nxPort h3{font-size:var(--cap5)}
+.dShell ob-network .nxSide,.dShell ob-network .nxMetrics>div{padding:var(--pad5)}
+.dShell ob-network .nxSide{max-height:none;overflow:visible}
+.dShell ob-network .nxSide .nxLinks{position:static}
+.dShell ob-network .nxFacts{margin:var(--gap5) 0;font-size:var(--type5)}
+.dShell ob-network .nxTop{gap:5px;flex-wrap:wrap}
+.dShell ob-network .nxFilters button,.dShell ob-network .nxModes button{min-height:38px}
+.m5scale{display:block;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:var(--panel)}
+.m5scale>div{display:grid;grid-template-columns:1fr 1fr 1.22fr;gap:4px;margin-top:8px}
+body.dShell .m5scale button,#dDrawer .m5scale button{padding:4px 1px;font-size:12px;min-height:42px;text-align:center;border-radius:8px;color:var(--tx);min-width:0}
+body.dShell .m5scale button[aria-pressed=true]{color:#052424;background:var(--teal);font-weight:700}
+#dDrawer{width:min(95vw,520px);max-height:calc(100dvh - 18px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:var(--pad5);overflow:auto}
+#dDrawer .dLinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#dDrawer .dLinks button{font-size:var(--type5);padding:6px;overflow-wrap:anywhere}
+#dDrawer>.row:first-child{position:sticky;top:calc(0px - var(--pad5));background:var(--panel);z-index:2;padding:3px 5px}
+.dShell .m5expand{display:inline-flex;align-items:center;justify-content:center;color:var(--teal);min-height:38px;min-width:40px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;font-size:13px}
+.dShell .m5focus{position:fixed!important;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)!important;z-index:500!important;margin:0!important;width:auto!important;height:auto!important;background:var(--bg)}
+body:has(.m5focus){overflow:hidden}
+.dShell .m5focus #mwrap{height:100%!important}
+.dShell .m5focus #mpanel{max-height:calc(100dvh - 75px)}
+.dShell ob-network .nxGeo.m5focus{display:flex;flex-direction:column;min-height:0}
+.dShell ob-network .m5focus .nxStage{min-height:0;flex:1}
+}
+@media(max-width:960px) and (orientation:portrait){
+body.dShell #app{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+body.dShell #tabs.nav{z-index:50;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 5px calc(env(safe-area-inset-bottom) + 4px);gap:2px}
+body.dShell #tabs .ni{max-width:none;min-height:52px;gap:3px;font-size:11px}
+body.dShell #tabs .ni.on{background:var(--panel2)}
+body.dShell #dDash .dHero{padding:calc(var(--hero5) + 9px) var(--pad5) var(--pad5);min-height:0}
+body.dShell #dDash .dSky{top:3%;height:var(--hero5);width:86%;right:7%}
+body.dShell #dDash .dIdentity{width:100%}
+body.dShell #dDash .dIdentity strong{font-size:calc(var(--cap5) + 5px);margin:2px 0}
+body.dShell ob-network .nxGrid{display:block}
+.dShell ob-network .nxSide{margin-top:var(--gap5)}
+.dShell ob-network .nxGeo>.nxBar{display:flex;flex-wrap:wrap}
+.dShell ob-network .nxFinder{order:3;width:100%;flex-basis:100%}
+.dShell ob-network .nxModes{flex-wrap:wrap;flex:1}
+.dShell ob-network .nxLine{font-size:clamp(11px,3.1vw,var(--type5))}
+}
+@media(orientation:landscape) and (max-width:1100px) and (max-height:550px){
+html{scroll-padding-top:58px;scroll-padding-bottom:12px}
+body.dShell,body.dShell.dSlim{--rail:50px;--space:var(--pad5);padding-left:calc(var(--rail) + env(safe-area-inset-left))}
+body.dShell #tabs.nav,body.dShell.dSlim #tabs.nav{width:calc(var(--rail) + env(safe-area-inset-left));padding-top:calc(3px + env(safe-area-inset-top));gap:2px;box-shadow:none}
+body.dShell #tabs.nav .ni{display:none}
+body.dShell #tabs.nav :is(.ni[data-t=ov],.ni[data-t=mpm],.ni[data-t=flm],.ni[data-t=opm],.ni[data-t=net],.ni[data-dcmd=more],.dbrand){display:flex;justify-content:center;align-items:center;min-height:40px;flex:1 0 40px;max-height:56px;padding:6px;margin:0}
+body.dShell #tabs.nav .dbrand{order:5}
+body.dShell #tabs.nav .ni[data-dcmd=more]{order:4}
+body.dShell #tabs.nav span,body.dShell #tabs.nav .dall,body.dShell #tabs.nav .dfoot{display:none}
+body.dShell.m5hidden{--rail:0px}
+body.dShell.m5hidden #tabs.nav{display:none}
+body.dShell .hud{display:flex;align-items:center;gap:6px}
+.dShell .hud .top{flex:1;min-width:0}
+.dShell .hud .stats{flex:1.15;min-width:0;margin:0}
+.dShell .hud .top>.mut{display:flex;gap:1px}
+.dShell .hud .top h1{font-size:14px}
+.dShell .hud .stats b{font-size:clamp(10px,1.65vw,14px)}
+.dShell .hud .stats small{font-size:9px}
+.dShell .hud #ipc:not([style*="display:none"]){position:absolute;top:100%;right:0;background:var(--bg)}
+.dShell .hud .m5rail{display:inline-flex;order:-3;justify-content:center;align-items:center;font-size:20px!important;color:var(--teal)}
+.dShell .hud #dTools button[data-dcmd=more]{display:none}
+.dShell .hud .top button{min-width:36px}
+body.dShell #view:not(.pfView){max-width:100%}
+body.dShell #dDash .dHero{min-height:calc(var(--hero5) + 18px);padding:var(--pad5) 14px}
+body.dShell #dDash .dIdentity strong{font-size:calc(var(--cap5) + 5px)}
+body.dShell #view .mct:has(+.mhc){margin:4px 0}
+body.dShell #view .mhc:has(.hp){display:inline-flex;vertical-align:top;width:calc(50% - 4px)}
+body.dShell #view .mhc:has(.hp)+.mhc{margin-left:8px}
+body.dShell #mwrap{height:calc(100dvh - 121px - env(safe-area-inset-bottom) - env(safe-area-inset-top))!important}
+body.dShell .m5focus #mwrap{height:100%!important}
+body.dShell ob-network .nxStage{min-height:155px}
+body.dShell ob-network .nxGeo{min-height:0}
+body.dShell ob-network .nxSide{max-height:calc(100dvh - 72px);overflow:auto}
+body.dShell ob-network .nxGrid{grid-template-columns:minmax(0,1fr) minmax(210px,32%)}
+body.dShell ob-network .nxSide .nxLinks{position:sticky;bottom:0}
+body.dShell ob-network .nxAircraft{height:52px}
+body.dShell ob-network .nxAircraft img{max-height:52px}
+body.dShell ob-network .nxGeo.m5focus .nxStage{min-height:0}
+}
+@media(max-width:745px) and (orientation:landscape) and (max-height:550px){body.dShell .hud h1{display:none}.dShell .hud .top{flex:0 0 auto}.dShell .hud .stats{flex:1}}
+@media(max-width:365px) and (orientation:portrait){.dShell #dTools button[data-dcmd=more]{display:none}.dShell .hud .top h1{font-size:13px}}
+</style><script src="bridge.js"></script></body></html>
