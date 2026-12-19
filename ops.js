@@ -37,7 +37,7 @@ function header(){
 return '<header>'+btn('go:opm','‹ Ops tools','link')+tabs('view',['Overview','Rotations','Flight board','Briefing','Decisions'],view)+'<div class="tools">'+clock+time(s.n)+' UTC'+btn('go:ov','Home','link')+'</div></header><div class="rotate">Rotate your phone for landscape mode.</div>'
 }
 function brief(){
-return '<section class="hero daily"><div><label>'+esc(s.name)+' &nbsp; / &nbsp; DEVELOPMENT</label><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+'</div></div></section>'
+return '<section class="hero daily"><div><label>'+esc(s.name)+' &nbsp; / &nbsp; v435 RC2</label><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+'</div></div></section>'
 }
 function metrics(){
 return '<div class="metrics">'+['All','Airborne','Delayed','Cancelled','Review','Maintenance'].map((k,i)=>btn('metric:'+k,'<small>'+(['Flights','Airborne','Delayed','Cancelled','To review','MX conflicts'][i])+'</small><strong>'+(i===4?total():flights().filter(f=>!i||f.state===k).length)+'</strong>',(i===1?'mint':i===3?'red':i?'amber':'')+(view==='Flight board'&&filter===k?' lit':''))).join('')+'</div>'
@@ -55,7 +55,7 @@ function impact(){
 return '<section class="impact"><div class="cap"><h2>Operational impact</h2>'+btn('go:board','Airport board ↗','link')+'</div><div class="facts">'+[['Known departure delay',flights().reduce((v,f)=>v+f.late,0)+' min'],['Diverted',flights().filter(f=>f.state==='Diverted').length],['In maintenance',s.fleet.filter(x=>x.until>s.n).length],['Automatic spares',s.rec?'On':'Off']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div></section>'
 }
 function mapPanel(){
-const sel=get(focusId),pts=Object.values(s.coords),axis=i=>pts.map(p=>p[i]),mid=i=>(Math.max(...axis(i))+Math.min(...axis(i)))/2
+const sel=get(focusId),pts=Object.keys(s.coords).length?Object.values(s.coords):[[0,0]],axis=i=>pts.map(p=>p[i]),mid=i=>(Math.max(...axis(i))+Math.min(...axis(i)))/2
 const scale=Math.min(620/Math.max(3,Math.max(...axis(0))-Math.min(...axis(0))),350/Math.max(3,Math.max(...axis(1))-Math.min(...axis(1))))
 const pos=k=>[391+(s.coords[k][0]-mid(0))*scale,245-(s.coords[k][1]-mid(1))*scale]
 const transform='translate('+(391-(mid(0)+180)*scale)+' '+(245-(90-mid(1))*scale)+') scale('+scale*.36+')'
@@ -64,7 +64,7 @@ for(let f of [...flights()].sort((a,b)=>Number(a===sel)-Number(b===sel))){
 
 
  if(layer==='Delays'&&!f.pending||layer==='Airborne'&&f.state!=='Airborne')continue
- const [x,y]=pos(f.o),[a,b]=pos(f.d),pick=f.id===sel?.id,stroke=pick?'#fff':f.state==='Cancelled'?'#fe8791':f.late?'#ffbc56':f.state==='Airborne'?'#32eccb':'#74aaff'
+ if(!s.coords[f.o]||!s.coords[f.d])continue;const [x,y]=pos(f.o),[a,b]=pos(f.d),pick=f.id===sel?.id,stroke=pick?'#fff':f.state==='Cancelled'?'#fe8791':f.late?'#ffbc56':f.state==='Airborne'?'#32eccb':'#74aaff'
  const mx=(x+a)/2+22,my=(y+b)/2-28
  const path='M'+x+' '+y+' Q'+mx+' '+my+' '+a+' '+b
  paths+='<g data-do="select:'+f.id+'"><path d="'+path+'" fill="none" stroke="'+stroke+'" stroke-width="'+(pick?3:1.8)+'" '+(f.state==='Airborne'?'':'stroke-dasharray="6 5"')+'/><path d="'+path+'" fill="none" stroke="transparent" stroke-width="16"/></g>'
@@ -88,7 +88,7 @@ function draw(){
  windowStart??=Math.floor(s.n/60)*60
  const grid=(a,b)=>'<div class="grid"><div>'+a+'</div><aside>'+b+'</aside></div>'
  const log='<section><div class="cap"><h2>Decision log</h2></div>'+(s.log.map(x=>'<p>'+new Date(x.time*60000).toISOString().slice(5,16).replace('T',' ')+' UTC · '+esc(x.msg)+'</p>').join('')||'<p>No decisions recorded here yet.</p>')+'</section>'
- main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>DEVELOPMENT · UTC · Rolling 24 hours plus active flights · Times are estimates</footer></article>'
+ main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>v435 RC2 · UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
  const box=$('#livery')
  if(box){
  const img=api.image(focusId)
@@ -127,7 +127,7 @@ document.addEventListener('click',e=>{
  const a=confirmAction[1]
  return modal(esc(a.code)+' · '+route(a),'<p>'+(a.user?'Return this leg to the schedule?':'Cancel this leg? The game attempts to rebook passengers. Some may be unable to travel.'+(a.dep-s.n<720?' Short notice applies.':''))+'</p>'+btn('apply',a.user?'Confirm restoration':'Confirm cancellation','primary'))
  }
- if(k==='apply'){const ok=api.apply(...confirmAction);draw();return modal(ok?'Decision saved':'Schedule changed',ok?esc(s.log[0].msg):'Review the updated flight before trying again.')}
+ if(k==='apply'){const ok=api.apply(...confirmAction);draw();return modal(ok?'Decision saved':'Decision not saved',ok?esc(s.log[0].msg):'Check your storage and reload the latest schedule before trying again.')}
  dlg.close()
  if(k==='close')return
  if(k==='view'){view=v;filter='All';hub='All bases'}

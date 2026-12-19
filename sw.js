@@ -1,11 +1,11 @@
 // Keep the game shell and its offline assets together. Change BUILD for a new release.
-const BUILD='v435-rc1', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
-const legacy=['ob-v435@'+ROOT,'ob-v434@'+ROOT,'ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
+const BUILD='v435-rc2', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
+const legacy=['ob-v435-rc1@'+ROOT,'ob-v434-rc1@'+ROOT,'ob-v434-rc2@'+ROOT,'ob-v435@'+ROOT,'ob-v434@'+ROOT,'ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
 const url=p=>new URL(p,ROOT).href;
 const assets={
-  "bridge.js": "t1qhWBJbQWRHhU3RXR0Ra2RKzWbIVqOABP+e5pYajt8=",
+  "bridge.js": "eJUWvjyWHp3BzIS3wki9001DRxVo128I7cSJa8eYC9o=",
   "dispatch.html": "PiaNo0ebC+Nfkl/TsKNC4PHHnprzl1Eg4QMDWo3+8ck=",
-  "dispatch.js": "AvizIw7kUa6jGmomKFlLMK9eC/E3i5UOX+BxZ2J6hok=",
+  "dispatch.js": "zyNDYUMmu0gFLpqzpyTJgioP1oZnPKu2tUZjodPXPg4=",
   "fleet.png": "275IZ5GcFcfkUa1LT6hRaIQJ50xJoLhyc7RmrHd6aZs=",
   "home.png": "vOnqT0r3aeD/0vNgoaENuSMJYshmTPK8f17dPsr73GE=",
   "icons/icon-192.png": "8QA2bZwFRls9mFEp2FPkR3Jakt6I52JyFfyveoWqZuI=",
@@ -498,7 +498,7 @@ const assets={
   "mapimg/terrain.webp": "fZ34R2AIO04XF5YA6GMjzkHHMwrUKqUr9mTlTrm6chk=",
   "network.json": "me8Oys56823abKqi7oMSquIO8eOJkNis9sxowSPWqBI=",
   "occ.html": "+eNGdTEc1FsNNWnmGs+FqhaJQaFF9k8A0bdGAka9E3k=",
-  "ops.js": "7psQzdZK44Mvts6LLRys9vAFtU1b5vt8CQzSXcRQFqw=",
+  "ops.js": "N8yTbzmdzOHd3vXavBErRWEq797jywwTkwh85BBaNmo=",
   "studio/cut_a.png": "Y0Ppn4WqL9uwaWJfUGJSkRwGi6iBJL5ZXF/iQrROtks=",
   "studio/cut_k.jpg": "aGcRmQBRRgqPl05xNoGny4/npH6SjhvrkqBBNUl1hPA=",
   "studio/cut_map.png": "Xehg/DhYSovTZbpgA1dpq4F0V1hMQh007CG4yrZMa+I=",
@@ -958,7 +958,11 @@ async function installGame(){
   }));
   if(failed)throw failed;
 }
-self.addEventListener('install',e=>e.waitUntil(installGame()));
+self.addEventListener('install',e=>e.waitUntil((async()=>{const existed=await caches.has(VER);try{await installGame()}catch(err){
+  // Discard a partial candidate on quota or validation failure. Preserve the active game.
+  if(!existed)await caches.delete(VER);
+  throw err;
+}})()));
 // No skipWaiting. Finish open sessions before retiring their caches.
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const cache=await caches.open(VER);

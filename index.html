@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="off-blocks-build" content="v435-rc1">
+<html lang="en"><head><meta charset="utf-8"><meta name="off-blocks-build" content="v435-rc2">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Off Blocks: Airline Ops</title>
 <style>
@@ -515,7 +515,7 @@ ob-network .nxSide .nxLinks{position:sticky;bottom:-10px;background:var(--nxBg);
 @media(max-width:370px) and (orientation:portrait){#createDesk .cdNames{grid-template-columns:1fr}#createDesk .cdStage .spHead:has(select){flex-wrap:wrap}#createDesk .cdStage select{flex-basis:100%;width:100%}#createDesk .hubKeys small{display:none}}
 @media(orientation:landscape) and (max-height:550px){#createDesk .hubKeys{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#createDesk .cdStage{position:static}#createDesk .cdTitle p{margin:3px 0}}
 </style></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
-<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v435 RC1 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
+<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v435 RC2 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
 <div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
 <script>
@@ -957,7 +957,7 @@ function avClose(){const o=document.getElementById('ov');if(o)o.remove()}
 function scaleSVG(t,a){const r=TY.A320,Lm=Math.max(t[22],r[22]);const w=x=>'<div style="width:'+(x[22]/Lm*100).toFixed(1)+'%">'+sideSVG(x,x===r?'#7d91a4':a)+'</div>';return w(t)+(t[0]==='A320'?'':'<div style="opacity:.6;margin-top:6px">'+w(r)+'</div>')}
 let SAVT=0,RLD=0,SAVW=0,cloudSaving435=false;try{SAVT=+localStorage.getItem(SK+'_t')||0}catch(e){}
 const save=()=>{if(RLD||!SK)return;try{const o=+localStorage.getItem(SK+'_t')||0;if(o>SAVT){RLD=1;location.reload();return}
-  localStorage.setItem(SK,JSON.stringify(S));SAVT=Math.max(Date.now(),SAVT+1);localStorage.setItem(SK+'_t',String(SAVT))}catch(e){if(!SAVW){SAVW=1;try{toast('Could not save progress: device storage is full',1)}catch(x){}}}};
+  localStorage.setItem(SK,JSON.stringify(S));const revision=Math.max(Date.now(),SAVT+1);localStorage.setItem(SK+'_t',String(revision));SAVT=revision}catch(e){if(!SAVW){SAVW=1;try{toast('Could not save progress: device storage is full',1)}catch(x){}}}};
 const mIdx=()=>Math.max(0,Math.floor((now()-S.t0)/(7*86400000)));
 const fmtD=ms=>{ms=Math.max(0,ms);const m=Math.ceil(ms/MIN),h=Math.floor(m/60);if(h>=48)return Math.floor(h/24)+'d '+(h%24)+'h';return h?h+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};
 const money=m=>{const a=Math.abs(m),s=m<0?'-':'';return a>=1?s+'$'+(a>=100?a.toFixed(0):a.toFixed(1))+'M':s+'$'+Math.round(a*1000)+'k'};
@@ -8356,7 +8356,7 @@ function createDesk(parts,i){
  body='<div class="cdHub">'+body.replace('placeholder="Search airport or city"','aria-label="Search airport or city" placeholder="Search airport or city"').replace('Start here','Launch airline →')+'</div><aside class="cdBrief"><div class="cdPhoto"></div><h3>Launch summary</h3>'+summary.map(([l,v])=>'<div><small>'+l+'</small><b>'+deskEscape(v)+'</b></div>').join('')+'</aside>'
  }else body='<div class="cdChoices">'+body+'</div>'
  const advance=last?'':'<button class="pri" data-wz="1">Continue &nbsp; →</button>'
- return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v435 RC1</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
+ return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v435 RC2</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
 }
 document.addEventListener('keydown',e=>{
  const el=e.target.closest('#createDesk [data-scn],#createDesk [data-pos],#createDesk [data-hmode],#createDesk div[data-hreg],#createDesk div[data-hsel]')
@@ -9957,7 +9957,7 @@ function shell(){
  document.body.classList.toggle('dHome',show&&tab==='ov')
  if(!show)return
  const N=by('tabs')
- N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">All screens &nbsp; ↗</button><small class="dfoot">v435 RC1</small>'
+ N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">All screens &nbsp; ↗</button><small class="dfoot">v435 RC2</small>'
  const top=document.querySelector('.hud .top')
  if(!by('dTools'))top.insertAdjacentHTML('afterbegin','<div id="dTools"><button title="Search" data-dcmd="more" aria-label="Find a screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg> <span>Search</span></button><button data-dcmd="alerts">Alerts</button></div>')
  if(!top.querySelector('.m5rail'))top.insertAdjacentHTML('afterbegin','<button type="button" class="m5rail" aria-controls="tabs">☰</button>');phone5.sync()
@@ -9985,7 +9985,7 @@ function network(){
 function hero(){
  const f=S.fleet[0]||S.orders[0],t=f&&TY[f.code],h=AP[S.base]
  const a=brandAircraft(f)
- return '<div class="dHero"><div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v435 RC1</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
+ return '<div class="dHero"><div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v435 RC2</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
 }
 function metrics(){
  const w=actWin(),st=S.stat
