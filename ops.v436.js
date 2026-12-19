@@ -10,7 +10,7 @@ const tabs=(key,arr,value)=>'<div class="seg">'+arr.map(x=>btn(key+':'+x,x,x===v
 const route=f=>f.o+' <span class="arr">→</span> '+f.d
 function board(short=false){
  const list=flights().filter(f=>short||((filter==='All'||filter===f.state)&&(hub==='All bases'||f.home===hub))).sort((a,b)=>a.dep-b.dep)
- return '<section class="board"><div class="cap"><h2>Flight board <i>'+list.length+'</i></h2>'+(short?btn('view:Flight board','All flights ↗','link'):'<select aria-label="Filter by home base">'+['All bases',...new Set(flights().map(f=>f.home))].map(x=>'<option '+(hub===x?'selected':'')+'>'+x+'</option>').join('')+'</select>')+'</div>'+(!short?tabs('filter',['All','Airborne','Upcoming','Maintenance','Diverted','Delayed','Scheduled','Cancelled'],filter):'')+'<div class="row th"><span>Flight</span><span>Route</span><span>Aircraft</span><span>STD</span><span>ETD</span><span>Status</span></div>'+(list.length?list.slice(0,short?6:Infinity).map(f=>btn('open:'+f.id,'<b>'+f.code+'</b><span>'+route(f)+'</span><span>'+f.tail+'</span><span>'+time(f.dep)+'</span><b>'+(f.at===null?'—':time(f.at))+'</b>'+badge(f),'row')).join(''):'<p>No flights match these filters.</p>')+'</section>'
+ return '<section class="board"><div class="cap"><h2>Flight board <i>'+list.length+'</i></h2>'+(short?btn('view:Flight board','All flights ↗','link'):'<div class="tools">'+btn('go:board','Airport departures','link')+'<select aria-label="Filter by home base">'+['All bases',...new Set(flights().map(f=>f.home))].map(x=>'<option '+(hub===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>')+'</div>'+(!short?tabs('filter',['All','Airborne','Upcoming','Maintenance','Diverted','Delayed','Scheduled','Cancelled'],filter):'')+'<div class="row th"><span>Flight</span><span>Route</span><span>Aircraft</span><span>STD</span><span>ETD</span><span>Status</span></div>'+(list.length?list.slice(0,short?6:Infinity).map(f=>btn('open:'+f.id,'<b>'+f.code+'</b><span>'+route(f)+'</span><span>'+f.tail+'</span><span>'+time(f.dep)+'</span><b>'+(f.at===null?'—':time(f.at))+'</b>'+badge(f),'row')).join(''):'<p>No flights match these filters.</p>')+'</section>'
 }
 function gantt(single=false){
  const length=480,now=(s.n-windowStart)/length*100
@@ -34,17 +34,17 @@ const flights=()=>s.list,get=id=>flights().find(f=>f.id===id),reg=i=>esc(s.fleet
 const badge=f=>'<span class="tag '+f.state+'">'+f.state+(f.late?' +'+f.late+'m':'')+'</span>'
 const issues=()=>flights().filter(f=>f.pending),total=()=>issues().length+s.alerts.length
 function header(){
-return '<header>'+btn('go:opm','‹ Ops tools','link')+tabs('view',['Overview','Rotations','Flight board','Briefing','Decisions'],view)+'<div class="tools">'+clock+time(s.n)+' UTC'+btn('go:ov','Home','link')+'</div></header><div class="rotate">Rotate your phone for landscape mode.</div>'
+return '<header class="ops-workspace-header">'+tabs('view',['Overview','Rotations','Flight board','Briefing','Decisions'],view)+'<div class="tools">'+clock+time(s.n)+' UTC'+btn('go:ov','Home','link')+'</div></header>'
 }
 function brief(){
-return '<section class="hero daily"><div><label>'+esc(s.name)+' &nbsp; / &nbsp; v435</label><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+'</div></div></section>'
+return '<section class="hero daily"><div><label>'+esc(s.name)+' &nbsp; / &nbsp; v436</label><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+btn('challenge','Dispatch Challenges','link')+btn('passenger-recovery','Passenger Recovery','link')+'</div></div></section>'
 }
 function metrics(){
 return '<div class="metrics">'+['All','Airborne','Delayed','Cancelled','Review','Maintenance'].map((k,i)=>btn('metric:'+k,'<small>'+(['Flights','Airborne','Delayed','Cancelled','To review','MX conflicts'][i])+'</small><strong>'+(i===4?total():flights().filter(f=>!i||f.state===k).length)+'</strong>',(i===1?'mint':i===3?'red':i?'amber':'')+(view==='Flight board'&&filter===k?' lit':''))).join('')+'</div>'
 }
 function queue(){
-const rows=issues().map(f=>['open:'+f.id,f.code+' · '+route(f),f.reason]).concat(s.alerts.map(a=>['go:'+a.link,{crew:'Crew',gnd:'Ground',mxt:'Maintenance'}[a.link],esc(a.msg)]))
-return '<section class="queue"><div class="cap"><h2>Needs attention <i>'+total()+'</i></h2>'+btn('view:Decisions','Review','link')+'</div>'+(rows.length?(view==='Overview'?rows.slice(0,4):rows).map(([cmd,h,b])=>btn(cmd,'<span class="grow"><b>'+h+'</b><small>'+b+'</small></span>'+arrow,'issue')).join(''):'<p class="clear">No active alerts</p>')+'<div class="foot">'+btn('policy','Automatic spares · '+(s.rec?'On':'Off'),'link')+btn('go:mxt','Maintenance ↗','link')+'</div></section>'
+const rows=issues().map(f=>['open:'+f.id,f.code+' · '+route(f),f.reason]).concat(s.alerts.map((a,i)=>['alert:'+i,a.title,esc(a.msg)]))
+return '<section class="queue"><div class="cap"><h2>Needs attention <i>'+total()+'</i></h2>'+btn('view:Decisions','Review','link')+'</div>'+(rows.length?(view==='Overview'?rows.slice(0,4):rows).map(([cmd,h,b])=>btn(cmd,'<span class="grow"><b>'+h+'</b><small>'+b+'</small></span>'+arrow,'issue')).join(''):'<p class="clear">No active alerts</p>')+'<div class="foot">'+btn('policy','Automatic spares · '+(s.rec?'On':'Off'),'link')+btn('go:mxt','Fleet maintenance ↗','link')+'</div></section>'
 }
 function selected(){
 const f=get(focusId)
@@ -88,7 +88,7 @@ function draw(){
  windowStart??=Math.floor(s.n/60)*60
  const grid=(a,b)=>'<div class="grid"><div>'+a+'</div><aside>'+b+'</aside></div>'
  const log='<section><div class="cap"><h2>Decision log</h2></div>'+(s.log.map(x=>'<p>'+new Date(x.time*60000).toISOString().slice(5,16).replace('T',' ')+' UTC · '+esc(x.msg)+'</p>').join('')||'<p>No decisions recorded here yet.</p>')+'</section>'
- main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>v435 · UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
+ main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>v436 · UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
  const box=$('#livery')
  if(box){
  const img=api.image(focusId)
@@ -113,14 +113,17 @@ document.addEventListener('click',e=>{
  if(!el)return
  const [k,...rest]=el.dataset.do.split(':'),v=rest.join(':')
  if(k==='go')return api.go(v)
+ if(k==='alert'){const alert=s.alerts[Number(v)];if(alert)api.go(alert.page,alert);return}
  if(k==='dispatch'){
  if(dlg.open)dlg.close();if(document.querySelector('#dispatch'))return;const panel=document.createElement('iframe')
  panel.id='dispatch';panel.title='Disruption management'
  panel.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#071521'
- panel.src='dispatch.html#'+encodeURIComponent(v)
+ panel.src='dispatch.v436.html#'+encodeURIComponent(v)
  window.exitPlan=()=>{panel.remove();draw()}
  document.body.append(panel);return
  }
+ if(k==='challenge')return api.challenge()
+ if(k==='passenger-recovery')return api.passengerRecovery()
  if(k==='open')return details(v)
  if(k==='policy'){confirmAction=['policy',s.rec];return modal('Automatic spare aircraft','<p>This affects every eligible maintenance conflict. When enabled, the game looks for available cover at dispatch. A forecast does not reserve an aircraft.</p>'+btn('apply',s.rec?'Disable across fleet':'Enable across fleet','primary'))}
  if(k==='review'){
@@ -140,7 +143,10 @@ document.addEventListener('click',e=>{
  if(k==='port')return modal(v,flights().filter(f=>f.o===v||f.d===v).map(f=>btn('open:'+f.id,f.code+' · '+route(f)+' · '+time(f.dep),'issue')).join(''))
  if(['now','next','back'].includes(k)){const base=Math.floor(s.n/60)*60;windowStart=k==='now'?base:Math.max(base-1440,Math.min(base+1020,windowStart+(k==='next'?240:-240)))}
  draw()
- if(['view','metric','rotation'].includes(k))scrollTo(0,0)
+ if(['view','metric','rotation'].includes(k)){
+  scrollTo(0,0)
+  if(k==='view')$('.ops-workspace-header [data-do="view:'+view+'"]')?.focus({preventScroll:true})
+ }
 })
 document.addEventListener('change',e=>{if(e.target.matches('select')){hub=e.target.value;draw()}})
 draw()

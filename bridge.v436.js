@@ -1,22 +1,18 @@
 (()=>{
-let host,skip=false,last,cache
-const original=netHome
-netHome=function(page){
- const html=original.apply(this,arguments)
- return page==='opm'?'<button class="pri" id="openOCC">Operations Control Centre ↗</button>'+html:html
-}
+let host,last,cache,toolHistory
+const toolPages=new Set(['tt','plan','crew','mxt','gnd','board','svc','cargo'])
 function sync(){
- if(tab!=='opm'||LOCKED||!NETOK||!S.hubs?.length){skip=false;close();return}
- if(host||skip)return
+ if(!toolPages.has(tab))toolHistory=null
+ if(tab!=='opm'||LOCKED||!NETOK||!S.hubs?.length){close();return}
+ if(host)return
  host=document.createElement('iframe')
  host.title='Operations Control Centre'
  host.id='occ'
  host.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:none;background:#081722;z-index:99999'
- host.src='occ.html'
+ host.src='occ.v436.html'
  document.body.append(host)
 }
 function close(){host?.remove();host=null;cache?.remove();cache=null;last=null}
-document.addEventListener('click',e=>{if(e.target.id==='openOCC'){skip=false;sync()}})
 const prev=render
 render=function(){const result=prev.apply(this,arguments);sync();return result}
 function snapshot(){
@@ -54,11 +50,14 @@ function snapshot(){
  const reason=forecast?forecast+' · cancellation forecast':plan&&!cx&&!div?'Dispatch · '+plan.name:blocked?'Diversion disruption':user?'Cancelled by airline':mx?(spare?'Possible cover • '+spare.f.reg+' +'+spare.dly+' min':'No automatic spare forecast'):div?'Diverted from '+p.dst:late?(c.tc>=late?'Technical delay':c.gk>=c.gd?'Late inbound':'Ground handling'):''
  list.push({id,code:fltNo(S.name,r.id,dir+2*k),tail:plan?.kind==="swap"?plan.reg:f.reg,o,d:dst,home:r.o,dep:dep/MIN,at:cx?null:at/MIN,dur:(eta-at)/MIN,state,late,reason,pending:!!reason&&!user&&(!plan||!!forecast||!!div||!!blocked),can:!blocked&&!div&&dep-n>=HRMS,user,r,dir,f,passenger:!isCg(t)})
  }}
- for(const [link,rows] of [['crew',crAlerts()],['gnd',gnAlerts()],['mxt',mxWarns().map(a=>[a[2],a[0]+' '+a[3]])]])for(const [,msg] of rows)alerts.push({link,msg})
- for(const hub of S.hubs){if(incAct(hub,n))alerts.push({link:'gnd',msg:'Active disruption at '+hub})}
+ for(const [,msg,group] of crAlerts())alerts.push({page:'crew',title:'People · Crew',msg,group})
+ for(const [,msg,hub,section] of gnAlerts())alerts.push({page:'gnd',title:'Network · Ground handling',msg:msg.replace(/ Open Ops, Ground(?: to (?:respond|decide))?\./,''),hub,section})
+ for(const [reg,kind,,warning] of mxWarns())alerts.push({page:'mxt',title:'Fleet · Maintenance',msg:reg+' '+warning,reg,kind})
  return {n:n/MIN,name:S.name,base:S.base,coords,alerts,list:list.sort((a,b)=>a.dep-b.dep),fleet:S.fleet.map(f=>({reg:f.reg,type:f.code,until:f.mx?.until/MIN})),rec:S.rec!==false,log:S.occLog||[]}
 }
 window.ops={
+ challenge(){window.openDispatchChallenge()},
+ passengerRecovery(){window.openPassengerRecovery()},
  snapshot,quote:recovery5.quote,commit:recovery5.commit,land:()=>LANDD,
  image(id){
  const f=snapshot().list.find(a=>a.id===id)?.f
@@ -67,7 +66,32 @@ window.ops={
  if(last!==f){cache.innerHTML=thf(TY[f.code],f);last=f}
  return cache.querySelector('img')
  },
- go(page){skip=true;close();tab=page;render();window.scrollTo(0,0)},
+ go(page,alert){
+  if(tab==='opm'&&toolPages.has(page))toolHistory=PBH.slice()
+  close();NVB=null;BACKTO=null
+  if(page==='mxt'&&alert?.reg)window.selectMaintenanceCheck(alert.reg,alert.kind)
+  if(page==='gnd'&&S.hubs.includes(alert?.hub)){
+   GH=alert.hub
+   GNV=Object.hasOwn(GNT,alert.section)?alert.section:''
+  }
+  const crewGroup=page==='crew'&&CRK[alert?.group]?alert.group.replace(/^C_/,''):null
+  if(crewGroup)CRO[crewGroup]=true
+  tab=page;render();window.scrollTo(0,0)
+  if(crewGroup)requestAnimationFrame(()=>{
+   if(tab!=='crew')return
+   const row=[...document.querySelectorAll('[data-crt]')].find(el=>el.dataset.crt===crewGroup)
+   if(!row)return
+   row.tabIndex=-1
+   row.focus({preventScroll:true})
+   row.scrollIntoView({block:'nearest'})
+  })
+ },
+ returnFromTool(){
+  if(!toolHistory||!toolPages.has(tab))return false
+  PBH=toolHistory
+  toolHistory=null
+  return true
+ },
  info(id){
  const a=snapshot().list.find(x=>x.id===id)
  if(!a)return
