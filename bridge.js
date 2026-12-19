@@ -21,7 +21,7 @@ const prev=render
 render=function(){const result=prev.apply(this,arguments);sync();return result}
 function snapshot(){
  const n=now(),di=dayIdx(n),list=[],alerts=[],coords={}
- const put=k=>{if(AP[k])coords[k]=[AP[k].lon,AP[k].lat]}
+ const put=k=>{if(Number.isFinite(AP[k]?.lon)&&Number.isFinite(AP[k]?.lat))coords[k]=[AP[k].lon,AP[k].lat]}
  put(S.base)
  for(const r of S.routes){
  const f=S.fleet.find(x=>x.reg===r.reg)
@@ -41,10 +41,18 @@ function snapshot(){
  if((cx?dep:eta)<=n)continue
  const o=dir?r.d:r.o,dst=div?p.alt:dir?r.o:r.d
  put(o);put(dst)
+ const assigned=plan?.kind==='swap'?S.fleet.find(x=>x.reg===plan.reg)||f:f
+ let forecast=''
+ if(!cx&&!div&&dep>n){
+ const ev=evCause(r,dep)
+ if(ev&&(S.evPre?.[ev.e.id+'|'+r.id]||rng(hs(id+'ev'))()<ev.q))forecast='Event'
+ else if(crCheck(r,assigned,TY[assigned.code],g.b,id,null,dep).cancel)forecast='Crew shortage'
+ else if(S.hubs.includes(o)&&gnStrikeAt(o,dep)&&rng(hs('sk'+r.id+dep))()<.4)forecast='Ground strike'
+ }
  const state=cx?'Cancelled':mx&&!plan?'Maintenance':div?'Diverted':at<=n?'Airborne':late?'Delayed':dep-n<=45*MIN?'Upcoming':'Scheduled'
  const spare=mx?mxSpare({r,f,t,g,id,dir,dep,arr}):null
- const reason=plan&&!cx?'Dispatch · '+plan.name:blocked?'Diversion disruption':user?'Cancelled by airline':mx?(spare?'Possible cover • '+spare.f.reg+' +'+spare.dly+' min':'No automatic spare forecast'):div?'Diverted from '+p.dst:late?(c.tc>=late?'Technical delay':c.gk>=c.gd?'Late inbound':'Ground handling'):''
- list.push({id,code:fltNo(S.name,r.id,dir+2*k),tail:plan?.kind==="swap"?plan.reg:f.reg,o,d:dst,home:r.o,dep:dep/MIN,at:cx?null:at/MIN,dur:(eta-at)/MIN,state,late,reason,pending:!!reason&&!user,can:!blocked&&!div&&dep-n>=HRMS,user,r,dir,f,passenger:!isCg(t)})
+ const reason=forecast?forecast+' · cancellation forecast':plan&&!cx&&!div?'Dispatch · '+plan.name:blocked?'Diversion disruption':user?'Cancelled by airline':mx?(spare?'Possible cover • '+spare.f.reg+' +'+spare.dly+' min':'No automatic spare forecast'):div?'Diverted from '+p.dst:late?(c.tc>=late?'Technical delay':c.gk>=c.gd?'Late inbound':'Ground handling'):''
+ list.push({id,code:fltNo(S.name,r.id,dir+2*k),tail:plan?.kind==="swap"?plan.reg:f.reg,o,d:dst,home:r.o,dep:dep/MIN,at:cx?null:at/MIN,dur:(eta-at)/MIN,state,late,reason,pending:!!reason&&!user&&(!plan||!!forecast||!!div||!!blocked),can:!blocked&&!div&&dep-n>=HRMS,user,r,dir,f,passenger:!isCg(t)})
  }}
  for(const [link,rows] of [['crew',crAlerts()],['gnd',gnAlerts()],['mxt',mxWarns().map(a=>[a[2],a[0]+' '+a[3]])]])for(const [,msg] of rows)alerts.push({link,msg})
  for(const hub of S.hubs){if(incAct(hub,n))alerts.push({link:'gnd',msg:'Active disruption at '+hub})}
@@ -67,7 +75,11 @@ window.ops={
  return {a,other:alt.n,seats:Math.round(alt.seats)}
  },
  apply(id,expected){
- if(!host||LOCKED||tab!=='opm')return false
+ if(!host||LOCKED||tab!=='opm'||RLD||!SK)return false
+ const rev=SAVT
+ try{if((+localStorage.getItem(SK+'_t')||0)!==rev)return false}catch{return false}
+ const old={rec:S.rec,occLog:S.occLog,cxl:S.cxl,dispatch5:S.dispatch5}
+ const present=Object.keys(old).filter(k=>Object.hasOwn(S,k))
  const s=snapshot(),a=s.list.find(x=>x.id===id)
  let msg
  if(id==='policy'){
@@ -78,7 +90,19 @@ window.ops={
  msg=a.code+' '+a.o+'–'+a.d+(a.user?' restored':' cancelled')
  }
  S.occLog=[{time:s.n,msg},...s.log].slice(0,30)
- if(id==='policy'){save();render()}else rbToggle(id)
+ if(id!=='policy'){
+ S.dispatch5={...S.dispatch5};delete S.dispatch5[id]
+ S.cxl={...S.cxl}
+ if(a.user)delete S.cxl[id];else S.cxl[id]=now()
+ }
+ save()
+ if(RLD||rev===SAVT){
+ Object.assign(S,old)
+ for(const k of Object.keys(old))if(!present.includes(k))delete S[k]
+ return false
+ }
+ if(id!=='policy')FLC.clear()
+ render()
  return true
  }
 }
