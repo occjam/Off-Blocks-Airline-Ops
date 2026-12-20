@@ -46,8 +46,8 @@ const revenue6 = (() => {
     if(!demand)return null;
     const entry=S.ff?.[flight.id];
     const share=bkShare(route,flight.dep,at);
-    const historic=entry?.s||[[0,1]];
-    const current=ffCur(flight.id);
+    const historic=ffSeg(flight.id,route,flight.dep)||[[0,1]];
+    const current=ffCur(flight.id,route,flight.dep);
     const forecast=(factor)=>{
       const changing=factor!==current;
       let result={pax:base.pax,rev:base.rev};
@@ -68,12 +68,13 @@ const revenue6 = (() => {
   }
   function evaluate(route,flight,item,config,at){
     const entry=S.ff?.[flight.id];
-    const factor=ffCur(flight.id);
+    const factor=ffCur(flight.id,route,flight.dep);
     const unchanged=reason=>({id:flight.id,dep:flight.dep,dir:flight.dir,factor,reason});
     if(config.mode==='legacy')return unchanged('Uses your existing Smart Pricing preset');
     if(config.mode==='manual')return unchanged('Manual strategy holds this fare');
     if(flight.cancelled||!booking6.editable(route,flight.dep,at))return unchanged('Sales closed');
     if(entry?.lock)return unchanged('Manual fare protected');
+    if(serviceFareConfigured(route,flight.id,flight.dep))return unchanged('Flight number fare protected');
     if(config.protect && ['PY','J','F'].some(cabin=>cfgOf(item.aircraft)[cabin]>0))return unchanged('Premium cabins protected');
     if((S.stat.fl||0)<BKL||bkLaunch(route,flight.dep))return unchanged('Launch fare protected');
     const utcDay=Math.floor(at/DAY);
