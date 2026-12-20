@@ -1,0 +1,126 @@
+.people-workspace {
+  --people-edge: #255063;
+  --people-bg: #0e2535;
+  --people-muted: #a4bdd0;
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+.people-workspace h1, .people-workspace h2, .people-workspace h3, .people-workspace dl, .people-workspace dd { margin: 0; }
+.people-workspace h1 { font-size: clamp(26px,3vw,35px); letter-spacing: -.035em; }
+.people-workspace h2 { font-size: 17px; }
+.people-workspace h3 { font-size: 14px; }
+.people-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.people-auto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--people-edge);
+  border-radius: 9px;
+  font-weight: 650;
+}
+.people-auto input { width: 17px; height: 17px; accent-color: #66ead7; }
+.people-workspace button, .people-relief summary { min-height: 44px; }
+.people-workspace :focus-visible, .people-role:focus { outline: 2px solid #68e4d3; outline-offset: 2px; }
+.people-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.people-metrics > div, .people-panel {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--people-edge);
+  background: var(--people-bg);
+  border-radius: 12px;
+}
+.people-metrics > div { background: linear-gradient(145deg,#183d51,var(--people-bg)); }
+.people-metrics dt, .people-note, .people-pool span, .people-pool small, .people-shortage small { color: var(--people-muted); }
+.people-metrics dt { font-size: 12px; }
+.people-metrics dd { font-size: clamp(16px,2.1vw,25px); font-weight: 740; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.people-grid {
+  display: grid;
+  grid-template-columns: minmax(0,1.45fr) minmax(0,1fr);
+  grid-template-areas: 'coverage shortages' 'coverage costs';
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 12px;
+}
+#people-coverage { grid-area: coverage; }
+#people-shortages { grid-area: shortages; }
+#people-costs { grid-area: costs; }
+.people-panel > h2, .people-panel > header { margin-bottom: 8px; }
+.people-note { font-size: 12px; line-height: 1.4; margin: 4px 0; }
+.people-family {
+  border-top: 1px solid var(--people-edge);
+  display: grid;
+  gap: 7px;
+  padding: 9px 0;
+}
+.people-family-head, .people-role-title { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; }
+.people-family-coverage { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.people-pool { display: grid; gap: 3px; padding: 6px 8px; border-radius: 8px; background: #0b1d2c; }
+.people-pool span, .people-pool small { font-size: 12px; overflow-wrap: anywhere; }
+.people-family-open { justify-self: start; }
+.people-status { padding: 3px 7px; border-radius: 7px; background: #173e3f; color: #8befde; font-weight: 620; font-size: 11px; }
+.people-status[data-state="short"] { background: #4b2935; color: #ffb6c0; }
+.people-status[data-state="stretched"], .people-status[data-state="training"], .people-status[data-state="tight"] { background: #483929; color: #ffe0ab; }
+.people-status[data-state="idle"] { background: #273849; color: #c2d5e1; }
+.people-controls:not([hidden]) { display: grid; gap: 6px; }
+.people-role { padding: 8px; border: 1px solid var(--people-edge); border-radius: 8px; }
+.people-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.people-actions button, .people-family-open, .people-empty button { padding: 6px 11px; }
+.people-actions .people-primary { border-color: #509e92; }
+.people-actions button:disabled { opacity: .58; cursor: default; }
+.people-workspace .people-shortage {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 6px;
+  border: 1px solid var(--people-edge);
+  background: #132e40;
+  text-align: left;
+}
+.people-shortage small { display: block; margin-top: 3px; font-size: 12px; }
+.people-cost-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px; align-items: baseline; border-bottom: 1px solid var(--people-edge); padding: 6px 0; }
+.people-cost-row dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.people-relief summary { display: list-item; cursor: pointer; padding: 12px 4px; font-weight: 700; }
+.people-empty { padding: 4px 0 8px; }
+@media (max-width: 660px) {
+  .people-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .people-grid { grid-template-columns: minmax(0,1fr); grid-template-areas: 'shortages' 'coverage' 'costs'; }
+}
+@media (orientation: landscape) and (max-height: 550px) and (min-width: 540px) {
+  .people-metrics { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .people-grid { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); grid-template-areas: 'coverage shortages' 'coverage costs'; }
+  .people-grid, .people-workspace { gap: 8px; }
+  .people-metrics > div, .people-panel { padding: 8px; }
+  .people-heading h1 { font-size: 25px; }
+}
+
+body.dShell #view:has(.people-workspace) {max-width:100%}
+.people-heading .people-auto {display:inline-flex;width:auto;justify-content:flex-start}
+.people-summary {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  align-items:stretch;
+  gap:12px;
+}
+.people-summary .people-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+.people-summary .people-metrics > div {display:grid;align-content:center}
+.people-photo {position:relative;min-width:0;min-height:170px;margin:0;overflow:hidden;border:1px solid var(--people-edge);border-radius:13px;background:#172f41}
+.people-photo img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.people-photo::after {content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#07223355,transparent 42%)}
+@media (max-width:660px) and (orientation:portrait), (max-width:539px) {
+  .people-summary {grid-template-columns:minmax(0,1fr);gap:8px}
+  .people-photo {min-height:116px}
+}
+@media (orientation:landscape) and (max-height:550px) and (max-width:1100px) {
+  body.dShell:has(.people-workspace) .hud {flex-wrap:wrap}
+  body.dShell:has(.people-workspace) .hud #ipc:not([style*="display:none"]) {position:static;flex:0 0 100%}
+  .people-summary {gap:8px;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr)}
+  .people-photo {min-height:120px}
+}

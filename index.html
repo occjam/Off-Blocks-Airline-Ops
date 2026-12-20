@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v436">
+<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v437-manufacturer-livery"><script src="save-recovery-437.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Off Blocks: Airline Ops</title>
 <style>
@@ -514,8 +514,8 @@ ob-network .nxSide .nxLinks{position:sticky;bottom:-10px;background:var(--nxBg);
 }
 @media(max-width:370px) and (orientation:portrait){#createDesk .cdNames{grid-template-columns:1fr}#createDesk .cdStage .spHead:has(select){flex-wrap:wrap}#createDesk .cdStage select{flex-basis:100%;width:100%}#createDesk .hubKeys small{display:none}}
 @media(orientation:landscape) and (max-height:550px){#createDesk .hubKeys{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#createDesk .cdStage{position:static}#createDesk .cdTitle p{margin:3px 0}}
-</style></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
-<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v436 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
+</style><link rel="stylesheet" href="finance-437.css"><link rel="stylesheet" href="people-437.css"><link rel="stylesheet" href="corporate-437.css"><link rel="stylesheet" href="fleet-437.css"></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
+<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v437 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
 <div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
 <script>
@@ -555,7 +555,9 @@ let PR=[],CUR=null,SK=null,LOCKED=false;
 try{PR=JSON.parse(localStorage.getItem('gom_pr')||'[]');if(!PR.length&&localStorage.getItem('gom2')){PR=[{id:'main',name:'My airline',k:'gom2'}];localStorage.setItem('gom_pr',JSON.stringify(PR))}
 CUR=localStorage.getItem('gom_cur');if(!PR.find(p=>p.id===CUR))CUR=PR.length===1&&!sessionStorage.getItem('gom_lo')?PR[0].id:null;
 const pf=PR.find(p=>p.id===CUR);if(pf){SK=pf.k;LOCKED=!!pf.pin&&sessionStorage.getItem('gom_ok')!==pf.id;S.name=pf.name;if(pf.ceo)S.pnm=pf.ceo}else LOCKED=true}catch(e){}
-try{const x=SK&&localStorage.getItem(SK);if(x){const J=JSON.parse(x);S=Object.assign(S,J);if(J.pace2==null)S.pace2=0;obInit()}}catch(e){}
+const loaded437=saveRecovery437.load(SK);
+const saveProblem437=loaded437.problem;
+try{const prior=loaded437.state;if(prior){Object.assign(S,prior);if(prior.pace2==null)S.pace2=0;obInit()}}catch(e){}
 let LC='';const LG=c=>{LC=c;return S};
 (function(){S.led=S.led||{};if(S.ledOpen==null){S.ledOpen=+S.cash||0;S.ledT=Date.now()+(S.skew||0)}let c=+S.cash||0;delete S.cash;Object.defineProperty(S,'cash',{get(){return c},set(v){const d=v-c;c=v;if(LC!=='*'&&d)S.led[LC||'Other']=(S.led[LC||'Other']||0)+d*1e6;LC=''},enumerable:true,configurable:true})})();
 const usdM=m=>usd(m*1e6);
@@ -803,6 +805,8 @@ function lvPump(){if(LVI.busy||!LVI.q.length)return;LVI.busy=1;const el=LVI.q.sh
   lvMake(c,v,l,lvOw(el)).then(u=>{if(u&&el.isConnected){el.src=u}el.style.opacity='';LVI.busy=0;setTimeout(lvPump,0)}).catch(()=>{el.style.opacity='';LVI.busy=0;setTimeout(lvPump,0)})}
 function brandAircraft(f){
  const c=f?.code&&TY[f.code]?f.code:'B38M'
+ if(f&&!f.kind&&Number.isFinite(f.due)&&Number.isFinite(f.n))
+  return f.manufacturerLivery==='airline'?th(TY[c],null,1):factoryWhiteArt(TY[c]);
  return f?.reg?thf(TY[c],f):th(TY[c],f?.lvx??'',1)
 }
 function lvScan(){document.querySelectorAll('img[data-lvc]').forEach(el=>{if(window.OBP?.decorate(el))return;const[c,v,rid]=(el.dataset.lvc||'').split('|'),l=lvLiv(rid),k=lvKey(c,v,l,lvOw(el));if(LVI.cache[k]){if((el.dataset.obbase||el.getAttribute('src'))!==LVI.cache[k])el.src=LVI.cache[k];el.dataset.lvk=k;el.style.opacity='';return}
@@ -949,35 +953,60 @@ function liveryUI(){const l=LV(),cust=(k,c)=>'<label title="Custom colour" style
   '<div class="mut" style="margin-top:8px">Pattern</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px">'+LVP.map(p=>box('p',p[0],l.p===p[0],'<div class="th t3" style="min-height:0"><img alt="" data-lvc="A320|s|~p:'+p[0]+'|1" src="'+lvSrc('A320','s',Object.assign({},l,{p:p[0]}),1)+'" style="width:100%;display:block"></div>',p[1])).join('')+'</div>'+
   '<div class="mut" style="margin-top:8px">Tail mark</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px">'+LVL.map(p=>box('l',p[0],l.l===p[0],'<svg viewBox="-12 -12 24 24" style="width:34px;height:34px;display:block;margin:auto"><rect x="-12" y="-12" width="24" height="24" rx="5" fill="'+l.c1+'"/>'+logoSVG({c2:l.c2,l:p[0]},0,0,7.5)+'</svg>',p[1])).join('')+'</div>'}
 const th=(t,rid,own,nw)=>{const sv=(nw===undefined||nw)&&typeof NWIMG!=='undefined'&&NWIMG.has(t[0])?'sn':'s';own=own||(rid!=null&&rid!=='');const ph=PHOTOS[t[0]]&&rid==null;rid=rid==null?'':rid;if(!own&&rid==='')own=1;if(ph)return'<div class="th t3" data-av="'+t[0]+'" data-ph="1" style="position:relative"><img loading="lazy" alt="'+t[1]+'" src="'+PHOTOS[t[0]].src+'"><span style="position:absolute;right:4px;bottom:3px;font-size:9px;background:rgba(0,0,0,.55);color:#e5e7eb;padding:1px 5px;border-radius:4px">'+PHOTOS[t[0]].by+' · '+PHOTOS[t[0]].lic+'</span></div>';return'<div class="th t3" data-av="'+t[0]+'"'+(own?' data-own="1"':'')+'><img loading="lazy" alt="'+t[1]+'" data-lvc="'+t[0]+'|'+sv+'|'+rid+'|'+(own?1:0)+'" src="'+lvSrc(t[0],sv,lvLiv(rid),own)+'" onerror="imgErr(this)"></div>'};
-function imgErr(i){const p=i.parentNode,t=TY[p.dataset.av];if(!t)return;if(!i.dataset.f){i.dataset.f=1;i.src=IP('img/'+imc(t[0])+'.webp');return}p.classList.remove('t3');p.innerHTML=sideSVG(t,LV())}
+function imgErr(i){const p=i.parentNode,t=TY[p.dataset.av||i.dataset.lvc?.split('|')[0]];if(!t)return;if(!i.dataset.f){i.dataset.f=1;i.src=IP('img/'+imc(t[0])+'.webp');return}p.classList.remove('t3');p.innerHTML=sideSVG(t,i.dataset.lvc?.split('|')[2]===OBLV?lvLiv(OBLV):LV())}
 function avFb(i,c){if(!i.dataset.f){i.dataset.f=1;i.src=IP('img/'+imc(c)+'.webp');const x=document.getElementById('av2');if(x)x.remove();return}i.outerHTML=sideSVG(TY[c],LV())}
 function avOpen(c,ph,own){ph=ph&&PHOTOS[c];const t=TY[c];if(!t)return;const o=document.createElement('div');o.className='ov';o.id='ov';
-  o.innerHTML='<div class="in"><div class="row"><div><span class="code">'+t[0]+'</span> <b>'+t[1]+'</b></div><button id="ov_x">Close</button></div><div class="mut">'+t[22]+' m long · '+t[21]+' m span · '+t[3]+' seats typical</div><div class="card" style="padding:0;overflow:hidden"><img '+(OBRL?'data-obreg="'+OBRL+'" ':'')+'style="width:100%;display:block" alt="'+t[1]+'" '+(ph?'src="'+PHOTOS[c].src+'"':'data-lvc="'+c+'|s|'+''+'|'+1+'" src="'+lvSrc(c,'s',LV(),1)+'" onerror="avFb(this,\''+c+'\')"')+'></div>'+(ph?'<div class="mut" style="font-size:11px;margin:-4px 2px 8px">Photo: <a href="'+PHOTOS[c].url+'" target="_blank" rel="noopener" style="color:var(--teal)">'+PHOTOS[c].n+'</a> by '+PHOTOS[c].by+', <a href="'+PHOTOS[c].lu+'" target="_blank" rel="noopener" style="color:var(--teal)">'+PHOTOS[c].lic+'</a>, via Wikimedia Commons. Cropped. This is the aircraft as delivered; once you own one, it appears in your livery.</div>':'')+(typeof tySpec==='function'?tySpec(t,1):'')+'</div>';document.body.appendChild(o)}
+  const manufacturer=!own&&!ACL&&(tab==='new'||(tab==='used'&&MKS.mode==='new'));
+  const factory=own&&ACF&&obBare(ACF);
+  o.innerHTML='<div class="in"><div class="row"><div><span class="code">'+t[0]+'</span> <b>'+t[1]+'</b></div><button id="ov_x">Close</button></div><div class="mut">'+t[22]+' m long · '+t[21]+' m span · '+t[3]+' seats typical</div><div class="card" style="padding:0;overflow:hidden">'+(manufacturer?manufacturerPreview(t):factory?obRg(ACF,factoryWhiteArt(t,ACF)):'<img '+(OBRL?'data-obreg="'+OBRL+'" ':'')+'style="width:100%;display:block" alt="'+t[1]+'" '+(ph?'src="'+PHOTOS[c].src+'"':'data-lvc="'+c+'|s|'+''+'|'+1+'" src="'+lvSrc(c,'s',LV(),1)+'" onerror="avFb(this,\''+c+'\')"')+'>')+'</div>'+(ph&&!manufacturer&&!factory?'<div class="mut" style="font-size:11px;margin:-4px 2px 8px">Photo: <a href="'+PHOTOS[c].url+'" target="_blank" rel="noopener" style="color:var(--teal)">'+PHOTOS[c].n+'</a> by '+PHOTOS[c].by+', <a href="'+PHOTOS[c].lu+'" target="_blank" rel="noopener" style="color:var(--teal)">'+PHOTOS[c].lic+'</a>, via Wikimedia Commons. Cropped. This is the aircraft as delivered; once you own one, it appears in your livery.</div>':'')+(typeof tySpec==='function'?tySpec(t,1):'')+'</div>';document.body.appendChild(o)}
 function avClose(){const o=document.getElementById('ov');if(o)o.remove()}
 function scaleSVG(t,a){const r=TY.A320,Lm=Math.max(t[22],r[22]);const w=x=>'<div style="width:'+(x[22]/Lm*100).toFixed(1)+'%">'+sideSVG(x,x===r?'#7d91a4':a)+'</div>';return w(t)+(t[0]==='A320'?'':'<div style="opacity:.6;margin-top:6px">'+w(r)+'</div>')}
 let SAVT=0,RLD=0,SAVW=0,cloudSaving435=false;try{SAVT=+localStorage.getItem(SK+'_t')||0}catch(e){}
-// Reserve the revision before the payload. A failed reservation never changes the airline.
-function persist435(airline){
- const key=SK+'_t',data=JSON.stringify(airline),prior=localStorage.getItem(key)
- if((+prior||0)>SAVT){RLD=1;location.reload();throw Error('A newer save exists. Reloading.')}
- const revision=Math.max(Date.now(),SAVT+1),stamp=String(revision)
+const routineSaveInterval=30_000;
+let savePending=false,lastSaveAttempt=-Infinity;
+// Reserve the revision before writing the active save, and checkpoint only after a successful commit.
+function writeAirline437(slot,airline,expected,mode){
+ const key=slot+'_t',data=JSON.stringify(airline),prior=localStorage.getItem(key)
+ const conflict=()=>Object.assign(new Error('A newer save exists. Reload before trying again.'),{saveConflict:true})
+ if((+prior||0)!==expected)throw conflict()
+ const backup=saveRecovery437.prepare(slot,airline,expected,mode)
+ if(localStorage.getItem(key)!==prior)throw conflict()
+ const revision=Math.max(Date.now(),expected+1),stamp=String(revision)
  localStorage.setItem(key,stamp)
  try{
-  if(localStorage.getItem(key)!==stamp)throw Error('Save changed in another tab')
-  localStorage.setItem(SK,data)
- }catch(err){
+  if(localStorage.getItem(key)!==stamp)throw conflict()
+  localStorage.setItem(slot,data)
+ }catch(error){
   try{
-   if(localStorage.getItem(key)!==stamp)RLD=1
-   else if(prior==null)localStorage.removeItem(key)
+   if(localStorage.getItem(key)!==stamp)throw conflict()
+   if(prior===null)localStorage.removeItem(key)
    else localStorage.setItem(key,prior)
-  }catch(rollback){RLD=1}
-  if(RLD)try{toast('Save interrupted. Reload before continuing.',1)}catch(_){}
-  throw err
+  }catch(rollback){error.saveConflict=true}
+  throw error
  }
- SAVT=revision
+ saveRecovery437.commit(slot,backup,stamp)
+ return revision
 }
-const save=()=>{if(RLD||!SK)return;try{persist435(S)}catch(e){
+function persist435(airline,mode='normal'){
+ if(!SK||saveProblem437&&mode!=='restore')throw Error('Recover this airline before saving.')
+ lastSaveAttempt=performance.now()
+ try{SAVT=writeAirline437(SK,airline,SAVT,mode);savePending=false}
+ catch(error){
+  if(error.saveConflict&&mode==='normal'){RLD=1;location.reload()}
+  throw error
+ }
+}
+const save=()=>{if(RLD||!SK||saveProblem437)return;savePending=true;try{persist435(S)}catch(e){
  if(!RLD&&!SAVW){SAVW=1;try{toast('Could not save progress. Check device storage.',1)}catch(x){}}}};
+// Routine clock progress can wait. Explicit saves and material simulation events still commit immediately.
+function saveSimulationTick(immediate){
+ if(RLD||!SK||saveProblem437)return
+ savePending=true
+ if(immediate||performance.now()-lastSaveAttempt>=routineSaveInterval)save()
+}
+function flushPendingSave(){if(savePending)save()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPendingSave()});
+window.addEventListener('pagehide',flushPendingSave);
 const mIdx=()=>Math.max(0,Math.floor((now()-S.t0)/(7*86400000)));
 const fmtD=ms=>{ms=Math.max(0,ms);const m=Math.ceil(ms/MIN),h=Math.floor(m/60);if(h>=48)return Math.floor(h/24)+'d '+(h%24)+'h';return h?h+'h '+String(m%60).padStart(2,'0')+'m':m+'m'};
 const money=m=>{const a=Math.abs(m),s=m<0?'-':'';return a>=1?s+'$'+(a>=100?a.toFixed(0):a.toFixed(1))+'M':s+'$'+Math.round(a*1000)+'k'};
@@ -1377,8 +1406,8 @@ function buy(id,rg){const l=market_().find(x=>x.id===id);if(!l)return;if(S.cash<
   LG('Aircraft purchases').cash-=l.v;S.sold[id]=1;queueUsed(l,'own',rg);save();{const od=S.orders[S.orders.length-1];toast('Purchased '+l.t[1]+(od&&od.due?'. Arrives in '+fmtD(od.due-now()):''))}render()}
 function leaseIt(id,rg,lid){const l=market_().find(x=>x.id===id);if(!l)return;const of=lessorOffers(l).find(o=>o.les.id===lid&&o.ok)||minOffer(l);if(!of)return toast('No lessor will lease this aircraft to you',1);const dep=of.dep;if(S.cash<dep)return toast('Needs a '+money(dep)+' deposit',1);
   LG('Lease deposits').cash-=dep;S.sold[id]=1;queueUsed(l,'lease',rg,of);save();{const od=S.orders[S.orders.length-1];toast('Leased '+l.t[1]+' from '+of.les.n+(od&&od.due?'. Arrives in '+fmtD(od.due-now()):''))}render()}
-function order(code,nn,cc,rg,cfg){const t=TY[code],n=nn||+($('#q_'+code).value||1),ex=cfg?cCost(t,cDef(t),cfg,1).cost:0,tot=(t[13]+ex)*n,dep=tot*0.15;if(S.cash<dep)return toast('Deposit '+money(dep)+' needed',1);
-  LG('Aircraft purchases').cash-=dep;const pl=dlvPlan(code,0,'',code+S.orders.length+S.fleet.length),du=now()+leadMs(t)+pl.fm;S.orders.push({code,n,due:du,from:pl.from,fm:pl.fm,fs:du-pl.fm,dep,bal:tot-dep,cc:cc||homeCC(),reg:n===1?rg:'',cfg:cfg||null});if(n>=3)try{newsAdd('mkt',S.name+' orders '+n+' x '+t[1],[S.name+' has placed a firm order for '+n+' '+t[1]+' aircraft.','A deposit has been paid and deliveries are due over the coming months. An order of this size signals that the airline plans to add capacity rather than simply replace older jets.'],'Rivals may respond on the routes this fleet is likely to serve.')}catch(e){}save();toast('Ordered '+n+' x '+t[1]);render()}
+function order(code,nn,cc,rg,cfg,livery){const t=TY[code],n=nn||+($('#q_'+code).value||1),ex=cfg?cCost(t,cDef(t),cfg,1).cost:0,tot=(t[13]+ex)*n,dep=tot*0.15;if(S.cash<dep)return toast('Deposit '+money(dep)+' needed',1);
+  LG('Aircraft purchases').cash-=dep;const pl=dlvPlan(code,0,'',code+S.orders.length+S.fleet.length),du=now()+leadMs(t)+pl.fm;S.orders.push({code,n,due:du,from:pl.from,fm:pl.fm,fs:du-pl.fm,dep,bal:tot-dep,cc:cc||homeCC(),reg:n===1?rg:'',cfg:cfg||null,manufacturerLivery:livery==='airline'?'airline':'white'});if(n>=3)try{newsAdd('mkt',S.name+' orders '+n+' x '+t[1],[S.name+' has placed a firm order for '+n+' '+t[1]+' aircraft.','A deposit has been paid and deliveries are due over the coming months. An order of this size signals that the airline plans to add capacity rather than simply replace older jets.'],'Rivals may respond on the routes this fleet is likely to serve.')}catch(e){}save();toast('Ordered '+n+' x '+t[1]);render()}
 function sell(i){const f=S.fleet[i];if(f.how!=='own'||S.routes.some(r=>r.reg===f.reg))return toast('Remove its route first',1);const v=value(TY[f.code],f.age,f.cond)*0.92;LG('Aircraft sales').cash+=v;S.fleet.splice(i,1);save();toast('Sold for '+money(v));render()}
 function ret(i){const f=S.fleet[i];if(f.how!=='lease'||S.routes.some(r=>r.reg===f.reg))return toast('Remove its route first',1);const pen=(f.retFee||amtL(f.lease)*(S.bill==='week'?4:1))*(f.mp===2?.75:f.mp===1?.9:1)+(f.fc||0)*.15+(f.rl||0);LG('Lease return fees').cash-=pen;S.fleet.splice(i,1);save();toast('Returned. Fee '+money(pen));render()}
 function cancelOrder(i){const rg=S.orders[i]&&S.orders[i].reg;if(rg&&S.pre)S.pre=S.pre.filter(r=>r.reg!==rg);S.orders.splice(i,1);save();toast('Order cancelled, deposit forfeited');render()}
@@ -1538,7 +1567,7 @@ function completeNext(id){if(!DEV)return;const r=S.routes.find(x=>x.id==id),f=r&
   if(!best)return toast('No upcoming flight to complete',1);
   const c0=S.cash;runLeg(best);S.early[best.id]=best.arr;save();const d=S.cash-c0;
   toast((best.dir?r.d+' → '+r.o:r.o+' → '+r.d)+' completed: '+(d<0?'-':'+')+money(Math.abs(d)));hud();render()}
-function tick(){const n=now();let ch=NETOK&&timetable8.tick(n),lp=0;const lg=[];
+function tick(){if(saveProblem437)return false;const n=now(),previousCash=S.cash,previousLog=S.log[0];let ch=NETOK&&timetable8.tick(n),lp=0;const lg=[];
   S.fleet.forEach(f=>{if(f.how!=='lease')return;if(!f.nextDue)f.nextDue=n+per();let k=0;while(f.nextDue<=n&&k++<60){LG('Lease payments').cash-=amtL(f.lease);f.nextDue+=per();ch=true;lp+=amtL(f.lease)}});
   if(lp>0){log('Lease payments '+money(lp));lg.push('Lease paid '+money(lp))}
   try{if(S.fleet.length){if(!S.ohDue)S.ohDue=n+per();let k=0;while(S.ohDue<=n&&k++<60){const v=S.fleet.reduce((a,f)=>a+value(TY[f.code],f.age,f.cond),0),c=ECO()*(0.03+v*0.0021)*(per()/(7*DAYM));LG('Overheads: staff, insurance, admin').cash-=c;const vo=S.fleet.reduce((q,f)=>q+(f.how==='lease'?0:value(TY[f.code],f.age,f.cond)),0),dp=ECO()*vo*0.0050*(per()/(30*DAYM));if(dp>0){LG('Depreciation and financing (owned aircraft)').cash-=dp;lg.push('Depreciation '+money(dp))}S.ohDue+=per();ch=true;lg.push('Overheads '+money(c))}}else S.ohDue=0}catch(e){}
@@ -1559,7 +1588,7 @@ function tick(){const n=now();let ch=NETOK&&timetable8.tick(n),lp=0;const lg=[];
   (S.hubs||[]).forEach(a=>{const c=S.hubCost[a];if(!c)return;if(!S.hubDue[a])S.hubDue[a]=n+per();let k=0;while(S.hubDue[a]<=n&&k++<60){LG('Hub upkeep').cash-=amt(c*0.01);S.hubDue[a]+=per();ch=true}});
   const keep=[];S.orders.forEach(o=>{if(o.due>n){keep.push(o);return}const t=TY[o.code];
     if(o.kind){addTail({...o.l,t},o.kind,o.reg&&!S.fleet.some(x=>x.reg===o.reg)?o.reg:'',o.of);try{acqFit(o)}catch(e){}lg.push((o.kind==='lease'?'Lease delivered: ':'Delivered: ')+t[1]);ch=true;return}
-    const bs=1,pay=o.bal/o.n*bs,tot0=o.n;if(S.cash>=pay){LG('Aircraft purchases').cash-=pay;for(let k=0;k<bs;k++){S.uid++;S.fleet.push({reg:(k===0&&o.reg&&!S.fleet.some(x=>x.reg===o.reg))?o.reg:genReg(o.cc),code:o.code,age:0,cond:98,fh:0,cyc:0,aFH:t[18],cFH:cint(t),mx:null,how:'own',lease:0,nextDue:0,cfg:o.cfg?{...o.cfg}:undefined,seats:o.cfg?cTot(o.cfg):undefined,wifi:o.fit&&o.fit.wifi?1:0,ife:o.fit&&o.fit.ife?1:0,mp:o.mp||0})}lg.push('Delivered '+bs+(bs<tot0?' of '+tot0:'')+' x '+t[1]);o.n-=bs;o.bal-=pay;if(o.n>0){o.dl=1;o.reg='';o.due=n+Math.max(3,Math.round(lead(t)/3*mfSpd()))*S.ratio*MIN;keep.push(o)}ch=true}
+    const bs=1,pay=o.bal/o.n*bs,tot0=o.n;if(S.cash>=pay){LG('Aircraft purchases').cash-=pay;for(let k=0;k<bs;k++){S.uid++;const airlinePaint=o.manufacturerLivery==='airline';S.fleet.push({manufacturerLivery:airlinePaint?'airline':'white',pt:airlinePaint?1:undefined,reg:(k===0&&o.reg&&!S.fleet.some(x=>x.reg===o.reg))?o.reg:genReg(o.cc),code:o.code,age:0,cond:98,fh:0,cyc:0,aFH:t[18],cFH:cint(t),mx:null,how:'own',lease:0,nextDue:0,cfg:o.cfg?{...o.cfg}:undefined,seats:o.cfg?cTot(o.cfg):undefined,wifi:o.fit&&o.fit.wifi?1:0,ife:o.fit&&o.fit.ife?1:0,mp:o.mp||0})}lg.push('Delivered '+bs+(bs<tot0?' of '+tot0:'')+' x '+t[1]);o.n-=bs;o.bal-=pay;if(o.n>0){o.dl=1;o.reg='';o.due=n+Math.max(3,Math.round(lead(t)/3*mfSpd()))*S.ratio*MIN;keep.push(o)}ch=true}
     else{o.due=n+S.ratio*MIN;keep.push(o);lg.push('Delivery of '+t[1]+' delayed: cash short');ch=true}});
   S.orders=keep;
   if(S.pre&&S.pre.length){const rest=[];S.pre.forEach(r=>{if(S.fleet.some(x=>x.reg===r.reg)){const sb=S.routes.find(x=>(x.o<x.d?x.o+'|'+x.d:x.d+'|'+x.o)===(r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o));r.created=sb?sb.created:n;if(sb)r.fare=sb.fare;S.routes.push(r);lg.push('First flights start: '+r.o+'-'+r.d);ch=true;if(!sb)try{newsAdd('mkt',S.name+' launches '+r.o+'-'+r.d+' service',[S.name+' has taken delivery of its aircraft and the first flights between '+((AP[r.o]&&AP[r.o].city)||r.o)+' and '+((AP[r.d]&&AP[r.d].city)||r.d)+' are now operating.','Tickets have been on sale for some weeks, so early loads are expected to be healthy.'].concat(rivTxt(r.o,r.d,r.rt)))}catch(e){}}else rest.push(r)});S.pre=rest}
@@ -1572,7 +1601,7 @@ function tick(){const n=now();let ch=NETOK&&timetable8.tick(n),lp=0;const lg=[];
   if(researchTick(n,lg))ch=true;
   if(MXQ.length){lg.push(...MXQ.splice(0));ch=true}
   if(S.repPen)S.repPen*=Math.pow(.5,Math.max(0,n-S.last)/(14*DAY));
-  try{lvGrants()}catch(e){}try{cgTick(n)}catch(e){}try{loyTick(n)}catch(e){}try{ctTick(n)}catch(e){}histRec(n);S.last=n;save();if(lg.length)toast(lg.join('. '));return ch}
+  try{lvGrants()}catch(e){}try{cgTick(n)}catch(e){}try{loyTick(n)}catch(e){}try{ctTick(n)}catch(e){}histRec(n);S.last=n;saveSimulationTick(ch||S.cash!==previousCash||S.log[0]!==previousLog);if(lg.length)toast(lg.join('. '));return ch}
 /* ---------- fleet status ---------- */
 function status(f){const rs=S.routes.filter(x=>x.reg===f.reg),n=now();
   try{const P=dvActive(f.reg,n);if(P){const z=dvStat(P,n);if(z)return z}}catch(e){}try{const z=dvFerSt(f,n);if(z)return z}catch(e){}
@@ -1655,7 +1684,7 @@ function render0(){
   else if(tab==='riv')V.innerHTML=rivView();else if(tab==='board')V.innerHTML=bdCard();else if(tab==='news')V.innerHTML=foldAll(evCard(),'nr',/^Events/)+newsCard()+memoCard();
   else if(tab==='map')V.innerHTML=mapView();else if(tab==='tt')V.innerHTML=ttView();
   else if(tab==='hubs')V.innerHTML=foldAll(hubsView(),'hub',/^(Your hubs|Buy a hub)/);
-  else if(tab==='cargo')V.innerHTML=cgView();else if(tab==='les')V.innerHTML=lsView();else if(tab==='ov')V.innerHTML=ovView();else if(tab==='cx')V.innerHTML=cxView();else if(tab==='more')V.innerHTML=morePage();else if(tab==='tools')V.innerHTML=foldAll(moreView(),'tools',/^$/);else if(tab==='svc')V.innerHTML=svView();else if(tab==='loy')V.innerHTML=loyView()+ctView();else if(tab==='sims')V.innerHTML=simView();else if(tab==='ads')V.innerHTML=(adCard()||'<div class="card">Start a route first, then you can advertise it here.</div>');else if(tab==='book')V.innerHTML=bookView();else if(tab==='plan')V.innerHTML=planView();else if(tab==='gnd')V.innerHTML=gndView()+gndMore()+wlCard();else if(tab==='crew')V.innerHTML=(typeof dvCrewCard==='function'?dvCrewCard():'')+(crewView()||'<div class="empty"><b>No crew needed yet</b><div class="mut">Add a route and your crew pools appear here.</div></div>');else if(tab==='prog')V.innerHTML=progView();else if(tab==='mxt')V.innerHTML=mxtView()+mxdCard();
+  else if(tab==='cargo')V.innerHTML=cgView();else if(tab==='les')V.innerHTML=lsView();else if(tab==='ov')V.innerHTML=ovView();else if(tab==='cx')V.innerHTML=cxView();else if(tab==='more')V.innerHTML=morePage();else if(tab==='tools')V.innerHTML=foldAll(moreView(),'tools',/^$/);else if(tab==='svc')V.innerHTML=svView();else if(tab==='loy')V.innerHTML=loyView()+ctView();else if(tab==='sims')V.innerHTML=simView();else if(tab==='ads')V.innerHTML=(adCard()||'<div class="card">Start a route first, then you can advertise it here.</div>');else if(tab==='book')V.innerHTML=bookView();else if(tab==='plan')V.innerHTML=planView();else if(tab==='gnd')V.innerHTML=gndView()+gndMore()+wlCard();else if(tab==='crew')V.innerHTML=people437.view();else if(tab==='prog')V.innerHTML=progView();else if(tab==='mxt')V.innerHTML=mxtView()+mxdCard();
   else if(tab==='ap')V.innerHTML=airportsView();
   else if(tab==='log')V.innerHTML=(typeof ovPage==='function'?ovPage():moneyHero()+foldAll(financeView(),'fin',/^(Structural profit|Cash forecast)/));
   else if(tab==='bank')V.innerHTML=bankView();else if(tab==='inv')V.innerHTML=invPage();
@@ -4093,12 +4122,42 @@ function tileLayer(g,W,H,st,o){o=o||{};const k=MS.k;if(k<(o.kMin||30))return;let
   if(TILE.err>8&&!TILE.ok){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,H-34,W,18);g.fillStyle='#ffd27a';g.fillText('Map tiles are not loading (offline or blocked)',8,H-21)}}
 /* ---------- backup: export and import your airline ---------- */
 function bkCode(){const p=PR.find(x=>x.id===CUR);return JSON.stringify({gom:1,name:S.name,saved:Date.now(),game:p?p.id:'',S})}
+function recoveryControls437(){
+ const copy=saveRecovery437.checkpoint(SK)
+ const summary=copy?'<p>Copy from '+new Date(copy.savedAt).toISOString().slice(0,16).replace('T',' ')+
+  ' UTC · '+copy.state.fleet.length+' aircraft · '+copy.state.routes.length+(copy.state.routes.length===1?' route':' routes')+'</p>':
+  '<p>A recovery copy will appear after this airline starts saving.</p>'
+ const warning=saveRecovery437.failed(SK)?'<p class="mut">Browser storage could not update the recovery copy.</p>':''
+ return summary+warning+(copy?'<button type="button" class="pri" id="restoreSave437">Restore recovery copy</button>':'')+
+  '<p id="recoveryStatus437" role="status" class="mut"></p>'
+}
+function showSaveRecovery437(){
+ AO('<h2>Recover this airline</h2><div class="warn">'+saveProblem437+'</div><div class="card">'+recoveryControls437()+
+   '<button type="button" data-ac="out">Switch airline</button></div>')
+}
+document.addEventListener('click',event=>{
+ if(!event.target.closest('#restoreSave437')||!SK||LOCKED||RLD||cloudSaving435)return
+ const status=document.getElementById('recoveryStatus437')
+ const copy=saveRecovery437.checkpoint(SK,true)
+ if(!copy){status.textContent='No readable recovery copy is available.';return}
+ if(!confirm('Restore this recovery copy? It replaces the active save for this airline.'))return
+ const latest=saveRecovery437.checkpoint(SK,true)
+ if(!latest||latest.capturedAt!==copy.capturedAt||latest.savedAt!==copy.savedAt){
+  status.textContent='The recovery copy changed in another tab. Reload to review it.';return
+ }
+ try{
+  const at=Date.now()
+  persist435({...latest.state,last:at,sim:at},'restore')
+  RLD=1
+  location.reload()
+ }catch(error){status.textContent='Could not restore the recovery copy. '+error.message}
+});
 function bkCard(){let sz=0;try{sz=Math.round(bkCode().length/1024)}catch(e){}
-  return'<div class="card"><b>Backup and transfer</b><div class="mut" style="font-size:12px;margin:3px 0">Your airline is stored on this device only. Export it to keep a copy, or to move it to another phone or browser. Importing replaces the airline you have open now.</div><div class="bar"><button id="bk_dl">Download file</button><button id="bk_cp">Copy save code</button></div><div class="mut" style="font-size:11px;margin-top:4px">Save size about '+sz+' KB</div>'
+  return'<section class="card"><b>Last known good save</b>'+recoveryControls437()+'</section><div class="card"><b>Backup and transfer</b><div class="mut" style="font-size:12px;margin:3px 0">Your airline is stored on this device only. Export it to keep a copy, or to move it to another phone or browser. Importing replaces the airline you have open now.</div><div class="bar"><button id="bk_dl">Download file</button><button id="bk_cp">Copy save code</button></div><div class="mut" style="font-size:11px;margin-top:4px">Save size about '+sz+' KB</div>'
    +'<div style="margin-top:8px"><label class="mut" style="font-size:12px">Import from file</label><input type="file" id="bk_file" accept=".json,application/json" style="display:block;width:100%;margin:4px 0"><label class="mut" style="font-size:12px">or paste a save code</label><textarea id="bk_ta" rows="3" style="width:100%;margin:4px 0;font-family:var(--mono);font-size:11px" placeholder="Paste save code here"></textarea><button id="bk_im" class="pri">Import and restart</button><div id="bk_msg" class="mut" style="font-size:12px;margin-top:4px"></div></div>'+(typeof ntfCard==='function'?ntfCard():'')+'</div>'}
 function bkImport(txt){if(RLD||!SK)return;const m=document.getElementById('bk_msg'),say=(t,e)=>{if(m){m.textContent=t;m.className=e?'rd':'ok'}};if(cloudSaving435){say('Cloud save in progress. Please retry the import once it finishes.',1);return}let j;try{j=JSON.parse(txt)}catch(e){say('That is not a valid save.',1);return}
-  const s=j&&j.gom?j.S:j;if(!s||typeof s!=='object'||!Array.isArray(s.fleet)||!Array.isArray(s.routes)||s.cash==null){say('This does not look like an airline save.',1);return}
-  if(!confirm('Replace the airline you have open with the imported one? This cannot be undone.'))return;try{s.last=s.sim=Date.now();persist435(s);RLD=1;say('Imported. Restarting...');setTimeout(()=>location.reload(),400)}catch(e){say('Could not store the save: '+e.message,1)}}
+  const s=j&&j.gom?j.S:j;if(!saveRecovery437.valid(s)){say('This does not look like an airline save.',1);return}
+  if(!confirm('Replace the airline you have open with the imported one? This cannot be undone.'))return;try{s.last=s.sim=Date.now();persist435(s,'replace');RLD=1;say('Imported. Restarting...');setTimeout(()=>location.reload(),400)}catch(e){say('Could not store the save: '+e.message,1)}}
 document.addEventListener('click',e=>{const b=e.target.id;if(b==='bk_dl'){const fn=(S.name||'airline').replace(/[^a-z0-9]+/gi,'-')+'-save.json';(async()=>{try{const d=window.claude&&claude.use?await claude.use('downloads'):null;if(d){await d.save({filename:fn,data:bkCode()});toast('Save downloaded');return}}catch(x){if(x&&/declin|cancel|denied/i.test(String(x.message||x.code||x))){toast('Download cancelled');return}}
     try{const bl=new Blob([bkCode()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Save downloaded')}catch(x){toast('Download blocked. Use Copy save code instead.',1)}})()}
   else if(b==='bk_cp'){const t=bkCode();const ok=()=>toast('Save code copied');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(()=>{const ta=document.getElementById('bk_ta');if(ta){ta.value=t;ta.select();toast('Copy blocked. Code placed in the box, copy it from there.',1)}});else{const ta=document.getElementById('bk_ta');if(ta){ta.value=t;ta.select();toast('Code placed in the box, copy it from there.')}}}
@@ -4331,7 +4390,7 @@ function ordCard(i){const o=S.orders[i];if(!o)return'';try{dlvOrd(o)}catch(e){}c
   const kind=o.kind==='lease'?'Lease':o.kind==='own'?'Used purchase':'New order',who=o.kind==='lease'?(o.of&&o.of.les?o.of.les.n:'Lessor'):o.kind==='own'?'Used market seller':ordMf(t);
   const pf=prod?0:Math.max(0,Math.min(1,(n-o.fs)/Math.max(1,o.due-o.fs))),pct=prod?Math.max(0,Math.min(1,(n-(o.fs-(o.kind?usedMs(t):leadMs(t))))/Math.max(1,(o.kind?usedMs(t):leadMs(t))))):pf;
   const row=(a,v)=>'<div class="row" style="margin-top:3px;font-size:13px"><span class="mut">'+a+'</span><span style="text-align:right">'+v+'</span></div>';
-  return'<div class="card" style="padding:10px 12px"><div class="row"><span><b>'+o.n+' x '+t[1]+'</b><div class="mut">'+kind+' · '+(prod?(o.kind?'Being prepared':'In production'):'Ferry flight under way')+'</div></span><span class="badge cd" data-due="'+o.due+'"></span></div>'
+  return'<div class="card" data-fin-order="'+i+'" style="padding:10px 12px"><div class="row"><span><b>'+o.n+' x '+t[1]+'</b><div class="mut">'+kind+' · '+(prod?(o.kind?'Being prepared':'In production'):'Ferry flight under way')+'</div></span><span class="badge cd" data-due="'+o.due+'"></span></div>'
    +'<div style="height:6px;border-radius:3px;background:var(--line);margin-top:6px"><div style="height:6px;border-radius:3px;width:'+Math.round(pct*100)+'%;background:var(--teal)"></div></div>'
    +'<div class="mut" style="margin-top:6px">'+(A?o.from[0]+' → '+S.base+' · ':'')+'arrives '+ordDt(o.due)+'</div>'
    +'<button data-ordtg="'+i+'" style="margin-top:6px;width:100%">'+(ORO[i]?'Hide details ▴':'Details ▾')+'</button>'
@@ -5780,7 +5839,7 @@ const _lk_cand=candidates;candidates=function(t,f){const r=_lk_cand(t,f);if(lvLe
 function lkBuyOk(t,n){const L=lvLevel();if(L<catLv(t)&&!(S.unlT&&S.unlT.indexOf(t[0])>=0)){lkToast(t[2]+' aircraft unlock at Level '+catLv(t));return false}if(flUsed()+(n||1)>flCap()){lkToast('Fleet limit '+flCap()+' at Level '+L+(L<9?'. Level up for more.':''));return false}return true}
 const _lk_buy=buy;buy=function(id,rg){const l=market_().find(x=>x.id===id);if(l&&!lkBuyOk(l.t,1))return;return _lk_buy(id,rg)};
 const _lk_lease=leaseIt;leaseIt=function(id,rg,lid){const l=market_().find(x=>x.id===id);if(l&&!lkBuyOk(l.t,1))return;return _lk_lease(id,rg,lid)};
-const _lk_ord=order;order=function(code,nn,cc,rg,cfg){const t=TY[code],n=nn||+(($('#q_'+code)||{}).value||1);if(t&&!lkBuyOk(t,n))return;return _lk_ord(code,nn,cc,rg,cfg)};
+const _lk_ord=order;order=function(code,nn,cc,rg,cfg){const t=TY[code],n=nn||+(($('#q_'+code)||{}).value||1);if(t&&!lkBuyOk(t,n))return;return _lk_ord.apply(this,arguments)};
 const _lk_hub=buyHub;buyHub=function(a){const hs=S.hubs||[S.base];if(hs.length>=hubCap()){const need=[3,6,8,10,11,12,13,14,15].find(x=>x>lvLevel()&&HUBCAP[x-1]>hs.length);lkToast(hs.length===1?'A second hub unlocks at Level 3':'Hub limit '+hubCap()+' at Level '+lvLevel()+(need?'. More at Level '+need:''));return}if(AP[a]&&AP[a].tier===1&&lvLevel()<4){lkToast('Top-150 airports can be hubs from Level 4');return}return _lk_hub(a)};
 
 /* ===== bookings redesign (v235) ===== */
@@ -6488,10 +6547,28 @@ async function clPush(force){
     await clList()}
   catch(e){CL.msg='Sync failed: '+(e.message||'offline')}
   finally{CL.busy=0;clUi()}}
-async function clRestore(slot,mk){try{const t=await clApi('saves?select=slot,airline,data,saved_at&slot=eq.'+encodeURIComponent(slot));if(!t||!t[0])throw new Error('Not found');const r=t[0];RLD=1;let p=PR.find(x=>x.cid===slot);
-    if(!p){const i='p'+Date.now().toString(36);p={id:i,name:r.airline||'Airline',k:'gom2_'+i,pin:0,cid:slot};PR.push(p)}
-    p.cs=r.saved_at;prSave();localStorage.setItem(p.k,JSON.stringify(r.data));localStorage.setItem('gom_cur',p.id);try{sessionStorage.removeItem('gom_lo')}catch(e){}location.reload()}
-  catch(e){CL.msg='Restore failed: '+(e.message||'error');clUi()}}
+async function clRestore(slot){
+ try{
+  if(RLD||cloudSaving435)throw Error('Saving is busy. Try again shortly.')
+  const user=CL.ses?.uid, existing=PR.find(profile=>profile.cid===slot)
+  const expected=existing&&existing.k!==SK?(+localStorage.getItem(existing.k+'_t')||0):0
+  const rows=await clApi('saves?select=slot,airline,data,saved_at&slot=eq.'+encodeURIComponent(slot))
+  if(RLD||cloudSaving435||CL.ses?.uid!==user)throw Error('The active session changed. Try again.')
+  const remote=rows?.[0]
+  if(!saveRecovery437.valid(remote?.data))throw Error('No readable cloud save was found.')
+  const id='p'+Date.now().toString(36)
+  const profile=existing||{id,name:remote.airline||'Airline',k:'gom2_'+id,pin:0,cid:slot}
+  if(profile.k===SK)persist435(remote.data,'replace')
+  else writeAirline437(profile.k,remote.data,expected,'replace')
+  if(!existing)PR.push(profile)
+  profile.cs=remote.saved_at
+  prSave()
+  localStorage.setItem('gom_cur',profile.id)
+  try{sessionStorage.removeItem('gom_lo')}catch(e){}
+  RLD=1
+  location.reload()
+ }catch(error){CL.msg='Restore failed: '+(error.message||'error');clUi()}
+}
 const clAgo=s=>{const m=Math.round((Date.now()-new Date(s))/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 function clCard(){const s=CL.ses,p=clPf(),esc=x=>String(x).replace(/</g,'&lt;');
   if(!s)return'<div class="card" id="clc"><b>Cloud save</b><div class="mut" style="margin:6px 0 10px;font-size:13px">Sign in with Google to back up your airline online and carry it to other devices. The save on this device stays yours; nothing is replaced without asking.</div><button class="pri" data-cl="in">Sign in with Google</button>'+(CL.msg?'<div class="mut" style="margin-top:8px">'+esc(CL.msg)+'</div>':'')+'</div>';
@@ -6527,7 +6604,7 @@ loginView=function(msg){
   if(!s)h+='<div class="card" style="margin-top:14px"><b>'+(first?'Save your progress online':'Sign in to restore or back up')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">Sign in once to keep your airline safe and carry it to any device.</div><button class="pri" data-cl="in" style="width:100%;min-height:46px">'+wlG()+'Sign in with Google</button></div><div class="mut" style="text-align:center;margin:10px 0 2px;font-size:12px">or</div>';
   else h+='<div class="row" style="margin:12px 2px 2px;font-size:13px"><span class="mut">Signed in as '+esc(s.email||'your account')+'</span><button data-cl="out">Sign out</button></div>';
   h+='<div class="card" style="margin-top:8px"><b>'+(s?(PR.length||cloud.length?'Start another airline':'Start your airline'):'Play as a guest')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">'+(s?'Your airline will back up to your account automatically.':'Your airline stays on this device. You can sign in later from Settings to back it up.')+'</div><button class="pri" data-ac="guest" style="width:100%;min-height:46px">'+(s?'Start an airline':'Play as guest')+'</button></div>';
-  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v0.9</div>';
+  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v437</div>';
   AO(h);wlBg()};
 {const _u=clUi;clUi=function(){_u();if(document.getElementById('lgw')&&!CUR)loginView()}}
 
@@ -6826,12 +6903,9 @@ function netHome(tab){tab=tab||'net';
   if(tab==='flm')return wrap(tile('fleet','fleet','My aircraft',fl?fl+(fl===1?' aircraft':' aircraft')+' · status and cabins':'None yet')+tile('used','tag','Market','Buy, lease or order'));
   if(tab==='opm')return '<p class="mut" role="status">Opening Operations Control Centre…</p>';
   if(tab==='mnm')return wrap(tile('log','chart','Overview','Cash '+cash)+tile('bank','bank','Bank',(typeof bkTileTx==='function'?bkTileTx():'Loans and credit'))+tile('inv','users','Investors',(typeof ivTileTx==='function'?ivTileTx():'Raise money'))+tile('stk','chart','Stocks','Shares')+tile('ins','shield','Insurance',(typeof insShort==='function'?insShort():'Fleet cover'))+tile('lvs','tag','Paint shop','Liveries by model').replace('data-t="lvs"','data-psgo="1"')+tile('rbd','flag','Rebrand','Coming soon'));
-  if(tab==='mkt')return '<h2>Commercial</h2>'+wrap(tile('commercial','chart','Performance and pricing','Review revenue, demand and fares')+
-    tile('commercial','cal','Bookings','Advance sales and departure loads').replace('data-t="commercial"','data-t="commercial" data-commercial-view="bookings"')+
-    tile('cargo','truck','Cargo','Freighters and cargo lanes')+tile('ads','ov','Advertising','Campaigns on your routes')+
-    tile('loy','heart','Loyalty','Frequent flyer programme')+tile('sims','users','Travellers','Passenger demand and satisfaction'));
+  if(tab==='mkt')return '<p class="mut" role="status">Opening Commercial…</p>';
   if(tab==='apm')return wrap(tile('hubs','map','Hubs',hb+(hb===1?' hub':' hubs')+' owned · buy more')+tile('ap','lock','Permits & slots','Landing rights and slots'),netHead('apm'));
-  if(tab==='rvm')return wrap(tile('riv','fleet','Rivals','Mergers and acquisitions')+tile('cx','link','Connections','Connecting passengers and partners')+tile('news','log','Newsroom','Airline and industry news'),netHead('rvm'));
+  if(tab==='rvm')return corporate437.view();
   let load='';try{const n=now(),v=[];(S.routes||[]).forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg);if(!f||isCg(TY[f.code]))return;const t=TY[f.code],g=geom(r,t);if(!g)return;const ex=bkExp(r,f,t,n),L=bkFlights(r,f,t,g,n,BKW*1.2).filter(x=>x.dep>n).sort((a,b)=>a.dep-b.dep)[0];if(!L||!ex.seats)return;v.push(Math.min(1,ex.pax/ex.seats)*bkSf(r,L.dep)*bkShare(r,L.dep,n))});if(v.length)load=' · '+Math.round(100*v.reduce((a,b)=>a+b,0)/v.length)+'% booked'}catch(e){}
   return wrap(tile('routes','net','Routes',nr?nr+(nr===1?' route':' routes')+load:'Open your first route',1)
    +tile('apm','map','Airports',hb?hb+(hb===1?' hub':' hubs')+' · permits and slots':'Choose your hub')
@@ -8029,12 +8103,26 @@ const spSvg=(t,id)=>{try{return th(t,id&&SPLD[id]?spRid(id):null,1)}catch(e){ret
 const spOwn=id=>!!(S.spl&&S.spl[id]);
 const spSeason=x=>!x.ltd||new Date(now()).getMonth()===11;
 /* New ATR 72s arrive factory white until the player paints them. Aircraft already in the fleet before this rule keep their paint. */
-const OB_ATR=/^AT7[2356]$/,OB_WHITE='<div class="th t3"><img alt="" src="'+IP('img/clean/AT76_side.webp')+'"></div>';
+const OB_ATR=/^AT7[2356]$/;
+function manufacturerLiveryLabel(choice){return choice==='airline'?'Airline livery':'Factory white'}
+function manufacturerPreview(t){
+  return '<div data-manufacturer-preview>'+th(t,OBLV,1,0).replace(' data-av="'+t[0]+'" data-own="1"','')+'</div>';
+}
+function factoryWhiteArt(t,f,selectable=false){
+  const code=f&&!f.manufacturerLivery&&OB_ATR.test(t[0])?'AT76':sdc(t[0]);
+  const file='img/clean/'+code+'_side.webp';
+  const image=Object.hasOwn(IMGMAP,file)
+    ? '<img alt="Factory white" src="'+IP(file)+'" onerror="factoryWhiteFallback(this,\''+t[0]+'\')" style="width:100%;display:block">'
+    : factoryWhiteSide(t);
+  return '<div class="th t3" data-factory-white'+(selectable?' data-av="'+t[0]+'" data-own="1"':'')+'>'+image+'</div>';
+}
+function factoryWhiteSide(t){return sideSVG(t,{c1:'#eef0f2',c2:'#eef0f2',p:'clean',l:'none',n:''},{style:'width:100%;display:block'})}
+function factoryWhiteFallback(image,code){image.outerHTML=factoryWhiteSide(TY[code])}
 function obInit(){if(typeof S==='undefined'||!S||S.obv)return;(S.fleet||[]).forEach(f=>{if(!f.pend)f.pt=1});(S.orders||[]).forEach(o=>{if(o.kind)o.pt=1});S.obv=1}
-function obBare(f){obInit();return !!f&&OB_ATR.test(f.code)&&!f.pt&&!f.dz&&!f.sl&&f.lv==null}
+function obBare(f){obInit();return !!f&&(f.manufacturerLivery==='white'||!f.manufacturerLivery&&OB_ATR.test(f.code))&&!f.pt&&!f.dz&&!f.sl&&f.lv==null}
 function obKey(f){return f.dz?'~dz':f.sl?f.sl:obBare(f)?'~bare':null}
 function thf(t,f){return obRg(f,thfB(t,f))}
-function thfB(t,f){if(obBare(f))return OB_WHITE;if(f&&f.dz&&window.OBP){return '<div class="th t3">'+OBP.pic(f)+'</div>'}if(f&&f.sl&&SPLD[f.sl]){try{return spSvg(t,f.sl)}catch(e){}}return th(t,f.lv,1,f.wgl?0:1)}
+function thfB(t,f){if(obBare(f))return factoryWhiteArt(t,f,true);if(f&&f.dz&&window.OBP){return '<div class="th t3">'+OBP.pic(f)+'</div>'}if(f&&f.sl&&SPLD[f.sl]){try{return spSvg(t,f.sl)}catch(e){}}return th(t,f.lv,1,f.wgl?0:1)}
 const spCost=(t)=>t[2]==='Wide'?.2:.1;
 Object.assign(MXS,{lt:1,ap:null,sel:null});
 function spTile(x){const o=spOwn(x.id),lk=lvLevel()<x.lv,t=TY.B738||TY[Object.keys(TY)[0]];
@@ -8062,14 +8150,14 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
  if(b=q('[data-spk]')){e.stopPropagation();const r=b.dataset.spk,s=MXS.sel||[];MXS.sel=s.includes(r)?s.filter(x=>x!==r):s.concat(r);render();return}
  if(q('[data-spg]')){e.stopPropagation();const id=MXS.ap==='own'?null:MXS.ap,n=now();let c=0,k=0;(S.fleet||[]).forEach(f=>{const t=TY[f.code];if(!t||!(MXS.sel||[]).includes(f.reg)||!psOpen(f.code)||(f.mx&&f.mx.until>n)||obKey(f)===id)return;const p=spCost(t);if(S.cash<p)return;LG('Repaint').cash-=p;f.sl=id;f.pt=1;delete f.dz;f.mx={kind:'R',until:n+6*MIN,from:n,cost:p,why:'Repaint retrofit'};c+=p;k++});if(!k)return toast('Nothing to repaint',1);log('Repainted '+k+' aircraft');save();toast(k+' aircraft repainting, '+money(c));MXS.ap=null;MXS.sel=null;render();return}
 },true);
-mxHero=(o=>function(f,t,x){const h=o.apply(this,arguments);if(obBare(f))return h.replace(/<img [^>]*src="(?:img\/|blob:|\/_blob\/)[^>]*>/,'<img src="'+IP('img/clean/AT76_side.webp')+'" style="width:100%;display:block">');if(!f.sl&&window.OBP&&(f.dz||f.lv==null))return h.replace(/<img [^>]*src="(?:img\/|blob:|\/_blob\/)[^>]*>/,'<div style="width:88%;padding:26px 6px 0 6%;box-sizing:content-box">'+OBP.pic(f)+'</div>');if(!f.sl||!SPLD[f.sl])return h;return h.replace(/<img src="(?:img\/[^"]*_side\.webp|\/_blob\/[^"]*)"[^>]*>/,'<div style="width:88%;padding:26px 6px 0 6%;box-sizing:content-box">'+spSvg(t,f.sl)+'</div>')})(mxHero);
+mxHero=(o=>function(f,t,x){const h=o.apply(this,arguments);if(obBare(f))return h.replace(/<img [^>]*src="(?:img\/|blob:|\/_blob\/)[^>]*>/,obRg(f,factoryWhiteArt(t,f)));if(!f.sl&&window.OBP&&(f.dz||f.lv==null))return h.replace(/<img [^>]*src="(?:img\/|blob:|\/_blob\/)[^>]*>/,'<div style="width:88%;padding:26px 6px 0 6%;box-sizing:content-box">'+OBP.pic(f)+'</div>');if(!f.sl||!SPLD[f.sl])return h;return h.replace(/<img src="(?:img\/[^"]*_side\.webp|\/_blob\/[^"]*)"[^>]*>/,'<div style="width:88%;padding:26px 6px 0 6%;box-sizing:content-box">'+spSvg(t,f.sl)+'</div>')})(mxHero);
 
 /* Registrations: each owned aircraft carries its own reg, placed per type as on the real aircraft */
 const RGP={"A19N":[699,255,10],"A201":[722,249,10],"A20N":[720,248,10],"A211":[752,239,10],"A21F":[752,239,10],"A21L":[752,239,10],"A21N":[752,239,10],"A21X":[752,239,10],"A306":[705,251,9],"A30B":[702,253,9],"A30F":[702,252,9],"A310":[672,264,9],"A312":[672,264,9],"A318":[672,269,10],"A319":[699,256,10],"A31F":[672,264,9],"A320":[722,249,10],"A321":[752,239,10],"A332":[718,255,9],"A333":[732,245,9],"A338":[717,255,9],"A339":[733,245,9],"A33F":[718,255,9],"A342":[718,253,9],"A343":[732,247,9],"A345":[732,241,9],"A346":[748,235,9],"A359":[723,237,9],"A35F":[723,234,9],"A35K":[743,231,9],"A388":[715,253,9],"AT42":[650,228,11],"AT43":[650,228,11],"AT44":[650,228,11],"AT45":[650,228,11],"AT46":[650,228,11],"AT4F":[650,228,11],"AT72":[690,220,11],"AT73":[690,220,11],"AT75":[690,220,11],"AT76":[690,220,11],"AT7F":[690,220,11],"AT7P":[690,220,11],"AT7Q":[690,220,11],"B37M":[722,265,10],"B38F":[744,260,10],"B38M":[742,257,10],"B39M":[754,252,10],"B3XM":[760,249,10],"B712":[585,202,9],"B722":[598,198,9],"B732":[689,263,10],"B733":[709,256,10],"B734":[727,250,10],"B735":[694,261,10],"B736":[679,275,10],"B737":[710,274,10],"B738":[744,260,10],"B739":[754,255,10],"B73J":[754,255,10],"B744":[722,253,9],"B748":[737,247,9],"B752":[743,241,9],"B753":[768,233,9],"B75F":[745,241,9],"B762":[685,265,9],"B763":[713,255,9],"B764":[737,247,9],"B76F":[713,255,9],"B772":[750,251,9],"B773":[775,241,9],"B777":[750,251,9],"B779":[780,239,9],"B77F":[750,250,9],"B77L":[750,251,9],"B77W":[775,241,9],"B787":[708,256,9],"B788":[708,256,9],"B789":[730,249,9],"B78X":[745,244,9],"BCS1":[690,255,10],"BCS3":[714,247,10],"C208":[712,213,14,[686,201,747,221,682]],"C919":[712,243,9],"CRJ2":[590,198,9],"CRJ5":[634,197,9],"CRJ7":[628,197,9],"CRJ9":[668,196,9],"CRJX":[683,196,9],"DH1F":[765,243,11],"DH2F":[765,243,11],"DH3F":[760,243,11],"DH4F":[755,244,10],"DH8A":[765,243,11],"DH8B":[765,243,11],"DH8C":[760,243,11],"DH8D":[755,244,10],"DHC6":[745,248,11],"E120":[742,219,11],"E135":[610,199,9],"E140":[634,199,9],"E145":[645,199,9],"E170":[664,263,10],"E175":[679,259,10],"E190":[709,245,10],"E195":[724,241,10],"E290":[709,240,10],"E295":[735,233,10],"E45X":[640,200,9],"E55P":[660,209,14],"E75L":[680,259,10],"E75X":[680,253,10],"F100":[679,208,10],"F50":[712,261,9],"F70":[623,209,10],"G280":[640,215,14],"GA4C":[650,210,14],"GA5C":[670,207,14],"GA6C":[687,206,14],"GA7C":[707,203,14],"GA8C":[680,204,14],"C510":[614,220,14],"C25M":[632,224,14],"C25A":[654,220,13],"C25B":[680,218,12],"C25C":[680,216,13],"C56X":[656,216,14],"C680":[721,212,14],"C68P":[718,212,14],"C68A":[670,216,14],"C750":[762,208,15],"C75P":[806,207,10],"C700":[703,214,13],"GLF4":[690,211,14],"GLF5":[712,209,14],"GLF6":[682,207,14],"J220":[690,255,10],"J41":[742,226,11],"L410":[728,207,11],"M11P":[745,248,9],"MD11":[745,248,9],"MD83":[636,198,9],"MD90":[640,199,9],"RJ1H":[722,257,11],"RJ85":[708,262,11],"SB20":[718,213,10],"SF34":[692,258,11],"T154":[748,224,12]};
 ['J318','J319','J320','J321','J19N','J20N','J21N'].forEach(j=>{if(!RGP[j]&&RGP[imc(j)])RGP[j]=RGP[imc(j)]});
 let OBRL='';
 function obRg(f,h){if(!f||!f.reg||!h||h.indexOf('data-obp=')>=0||h.indexOf('data-obreg=')>=0)return h;
- const c=obBare(f)?'AT76':imc(f.code),v=String(f.reg).replace(/[&<>"|]/g,'')+'|'+c;
+ const c=obBare(f)&&!f.manufacturerLivery?'AT76':imc(f.code),v=String(f.reg).replace(/[&<>"|]/g,'')+'|'+c;
  return h.replace(/<img (?=[^>]*(?:data-lvc=|src="(?:img\/|blob:|\/_blob\/)))/,'<img data-obreg="'+v+'" ')}
 (()=>{const done={};let font=null;
  const ready=()=>font||(font=new FontFace('OBReg','url(studio/fonts/mont.ttf)',{weight:'100 900'}).load().then(x=>{document.fonts.add(x)}).catch(()=>{}));
@@ -8136,7 +8224,7 @@ netHead=(o=>function(t){try{if(t==='settings')return''}catch(e){}return o.apply(
 render=(o=>function(){const r=o.apply(this,arguments);try{if(tab==='settings')document.querySelectorAll('[data-bkrow]').forEach(x=>x.remove())}catch(e){}return r})(render);
 
 /* Paint shop: every model is listed. A model opens only after an update adds it here. */
-const PAINT_OPEN={B763:1,B77W:1,B789:1,B752:1,B744:1,B762:1,B764:1,B753:1,B772:1,B77L:1,B773:1,B779:1,B788:1,B78X:1,B748:1,AT72:1,AT73:1,AT75:1,AT76:1,A19N:1,A20N:1,A21L:1,A21N:1,A21X:1,A318:1,A319:1,A320:1,A321:1,B37M:1,B38M:1,B39M:1,B3XM:1,B736:1,B737:1,B738:1,B739:1,B73J:1};
+const PAINT_OPEN={A306:1,A310:1,A332:1,A333:1,A338:1,A339:1,A342:1,A343:1,A345:1,A346:1,A359:1,A35K:1,A388:1,B712:1,B722:1,B732:1,B733:1,B734:1,B735:1,BCS1:1,BCS3:1,CRJ2:1,CRJ5:1,CRJ7:1,CRJ9:1,CRJX:1,DH8A:1,DH8C:1,DH8D:1,DHC6:1,E120:1,E135:1,E140:1,E145:1,E170:1,E175:1,E190:1,E195:1,E290:1,E295:1,E75X:1,F100:1,F50:1,F70:1,J41:1,MD11:1,MD83:1,MD90:1,RJ1H:1,RJ85:1,SB20:1,SF34:1,B763:1,B77W:1,B789:1,B752:1,B744:1,B762:1,B764:1,B753:1,B772:1,B77L:1,B773:1,B779:1,B788:1,B78X:1,B748:1,AT72:1,AT73:1,AT75:1,AT76:1,A19N:1,A20N:1,A21L:1,A21N:1,A21X:1,A318:1,A319:1,A320:1,A321:1,B37M:1,B38M:1,B39M:1,B3XM:1,B736:1,B737:1,B738:1,B739:1,B73J:1};
 const psOpen=c=>!!PAINT_OPEN[c];
 MXS.mkr='All';
 function psLock(s){return '<svg viewBox="0 0 24 24" width="'+(s||14)+'" height="'+(s||14)+'" style="stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'}
@@ -8388,7 +8476,7 @@ function createDesk(parts,i){
  body='<div class="cdHub">'+body.replace('placeholder="Search airport or city"','aria-label="Search airport or city" placeholder="Search airport or city"').replace('Start here','Launch airline →')+'</div><aside class="cdBrief"><div class="cdPhoto"></div><h3>Launch summary</h3>'+summary.map(([l,v])=>'<div><small>'+l+'</small><b>'+deskEscape(v)+'</b></div>').join('')+'</aside>'
  }else body='<div class="cdChoices">'+body+'</div>'
  const advance=last?'':'<button class="pri" data-wz="1">Continue &nbsp; →</button>'
- return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v436</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
+ return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v437</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
 }
 document.addEventListener('keydown',e=>{
  const el=e.target.closest('#createDesk [data-scn],#createDesk [data-pos],#createDesk [data-hmode],#createDesk div[data-hreg],#createDesk div[data-hsel]')
@@ -8548,7 +8636,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mno]');if(
   if(o.kind==='merge'){const c=AIC.find(x=>x.id===o.cid);if(!c||c.dead||maOwned(c)){M.off=M.off.filter(x=>x!==o);render();return}
     M.own[c.name]={t:now(),price:0,integ:8,last:0};S.inv=Math.min(.5,(S.inv||0)+(o.share||.2));S.invLast=S.invLast||0;const H=aiSt().heat;if(H)H[c.id]=0;M.off=M.off.filter(x=>x!==o);
     newsAdd('mkt',S.name+' merges with '+c.name,[S.name+' and '+c.name+' have agreed to combine. '+c.name+' becomes a subsidiary and is absorbed over the next eight weeks. Its owners receive '+Math.round((o.share||.2)*100)+'% of net profit until bought out.'],'Expect reduced profit during integration.');log('Merged with '+c.name);xpAdd(30,'ma');save();toast('Merged with '+c.name);render();return}
-  if(act==='sell'){const lg=JSON.parse(localStorage.getItem('ob_legacy')||'[]');lg.push({amt:o.amt,name:S.name,from:o.from,t:now()});try{localStorage.setItem('ob_legacy',JSON.stringify(lg));localStorage.removeItem(SK)}catch(e){}location.reload()}});
+  if(act==='sell'){const lg=JSON.parse(localStorage.getItem('ob_legacy')||'[]');lg.push({amt:o.amt,name:S.name,from:o.from,t:now()});try{localStorage.setItem('ob_legacy',JSON.stringify(lg));localStorage.removeItem(SK);RLD=1;saveRecovery437.remove(SK)}catch(e){}location.reload()}});
 /* setup page shows the legacy fund */
 {const _sv=startView;startView=function(){let h=_sv.apply(this,arguments);const v=lgPeek();if(v)h='<div class="card" style="border-color:var(--grn,#34d399)"><b>Legacy fund '+money(v)+'</b><div class="mut" style="font-size:12px">From selling your previous airline. Up to '+money(Math.min(200,v))+' is added to your starting cash.</div></div>'+h;return h}}
 
@@ -9263,13 +9351,13 @@ dealCalc=(f=>function(){const c=f.apply(this,arguments);if(!c)return c;try{const
 beginCheck=(o=>function(f,t,k,at,mult){return o.call(this,f,t,k,at,f.mp?0:mult)})(beginCheck);
 drawDeal=function(){let el=document.getElementById('deal');if(!DEAL){if(el)el.remove();return}acqCss();
   if(!el){el=document.createElement('div');el.id='deal';document.body.appendChild(el)}el.style.cssText='';
-  const D=DEAL;D.wz=1;D.i=D.i||0;D.fit=D.fit||{wifi:0,ife:0};if(D.mp==null)D.mp=D.mode==='lease'?1:0;if(D.mode==='lease'&&!D.mp)D.mp=1;if(D.liv==null)D.liv='prev';const c=dealCalc();if(!c){DEAL=null;return drawDeal()}
+  const D=DEAL;D.wz=1;D.i=D.i||0;D.fit=D.fit||{wifi:0,ife:0};if(D.mp==null)D.mp=D.mode==='lease'?1:0;if(D.mode==='lease'&&!D.mp)D.mp=1;if(D.liv==null)D.liv=D.k==='new'?'white':'prev';const c=dealCalc();if(!c){DEAL=null;return drawDeal()}
   const t=c.t,st=acqStages(D,t);if(D.i>=st.length)D.i=st.length-1;const cur=st[D.i],bad=c.after<0||!!c.none,sc=el.scrollTop;
   const opt=(a,sel,ti,m,r,dd)=>'<div class="ic'+(sel?' sel':'')+'" data-ad="'+a+'"><div class="kv" style="padding:0"><span class="ct" style="color:inherit">'+ti+'</span><span>'+(r||'')+'</span></div><div class="cm">'+m+'</div>'+(dd?'<div class="cm" style="color:#f5b53d">'+dd+'</div>':'')+'</div>';
   let h='<div class="ih"><div class="r">'+(D.i>0?'<button class="ib" data-ad="back">&lsaquo;</button>':'')+'<b>'+t[1]+(D.k==='new'?' &middot; new order':D.mode==='lease'?' &middot; lease':' &middot; purchase')+'</b><button class="ib" data-ad="x">Close</button></div><div class="ip"><i style="width:'+Math.round(100*(D.i+1)/st.length)+'%"></i></div><div class="is">Step '+(D.i+1)+' of '+st.length+' &middot; '+ACQ_LB[cur]+'</div></div>';
   const rows=()=>'<div class="ic">'+c.rows.map(r=>'<div class="kv"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('')+'</div>';
   if(cur==='terms'){
-    h+='<div class="ic">'+th(t,D.liv==='own'?'':(mkPrevLv(c.l,D.mode==='lease'?D.ls:null)||''),1,D.fit&&D.fit.xw?0:1)+'</div>';
+    h+='<div class="ic">'+(D.k==='new'?manufacturerPreview(t):th(t,D.liv==='own'?'':(mkPrevLv(c.l,D.mode==='lease'?D.ls:null)||''),1,D.fit&&D.fit.xw?0:1))+'</div>';
     if(D.k==='used')h+=(typeof mkParty==='function'?mkParty(c):'')+(D.mode==='lease'?lessorList(c):'');
     else h+='<div class="ic"><div class="kv" style="align-items:center"><span>Quantity</span><span><button class="ib" data-ad="dq:-1">&minus;</button> <b style="display:inline-block;min-width:28px;text-align:center">'+D.q+'</b> <button class="ib" data-ad="dq:1">+</button></span></div></div>'+(t[23]?'<div class="cm" style="margin:6px 14px">Freighter: '+t[23]+' t payload. Main-deck and lower-deck cargo are set after delivery.</div>':'');
     h+=rows()+'<div class="cm" style="margin:6px 14px">'+c.when+'</div>';
@@ -9290,7 +9378,12 @@ INF.acqcab={c:{n:'Upgrades',d:(D.k==='used'?'Optional. The aircraft is refitted 
      +opt('fit:ife',D.fit.ife,'Seatback entertainment '+INFI('acqife'),'Lifts satisfaction on long flights.',money(fc.ife)+(D.k==='new'&&D.q>1?' each':''))+(D.k==='used'&&D.mode==='buy'?(()=>{const xc={i:c.l?c.l.v*XP.i:0,h:c.l?c.l.v*XP.h:0,w:t[13]*XP.w},df=acqDef(D,t,c),wd=cwide(t)?1.5:1;const wp=NWIMG.has(t[0])?'<div style="margin:0 0 8px">'+th(t,D.liv==='own'?'':(mkPrevLv(c.l,D.mode==='lease'?D.ls:null)||''),1,D.fit.xw?0:1)+'<div class="mut" style="font-size:11.5px;text-align:center">'+(D.fit.xw?'With winglets':'As built, no winglets')+'</div></div>':'';return opt('fit:xi',D.fit.xi,'Pre-purchase inspection '+INFI('acqinsp'),'Checks the aircraft before you pay.',money(xc.i))+opt('fit:xh',D.fit.xh,'Heavy check '+INFI('acqhvy'),'A fresh C-check before handover.',money(xc.h))+(WGL_OK.has(t[0])?wp+opt('fit:xw',D.fit.xw,'Winglet retrofit '+INFI('acqwgl'),'Lower fuel burn on every flight.',money(xc.w)):'')})():'')+rows()}
   else if(cur==='del'){const fee=ACQ_PRI*t[13]*D.q;
     h+=opt('pri:0',!D.pri,'Standard delivery','Delivered on the manufacturer\'s normal schedule.',fmtD(leadMs(t)))+opt('pri:1',D.pri,'Priority slot','Pay '+Math.round(ACQ_PRI*100)+'% of the price (about '+money(fee)+') to move up the delivery queue.',fmtD(leadMs(t)*ACQ_PRIT),'Paid today, not refundable.')+rows()}
-  else if(cur==='own'||cur==='liv'){INF.acqown={c:{n:'Make it yours',d:'Used aircraft come with another airline\'s paint. Colours are cosmetic, and a repaint is done before delivery. The registration is the aircraft\'s tail number, tied to your country of registry.'},x:{tg:'',ch:[]}};h+='<div class="row" style="margin:10px 14px 0"><b>Make it yours</b>'+INFI('acqown')+'</div>';if(D.k==='used'&&acqLiv()){
+  else if(cur==='own'||cur==='liv'){INF.acqown={c:{n:'Make it yours',d:'Used aircraft come with another airline\'s paint. Colours are cosmetic, and a repaint is done before delivery. The registration is the aircraft\'s tail number, tied to your country of registry.'},x:{tg:'',ch:[]}};h+='<div class="row" style="margin:10px 14px 0"><b>Make it yours</b>'+(D.k==='used'?INFI('acqown'):'')+'</div>';
+    if(D.k==='new'){
+      const choice=(id,name)=>'<button type="button" class="bt'+(D.liv===id?' pri':'')+'" aria-pressed="'+(D.liv===id)+'" data-ad="liv:'+id+'">'+name+'</button>';
+      h+='<div class="ic"><div class="ct">Livery on delivery</div><div class="bar" style="margin-top:8px">'+choice('white','Factory white')+choice('airline','Apply airline livery')+'</div></div>';
+    }
+    if(D.k==='used'&&acqLiv()){
     {const les=D.mode==='lease'?D.ls:null,pv=mkPrevLv(c.l,les),pn=pv&&String(pv)[0]==='~'?mkPrevName(c.l,les):null;h+='<div style="margin:8px 14px 0">'+th(t,D.liv==='own'?'':(pv!=null?pv:''),1)+'<div class="mut" style="font-size:11.5px;text-align:center">'+(D.liv==='own'?'Your colours':(pn?'As delivered: '+insEsc(pn)+' white':'Previous airline colours'))+'</div></div>'}
     h+=''
      +opt('liv:prev',D.liv==='prev','Keep previous colours','Fly it as it is. No cost, no time out of service.','Free')
@@ -9305,7 +9398,7 @@ INF.acqcab={c:{n:'Upgrades',d:(D.k==='used'?'Optional. The aircraft is refitted 
   else if(cur==='reg'){h+='<div style="margin:10px 12px">'+regBlock()+'</div>'}
   else if(cur==='sign'){h+=(bad?'<div class="ic" style="border-color:#7a1f24"><div class="cm" style="color:#f3a8a8">Not enough cash: short by '+money(-c.after)+'. Consider a loan in Finance, or a lease.</div></div>':'')+acqContract(D,c,t)}
   else{const cf=(D.k==='new'||D.mode==='buy')&&!isCg(t)?(D.cfg||cDef(t)):null,x=D.fit,cn=[x.wifi?'Wi-Fi':'',x.ife?'Entertainment':''].filter(Boolean).join(', ')||'None';
-    h+='<div class="ic"><div class="ct">'+t[1]+'</div><div class="kv"><span>Terms</span><span>'+(D.k==='new'?'Buy new x'+D.q:D.mode==='buy'?'Buy used'+(c.l&&c.l.seller?' from '+c.l.seller.n:''):'Lease'+(c.o?' from '+c.o.les.n:''))+'</span></div>'+(cf?'<div class="kv"><span>Cabin</span><span>'+cTxt(cf)+'</span></div>':'')+(isCg(t)?'':'<div class="kv"><span>Connectivity</span><span>'+cn+'</span></div>')+(st.indexOf('liv')>=0?'<div class="kv"><span>Livery</span><span>'+(D.liv==='own'?'Your colours':'Previous colours')+'</span></div>':'')+(D.k==='new'?'<div class="kv"><span>Delivery</span><span>'+(D.pri?'Priority':'Standard')+'</span></div>':'')+'<div class="kv"><span>Maintenance</span><span>'+MP_N[D.mp||0]+'</span></div><div class="kv"><span>Registration</span><span>'+(D.k==='new'&&D.q>1?'Automatic':FLAG(D.cc)+' '+D.reg)+'</span></div></div>'+rows()
+    h+='<div class="ic"><div class="ct">'+t[1]+'</div><div class="kv"><span>Terms</span><span>'+(D.k==='new'?'Buy new x'+D.q:D.mode==='buy'?'Buy used'+(c.l&&c.l.seller?' from '+c.l.seller.n:''):'Lease'+(c.o?' from '+c.o.les.n:''))+'</span></div>'+(cf?'<div class="kv"><span>Cabin</span><span>'+cTxt(cf)+'</span></div>':'')+(isCg(t)?'':'<div class="kv"><span>Connectivity</span><span>'+cn+'</span></div>')+(D.k==='new'?'<div class="kv"><span>Livery</span><span>'+manufacturerLiveryLabel(D.liv)+'</span></div>':'')+(D.k==='new'?'<div class="kv"><span>Delivery</span><span>'+(D.pri?'Priority':'Standard')+'</span></div>':'')+'<div class="kv"><span>Maintenance</span><span>'+MP_N[D.mp||0]+'</span></div><div class="kv"><span>Registration</span><span>'+(D.k==='new'&&D.q>1?'Automatic':FLAG(D.cc)+' '+D.reg)+'</span></div></div>'+rows()
      +'<div class="ic"><div class="kv"><span>Cash now</span><span>'+money(S.cash)+'</span></div><div class="kv"><span>Pay today</span><span>'+money(c.up)+'</span></div><div class="kv"><span>Cash after</span><span style="color:'+(bad?'#ff7b7b':'#43e0b3')+'">'+money(c.after)+'</span></div><div class="cm">'+c.rec+'</div><div class="cm">'+c.when+'</div></div>'
      +(bad?'<div class="ic" style="border-color:#7a1f24"><div class="cm" style="color:#f3a8a8">Not enough cash: short by '+money(-c.after)+'. Consider a loan in Finance, or a lease.</div></div>':D.k==='new'&&c.after<c.bal?'<div class="ic" style="border-color:#7a6320"><div class="cm" style="color:#f5b53d">After the deposit you hold less than the delivery balance. If cash is short on delivery day, delivery slips one game month.</div></div>':'')}
   const last=cur==='sign',btn=last?(D.sg===1?'<button class="bt" disabled>Signing&hellip;</button>':D.sg===2?'<button class="bt" disabled>Signed</button>':'<button class="bt pri" id="dl_ok" data-ad="sign"'+(bad?' disabled':'')+'>Sign &amp; confirm '+(D.k==='new'?'order':D.mode==='buy'?'purchase':'lease')+'</button>'):'<button class="bt pri" id="dl_next" data-ad="next"'+(c.none?' disabled':'')+'>'+(st[D.i+1]==='sign'?'Review contract':'Next')+'</button>';
@@ -9324,7 +9417,7 @@ function acqContract(D,c,t){const nw=D.k==='new',ls=D.k==='used'&&D.mode==='leas
    +'<div class="dt">'+title+'</div><div class="dn">Agreement No. '+no+'</div>'
    +'<h5>Parties</h5><table>'+row(role[0],'<b>'+insEsc(S.name)+'</b>')+row(role[1],'<b>'+insEsc(cp)+'</b>')+'</table>'
    +'<h5>Aircraft</h5><table>'+row('Type',insEsc(t[1])+(q>1?' x'+q:''))+row('Registration',q>1?'Assigned on delivery':insEsc(D.reg))+(q>1?'':row('Serial number (MSN)',msn))+(nw?'':row('Built',l.year+' ('+l.age+' yr)')+row('Hours and cycles',l.fh.toLocaleString()+' h, '+l.cyc.toLocaleString()+' cycles')+row('Condition',l.cond+'%'))+'</table>'
-   +'<h5>Specification</h5><table>'+row('Cabin',cabT)+(isCg(t)?'':row('Connectivity',cn)+acqXRow(D,t))+(D.k==='used'&&acqLiv()?row('Livery',D.liv==='own'?'Repainted in '+insEsc(S.name)+' colours':'Previous colours'):'')+row('Maintenance',MP_N[D.mp||0])+'</table>'
+   +'<h5>Specification</h5><table>'+row('Cabin',cabT)+(isCg(t)?'':row('Connectivity',cn)+acqXRow(D,t))+(nw?row('Livery',manufacturerLiveryLabel(D.liv)):acqLiv()?row('Livery',D.liv==='own'?'Repainted in '+insEsc(S.name)+' colours':'Previous colours'):'')+row('Maintenance',MP_N[D.mp||0])+'</table>'
    +'<h5>Price and payment</h5><table>'+c.rows.filter(r=>r[0]!=='Seller'&&r[0]!=='Resale value now'&&r[0]!=='Lessor').map(r=>row(r[0],r[1])).join('')+row('<b>Payable on signing</b>','<b>'+money(c.up)+'</b>')+'</table><div style="font-size:12px;margin-top:4px">'+c.rec+'</div>'
    +'<h5>Delivery</h5><div style="font-size:12.5px">'+c.when+'</div>'
    +'<h5>Terms</h5>'+cl.map(x=>'<div style="font-size:12.5px;margin:3px 0">'+x+'</div>').join('')
@@ -9334,7 +9427,7 @@ function acqContract(D,c,t){const nw=D.k==='new',ls=D.k==='used'&&D.mode==='leas
    +(D.sg===2?'<div class="stp">EXECUTED<small>'+no+'</small></div>':'')+'</div>'}
 document.addEventListener('input',e=>{if(e.target.id==='dl_sgn'&&DEAL)DEAL.nm=e.target.value});
 function acqGo(){const D=DEAL,c=dealCalc(),t=c.t,x=D.fit||{},f1=acqFit1(D,t),q=D.k==='new'?D.q:1,n0=now(),len=S.orders.length;DEAL=null;drawDeal();
-  if(D.k==='new')order(D.id,D.q,D.cc,D.reg,D.cfg);else if(D.mode==='buy')buy(D.id,D.reg);else leaseIt(D.id,D.reg,D.ls);
+  if(D.k==='new')order(D.id,D.q,D.cc,D.reg,D.cfg,D.liv);else if(D.mode==='buy')buy(D.id,D.reg);else leaseIt(D.id,D.reg,D.ls);
   if(S.orders.length>len){const o=S.orders[S.orders.length-1];
     if(D.k==='new'){o.mp=D.mp||0;if(f1>0){o.bal+=f1*q;o.fit={wifi:x.wifi?1:0,ife:x.ife?1:0}}if(D.pri){LG('Aircraft purchases').cash-=ACQ_PRI*t[13]*D.q;o.due=n0+(o.due-n0)*ACQ_PRIT;o.fs=o.due-(o.fm||0)}}
     else{const rt=acqRetro(D,t);if(rt.tot>0){o.due+=rt.tot*6*MIN;o.fs+=rt.tot*6*MIN}if(D.cfg&&D.mode==='buy'){const k=cCost(t,cDef(t),D.cfg,false);o.cfg={...D.cfg};LG('Cabin refits').cash-=k.cost}const rp=acqRp(D);{const xc=acqXc(D,t,c),dfc=acqDef(D,t,c);if(xc.i)LG('Inspections').cash-=xc.i;if(xc.h)LG('Heavy checks').cash-=xc.h;if(xc.w)LG('Aircraft upgrades').cash-=xc.w;if(dfc>0&&!x.xi)o.dfc=dfc;if(x.xi)setTimeout(()=>{try{INF.insrep={c:{n:'Inspection report · '+t[1],d:dfc>0?'Engineers found hidden defects worth '+money(dfc)+'. The seller has agreed to cover the repairs, so it costs you nothing extra.':'Engineers found no hidden problems. The aircraft is in the condition described.'},x:{tg:'',ch:[dfc>0?'Defects found':'Clean',dfc>0?'Seller covered '+money(dfc):'No repairs needed']}};const e=document.createElement('span');e.dataset.inf='insrep';e.style.display='none';document.body.appendChild(e);e.click();e.remove()}catch(e){}},1500);o.xh=x.xh?1:0;o.xw=x.xw&&WGL_OK.has(t[0])?1:0}if(f1>0){LG('Aircraft upgrades').cash-=f1;o.fit={wifi:x.wifi?1:0,ife:x.ife?1:0,fc:f1}}
@@ -9715,7 +9808,7 @@ function mkTypes(){const {used,L,Tn}=mkSets();let rows=[];
   const fch=fams.length>1?'<div class="mfch">'+fams.map(f=>'<button data-mfj="'+f.n.replace(/"/g,'')+'">'+f.n+' <span>'+f.c+'</span></button>').join('')+'</div>':'';
   let lastF=null;
   return '<div class="mct">'+rows.length+' types in '+fams.length+(fams.length===1?' family':' families')+' &middot; swipe</div>'+fch+'<div class="mcar">'+rows.map((x,i)=>{const t=x.t,fam=FAM_NAME(t)||'Other',div=fam!==lastF?(lastF=fam,'<div class="mfam" data-fam="'+fam.replace(/"/g,'')+'"><small>FAMILY</small><b>'+fam+'</b><small>'+(fams.find(f=>f.n===fam)||{c:0}).c+' types &rarr;</small></div>'):'',lock=(()=>{try{return acLock(t)!==''}catch(e){return false}})();
-    return div+'<button class="mcd" '+(used?'data-mk="ty:'+t[0]+'"':'data-av="'+t[0]+'"')+' style="animation-delay:'+Math.min(i,6)*.06+'s"><div class="hd"><div class="lg">'+t[0]+'</div><div><h3>'+t[1]+'</h3><small>'+(FAM_NAME(t))+'</small></div></div><div class="pic">'+th(t)+'</div><div class="ch"><span class="mch">'+FLI.seat+t[3]+' seats</span><span class="mch">'+t[9].toLocaleString()+' nm</span>'+(used?(x.s?'<span class="mch ok">'+x.s+' for sale</span>':'')+(x.z?'<span class="mch">'+x.z+' for lease</span>':''):'')+(lock?'<span class="mch am">'+FLI.warn+'Locked</span>':'')+'</div><div class="pr2">'+(used?(x.p?'from '+money(x.p):'lease from '+money(amtL(x.q))+(S.bill==='week'?'/wk':'/mo')):money(x.p))+'</div></button>'}).join('')+'</div>'}
+    return div+'<button class="mcd" '+(used?'data-mk="ty:'+t[0]+'"':'data-av="'+t[0]+'"')+' style="animation-delay:'+Math.min(i,6)*.06+'s"><div class="hd"><div class="lg">'+t[0]+'</div><div><h3>'+t[1]+'</h3><small>'+(FAM_NAME(t))+'</small></div></div><div class="pic">'+(used?th(t):manufacturerPreview(t))+'</div><div class="ch"><span class="mch">'+FLI.seat+t[3]+' seats</span><span class="mch">'+t[9].toLocaleString()+' nm</span>'+(used?(x.s?'<span class="mch ok">'+x.s+' for sale</span>':'')+(x.z?'<span class="mch">'+x.z+' for lease</span>':''):'')+(lock?'<span class="mch am">'+FLI.warn+'Locked</span>':'')+'</div><div class="pr2">'+(used?(x.p?'from '+money(x.p):'lease from '+money(amtL(x.q))+(S.bill==='week'?'/wk':'/mo')):money(x.p))+'</div></button>'}).join('')+'</div>'}
 const FAM_NAME=t=>{try{return faOf(t)}catch(e){return''}};
 function mkList(){const all=mkMk().filter(l=>l.t[0]===MKS.ty),ns=all.filter(l=>l.kind!=='lease').length,nl=all.length-ns;
   const k=MKS.kind==='lease'?'lease':'sale';
@@ -9932,7 +10025,7 @@ document.addEventListener('change',e=>{const id=e.target.id,v=e.target.value;if(
 function fareMig(){const v=S.fareV||1;if(v>=4)return;if(v===3){S.fareV=4;S.routes.forEach(r=>{if(!AP[r.o]||!AP[r.d])return;const d=nm(r.o,r.d);FKON=false;const o=refFare(d,r.o,r.d);FKON=true;const n=refFare(d,r.o,r.d);if(o&&n!==o)r.fare=Math.round(r.fare/o*n)});save();return}S.fareV=4;S.routes.forEach(r=>{if(!AP[r.o]||!AP[r.d])return;const d=nm(r.o,r.d),oldRef=v===2?refFareV2(d,r.o,r.d):refFareGen(d),nw=refFare(d,r.o,r.d);if(oldRef&&nw!==oldRef)r.fare=Math.round(r.fare/oldRef*nw)});save()}
 /* Gatwick: secondary London airport, demand ~55% of the Heathrow pair, same great-circle method */
 function lgwPairs(){if(!AP.LGW)return;Object.keys(AP).forEach(x=>{if(x==='LGW'||x==='LHR'||PAIR[x+'|LGW']||!PAIR[x+'|LHR'])return;const h=PAIR[x+'|LHR'],A=AP[x],B=AP.LGW,r=v=>v*Math.PI/180,dl=Math.sin(r(B.lat-A.lat)/2)**2+Math.cos(r(A.lat))*Math.cos(r(B.lat))*Math.sin(r(B.lon-A.lon)/2)**2,d=Math.round(3440.065*2*Math.asin(Math.sqrt(dl))),p=[A.i,B.i,d,Math.round(h[3]*.95),0];PAIR[x+'|LGW']=PAIR['LGW|'+x]=p})}
-function start(){NETOK=true;rightsInit();slotsInit();fareMig();tick();render()}
+function start(){NETOK=true;if(saveProblem437){if(!LOCKED)showSaveRecovery437();return}rightsInit();slotsInit();fareMig();tick();render()}
 fetch('network.json').then(r=>{if(!r.ok)throw Error('network');return r.json()}).then(j=>{j.ap.forEach((a,i)=>{AP[a[0]]={i,iata:a[0],city:(a[1]||'').trim()||('Country: '+a[2]),cc:a[2],lat:a[3],lon:a[4],eff:a[5],paved:a[6],grade:a[7],tier:a[8],pop:a[9],land:a[10],psc:a[11],cap:a[12],rw:a[13],m:a[14]}});RK=j.K;
   j.pairs.forEach(p=>{const a=j.ap[p[0]][0],b=j.ap[p[1]][0];PAIR[a+'|'+b]=PAIR[b+'|'+a]=p});lgwPairs();researchApply();try{start()}catch(e){console.error(e);$('#view').textContent='Airline startup failed. Reload to try again.'}}).catch(()=>{$('#view').innerHTML='<div class="warn">Could not load network.json.</div>'});
 
@@ -9948,16 +10041,16 @@ function pinView(id,msg){const p=PR.find(x=>x.id===id);AO('<h3>'+p.name.replace(
 function confirmView(kind){const nm=(S.name||'this airline').replace(/</g,'&lt;');AO('<h3>'+(kind==='reset'?'Reset '+nm+'?':'Delete '+nm+'?')+'</h3><div class="mut" style="margin:6px 0 10px">'+(kind==='reset'?'All aircraft, routes, cash and history are wiped and you start again from the setup page. The airline name and PIN stay.':'This removes the profile and its save from this device'+(typeof CL!=='undefined'&&CL.ses?' and deletes its cloud backup.':'.'))+' This cannot be undone.</div><div class="row" style="gap:6px;justify-content:flex-start"><button class="pri" style="background:var(--red);border-color:var(--red)" data-ac="do|'+kind+'">'+(kind==='reset'?'Reset airline':'Delete airline')+'</button><button data-ac="x">Cancel</button></div>')}
 function menuView(){AO('<h3>'+(S.name||'Airline').replace(/</g,'&lt;')+'</h3><div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap"><button data-ac="out">Switch airline / log out</button><button data-ac="reset">Reset airline</button><button data-ac="delete">Delete airline</button><button data-ac="x">Close</button></div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(!b)return;e.stopPropagation();const [k,id]=b.dataset.ac.split('|');
-  const go=i=>{try{sessionStorage.removeItem('gom_lo');localStorage.setItem('gom_cur',i)}catch(e){}location.reload()};
+  const go=i=>{flushPendingSave();RLD=1;try{sessionStorage.removeItem('gom_lo');localStorage.setItem('gom_cur',i)}catch(e){}location.reload()};
   if(k==='switch')menuView();else if(k==='x')ACX();else if(k==='buyout'){const pr=invBuy();if(S.cash<pr){toast('Need '+money(pr)+' to buy out the investor',1);return}LG('Investor buy-out').cash-=pr;S.inv=0;save();render();toast('Investor bought out')}else if(k==='list')loginView();
   else if(k==='reset')confirmView('reset');else if(k==='delete')confirmView('delete');
-  else if(k==='out'){try{sessionStorage.removeItem('gom_ok');sessionStorage.setItem('gom_lo','1');localStorage.removeItem('gom_cur')}catch(e){}location.reload()}
+  else if(k==='out'){flushPendingSave();RLD=1;try{sessionStorage.removeItem('gom_ok');sessionStorage.setItem('gom_lo','1');localStorage.removeItem('gom_cur')}catch(e){}location.reload()}
   else if(k==='in'){const p=PR.find(x=>x.id===id);if(p.pin)pinView(id);else go(id)}
   else if(k==='pin'){const p=PR.find(x=>x.id===id),v=document.getElementById('ac_pin').value;if(pinH(v)===p.pin){try{sessionStorage.setItem('gom_ok',id)}catch(e){}go(id)}else pinView(id,'Wrong PIN.')}
   else if(k==='new'){const nm=document.getElementById('ac_n').value.trim(),pn=document.getElementById('ac_p').value.trim(),ceo=((document.getElementById('ac_ceo')||{}).value||'').trim();if(!nm){loginView('Enter an airline name.');return}if(!ceo){loginView('Enter your name as CEO.');return}{const lo=nm.toLowerCase();if(PR.some(p=>String(p.name).trim().toLowerCase()===lo)||((typeof CL!=='undefined'&&CL.list)||[]).some(x=>String(x.airline||'').trim().toLowerCase()===lo)){loginView('You already have an airline called '+nm.replace(/</g,'&lt;')+'. Choose a different name.');return}}if(pn&&!/^\d{4}$/.test(pn)){loginView('PIN must be 4 digits.');return}
     const i='p'+Date.now().toString(36);PR.push({id:i,name:nm,ceo:ceo,k:'gom2_'+i,pin:pn?pinH(pn):0});prSave();try{if(pn)sessionStorage.setItem('gom_ok',i)}catch(e){}go(i)}
   else if(k==='guest'){const i='p'+Date.now().toString(36);PR.push({id:i,name:'New airline',k:'gom2_'+i,pin:0});prSave();go(i)}
-  else if(k==='do'){const p=PR.find(x=>x.id===CUR);try{localStorage.removeItem(SK)}catch(e){}if(id==='delete'){PR=PR.filter(x=>x!==p);prSave();try{localStorage.removeItem('gom_cur')}catch(e){}
+  else if(k==='do'){const p=PR.find(x=>x.id===CUR);try{localStorage.removeItem(SK);saveRecovery437.remove(SK)}catch(e){toast('Could not clear the airline on this device.',1);return}RLD=1;if(id==='delete'){PR=PR.filter(x=>x!==p);prSave();try{localStorage.removeItem('gom_cur')}catch(e){}
     if(p&&p.cid&&typeof CL!=='undefined'&&CL.ses){Promise.race([clApi('saves?slot=eq.'+encodeURIComponent(p.cid),{method:'DELETE'}).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>location.reload());return}}
   location.reload()}
 },true);
@@ -9970,11 +10063,11 @@ const menus=[
  ['mpm','Map','mpm map rmap','M2 6L9 3 15 6 22 3V18L15 21 9 18 2 21ZM9 3V18M15 6V21'],
  ['flm','Fleet','flm fleet used new les mxt','M10 10L2 15V17L10 15V19L7 21H17L14 19V15L22 17V15L14 10V5Q12 0 10 5Z'],
  ['opm','Ops','opm board','M2 12H7L10 4 14 20 17 12H22'],
- ['net','Network','net hubs ap apm routes cx avw tt plan gnd','M9 3H15V9H9ZM12 9V13M5 16V13H19V16M2 16H8V22H2ZM16 16H22V22H16Z'],
+ ['net','Network','net hubs ap apm routes avw tt plan gnd','M9 3H15V9H9ZM12 9V13M5 16V13H19V16M2 16H8V22H2ZM16 16H22V22H16Z'],
  ['mkt','Commercial','mkt ads loy book svc cargo sims','M3 7H21V20H3ZM9 7V4H15V7M3 12H21M12 11V14'],
- ['mnm','Finance','mnm log bank inv stk ins rbd','M3 9L12 3 21 9ZM5 12V18M12 12V18M19 12V18M2 21H22'],
+ ['mnm','Finance','mnm log bank inv stk ins','M3 9L12 3 21 9ZM5 12V18M12 12V18M19 12V18M2 21H22'],
  ['crew','People','crew','M3 20Q3 13 10 13T17 20M10 4A3.5 3.5 0 1 0 10.1 4M16 5Q22 8 16 11M18 14Q22 15 22 20'],
- ['rvm','Corporate','rvm riv news','M4 21V3H15V21M15 9H21V21M8 7H11M8 11H11M8 15H11M2 21H22'],
+ ['rvm','Corporate','rvm cx riv news rbd','M4 21V3H15V21M15 9H21V21M8 7H11M8 11H11M8 15H11M2 21H22'],
  ['settings','Settings','settings tools','M3 6H21M3 12H21M3 18H21M7 4V8M16 10V14M10 16V20'],
  ['','More','','M3 6H21M3 12H21M3 18H21']]
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+menus[i][3]+'"/></svg>'
@@ -9990,7 +10083,7 @@ function shell(){
  document.body.classList.toggle('dHome',show&&tab==='ov')
  if(!show)return
  const N=by('tabs')
- N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v436</small>'
+ N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v437</small>'
  const top=document.querySelector('.hud .top')
  if(!by('dTools'))top.insertAdjacentHTML('afterbegin','<div id="dTools"><button title="Search" data-dcmd="more" aria-label="Find a screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg> <span>Search</span></button><button data-dcmd="alerts">Alerts</button></div>')
  if(!top.querySelector('.m5rail'))top.insertAdjacentHTML('afterbegin','<button type="button" class="m5rail" aria-controls="tabs">☰</button>');phone5.sync()
@@ -10018,7 +10111,7 @@ function network(){
 function hero(){
  const f=S.fleet[0]||S.orders[0],t=f&&TY[f.code],h=AP[S.base]
  const a=brandAircraft(f)
- return '<div class="dHero"><div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v436</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
+ return '<div class="dHero"><div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v437</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
 }
 function metrics(){
  const w=actWin(),st=S.stat
@@ -10109,11 +10202,10 @@ document.addEventListener('click',e=>{if(drawer.contains(e.target)&&e.target.clo
 const home=netHome,baseRender=render
 let query=''
 const art=f=>sideSVG(TY[f.code],LV(),{})
-const label=(title,value)=>'<div><small>'+title+'</small><strong>'+value+'</strong></div>'
 netHome=function(k){
- if(k==='net')return '<ob-network></ob-network>';if(k!=='flm')return home.apply(this,arguments)
- const a=S.fleet,first=a[0]||S.orders[0],leased=a.filter(f=>f.how==='lease').length
- return '<section class="pfHub"><div class="pfSky">'+brandAircraft(first)+'</div><small>Fleet management</small><h2>'+a.length+' aircraft</h2><div class="pfStats">'+label('Owned',a.length-leased)+label('Leased',leased)+label('Airborne',a.filter(f=>status(f).air).length)+label('Incoming',S.orders.reduce((n,o)=>n+(o.n||1),0))+'</div></section><div class="pfDoors">'+home.apply(this,arguments)+'</div>'
+ if(k==='net')return '<ob-network></ob-network>';
+ if(k==='flm')return fleet437.view();
+ return home.apply(this,arguments);
 }
 function filter(v){
  let shown=0
@@ -10516,7 +10608,7 @@ document.addEventListener('click',e=>{
 })()
 
 
-if(LOCKED){if(!CUR)loginView();else pinView(CUR)}
+if(LOCKED){if(!CUR)loginView();else pinView(CUR)}else if(saveProblem437)showSaveRecovery437()
 document.querySelector('h1').textContent=S.name||'Off Blocks';
 render();setInterval(()=>{if(document.hidden)return;if(NETOK&&tick())render();else hud()},2000);
 </script><script src="studio/obpaint-435.js"></script><script>
@@ -10661,4 +10753,4 @@ body.dShell ob-network .nxGeo.m5focus .nxStage{min-height:0}
 </style><script src="bridge.v436.js"></script>
 <script src="booking-6d.v436.js"></script>
 <script src="revenue-6f.v436.js"></script>
-<script src="commercial-bridge.v436.js"></script><style>html:has(#morning-rush[open]){overflow:hidden}</style><script src="morning-rush.v436.js"></script><script src="last-connection.v436.js"></script><script src="challenge-bridge.v436.js"></script><script src="timetable-ui.v436.js"></script><script src="maintenance-ui.v436.js"></script><script src="recovery-ui.v436.js"></script><script src="renewal-ui.v436.js"></script></body></html>
+<script src="commercial-bridge.v436.js"></script><style>html:has(#morning-rush[open]){overflow:hidden}</style><script src="morning-rush.v436.js"></script><script src="last-connection.v436.js"></script><script src="challenge-bridge.v436.js"></script><script src="timetable-ui.v436.js"></script><script src="maintenance-ui.v436.js"></script><script src="recovery-ui.v436.js"></script><script src="renewal-ui.v436.js"></script><script src="finance-437.js"></script><script src="people-437.js"></script><script src="corporate-437.js"></script><script src="fleet-437.js"></script></body></html>
