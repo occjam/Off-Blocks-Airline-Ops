@@ -15,7 +15,14 @@ const title = (name,controls='') => '<div class="row head"><h2>'+name+'</h2>'+co
 const code = r => safe(r.origin)+' → '+safe(r.dest);
 const caption = r => code(r)+' · '+safe(r.city);
 const art = r => {const src=api.artwork(r.code);return src?'<img class="jet" src="'+safe(src)+'" alt="">':''};
-let data, current, other, page=new URLSearchParams(location.search).get('view')==='bookings'?pages.indexOf('Bookings'):0, metric='Profit', period=7, zoom=1, sort='Profit', filter='All', flightId='', factor=null, flash='';
+const entry = new URLSearchParams(location.search);
+const landing = entry.get('landing')==='1';
+const landingLinks = () => landing ? '<section class="cm-activity-links" aria-label="Commercial activities">'+
+  [['cargo','Cargo'],['ads','Advertising'],['loy','Loyalty'],['sims','Travellers']]
+    .map(([page,label])=>button('tool:'+page,label)).join('')+'</section>' : '';
+const entryPage = {bookings:'Bookings',finance:'Finance'}[entry.get('view')];
+let entryRoute = entry.get('route');
+let data, current, other, page=entryPage?pages.indexOf(entryPage):0, metric='Profit', period=7, zoom=1, sort='Profit', filter='All', flightId='', factor=null, flash='';
 const chosen = () => data.routes.find(r=>r.id===current);
 const flight = () => chosen()?.flights.find(f=>f.id===flightId);
 const color = r => r.profit<0?'bad':r.seats && r.pax/r.seats<.8?'warn':'good';
@@ -35,7 +42,11 @@ function refresh() {
   data=api.snapshot();
   reviewSignals=null;scorePage=0;
   if(!data?.routes.length) return;
-  if(!chosen()) selectRoute(data.routes[0].id);
+  if (!chosen()) {
+    const selected = data.routes.find(route=>String(route.id)===entryRoute);
+    selectRoute((selected||data.routes[0]).id);
+    entryRoute = null;
+  }
   if(!data.routes.some(r=>r.id===other) || other===current) other=data.routes.find(r=>r.id!==current)?.id;
   if(!flight()) {
     const next=chosen().flights.find(f=>!f.closed) || chosen().flights[0];
@@ -102,7 +113,7 @@ function overview(route) {
       }
       return '<article><div><h3>'+heading+'</h3><p>'+detail+'</p></div>'+button('commercial-review:'+index,label,'ghost')+'</article>';
     }).join('')||'<p>No routes meet the review thresholds right now.</p>')+'</section>';
-  return '<div class="cm-overview">'+actionList+commercialRouteResults(route)+'</div>'+commercialScorecard();
+  return '<div class="cm-map-feature">'+mapPanel(true)+selectedService(route)+'</div><div class="cm-overview">'+actionList+commercialRouteResults(route)+'</div>'+commercialScorecard();
 }
 
 function commercialRouteResults(route) {
@@ -165,7 +176,16 @@ function commercialAction(action,argument) {
 }
 
 
-function mapPanel() {
+function selectedService(route) {
+  const fallback = api.artwork(route.code);
+  const metricLabel = {Revenue:period+'-day revenue estimate', Profit:period+'-day contribution estimate', Load:'Expected load', Fare:'Base fare'}[metric];
+  return '<section class="panel cm-service"><div class="cm-service-info"><small>Selected service</small><h2>'+code(route)+'</h2><p>'+safe(route.from)+' to '+safe(route.city)+'</p></div>'+
+    '<div class="cm-service-art"><img data-cm-aircraft '+(fallback?'src="'+safe(fallback)+'" ':'')+'alt=""></div>'+
+    '<div class="cm-service-info"><p class="cm-aircraft-label">'+safe(route.model)+' · '+safe(route.reg)+'</p><div class="cm-service-actions">'+
+    button('page:2','Pricing','primary')+button('page:5','Bookings','ghost')+'</div><p class="cm-service-metric">'+metricLabel+' <b>'+fmt(value(route,metric),metric)+'</b></p></div></section>';
+}
+
+function mapPanel(featured=false) {
   const xy = ([longitude,latitude])=>[(longitude+180)/.36,(90-latitude)/.36];
   const points=data.routes.flatMap(r=>[xy(r.a),xy(r.b)]);
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
@@ -178,10 +198,10 @@ function mapPanel() {
   for (const {r,i} of ordered) {
     const [a,b]=xy(r.a),[c,d]=xy(r.b);
     const selected=r.id===current;
-    lines+='<path class="line '+color(r)+'" stroke-width="'+scale*(selected?1.6:.6)+'" fill="none" d="M'+a+' '+b+' Q'+(a+c)/2+' '+((b+d)/2-5*scale)+' '+c+' '+d+'"/>';
-    pins+='<g data-act="route:'+i+'" class="pin '+color(r)+'" role="button" tabindex="0" aria-label="'+caption(r)+'"><title>'+caption(r)+' · '+fmt(value(r,metric),metric)+'</title><circle cx="'+a+'" cy="'+b+'" r="'+scale+'" style="fill:#ffd07a"/><circle cx="'+c+'" cy="'+d+'" r="'+2*scale+'"/><text x="'+(c+2.6*scale)+'" y="'+(d-1.1*scale)+'" style="font-size:'+4.5*scale+'px" fill="'+(selected?'#89ffdb':'#fff')+'" stroke="#071b2b" stroke-width="'+1.3*scale+'" paint-order="stroke">'+safe(r.dest)+'<tspan class="map-value"> '+fmt(value(r,metric),metric)+'</tspan></text></g>';
+    lines+='<path class="line '+(selected&&featured?'cm-route-selected':color(r))+'" stroke-width="'+scale*(selected?1.6:.6)+'" fill="none" d="M'+a+' '+b+' Q'+(a+c)/2+' '+((b+d)/2-5*scale)+' '+c+' '+d+'"/>';
+    pins+='<g data-act="route:'+i+'" class="pin '+color(r)+(selected&&featured?' cm-pin-selected':'')+'" role="button" tabindex="0" aria-pressed="'+selected+'" aria-label="'+caption(r)+'"><title>'+caption(r)+' · '+fmt(value(r,metric),metric)+'</title><circle cx="'+a+'" cy="'+b+'" r="'+scale+'" style="fill:#ffd07a"/><circle cx="'+c+'" cy="'+d+'" r="'+2*scale+'"/><text x="'+(c+2.6*scale)+'" y="'+(d-1.1*scale)+'" style="font-size:'+4.5*scale+'px" fill="'+(selected?'#89ffdb':'#fff')+'" stroke="#071b2b" stroke-width="'+1.3*scale+'" paint-order="stroke">'+safe(r.dest)+(featured?'':'<tspan class="map-value"> '+fmt(value(r,metric),metric)+'</tspan>')+'</text></g>';
   }
-  return '<section class="panel map">'+title('Network map',toggle(metricNames,metric,'metric'))+'<div class="ocean"><svg class="world" aria-label="Network routes" viewBox="'+[x,y,width,height].join(' ')+'"><path fill="#214459" fill-rule="evenodd" stroke="#3b6479" stroke-width=".25" d="'+api.land()+'"/><path fill="none" stroke="#426378" stroke-width=".2" d="'+api.borders()+'"/>'+lines+pins+'</svg><div class="zoom">'+button('zoom:in','+<span class="sr"> Zoom in</span>')+button('zoom:out','−<span class="sr"> Zoom out</span>')+button('zoom:fit','Fit')+'</div></div><div class="legend"><span class="good">● Healthy</span><span class="warn">● Soft demand</span><span class="bad">● Loss</span></div></section>';
+  return '<section class="panel map'+(featured?' cm-feature-map':'')+'">'+title(featured?'Route map':'Network map',toggle(metricNames,metric,'metric'))+'<div class="ocean"><svg class="world" aria-label="Network routes" viewBox="'+[x,y,width,height].join(' ')+'"><path fill="#214459" fill-rule="evenodd" stroke="#3b6479" stroke-width=".25" d="'+api.land()+'"/><path fill="none" stroke="#426378" stroke-width=".2" d="'+api.borders()+'"/>'+lines+pins+'</svg><div class="zoom">'+button('zoom:in','+<span class="sr"> Zoom in</span>')+button('zoom:out','−<span class="sr"> Zoom out</span>')+button('zoom:fit','Fit')+'</div></div><div class="legend"><span class="good">● Healthy</span><span class="warn">● Soft demand</span><span class="bad">● Loss</span></div></section>';
 }
 
 function routeTable() {
@@ -443,15 +463,16 @@ function revenueAction(action){
 
 function render() {
   if (!data?.routes.length) {
-    root.innerHTML='<main><h1>Commercial Control Centre</h1><section class="panel"><p>Schedule a passenger route to see fares and revenue estimates.</p>'+button('close','Back to game','primary')+'</section></main>';
+    root.innerHTML='<main><div class="row heading"><h1>Commercial Control Centre</h1>'+button('close',landing?'Home':'Back to game')+'</div><section class="panel cm-empty"><p>Schedule a passenger route to see fares and revenue estimates.</p>'+(landing?button('tool:routes','Plan a route','primary'):'')+'</section>'+landingLinks()+'</main>';
     return;
   }
   const r=chosen();
   const heading=['Commercial Control Centre','Network performance','Fare simulator','Financial analysis','Route comparison','Advanced Bookings','Competitor Intelligence','Automated Pricing'][page];
   const content=[()=>overview(r),()=>'<div class="work network-work">'+mapPanel()+routeDetails(r)+'</div>'+routeTable(),()=>pricing(r),()=>'<div class="cm-finance">'+commercialRouteResults(r)+kpis()+scheduleChart()+routeTable()+'</div>',()=>compare(r),()=>bookingsPage(r),()=>rivalComparison(r),()=>automaticPricing(r)][page]();
-  root.innerHTML='<header><div class="bar"><div class="brand">Off Blocks</div><nav aria-label="Commercial">'+pages.map((label,i)=>'<button type="button" data-act="page:'+i+'" '+(i===page?'class="active" aria-current="page"':'')+'>'+icon(symbols[i])+'<span>'+label+'</span></button>').join('')+'</nav><div class="rtools">'+button('refresh','Refresh')+button('close','Exit')+'</div></div></header><main><div class="row heading"><div><small>Commercial · '+safe(data.airline)+'</small><h1>'+heading+'</h1></div>'+(page!==0&&page!==2&&page!==5&&page!==6&&page!==7?toggle([7,30],period,'period'):'')+'</div>'+
-     '<div class="route-picker">'+selector('primary',current)+button('page:7','Auto pricing','auto-launch')+(page===4&&other?selector('secondary',other,data.routes.filter(t=>t.id!==current)):'')+'</div>'+content+
+  root.innerHTML='<header><div class="bar"><div class="brand">Off Blocks</div><nav aria-label="Commercial">'+pages.map((label,i)=>'<button type="button" data-act="page:'+i+'" '+(i===page?'class="active" aria-current="page"':'')+'>'+icon(symbols[i])+'<span>'+label+'</span></button>').join('')+'</nav><div class="rtools">'+button('refresh','Refresh')+button('close',landing?'Home':'Exit')+'</div></div></header><main><div class="row heading"><div><small>Commercial · '+safe(data.airline)+'</small><h1>'+heading+'</h1></div>'+(page!==0&&page!==2&&page!==5&&page!==6&&page!==7?toggle([7,30],period,'period'):'')+'</div>'+
+     '<div class="route-picker">'+selector('primary',current)+button('page:7','Auto pricing','auto-launch')+(page===4&&other?selector('secondary',other,data.routes.filter(t=>t.id!==current)):'')+'</div>'+(page===0?landingLinks():'')+content+
      '<footer>Route forecasts use baseline operating economics. Departure pricing estimates appear in Pricing.</footer></main>';
+  if(page===0)api.paintRoute(r.reg,root.querySelector('[data-cm-aircraft]'));
 }
 
 function icon(name){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+({overview:'M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z',routes:'M3 4l6-2 6 3 6-2v17l-6 2-6-3-6 2zM9 2v17M15 5v17',pricing:'M3 3h9l10 10-9 9L3 12zM8 8h.1',bookings:'M4 5h16v15H4zM8 2v6m8-6v6M4 10h16M8 14h3m2 0h3',rivals:'M2 7h20M2 17h20M6 3l-4 4 4 4m12 2 4 4-4 4',compare:'M4 20V9h4v11zm7 0V4h4v16zm7 0v-7h4v7z'}[name])+'"/></svg>'}
@@ -465,6 +486,7 @@ function activate(event) {
   if(action.startsWith('commercial-')){commercialAction(action,argument);render();return}
   if(action.startsWith('revenue-')){revenueAction(action);render();return}
   if(action==='close')return api.close();
+  if(action==='tool')return api.openTool(argument);
   if(action==='refresh'){refresh();factor=null;flash='';rivalQuote=null;revenueDraft=null;revenueView=null;revenueMessage='';configuredKey='';}
   if(action==='page'){rivalQuote=null;page=Number(argument);window.scrollTo(0,0)}
   if(action==='route'||action==='edit'){selectRoute(data.routes[argument].id);if(action==='edit'){page=2;window.scrollTo(0,0)}}
@@ -498,6 +520,7 @@ document.addEventListener('change',event=>{
   render();
   document.getElementById(id)?.focus({preventScroll:true});
 });
+window.addEventListener('commercial-resume',()=>{refresh();render()});
 if(api){refresh();render()}
 else root.innerHTML='<main><p>Open Commercial from the game menu.</p></main>';
 

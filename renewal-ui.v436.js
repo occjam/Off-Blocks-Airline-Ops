@@ -49,7 +49,7 @@
   }
   function refresh(){const node=document.querySelector('#renewal12');if(node)node.outerHTML=panel();}
   const before=netHome;
-  netHome=function(page){const content=before.apply(this,arguments);return page==='flm'?panel()+content:content;};
+  netHome=function(page){const content=before.apply(this,arguments);return page==='flm'?content+panel():content;};
   document.addEventListener('change',event=>{
     const field=event.target.dataset.renewal;
     if(!draft||!['from','to','start'].includes(field))return;

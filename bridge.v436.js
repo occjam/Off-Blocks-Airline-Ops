@@ -59,8 +59,7 @@ window.ops={
  challenge(){window.openDispatchChallenge()},
  passengerRecovery(){window.openPassengerRecovery()},
  snapshot,quote:recovery5.quote,commit:recovery5.commit,land:()=>LANDD,
- image(id){
- const f=snapshot().list.find(a=>a.id===id)?.f
+ image(f){
  if(!f)return
  if(!cache){cache=document.createElement('div');cache.style.cssText='position:fixed;top:0;left:0;width:240px;pointer-events:none;opacity:0';document.body.append(cache)}
  if(last!==f){cache.innerHTML=thf(TY[f.code],f);last=f}
