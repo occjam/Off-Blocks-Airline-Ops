@@ -1,6 +1,6 @@
 // Keep the game shell and its offline assets together. Change BUILD for a new release.
-const BUILD='v439-rc6', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
-const legacy=['ob-v439-rc5@'+ROOT,'ob-v439-individual-ground-dev@'+ROOT,'ob-v439-ground-teams-dev@'+ROOT,'ob-v439-rc4@'+ROOT,'ob-v439-people-dev@'+ROOT,'ob-v439-rc3@'+ROOT,'ob-v439-service-fares-dev@'+ROOT,'ob-v439-occ-maintenance-delay-dev@'+ROOT,'ob-v439-rc2@'+ROOT,'ob-v439-livery-pause-dev@'+ROOT,'ob-v439-occ-swap-dev@'+ROOT,'ob-v439-rc1@'+ROOT,'ob-v438-radar-defaults-dev@'+ROOT,'ob-v438@'+ROOT,'ob-v438-rc2@'+ROOT,'ob-v438-flight-radar-dev@'+ROOT,'ob-v438-rc1@'+ROOT,'ob-v437-manufacturer-livery@'+ROOT,'ob-v437-home-hub-dev@'+ROOT,'ob-v437-level-up-redesign-dev@'+ROOT,'ob-v437-level-up-dev@'+ROOT,'ob-v437-manufacturer-livery-dev@'+ROOT,'ob-v437@'+ROOT,'ob-v437-rc1@'+ROOT,'ob-v437-people-finance-visuals-dev@'+ROOT,'ob-v437-visuals-dev@'+ROOT,'ob-v437-finance-layout-dev@'+ROOT,'ob-v437-fleet-dev@'+ROOT,'ob-v437-corporate-dev@'+ROOT,'ob-v437-people-dev@'+ROOT,'ob-v437-commercial-dev@'+ROOT,'ob-v437-finance-dev@'+ROOT,'ob-v437-occ-dev@'+ROOT,'ob-v437-autosave-dev@'+ROOT,'ob-v437-save-dev@'+ROOT,'ob-v436@'+ROOT,'ob-v436-navigation-dev@'+ROOT,'ob-v436-rc1@'+ROOT,'ob-v435-p12-dev@'+ROOT,'ob-v435-p9-dev@'+ROOT,'ob-v435-p11-dev@'+ROOT,'ob-v435-p10-dev@'+ROOT,'ob-v435-p8-dev@'+ROOT,'ob-v435-p7-connection-dev@'+ROOT,'ob-v435-p7-dev@'+ROOT,'ob-v435-p6g-dev@'+ROOT,'ob-v435-p6f-dev@'+ROOT,'ob-v435-p6e-dev@'+ROOT,'ob-v435-p6d-dev@'+ROOT,'ob-v435-p6-dev@'+ROOT,'ob-v435@'+ROOT,'ob-v435-rc1@'+ROOT,'ob-v434-rc1@'+ROOT,'ob-v434-rc2@'+ROOT,'ob-v435-rc2@'+ROOT,'ob-v434@'+ROOT,'ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
+const BUILD='v439', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
+const legacy=['ob-v439-rc6@'+ROOT,'ob-v439-rc5@'+ROOT,'ob-v439-individual-ground-dev@'+ROOT,'ob-v439-ground-teams-dev@'+ROOT,'ob-v439-rc4@'+ROOT,'ob-v439-people-dev@'+ROOT,'ob-v439-rc3@'+ROOT,'ob-v439-service-fares-dev@'+ROOT,'ob-v439-occ-maintenance-delay-dev@'+ROOT,'ob-v439-rc2@'+ROOT,'ob-v439-livery-pause-dev@'+ROOT,'ob-v439-occ-swap-dev@'+ROOT,'ob-v439-rc1@'+ROOT,'ob-v438-radar-defaults-dev@'+ROOT,'ob-v438@'+ROOT,'ob-v438-rc2@'+ROOT,'ob-v438-flight-radar-dev@'+ROOT,'ob-v438-rc1@'+ROOT,'ob-v437-manufacturer-livery@'+ROOT,'ob-v437-home-hub-dev@'+ROOT,'ob-v437-level-up-redesign-dev@'+ROOT,'ob-v437-level-up-dev@'+ROOT,'ob-v437-manufacturer-livery-dev@'+ROOT,'ob-v437@'+ROOT,'ob-v437-rc1@'+ROOT,'ob-v437-people-finance-visuals-dev@'+ROOT,'ob-v437-visuals-dev@'+ROOT,'ob-v437-finance-layout-dev@'+ROOT,'ob-v437-fleet-dev@'+ROOT,'ob-v437-corporate-dev@'+ROOT,'ob-v437-people-dev@'+ROOT,'ob-v437-commercial-dev@'+ROOT,'ob-v437-finance-dev@'+ROOT,'ob-v437-occ-dev@'+ROOT,'ob-v437-autosave-dev@'+ROOT,'ob-v437-save-dev@'+ROOT,'ob-v436@'+ROOT,'ob-v436-navigation-dev@'+ROOT,'ob-v436-rc1@'+ROOT,'ob-v435-p12-dev@'+ROOT,'ob-v435-p9-dev@'+ROOT,'ob-v435-p11-dev@'+ROOT,'ob-v435-p10-dev@'+ROOT,'ob-v435-p8-dev@'+ROOT,'ob-v435-p7-connection-dev@'+ROOT,'ob-v435-p7-dev@'+ROOT,'ob-v435-p6g-dev@'+ROOT,'ob-v435-p6f-dev@'+ROOT,'ob-v435-p6e-dev@'+ROOT,'ob-v435-p6d-dev@'+ROOT,'ob-v435-p6-dev@'+ROOT,'ob-v435@'+ROOT,'ob-v435-rc1@'+ROOT,'ob-v434-rc1@'+ROOT,'ob-v434-rc2@'+ROOT,'ob-v435-rc2@'+ROOT,'ob-v434@'+ROOT,'ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
 const url=p=>new URL(p,ROOT).href;
 const assets={
   "img/home-hubs/hkg.webp": "2PRDnS0bh9rpgifSIl8UD4Pzla42cZPxk5VEBJI5i7U=",
@@ -78,7 +78,7 @@ const assets={
   "commercial.v436.css": "pSiOpmhxCMNEwPMsEcHuWg6LWzhZkZLtR5QIrDSZadw=",
   "bridge.v436.js": "OprYTHuwBGcOM4Cc9QXiiqwzdgmoDYQZ/lM1eOP6zSo=",
   "dispatch.v436.html": "ftC7txFM5fu7suPGI2lbQyljEGRiVG1G5KBZkz13JEM=",
-  "dispatch.v436.js": "F7VCPwpyM+BeBvO4yYDjIZ/6jNo47GB5Tj9BlXTZx8I=",
+  "dispatch.v436.js": "rRzYKNVfEvUgA/cU+Fc6lL3aesAqm2E9mxQ4h2e9hRg=",
   "fleet.png": "275IZ5GcFcfkUa1LT6hRaIQJ50xJoLhyc7RmrHd6aZs=",
   "home.png": "vOnqT0r3aeD/0vNgoaENuSMJYshmTPK8f17dPsr73GE=",
   "icons/icon-192.png": "8QA2bZwFRls9mFEp2FPkR3Jakt6I52JyFfyveoWqZuI=",
@@ -571,7 +571,7 @@ const assets={
   "mapimg/terrain.webp": "fZ34R2AIO04XF5YA6GMjzkHHMwrUKqUr9mTlTrm6chk=",
   "network.json": "me8Oys56823abKqi7oMSquIO8eOJkNis9sxowSPWqBI=",
   "occ.v436.html": "UzIFp4EXBtorUwn1/5YWgWiT9xZ0h+mKSYgEjTa1YHg=",
-  "ops.v436.js": "aouQtjNOaa3YQIGWa5X+W4oE+Dkp11AHWOywO24N+2Q=",
+  "ops.v436.js": "u5kn8Uvhg6dvmirA3OfawAW+7Y965bLrviRd3Wk1Zug=",
   "studio/cut_a.png": "Y0Ppn4WqL9uwaWJfUGJSkRwGi6iBJL5ZXF/iQrROtks=",
   "studio/cut_k.jpg": "aGcRmQBRRgqPl05xNoGny4/npH6SjhvrkqBBNUl1hPA=",
   "studio/cut_map.png": "Xehg/DhYSovTZbpgA1dpq4F0V1hMQh007CG4yrZMa+I=",
