@@ -8,9 +8,11 @@ const reset=svg('<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',16)
 const btn=(cmd,txt,cls='',title='')=>'<button type="button" data-do="'+cmd+'" class="'+cls+'" '+(title?'aria-label="'+title+'" title="'+title+'"':'')+'>'+txt+'</button>'
 const tabs=(key,arr,value)=>'<div class="seg">'+arr.map(x=>btn(key+':'+x,x,x===value?'active':'')).join('')+'</div>'
 const route=f=>f.o+' <span class="arr">→</span> '+f.d
+const matches=(f,k)=>k==='All'||(k==='Maintenance'?f.held:f.state===k)
+const etd=f=>f.awaitingCover?'Awaiting cover':f.at===null?'—':time(f.at)
 function board(short=false){
- const list=flights().filter(f=>short||((filter==='All'||filter===f.state)&&(hub==='All bases'||f.home===hub))).sort((a,b)=>a.dep-b.dep)
- return '<section class="board"><div class="cap"><h2>Flight board <i>'+list.length+'</i></h2>'+(short?btn('view:Flight board','All flights ↗','link'):'<div class="tools">'+btn('go:board','Airport departures','link')+'<select aria-label="Filter by home base">'+['All bases',...new Set(flights().map(f=>f.home))].map(x=>'<option '+(hub===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>')+'</div>'+(!short?tabs('filter',['All','Airborne','Upcoming','Maintenance','Diverted','Delayed','Scheduled','Cancelled'],filter):'')+'<div class="row th"><span>Flight</span><span>Route</span><span>Aircraft</span><span>STD</span><span>ETD</span><span>Status</span></div>'+(list.length?list.slice(0,short?6:Infinity).map(f=>btn('open:'+f.id,'<b>'+f.code+'</b><span>'+route(f)+'</span><span>'+f.tail+'</span><span>'+time(f.dep)+'</span><b>'+(f.at===null?'—':time(f.at))+'</b>'+badge(f),'row')).join(''):'<p>No flights match these filters.</p>')+'</section>'
+ const list=flights().filter(f=>short||(matches(f,filter)&&(hub==='All bases'||f.home===hub))).sort((a,b)=>a.dep-b.dep)
+ return '<section class="board"><div class="cap"><h2>Flight board <i>'+list.length+'</i></h2>'+(short?btn('view:Flight board','All flights ↗','link'):'<div class="tools">'+btn('go:board','Airport departures','link')+'<select aria-label="Filter by home base">'+['All bases',...new Set(flights().map(f=>f.home))].map(x=>'<option '+(hub===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>')+'</div>'+(!short?tabs('filter',['All','Airborne','Upcoming','Maintenance','Diverted','Delayed','Scheduled','Cancelled'],filter):'')+'<div class="row th"><span>Flight</span><span>Route</span><span>Aircraft</span><span>STD</span><span>ETD</span><span>Status</span></div>'+(list.length?list.slice(0,short?6:Infinity).map(f=>btn('open:'+f.id,'<b>'+f.code+'</b><span>'+route(f)+'</span><span>'+f.tail+'</span><span>'+time(f.dep)+'</span><b>'+etd(f)+'</b>'+badge(f),'row')).join(''):'<p>No flights match these filters.</p>')+'</section>'
 }
 function gantt(single=false){
  const length=480,now=(s.n-windowStart)/length*100
@@ -18,7 +20,7 @@ function gantt(single=false){
  fleet.forEach((t,i)=>{
  if(single&&reg(i)!==get(focusId)?.tail)return; const list=flights().filter(f=>f.tail===reg(i))
  let chips=list.map(f=>{
- const start=f.at??f.dep,left=(start-windowStart)/length*100,w=f.dur/length*100
+ const start=f.at??f.dep,left=(start-windowStart)/length*100,w=(f.awaitingCover?Math.max(10,f.late):f.dur)/length*100
  if(left>=100||left+w<=0)return '';let box='<div style="left:'+left+'%;width:'+w+'%">'+btn('open:'+f.id,'<b>'+f.code+'</b> '+f.o+'–'+f.d,'block '+f.state,f.code+' '+f.o+' to '+f.d+' '+f.state)+'</div>'
  if(f.late&&true)box='<span class="slip" style="left:'+((f.dep-windowStart)/length*100)+'%;width:'+f.late/length*100+'%"></span>'+box
  return box
@@ -31,25 +33,28 @@ const api=parent.ops,land=api.land(),time=m=>new Date(m*60000).toISOString().sli
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let s,focusId,filter='All',hub='All bases',windowStart,layer='Flights',view='Overview',zoom=1,fleet,confirmAction
 const flights=()=>s.list,get=id=>flights().find(f=>f.id===id),reg=i=>esc(s.fleet[i].reg)
-const badge=f=>'<span class="tag '+f.state+'">'+f.state+(f.late?' +'+f.late+'m':'')+'</span>'
+const groundShort=f=>f.groundShortages.map(g=>GROUND_LABELS[g.role]+' · '+g.missing+' '+(g.missing===1?'agent':'agents')+' short').join(' · ')
+const GROUND_LABELS={ck:'Customer service',rm:'Ramp',cl:'Cabin service',op:'Operations'}
+const groundProfile=f=>f.groundProfile?Object.entries(f.groundProfile).filter(([,n])=>n).map(([role,n])=>GROUND_LABELS[role]+' '+(role==='op'?'1 per 3 flights':n)).join(' · '):''
+const badge=f=>'<span class="flight-status"><span class="tag '+f.state+'">'+f.state+(f.awaitingCover?' · Maintenance':'')+(f.late?' +'+f.late+'m':'')+'</span>'+(f.returnRisk?'<span class="tag Delayed" title="'+esc(f.returnRisk)+'">Return at risk</span>':'')+'</span>'
 const issues=()=>flights().filter(f=>f.pending),total=()=>issues().length+s.alerts.length
 function header(){
 return '<header class="ops-workspace-header">'+tabs('view',['Overview','Rotations','Flight board','Briefing','Decisions'],view)+'<div class="tools">'+clock+time(s.n)+' UTC'+btn('go:ov','Home','link')+'</div></header>'
 }
 function brief(){
-return '<section class="hero daily"><div><label>'+esc(s.name)+' &nbsp; / &nbsp; v438</label><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+btn('challenge','Dispatch Challenges','link')+btn('passenger-recovery','Passenger Recovery','link')+'</div></div></section>'
+return '<section class="hero daily"><div><label>'+esc(s.name)+' &nbsp; / &nbsp; v439 RC6</label><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+btn('challenge','Dispatch Challenges','link')+btn('passenger-recovery','Passenger Recovery','link')+'</div></div></section>'
 }
 function metrics(){
-return '<div class="metrics">'+['All','Airborne','Delayed','Cancelled','Review','Maintenance'].map((k,i)=>btn('metric:'+k,'<small>'+(['Flights','Airborne','Delayed','Cancelled','To review','MX conflicts'][i])+'</small><strong>'+(i===4?total():flights().filter(f=>!i||f.state===k).length)+'</strong>',(i===1?'mint':i===3?'red':i?'amber':'')+(view==='Flight board'&&filter===k?' lit':''))).join('')+'</div>'
+return '<div class="metrics">'+['All','Airborne','Delayed','Cancelled','Review','Maintenance'].map((k,i)=>btn('metric:'+k,'<small>'+(['Flights','Airborne','Delayed','Cancelled','To review','MX conflicts'][i])+'</small><strong>'+(i===4?total():flights().filter(f=>matches(f,k)).length)+'</strong>',(i===1?'mint':i===3?'red':i?'amber':'')+(view==='Flight board'&&filter===k?' lit':''))).join('')+'</div>'
 }
 function queue(){
-const rows=issues().map(f=>['open:'+f.id,f.code+' · '+route(f),f.reason]).concat(s.alerts.map((a,i)=>['alert:'+i,a.title,esc(a.msg)]))
+const rows=issues().map(f=>['open:'+f.id,f.code+' · '+route(f),esc([f.reason,f.returnRisk,groundShort(f)].filter(Boolean).join(' · '))]).concat(s.alerts.map((a,i)=>['alert:'+i,a.title,esc(a.msg)]))
 return '<section class="queue"><div class="cap"><h2>Needs attention <i>'+total()+'</i></h2>'+btn('view:Decisions','Review','link')+'</div>'+(rows.length?(view==='Overview'?rows.slice(0,4):rows).map(([cmd,h,b])=>btn(cmd,'<span class="grow"><b>'+h+'</b><small>'+b+'</small></span>'+arrow,'issue')).join(''):'<p class="clear">No active alerts</p>')+'<div class="foot">'+btn('policy','Automatic spares · '+(s.rec?'On':'Off'),'link')+btn('go:mxt','Fleet maintenance ↗','link')+'</div></section>'
 }
 function selected(){
 const f=get(focusId)
 if(!f)return '<section><p>No flights in this window. '+btn('go:'+(fleet.length?'routes':'used'),fleet.length?'Plan a route':'Find aircraft','primary')+'</p></section>'
-return '<section class="selected"><div class="cap"><h2>'+f.code+' &nbsp; '+route(f)+'</h2>'+badge(f)+'</div><div class="pick"><div class="jet" id="livery"></div><div><b>'+f.tail+' · '+f.f.code+'</b><small>'+(f.at===null?'Cancelled':time(f.at)+' → '+time(f.at+f.dur)+' UTC')+'</small></div>'+btn('open:'+f.id,'Details','primary')+(f.can&&!f.user&&f.passenger?btn('dispatch:'+f.id,'Recovery','primary'):'')+'</div></section>'
+return '<section class="selected"><div class="cap"><h2>'+f.code+' &nbsp; '+route(f)+'</h2>'+badge(f)+'</div><div class="pick"><div class="jet" id="livery"></div><div><b>'+f.tail+' · '+f.f.code+'</b><small>'+(f.awaitingCover?etd(f):f.at===null?'Cancelled':time(f.at)+' → '+time(f.at+f.dur)+' UTC')+'</small></div>'+btn('open:'+f.id,'Details','primary')+(f.passenger&&(f.can&&!f.user||f.swapOpen)?btn('dispatch:'+f.id,f.can?'Recovery':'Swap aircraft','primary'):'')+'</div></section>'
 }
 function impact(){
 return '<section class="impact"><div class="cap"><h2>Operational impact</h2>'+btn('go:board','Airport board ↗','link')+'</div><div class="facts">'+[['Known departure delay',flights().reduce((v,f)=>v+f.late,0)+' min'],['Diverted',flights().filter(f=>f.state==='Diverted').length],['In maintenance',s.fleet.filter(x=>x.until>s.n).length],['Automatic spares',s.rec?'On':'Off']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div></section>'
@@ -88,7 +93,7 @@ function draw(){
  windowStart??=Math.floor(s.n/60)*60
  const grid=(a,b)=>'<div class="grid"><div>'+a+'</div><aside>'+b+'</aside></div>'
  const log='<section><div class="cap"><h2>Decision log</h2></div>'+(s.log.map(x=>'<p>'+new Date(x.time*60000).toISOString().slice(5,16).replace('T',' ')+' UTC · '+esc(x.msg)+'</p>').join('')||'<p>No decisions recorded here yet.</p>')+'</section>'
- main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>v438 · UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
+ main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>v439 RC6 · UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
  const box=$('#livery')
  if(box){
  const aircraft=get(focusId).f
@@ -106,7 +111,7 @@ function details(id){
  if(!info)return modal('Schedule updated','Flight unavailable')
  const {a,other,seats}=info
  focusId=id;draw()
- modal(esc(a.code)+' · '+route(a),badge(a)+'<p>'+esc(a.tail)+' · '+new Date(a.dep*60000).toISOString().slice(5,10)+' · STD '+time(a.dep)+' UTC'+(a.at?' · ETA '+time(a.at+a.dur):'')+'</p><p>'+esc(a.reason)+'</p>'+(a.can&&!a.user&&a.passenger?btn('dispatch:'+id,'Plan recovery','primary'):'')+btn('rotation','View rotation','link')+btn('go:gnd','Ground control ↗','link')+(a.state==='Maintenance'?btn('policy','Spare policy','link'):'')+(a.can?'<p>'+other+' alternative flights · ~'+seats+' seats available for rebooking.</p>'+btn('review:'+id,a.user?'Restore flight':'Cancel flight','primary'):'<p>Changes require at least one hour before scheduled departure and an eligible flight.</p>'))
+ modal(esc(a.code)+' · '+route(a),badge(a)+'<p>'+esc(a.tail)+' · '+new Date(a.dep*60000).toISOString().slice(5,10)+' · STD '+time(a.dep)+' UTC'+(a.at?' · ETA '+time(a.at+a.dur):'')+'</p><p>'+esc([a.reason,a.returnRisk].filter(Boolean).join(' · '))+'</p>'+(groundShort(a)?'<p class="amber" data-ground-shortage>'+esc(groundShort(a))+'</p>':'')+(groundProfile(a)?'<p>Ground staffing for '+esc(a.groundType)+' · '+esc(groundProfile(a))+'</p>':'')+''+(a.passenger&&(a.can&&!a.user||a.swapOpen)?btn('dispatch:'+id,a.can?'Plan recovery':'Swap aircraft','primary'):'')+btn('rotation','View rotation','link')+btn('go:gnd','Ground control ↗','link')+(a.held?btn('policy','Spare policy','link'):'')+(a.can?'<p>'+other+' alternative flights · ~'+seats+' seats available for rebooking.</p>'+btn('review:'+id,a.user?'Restore flight':'Cancel flight','primary'):(a.swapOpen&&a.passenger?'<p>You can still swap to an eligible spare before departure. Other decisions close one hour before scheduled departure.</p>':'<p>Only eligible flights that have yet to depart can be changed.</p>')))
  confirmAction=[id,a]
 }
 document.addEventListener('click',e=>{
@@ -150,6 +155,7 @@ document.addEventListener('click',e=>{
  }
 })
 document.addEventListener('change',e=>{if(e.target.matches('select')){hub=e.target.value;draw()}})
-draw()
+const crewFlight=api.takeCrewFlight();
+if(crewFlight&&api.info(crewFlight))details(crewFlight);else draw();
 setInterval(()=>{if(!document.hidden&&!dlg.open&&!document.activeElement.matches('select,button'))draw()},15000)
 
