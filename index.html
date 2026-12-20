@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v437-manufacturer-livery"><script src="save-recovery-437.js"></script>
+<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v438"><script src="save-recovery-437.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Off Blocks: Airline Ops</title>
 <style>
@@ -514,8 +514,309 @@ ob-network .nxSide .nxLinks{position:sticky;bottom:-10px;background:var(--nxBg);
 }
 @media(max-width:370px) and (orientation:portrait){#createDesk .cdNames{grid-template-columns:1fr}#createDesk .cdStage .spHead:has(select){flex-wrap:wrap}#createDesk .cdStage select{flex-basis:100%;width:100%}#createDesk .hubKeys small{display:none}}
 @media(orientation:landscape) and (max-height:550px){#createDesk .hubKeys{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#createDesk .cdStage{position:static}#createDesk .cdTitle p{margin:3px 0}}
-</style><link rel="stylesheet" href="finance-437.css"><link rel="stylesheet" href="people-437.css"><link rel="stylesheet" href="corporate-437.css"><link rel="stylesheet" href="fleet-437.css"></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
-<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v437 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
+</style><link rel="stylesheet" href="finance-437.css"><link rel="stylesheet" href="people-437.css"><link rel="stylesheet" href="corporate-437.css"><link rel="stylesheet" href="fleet-437.css"><style id="level-up-styles">
+html:has(#lvsp), body:has(#lvsp) { overflow: hidden; }
+
+#lvsp {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 50% 23%, #1b454eef, #060e19f7 68%);
+  color: #eef9fc;
+  color-scheme: dark;
+}
+
+#lvsp .level-up-panel {
+  width: min(100%, 850px);
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #315460;
+  border-radius: 22px;
+  background: #0b1723;
+  box-shadow: 0 24px 72px #020913a8;
+}
+
+#lvsp .level-up-hero {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.4fr);
+  align-items: center;
+  column-gap: 12px;
+  min-height: 218px;
+  padding: 22px 28px;
+  border-bottom: 1px solid #315460;
+  background:
+    radial-gradient(ellipse at 87% 63%, #3b999db0, transparent 66%),
+    linear-gradient(110deg, #0c2333 15%, #183e51 76%);
+}
+
+#lvsp .level-up-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 6px;
+  color: #9ff8e9;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+#lvsp .level-up-label b {
+  display: grid;
+  min-width: 28px;
+  min-height: 28px;
+  place-items: center;
+  padding: 0 5px;
+  border: 1px solid #59cec7;
+  border-radius: 8px;
+  background: #174550;
+  font-size: 14px;
+  letter-spacing: normal;
+}
+
+#lvsp h1 { margin: 0; font-size: clamp(29px, 5vw, 46px); line-height: 1.08; letter-spacing: -.04em; }
+#lvsp .level-up-airline { margin: 6px 0 0; color: #c2dce6; line-height: 1.25; overflow-wrap: anywhere; }
+#lvsp .level-up-reward {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-top: 15px;
+  padding: 5px 11px;
+  border: 1px solid #ae8739;
+  border-radius: 8px;
+  background: #2d291f;
+  color: #ffe1a0;
+}
+#lvsp .level-up-reward strong { font-size: 21px; line-height: 1.15; white-space: nowrap; }
+#lvsp .level-up-reward span { font-size: 12px; }
+
+#lvsp .level-up-art { display: grid; justify-items: end; min-width: 0; margin: 0; }
+#lvsp .level-up-art .th {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 148px;
+  aspect-ratio: auto;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  cursor: default;
+}
+#lvsp .level-up-art .th :is(img, svg) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 9px 8px #0413229c);
+}
+#lvsp figcaption { color: #d3edf3; font-size: 12px; text-align: right; }
+
+#lvsp .level-up-content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #426778 #102130;
+  padding: 16px 23px 14px;
+  overflow-wrap: anywhere;
+}
+#lvsp .level-up-perk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  padding: 8px 11px;
+  border: 1px solid #315366;
+  border-radius: 9px;
+  background: #122838;
+  color: #c9e3eb;
+  font-size: 13px;
+}
+#lvsp .level-up-perk b { color: #eef9fc; }
+#lvsp .level-up-perk svg { width: 17px; height: 17px; color: #97dcff; }
+#lvsp h2 { margin: 13px 0 7px; font-size: 17px; }
+#lvsp .level-up-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#lvsp .level-up-card { padding: 9px 11px; border: 1px solid #284556; border-radius: 10px; background: #102331; }
+#lvsp .level-up-card h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; }
+#lvsp .level-up-card h3 span { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 7px; background: #184349; color: #75eddb; }
+#lvsp .level-up-card[data-category="network"] h3 span { background: #203a55; color: #a3d3ff; }
+#lvsp .level-up-card[data-category="pages"] h3 span { background: #353451; color: #cec5ff; }
+#lvsp .level-up-card[data-category="features"] h3 span { background: #3d352b; color: #f7d29b; }
+#lvsp .level-up-card svg { width: 16px; height: 16px; }
+#lvsp .level-up-card ul { margin: 5px 0 0; padding-inline-start: 17px; color: #c7dbe5; font-size: 13px; line-height: 1.45; }
+#lvsp .level-up-card li + li { margin-top: 2px; }
+
+#lvsp .level-up-next { margin: 12px 0 0; color: #bfd2e0; font-size: 12px; }
+#lvsp .level-up-next div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+#lvsp .level-up-next b { color: #eef9fc; }
+#lvsp .level-up-next p { margin: 3px 0 0; }
+#lvsp progress { display: block; width: 100%; height: 5px; margin: 6px 0; accent-color: #5ce2cd; }
+#lvsp .level-up-footer {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 23px;
+  border-top: 1px solid #284556;
+  background: #0e1f2d;
+}
+#lvsp #lvsp_ok {
+  min-width: 154px;
+  min-height: 44px;
+  padding: 7px 15px;
+  border-radius: 10px;
+  border: 1px solid #79f8e5;
+  background: #5ce2cd;
+  color: #052222;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 750;
+}
+#lvsp #lvsp_ok span { margin-inline-start: 8px; }
+#lvsp #lvsp_ok:focus-visible, #lvsp .level-up-content:focus-visible { outline: 2px solid #b4f8e9; outline-offset: -4px; }
+
+@media (max-width: 540px) {
+  #lvsp { padding-inline: max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right)); }
+  #lvsp .level-up-panel { border-radius: 16px; }
+  #lvsp .level-up-hero { grid-template-columns: minmax(0,1fr); min-height: 0; padding: 13px 15px 10px; }
+  #lvsp .level-up-art .th { height: 89px; }
+  #lvsp .level-up-reward { margin-top: 8px; }
+  #lvsp .level-up-content { padding: 10px 11px; }
+  #lvsp .level-up-footer { padding: 8px 11px; }
+  #lvsp #lvsp_ok { width: 100%; }
+}
+@media (max-width: 350px) {
+  #lvsp .level-up-cards { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-height: 520px) and (min-width: 541px) {
+  #lvsp .level-up-panel { border-radius: 14px; }
+  #lvsp .level-up-hero { min-height: 0; padding: 8px 16px; }
+  #lvsp h1 { font-size: 29px; }
+  #lvsp .level-up-label { margin-bottom: 3px; }
+  #lvsp .level-up-label b { min-height: 23px; min-width: 23px; }
+  #lvsp .level-up-airline { margin-top: 3px; }
+  #lvsp .level-up-reward { margin-top: 5px; padding-block: 3px; }
+  #lvsp .level-up-reward strong { font-size: 17px; }
+  #lvsp .level-up-art .th { height: 86px; }
+  #lvsp .level-up-content { padding: 8px 12px; }
+  #lvsp .level-up-footer { padding: 5px 12px; }
+}
+</style><style id="home-hub-scenery">
+#dDash .dHubScenery {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#dDash .dHubScenery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 53%;
+}
+#dDash .dHubScenery img[hidden], #dDash.dCompact .dHubScenery { display: none; }
+#dDash .dHubScenery::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(90deg,#081a29f7 1%,#0a1f30d9 23%,#0a1e3050 53%,#0a1e3005 87%),
+    linear-gradient(0deg,#07192c45,transparent 65%);
+}
+#dDash:not(.dCompact) .dHero .dSky { z-index: 1; }
+#dDash .dHero .dIdentity, #dDash .dHero [data-dcmd="compact"] { z-index: 2; }
+
+@media (max-width:960px) and (orientation:portrait) {
+  #dDash .dHubScenery img { object-position: center 52%; }
+  #dDash .dHubScenery::after {
+    background: linear-gradient(0deg,#081a29 0%,#081a29e8 17%,#0a1f3066 47%,#0a1e3008 75%);
+  }
+}
+</style><style id="flight-radar-styles">
+.dShell:not(.dHome) #view:has(#flight-radar) { width:100%; max-width:none; }
+#flight-radar { color:#eaf5fc; }
+#flight-radar .radar-header { display:flex; align-items:center; justify-content:space-between; gap:8px 14px; margin:4px 0 12px; }
+#flight-radar h1 { font-size:clamp(20px,3vw,32px); letter-spacing:-.035em; margin:0; line-height:1.1; }
+#radar-summary { display:flex; gap:7px 11px; flex-wrap:wrap; margin:6px 0 0; color:#b7cedb; font-size:12px; }
+#radar-summary .radar-live { color:#79ecd9; }
+#radar-summary .radar-live::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:#64e5cf; margin-right:5px; }
+#flight-radar .radar-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+#flight-radar button, #flight-radar .radar-layers summary {
+  min-height:40px; padding:6px 11px; border:1px solid #345464; border-radius:8px; background:#112837; color:#edf8ff;
+}
+#flight-radar button:focus-visible, #flight-radar summary:focus-visible { outline:2px solid #8cfbe7; outline-offset:-3px; }
+#flight-radar button[aria-pressed="true"], #flight-radar .radar-fit { border-color:#66cbb9; background:#183d46; color:#b5ffee; }
+#flight-radar .radar-layers { position:relative; z-index:5; }
+#flight-radar .radar-layers summary { display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:650; list-style:none; }
+#flight-radar .radar-layers summary::after { content:"▾"; }
+#flight-radar .radar-options { position:absolute; top:calc(100% + 5px); right:0; width:min(300px,86vw); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; padding:8px; background:#0c202e; border:1px solid #345464; border-radius:10px; box-shadow:0 12px 30px #020810b5; }
+#flight-radar .radar-options button { min-width:0; font-size:12px; }
+#flight-radar .radar-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,300px); gap:10px; }
+#flight-radar .radar-map { position:relative; overflow:hidden; border:1px solid #294a5d; border-radius:14px; align-self:start; }
+#flight-radar #mwrap { position:relative; height:clamp(390px,67dvh,810px)!important; background:#081624; }
+#flight-radar :is(#mcv,#wm) { position:absolute; inset:0; display:block; width:100%; height:100%; }
+#flight-radar #wm { touch-action:none; }
+#flight-radar .radar-zoom { position:absolute; top:9px; left:9px; display:grid; gap:5px; }
+#flight-radar .radar-zoom button { width:39px; min-height:38px; padding:0; font-size:19px; }
+#flight-radar .radar-key { position:absolute; bottom:8px; left:8px; display:flex; flex-wrap:wrap; gap:6px 12px; border-radius:8px; padding:5px 8px; background:#071927eb; color:#dcecf4; font-size:11px; pointer-events:none; }
+#flight-radar .radar-key span::before { content:""; display:inline-block; width:7px; height:7px; margin-right:5px; border-radius:50%; background:#64e5cf; }
+#flight-radar .radar-key span+span::before { background:#ffd38a; }
+#radar-sidebar { overflow:auto; overscroll-behavior:contain; max-height:clamp(390px,67dvh,810px); min-width:0; padding:10px; background:#0e1e2c; border:1px solid #294a5d; border-radius:14px; }
+#radar-sidebar h2 { display:flex; justify-content:space-between; font-size:15px; margin:3px 0 9px; }
+#radar-count { color:#9eebde; }
+#radar-selection:empty, #minfo:empty { display:none; }
+#flight-radar .radar-selected { padding:10px; margin-bottom:10px; border:1px solid #656047; border-radius:9px; background:#152d39; overflow-wrap:anywhere; }
+#flight-radar .radar-selected header { display:flex; justify-content:space-between; gap:4px; font-size:12px; color:#ffd38a; margin-bottom:4px; }
+#flight-radar .radar-selected > strong { font-size:20px; }
+#flight-radar .radar-selected p { margin:3px 0; color:#c0d8e6; font-size:12px; }
+#flight-radar progress { display:block; width:100%; height:6px; margin:9px 0 4px; accent-color:#ffd38a; }
+#flight-radar .radar-flight-data { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 8px; font-size:11px; color:#deebf1; }
+#flight-radar .radar-card-actions { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+#flight-radar .radar-card-actions button { flex:1; min-height:37px; font-size:12px; padding-inline:6px; }
+#flight-radar .radar-flight { display:flex; align-items:center; justify-content:space-between; gap:5px; width:100%; margin:0 0 5px; text-align:left; }
+#flight-radar .radar-flight small { display:block; color:#b2c9d8; font-size:11px; }
+#flight-radar .radar-eta { text-align:right; font-size:12px; }
+#flight-radar .radar-empty { padding:9px; background:#122735; border-radius:8px; font-size:13px; }
+#flight-radar .radar-empty p { color:#b9d0dc; margin:7px 0; }
+#flight-radar #minfo { margin-bottom:9px; }
+#radar-deliveries { margin-top:7px; font-size:12px; }
+#flight-radar.radar-collapsed .radar-layout { grid-template-columns:minmax(0,1fr); }
+#flight-radar.radar-collapsed #radar-sidebar { display:none; }
+
+@media (max-width:720px) and (orientation:portrait) {
+  #flight-radar .radar-header { align-items:flex-start; flex-direction:column; }
+  #flight-radar .radar-layout { grid-template-columns:minmax(0,1fr); }
+  #flight-radar #mwrap { height:clamp(225px,36dvh,350px)!important; }
+  #radar-sidebar { overflow:visible; max-height:none; }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  #flight-radar .radar-header { margin:0 0 5px; }
+  #flight-radar h1 { font-size:19px; }
+  #radar-summary { margin-top:2px; }
+  #flight-radar .radar-layout { grid-template-columns:minmax(0,1fr) minmax(180px,27%); gap:6px; }
+  #flight-radar #mwrap { height:max(150px,calc(100dvh - 113px))!important; }
+  #radar-sidebar { max-height:max(152px,calc(100dvh - 111px)); padding:7px; }
+  #flight-radar .radar-options { max-height:calc(100dvh - 110px); overflow:auto; }
+  #flight-radar .radar-actions > button, #flight-radar .radar-layers summary { min-height:35px; font-size:12px; }
+}
+@media (max-width:590px) and (orientation:landscape) {
+  #flight-radar .radar-layout { grid-template-columns:minmax(0,1fr) minmax(145px,34%); }
+  #flight-radar .radar-card-actions button { flex-basis:100%; }
+}
+</style></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
+<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v438 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
 <div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
 <script>
@@ -1656,7 +1957,7 @@ function render0(){
   hud();
   const tabs=[['routes','Routes'],['fleet','Fleet'],['used','Used'],['new','New'],['hubs','Hubs'],['ap','Airports'],['log','Finance'],['more','Tools']];
   const IC={ov:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',routes:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',fleet:'<path d="M2 16l20-5-20-5 3 5-3 5zM5 11h8"/>',market:'<path d="M4 7h16l-1.5 11h-13zM9 7a3 3 0 016 0"/>',net:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',log:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',ops:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
-  if(tab==='more')tab='ov';const GR=[['ov','Home',['ov','prog','settings','tools'],'ov'],['mpm','Map',['mpm','map','rmap'],'map'],['flm','Fleet',['flm','fleet','used','new','les'],'fleet'],['opm','Ops',['opm','tt','mxt','crew','plan','svc','cargo','gnd','board'],'ops'],['net','Network',['net','mkt','apm','rvm','routes','book','hubs','cx','ap','riv','ads','loy','sims','news','avw'],'net'],['mnm','Money',['mnm','log','bank','inv','stk','ins','rbd'],'log']];
+  if(tab==='more')tab='ov';if(tab==='mpm')tab='map';const GR=[['ov','Home',['ov','prog','settings','tools'],'ov'],['map','Flight Radar',['mpm','map'],'map'],['flm','Fleet',['flm','fleet','used','new','les'],'fleet'],['opm','Ops',['opm','tt','mxt','crew','plan','svc','cargo','gnd','board'],'ops'],['net','Network',['net','mkt','apm','rvm','routes','book','hubs','cx','ap','riv','ads','loy','sims','news','avw'],'net'],['mnm','Money',['mnm','log','bank','inv','stk','ins','rbd'],'log']];
   $('#tabs').innerHTML=GR.map(g=>{const on=g[2].includes(tab);return'<button class="ni '+(on?'on':'')+'" data-t="'+g[0]+'"><svg viewBox="0 0 24 24">'+IC[g[3]]+'</svg>'+g[1]+'</button>'}).join('');
   const SG={map:[['map','Live'],['rmap','Routes']],fleet:[['fleet','My aircraft'],['used','Market']],ops:[['tt','Timetable'],['crew','Crew'],['mxt','Maintenance'],['gnd','Ground'],['svc','Services']],net:[['routes','Routes'],['hubs','Airports'],['ads','Marketing'],['news','Newsroom'],['riv','Competitors']],fin:[['log','Overview'],['bank','Bank and investors'],['stk','Stocks'],['tools','Backup'],['settings','Settings']]},
     GOF={flm:'fleet',opm:'ops',mnm:'fin',net:'net',mkt:'net',apm:'net',rvm:'net',map:'mp',mpm:'mp',tt:'ops',routes:'net',rmap:'mp',book:'net',fleet:'fleet',mxt:'ops',crew:'ops',plan:'ops',used:'fleet',new:'fleet',cargo:'ops',svc:'ops',les:'fleet',hubs:'net',cx:'net',ap:'net',riv:'net',gnd:'ops',ads:'net',loy:'net',sims:'net',news:'net',avw:'net',board:'ops',log:'fin',bank:'fin',inv:'fin',stk:'fin',ins:'fin',tools:'ov',settings:'ov'},sg=SG[GOF[tab]],PRI={book:'routes',ap:'hubs',cx:'riv',loy:'ads',sims:'ads',board:'gnd',new:'used',les:'used',plan:'tt',cargo:'svc'},SUB={hubs:[['hubs','Hubs'],['ap','Permits & slots']],riv:[['riv','Rivals'],['cx','Connections']],ads:[['ads','Advertising'],['loy','Loyalty'],['sims','Travellers']],gnd:[['gnd','Ground'],['board','Flight board']],used:[['used','Used'],['new','New orders'],['les','Lessors']],tt:[['tt','Timetable'],['plan','Planner']],svc:[['svc','Services'],['cargo','Cargo']]},act=PRI[tab]||tab,
@@ -2052,7 +2353,7 @@ function airFlight(f,noRec){if(!NETOK)return null;const t=TY[f.code],n=now();
 
 
 /* ---- v0.30 map: flat + globe, dark / hybrid / terrain ---- */
-const MS={proj:'flat',style:'esri',cx:-77,cy:18,k:3,R:200,night:1,W:360,H:500,sel:null,rad:1},MP={};
+const MS={proj:'flat',style:'sat',cx:-77,cy:18,k:3,R:200,night:0,W:360,H:500,sel:null,rad:0,rv:0},MP={};
 function rvAcInfo(a){let f;try{f=aiFlt(a)}catch(e){return''}
   return(f.dm?'<div class="mut" style="margin-top:6px;color:#fbbf24">Delayed '+f.dm+' min'+(a.dis&&a.dis.why?' \u00b7 '+a.dis.why:'')+'</div>':'')+'<div class="mut" style="margin-top:6px">Aircraft <b style="color:var(--tx)">'+a.code+' · '+f.t[1]+'</b></div><div class="mut">Seats <b style="color:var(--tx)">'+f.seats+'</b></div>'}
 function rvDelay(a){try{const f=aiFlt(a);return f.dm?'<div class="mut" style="margin-top:6px;color:#fbbf24">Delayed '+f.dm+' min</div>':''}catch(e){return''}}
@@ -2131,27 +2432,232 @@ function kEff(){return MS.proj==='flat'?MS.k:MS.R/DEG}
 function P(lon,lat){if(MS.proj==='flat')return[MS.W/2+(lon-MS.cx)*MS.k,MS.H/2-(lat-MS.cy)*MS.k,1];
   const f=lat*RAD,l=(lon-MS.cx)*RAD,f0=MS.cy*RAD,c=Math.sin(f0)*Math.sin(f)+Math.cos(f0)*Math.cos(f)*Math.cos(l);
   return[MS.W/2+MS.R*Math.cos(f)*Math.sin(l),MS.H/2-MS.R*(Math.cos(f0)*Math.sin(f)-Math.sin(f0)*Math.cos(f)*Math.cos(l)),c>0.02?1:0]}
-function mapView(){const rs=S.routes.filter(r=>AP[r.o]&&AP[r.d]);
-  const bt='style="background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px"';
-  return '<div class="card" style="padding:0;overflow:hidden;position:relative"><div id="mwrap" style="position:relative;width:100%;height:'+MAPH+';min-height:380px"><canvas id="mcv" style="position:absolute;inset:0;width:100%;height:100%;display:block;background:#05080c"></canvas><svg id="wm" viewBox="0 0 360 500" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none"></svg></div>'
-   +'<div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:78%"><div style="display:flex;gap:6px"><button type="button" class="m5expand" aria-expanded="false">Expand</button><button id="mfit" '+bt+'>Fit</button><button id="mmenu" '+bt+'>Map options &#9662;</button></div><div id="mpanel" style="display:'+(MS.menu?'grid':'none')+';grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.45)"><button id="mproj" '+bt+'></button><button id="mstyle" '+bt+'></button><button id="mworld" '+bt+'>World</button><button id="mnight" '+bt+'>Day/night</button><button id="mrad" '+bt+'></button><button id="mrv" '+bt+'></button><button id="mspd" '+bt+'></button><button id="mwnd" '+bt+'></button></div></div>'
-   +'<div style="position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button id="mzi" '+bt+'>+</button><button id="mzo" '+bt+'>&minus;</button></div>'
-   +'<div style="position:absolute;left:8px;bottom:8px;display:flex;gap:8px;font-size:10.5px;background:rgba(5,8,12,.62);padding:4px 8px;border-radius:99px;color:#cfd8e3"><span><b style="color:#4ade80">&#9679;</b> earning</span><span><b style="color:#fbbf24">&#9679;</b> weak</span><span><b style="color:#f87171">&#9679;</b> losing</span></div>'
-   +'</div><div id="minfo"></div><div id="mlist"></div>'+(rs.length?'':'<div class="mut">No routes yet. Tap an airport on the map, or use the Routes tab.</div>')}
+const radar = {
+  airports: false,
+  follow: '',
+  hadFlights: undefined,
+  departures: null,
+  collapsed: false,
+  color: '#64e5cf',
+  selection: '#ffd38a',
+};
+
+function radarView() {
+  return `<section id="flight-radar" class="${radar.collapsed?'radar-collapsed':''}" aria-labelledby="radar-title">
+    <header class="radar-header">
+      <div><h1 id="radar-title">Flight Radar</h1><p id="radar-summary"></p></div>
+      <div class="radar-actions">
+        <button type="button" class="radar-fit" id="mfit">Fit my flights</button>
+        <details class="radar-layers"><summary>Layers</summary>
+          <div class="radar-options">
+            <button type="button" data-radar-action="rivals" aria-pressed="false">Competitor traffic</button>
+            <button type="button" data-radar-action="airports" aria-pressed="false">Airport labels</button>
+            <button type="button" id="mrad" aria-pressed="false">Rain radar</button>
+            <button type="button" id="mwnd"></button>
+            <button type="button" id="mstyle"></button>
+            <button type="button" id="mproj"></button>
+            <button type="button" id="mworld">World view</button>
+            <button type="button" id="mnight">Day / night</button>
+            <button type="button" id="mspd"></button>
+          </div>
+        </details>
+        <button type="button" data-radar-action="panel" aria-controls="radar-sidebar" aria-expanded="${!radar.collapsed}">Flights</button>
+      </div>
+    </header>
+    <div class="radar-layout">
+      <div class="radar-map">
+        <div id="mwrap">
+          <canvas id="mcv" aria-hidden="true"></canvas>
+          <svg id="wm" viewBox="0 0 360 500" role="img" aria-label="Positions of flights in the game"></svg>
+        </div>
+        <div class="radar-zoom" aria-label="Zoom controls">
+          <button type="button" id="mzi" aria-label="Zoom in">+</button>
+          <button type="button" id="mzo" aria-label="Zoom out">−</button>
+        </div>
+        <div class="radar-key" aria-label="Map legend"><span>Your aircraft</span><span>Selected</span></div>
+      </div>
+      <aside id="radar-sidebar" aria-label="Flights">
+        <div id="radar-selection"></div>
+        <div id="minfo"></div>
+        <h2>Airborne flights <span id="radar-count"></span></h2>
+        <div id="radar-flights"></div>
+        <details id="radar-deliveries" hidden><summary>Deliveries</summary><div></div></details>
+      </aside>
+    </div>
+  </section>`;
+}
+
+function radarLeg(flight, time) {
+  const origin = AP[flight.dir?flight.r.d:flight.r.o];
+  const scheduled = AP[flight.dir?flight.r.o:flight.r.d];
+  const diversion = dvLeg(flight.h,time);
+  return {
+    origin,scheduled,destination:diversion?.d || scheduled,eta:diversion?.end || flight.arr,
+    progress:Math.max(0,Math.min(1,diversion?.p ?? flight.p)),
+    status:diversion?'Diverting':flight.rec?'Recovery flight':flight.rwhy?'Rerouted':flight.rdl?'Delayed':'Airborne',
+  };
+}
+
+function radarPosition(flight) {
+  const {origin,scheduled} = radarLeg(flight,now());
+  return fpos(origin,scheduled,flight.p,flight.h);
+}
+
+function radarFit() {
+  radar.follow = '';
+  if (!mapSize()) return;
+  const points = Object.values(MFK).flatMap(flight=>{
+    const {origin,destination} = radarLeg(flight,now());
+    const [lat,lon] = radarPosition(flight);
+    return [origin,destination,{lat,lon}];
+  });
+  if (!points.length && AP[S.base]) points.push(AP[S.base]);
+  if (!points.length) return;
+  const minLat = Math.min(...points.map(point=>point.lat));
+  const maxLat = Math.max(...points.map(point=>point.lat));
+  const minLon = Math.min(...points.map(point=>point.lon));
+  const maxLon = Math.max(...points.map(point=>point.lon));
+  const acrossDateLine = maxLon-minLon>180;
+  const spanLon = acrossDateLine ? 360+minLon-maxLon : maxLon-minLon;
+  MS.cx = (minLon+maxLon)/2;
+  if (acrossDateLine) {
+    MS.cx += MS.cx>0?-180:180;
+    MS.proj = 'globe';
+  }
+  MS.cy = (minLat+maxLat)/2;
+  MS.k = Math.min(MS.W/Math.max(13,spanLon*1.25),MS.H/Math.max(10,(maxLat-minLat)*1.35));
+  MS.R = Math.min(MS.W,MS.H)*.44*Math.min(6,Math.max(1,142/Math.max(spanLon,maxLat-minLat,10)));
+  mapClamp();
+  mapUpdate();
+}
+
+function radarFollowPosition() {
+  const flight = MSEL?.fl===radar.follow && MFK[radar.follow];
+  if (!flight) {
+    radar.follow = '';
+    return;
+  }
+  [MS.cy,MS.cx] = radarPosition(flight);
+}
+
+function radarNext() {
+  if (!AP[S.base]) return null;
+  const time = now();
+  const key = S.base+'|'+S.routes.length+'|'+Math.floor(time/15000);
+  if (radar.departures?.key===key) return radar.departures.flight;
+  const flight = bdRows(S.base,'dep').filter(item=>item.own&&!item.cx).map(item=>({
+    ...item,at:item.t+bdVis(item,'dep',time).dl*MIN,
+  })).filter(item=>item.at>=time).sort((a,b)=>a.at-b.at)[0];
+  radar.departures = {key,flight};
+  return flight;
+}
+
+function radarSet(id, html) {
+  const element = document.getElementById(id);
+  if (!element || element.radarHTML===html) return;
+  const active = document.activeElement;
+  const key = element.contains(active) && (active.dataset.radarFlight || active.dataset.radarAction || active.dataset.mfd);
+  element.innerHTML = html;
+  element.radarHTML = html;
+  if (key) [...element.querySelectorAll('button')].find(button=>
+    [button.dataset.radarFlight,button.dataset.radarAction,button.dataset.mfd].includes(key))?.focus({preventScroll:true});
+}
+
+function radarSync(deliveries) {
+  const root = document.getElementById('flight-radar');
+  if (!root) return;
+  const flights = Object.values(MFK).sort((a,b)=>a.arr-b.arr);
+  const count = flights.length;
+  const time = now();
+  const controls = {
+    rivals:MS.rv>0,
+    airports:radar.airports,
+    panel:!radar.collapsed,
+  };
+  for (const [action,enabled] of Object.entries(controls)) {
+    const button = root.querySelector('[data-radar-action="'+action+'"]');
+    button.setAttribute(action==='panel'?'aria-expanded':'aria-pressed',String(enabled));
+  }
+  root.querySelector('#mrad').setAttribute('aria-pressed',String(!!MS.rad));
+  const status = MV.sp===1?'Live':'Playback ×'+MV.sp;
+  radarSet('radar-summary',`<span class="radar-live">${status}</span><span>${count} airborne</span><span>Hub ${insEsc(S.base||'—')}</span>`);
+  radarSet('radar-count',String(count));
+  const picked = MSEL?.fl && MFK[MSEL.fl];
+  if (picked) {
+    const {origin,destination,progress,eta,status} = radarLeg(picked,time);
+    const number = fltNo(S.name,picked.r.id,picked.dir+2*(+String(picked.lid||'').split(':')[2]||0));
+    radarSet('radar-selection',`<section class="radar-selected">
+      <header><span>${insEsc(number)}</span><b>${status}</b></header>
+      <strong>${insEsc(origin.iata)} → ${insEsc(destination.iata)}</strong>
+      <p>${insEsc(origin.city)} to ${insEsc(destination.city)}</p>
+      <p>${insEsc(picked.f.reg)} · ${insEsc(picked.t[1])}</p>
+      <progress max="100" value="${Math.round(progress*100)}" aria-label="Flight progress"></progress>
+      <div class="radar-flight-data"><span>${Math.round(progress*100)}% flown</span><span>ETA ${new Date(eta).toISOString().slice(11,16)} UTC</span></div>
+      <div class="radar-card-actions"><button type="button" data-radar-action="follow" aria-pressed="${radar.follow===picked.f.reg}">${radar.follow===picked.f.reg?'Following':'Follow aircraft'}</button>
+      ${picked.lid?`<button type="button" data-mfd="${insEsc(picked.lid)}">Flight details</button>`:''}</div>
+    </section>`);
+  } else radarSet('radar-selection','');
+
+  radarSet('radar-flights',count?flights.map(flight=>{
+    const {origin,destination,eta} = radarLeg(flight,time);
+    return `<button type="button" class="radar-flight" data-radar-flight="${insEsc(flight.f.reg)}" aria-pressed="${picked===flight}">
+      <span><b>${insEsc(origin.iata)} → ${insEsc(destination.iata)}</b><small>${insEsc(flight.f.reg)}</small></span>
+      <span class="radar-eta">${fmtD(Math.max(0,eta-time))}<small>to landing</small></span>
+    </button>`;
+  }).join(''):(()=>{
+    const next = radarNext();
+    return '<div class="radar-empty"><b>No aircraft airborne</b>'
+      +(next?`<p>Next departure · ${insEsc(S.base)} → ${insEsc(next.far)}<br>${new Date(next.at).toISOString().slice(11,16)} UTC</p>`:
+        '<p>No upcoming departures from this hub.</p>')+'<button type="button" data-t="board">Flight board</button></div>';
+  })());
+  const deliveryPanel = root.querySelector('#radar-deliveries');
+  deliveryPanel.hidden = !deliveries;
+  if (deliveryPanel.radarHTML!==deliveries) {
+    deliveryPanel.querySelector('div').innerHTML = deliveries;
+    deliveryPanel.radarHTML = deliveries;
+  }
+  if (radar.hadFlights && !count) {
+    radar.departures = null;
+    requestAnimationFrame(()=>{if(tab==='map'&&Object.keys(MFK).length===0)radarFit()});
+  }
+  radar.hadFlights = !!count;
+}
+
+document.addEventListener('click',event=>{
+  const button = event.target.closest('#flight-radar [data-radar-action],#flight-radar [data-radar-flight]');
+  if (!button) return;
+  const flight = MFK[button.dataset.radarFlight];
+  if (flight) {
+    radar.follow = '';
+    MSEL = {fl:flight.f.reg};
+    [MS.cy,MS.cx] = radarPosition(flight);
+    mapClamp();
+  } else if (button.dataset.radarAction==='follow') {
+    radar.follow = radar.follow===MSEL?.fl?'':MSEL?.fl || '';
+  } else if (button.dataset.radarAction==='airports') {
+    radar.airports = !radar.airports;
+    if (!radar.airports && MSEL?.ap && !MHUB.has(MSEL.ap)) MSEL = null;
+  } else if (button.dataset.radarAction==='rivals') {
+    MS.rv = MS.rv ? 0 : 2;
+    if (!MS.rv&&(MSEL?.rv||MSEL?.dl?.startsWith('r'))) MSEL = null;
+  } else if (button.dataset.radarAction==='panel') {
+    radar.collapsed = !radar.collapsed;
+    button.closest('#flight-radar').classList.toggle('radar-collapsed',radar.collapsed);
+  } else return;
+  mapInfo();
+  mapUpdate();
+});
+
+function mapView(){return radarView()}
 function mapStormStatus(){let h='';try{const E=typeof evAll==='function'?evAll(now()).filter(e=>e.k!=='fue'&&e.k!=='stk'&&e.r1>0&&now()<e.b):[];if(E.length)h+='<div class="mut" style="margin:6px 0;font-size:12px">Storms on the map: '+E.map(e=>e.nm+' near '+e.ap+(now()>=e.a?' (active, aircraft route around it)':' (warning)')).join(' · ')+'</div>';
   h+='<div class="mut" style="margin:6px 0;font-size:12px">Rain radar: '+(MS.rad?(RADR.path?'live, '+new Date(RADR.t).toISOString().slice(11,16)+' UTC':(RADR.err?'not available ('+RADR.err+')':'loading')):'off')+'</div>'}catch(e){}return h}
 function mapLabels(){{const rb=$('#mrad');if(rb)rb.textContent='Rain radar: '+(MS.rad?'on':'off')}const p=$('#mproj'),s=$('#mstyle'),q=$('#mspd'),wq=$('#mwnd');if(wq){wq.textContent='Winds: '+(MS.wnd?'on':'off');wq.style.borderColor=MS.wnd?'#7dd3fc':''}if(q){q.textContent=MV.sp>1?'Time: ×'+MV.sp+' · +'+fmtD(MV.off):'Time: Live';q.style.borderColor=MV.sp>1?'#fbbf24':''}if(p)p.textContent=MS.proj==='flat'?'View: Flat':'View: Globe';if(s)s.textContent='Style: '+{dark:'Dark',sat:'Hybrid',ter:'Terrain',esri:'Satellite (live)',osm:'Street (live)'}[MS.style]}
 function mapInit(){const sv=$('#wm');if(!sv)return;mapSize();
-  if(!MT){MT=1;mapFit(1)}
+  const first=!MT;MT=1;
   loadImg('sat',IMG_SAT);loadImg('ter',IMG_TER);mapLabels();
   sv.onpointerdown=mapDown;sv.onpointermove=mapMove;sv.onpointerup=mapUp;sv.onpointercancel=e=>{delete MP[e.pointerId]};sv.onwheel=e=>{e.preventDefault();mapZoom(e.deltaY<0?.8:1.25,e.clientX,e.clientY)};
-  mapUpdate();mapInfo()}
-function mapFit(init){const rs=S.routes.filter(r=>AP[r.o]&&AP[r.d]);mapSize();const pts=[];rs.forEach(r=>{[r.o,r.d].forEach(a=>pts.push(AP[a]))});
-  if(!pts.length&&S.base&&AP[S.base])pts.push(AP[S.base]);
-  if(!pts.length||(init&&!rs.length)){if(pts.length){MS.cx=pts[0].lon;MS.cy=pts[0].lat;MS.k=Math.max(kMin(),4);MS.R=Math.min(MS.W,MS.H)*.9}else{MS.cx=0;MS.cy=20;MS.k=kMin();MS.R=Math.min(MS.W,MS.H)*.42}return mapClamp(),mapUpdate()}
-  const lo=pts.map(p=>p.lon),la=pts.map(p=>p.lat),x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la);
-  MS.cx=(x0+x1)/2;MS.cy=(y0+y1)/2;MS.k=Math.min(MS.W/Math.max(10,(x1-x0)*1.5),MS.H/Math.max(8,(y1-y0)*1.8));
-  const sp=Math.max(x1-x0,y1-y0,6);MS.R=Math.min(MS.W,MS.H)*.42*Math.min(5,Math.max(1,150/sp));mapClamp();mapUpdate()}
+  mapUpdate();if(first&&!MSEL)mapFit();mapInfo()}
+function mapFit(){radarFit()}
 function mapAt(cx,cy){const sv=$('#wm'),b=sv.getBoundingClientRect();return[cx-b.left,cy-b.top]}
 function unP(x,y){if(MS.proj==='flat')return[MS.cx+(x-MS.W/2)/MS.k,MS.cy-(y-MS.H/2)/MS.k];
   const X=(x-MS.W/2)/MS.R,Y=-(y-MS.H/2)/MS.R,r=Math.hypot(X,Y);if(r>1)return null;const c=Math.asin(r),f0=MS.cy*RAD;
@@ -2162,7 +2668,7 @@ function mapZoom(k,cx,cy){if(!$('#wm'))return;const [x,y]=mapAt(cx,cy);
   else{MS.R/=k;mapClamp()}mapUpdate()}
 function mapDown(e){this.setPointerCapture(e.pointerId);MP[e.pointerId]=[e.clientX,e.clientY];if(Object.keys(MP).length===1){MPD=0;MP0=[e.clientX,e.clientY]}else MPD=99}
 function mapMove(e){if(!MP[e.pointerId])return;const ids=Object.keys(MP);
-  if(ids.length===1){const o=MP[e.pointerId],dx=e.clientX-o[0],dy=e.clientY-o[1];MP[e.pointerId]=[e.clientX,e.clientY];MPD=Math.max(MPD,Math.hypot(e.clientX-MP0[0],e.clientY-MP0[1]));
+  if(ids.length===1){const o=MP[e.pointerId],dx=e.clientX-o[0],dy=e.clientY-o[1];if(dx||dy)radar.follow='';MP[e.pointerId]=[e.clientX,e.clientY];MPD=Math.max(MPD,Math.hypot(e.clientX-MP0[0],e.clientY-MP0[1]));
     if(MS.proj==='flat'){MS.cx-=dx/MS.k;MS.cy+=dy/MS.k}else{const s=DEG/MS.R/Math.max(.35,Math.cos(MS.cy*RAD));MS.cx-=dx*DEG/MS.R/Math.max(.3,Math.cos(MS.cy*RAD)*.7+.3);MS.cy+=dy*DEG/MS.R}
     mapClamp();mapQuick()}
   else if(ids.length===2){const [a,c]=ids.map(i=>MP[i]),d0=Math.hypot(a[0]-c[0],a[1]-c[1]);MP[e.pointerId]=[e.clientX,e.clientY];const [a2,c2]=ids.map(i=>MP[i]),d1=Math.hypot(a2[0]-c2[0],a2[1]-c2[1]);if(d0>0&&d1>0){mapZoom(d0/d1,(a2[0]+c2[0])/2,(a2[1]+c2[1])/2)}}}
@@ -2170,7 +2676,7 @@ function mapUp(e){const was=MP[e.pointerId];delete MP[e.pointerId];if(was&&MPD<6
 function mapQuick(){if(MS.proj==='globe'){MQ=.55;clearTimeout(MQT);MQT=setTimeout(()=>{MQ=MQ0();mapUpdate()},180)}
   if(!MRAF)MRAF=requestAnimationFrame(()=>{MRAF=0;mapUpdate()})}
 let MDV=new Set();
-function apVis(A,k,ke){if(A.tier===1)return 1;if(MDV.has(k))return 1;if(MSEL&&MSEL.ap===k)return 1;if(A.tier===2)return ke>=1.6||MHUB.has(k);return ke>=4.5||MHUB.has(k)}
+function apVis(A,k,ke){if(!radar.airports)return MHUB.has(k)||MDV.has(k)||MSEL?.ap===k;if(A.tier===1)return 1;if(MDV.has(k))return 1;if(MSEL&&MSEL.ap===k)return 1;if(A.tier===2)return ke>=1.6||MHUB.has(k);return ke>=4.5||MHUB.has(k)}
 let MHUB=new Set(),MDL=[];
 function mapTap(cx,cy){const [x,y]=mapAt(cx,cy);let best=null,bd=22;
   if(typeof MGA!=='undefined'&&MGA.length){let gb=null,gd=34;MGA.forEach(g=>{const d=Math.hypot(g.X-x,g.Y-y);if(d<gd){gd=d;gb=g}});if(gb){MSEL=null;mapInfo();if(String(gb.id)[0]==='x'){AO(incInfo(gb));return}GH=gb.hub;GNX=gb.id;AO(gnFlightCard(gb.id));return}}
@@ -2178,7 +2684,7 @@ function mapTap(cx,cy){const [x,y]=mapAt(cx,cy);let best=null,bd=22;
   if(!best){bd=20;(MDL||[]).forEach(r=>{const d=Math.hypot(r.X-x,r.Y-y);if(d<bd){bd=d;best={dl:r.k}}})}
   if(!best){bd=16;(RFL||[]).forEach(r=>{const d=Math.hypot(r.X-x,r.Y-y);if(d<bd){bd=d;best={rv:r.a.key}}})}
   if(!best){bd=17;const ke=kEff();for(const k in AP){if(!apVis(AP[k],k,ke))continue;const q=P(AP[k].lon,AP[k].lat);if(!q[2])continue;const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best={ap:k}}}}
-  MSEL=best?(best.fl?{fl:best.fl.f.reg}:best.dl?{dl:best.dl}:best.rv?{rv:best.rv}:{ap:best.ap}):null;mapInfo();mapUpdate()}
+  MSEL=best?(best.fl?{fl:best.fl.f.reg}:best.dl?{dl:best.dl}:best.rv?{rv:best.rv}:{ap:best.ap}):null;if(MSEL&&radar.collapsed){radar.collapsed=false;$('#flight-radar').classList.remove('radar-collapsed')}mapInfo();mapUpdate()}
 /* flight levels: hemispheric rule + step climbs. Heavy aircraft on long sectors start lower and climb in steps as fuel burns off. */
 function flHemi(c,ea){return c>=29000?(ea?[41000,37000,33000,29000]:[38000,34000,30000]).find(v=>v<=c)||(ea?29000:30000):(ea?(Math.floor((c/1000-1)/2)*2+1)*1000:Math.floor(c/2000)*2000)}
 function flOpt(D,c0,x){return c0-Math.min(7000,1.5*Math.max(0,Math.max(200,D-x)-1200))}
@@ -2262,7 +2768,7 @@ function wxMetLoad(k){const A=AP[k];if(!A)return;const c=WXMT[k];if(c&&(c.busy||
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wxm){WXMO=d.open;if(d.open)wxMetLoad(d.dataset.wxm)}},true);
 function mapInfo0(){const el=$('#minfo');if(!el)return;MPREV=null;
   const card=h=>{const tt=((h.match(/<b[^>]*>([^<]+)<\/b>/)||[])[1]||'Details').replace(/\s+$/,'');return '<div style="margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px 10px;box-shadow:0 4px 18px rgba(0,0,0,.35)"><div data-mic="1" style="position:sticky;top:-6px;z-index:2;display:flex;justify-content:space-between;align-items:center;background:var(--panel);padding:6px 0;margin-bottom:'+(MIC?0:4)+'px;cursor:pointer;font-weight:700"><span>'+tt+'</span><span class="mut" style="font-weight:600">'+(MIC?'Show details &#9652;':'Hide &#9662;')+'</span></div>'+(MIC?'':h)+'</div>'};
-  if(!MSEL){el.innerHTML='';return}
+  if(!MSEL||MSEL.fl){el.innerHTML='';return}
   if(MSEL.rv){const r=RFL.find(x=>x.a.key===MSEL.rv);if(!r){el.innerHTML='';MSEL=null;return}const a=r.a,o=AP[a.o],d=AP[a.d],T=AIT[a.c.type];
     const tc=TY[a.code],ph=tc?th(tc,AIC.indexOf(a.c)):'',et=now()+a.bm*(1-r.p)*60000;
     el.innerHTML=card(frCard(ph,'<div class="row"><b>'+fltNo(a.c.name,[a.o,a.d].sort().join('-'),a.o<a.d?0:1)+'</b><span class="badge" style="color:'+aiColC(a.c)+'">'+T.n+'</span></div>','<div class="mut">'+a.c.name+'</div><div style="margin-top:2px"><b>'+o.iata+' → '+d.iata+'</b> <span class="mut">'+o.city+' to '+d.city+'</span></div>',mapFS(o,d,r.p,tc,et,'a')+rvDelay(a)+holdTxt(r.h,r.p,d.iata)+'<button data-mfr="'+a.key+'" class="pri" style="width:100%;margin-top:8px">More info</button>',mapFS(o,d,r.p,tc,et,'b')+rvAcInfo(a)+'<div class="mut" style="margin-top:4px">Typical schedule</div>'));return}
@@ -2374,16 +2880,17 @@ const MV={sp:1,off:0,t:performance.now(),last:0,in:0};
 function mvWrap(fn){if(MV.in||!MV.off)return fn();const o=TOFF;TOFF+=MV.off;MV.in=1;try{return fn()}finally{TOFF=o;MV.in=0}}
 function mapUpdate(){return mvWrap(mapUpdate0)}
 function mapInfo(){return mvWrap(mapInfo0)}
-function mapUpdate0(){const sv=$('#wm'),cv=$('#mcv');if(!sv||!cv)return;mapSize();mapClamp();mapLabels();{const b=$('#mrv');if(b)b.textContent='Rivals: '+(MS.rv===0?'off':MS.rv===2?'bright':'dim')}
+function mapUpdate0(){const sv=$('#wm'),cv=$('#mcv');if(!sv||!cv)return;mapSize();radarFollowPosition();mapClamp();mapLabels();{const b=$('#mrv');if(b)b.textContent='Rivals: '+(MS.rv===0?'off':MS.rv===2?'bright':'dim')}
   const W=MS.W,H=MS.H,g=cv.getContext('2d');if(MS.proj==='flat')drawFlat(g,W,H,cv.width/W);else drawGlobe(g,W,H);
-  const light=MSB()!=='dark',hubs=new Set(S.hubs||[]),rtc={};S.routes.forEach(r=>{rtc[r.o]=1;rtc[r.d]=1});
+  const light=MSB()!=='dark',hubs=new Set([S.base,...S.hubs||[]]),rtc={};Object.values(MFK).forEach(({r})=>{rtc[r.o]=1;rtc[r.d]=1});
   const ke=kEff(),lim=ke<8?0:ke<14?1:ke<24?1.5:ke<40?2.6:4;let all='',rt='',hb='',sl='',dvp='';const lab=[];MDV=new Set();try{const D=S.dvs||{},n0=now();for(const k in D){const P=D[k];if(n0>=P.dep&&n0<P.tA&&P.alt!==P.dst)MDV.add(P.alt);else if(n0>=P.dep&&n0<P.tA&&P.alt===P.dst)MDV.add(P.dst)}}catch(e){}
   MHUB=new Set([...hubs,...Object.keys(rtc)]);for(const k in AP){const A=AP[k];if(!apVis(A,k,ke))continue;const q=P(A.lon,A.lat);if(!q[2]||q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;const seg='M'+q[0].toFixed(1)+' '+q[1].toFixed(1)+'h0';
     if(MDV.has(k))dvp+=seg;
     if(MSEL&&MSEL.ap===k)sl+=seg;else if(hubs.has(k))hb+=seg;else if(rtc[k])rt+=seg;else all+=seg;
     const pri=hubs.has(k)||rtc[k]||MDV.has(k)||(MSEL&&MSEL.ap===k)?0:(A.tier===1?1:A.tier===2?2:3);if(pri<=lim)lab.push([pri,A.pop||0,k,q[0],q[1]])}
   lab.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);const grid={};let lh='';
-  for(const [,,k,X,Y] of lab){const key=Math.floor(X/46)+','+Math.floor(Y/22);if(grid[key]&&!(hubs.has(k)||rtc[k]))continue;grid[key]=1;lh+='<text x="'+(X+6).toFixed(1)+'" y="'+(Y-5).toFixed(1)+'" font-size="11">'+k+'</text>'}
+  const selectedRoute=MFK[MSEL?.fl]?.r;
+  for(const [,,k,X,Y] of lab){if(selectedRoute&&(selectedRoute.o===k||selectedRoute.d===k))continue;const key=Math.floor(X/46)+','+Math.floor(Y/22);if(grid[key]&&!(hubs.has(k)||rtc[k]))continue;grid[key]=1;lh+='<text x="'+(X+6).toFixed(1)+'" y="'+(Y-5).toFixed(1)+'" font-size="11">'+k+'</text>'}
   const lc=light?'#fff':'var(--tx)',halo=light?'rgba(0,0,0,.75)':'var(--mapbg)';
   let h='<g fill="none" stroke-linecap="round">';
   if(MPREV&&AP[MPREV[0]]&&AP[MPREV[1]])h+='<path d="'+gcLine(AP[MPREV[0]],AP[MPREV[1]],64)+'" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="2 4"/>';
@@ -2391,14 +2898,13 @@ function mapUpdate0(){const sv=$('#wm'),cv=$('#mcv');if(!sv||!cv)return;mapSize(
   h+='<path d="'+all+'" stroke="'+(light?'#fff':'var(--mut)')+'" stroke-opacity=".8" stroke-width="4"/><path d="'+rt+'" stroke="'+lc+'" stroke-width="6"/><path d="'+hb+'" stroke="#fbbf24" stroke-width="9"/><path d="'+sl+'" stroke="#fff" stroke-width="10"/></g>';
   h+='<g font-family="ui-monospace,monospace" fill="'+lc+'" paint-order="stroke" stroke="'+halo+'" stroke-width="3" stroke-linejoin="round">'+lh+'</g>';
   let rvl='';if(typeof RIVMAP!=='undefined'&&RIVMAP!=null&&AIC&&AIC[RIVMAP]){const c=AIC[RIVMAP];c.rt.forEach(r=>{if(AP[r.o]&&AP[r.d])rvl+='<path d="'+gcLine(AP[r.o],AP[r.d],32)+'" fill="none" stroke="'+aiColC(c)+'" stroke-opacity=".7" stroke-width="1.2"/>'})}
-  const L=[];let tr='',pl='';MFL=[];MDL=[];MFK={};
+  let tr='',pl='';MFL=[];MDL=[];MFK={};
   S.fleet.flatMap(f0=>{const r=[airFlight(f0)];try{r.push(dvWlFl(f0,TY[f0.code],now()))}catch(e){}return r.map(a=>[f0,a])}).forEach(([f0,a])=>{if(!a)return;const f=a.f||f0,o=AP[a.dir?a.r.d:a.r.o],d=AP[a.dir?a.r.o:a.r.d],hh=holdOf(a.lid,d,a.t,a.arr,a.arr-a.dep),p=fpos(o,d,a.p,hh),pp=fpos(o,d,Math.min(1,a.p+fst(a.p,o,d)),hh),q=P(p[1],p[0]),q2=P(pp[1],pp[0]);
-    {const late=a.rdl||a.rwhy||a.rec,pc=Math.round(100*Math.max(0,Math.min(1,a.p||0))),cc=late?'#fbbf24':'#2dd4bf';L.push('<div class="card" data-mfl="'+f.reg+'" style="margin:0 0 8px;padding:10px 12px;cursor:pointer"><div class="row" style="align-items:center"><span><b>'+o.iata+' \u2192 '+d.iata+'</b><span class="mut" style="font-size:11.5px;display:block">'+f.reg+' \u00b7 '+a.t[1]+(a.rec?' \u00b7 covering '+a.rec:'')+'</span></span><span style="font-size:12px;padding:3px 10px;border-radius:10px;background:'+cc+'22;color:'+cc+'" class="nuc">'+(a.rec?'Covering':a.rwhy?'Rerouted':a.rdl?'Delayed':'On time')+'</span></div><div class="axb" style="margin-top:8px"><i style="width:'+pc+'%;background:'+cc+'"></i></div><div class="row mut" style="font-size:12px;margin-top:5px"><span>'+pc+'% flown</span><span>lands in '+fmtD(a.arr-now())+'</span></div></div>')}
     MFK[f.reg]={f,r:a.r,t:a.t,dir:a.dir,arr:a.arr,dep:a.dep,lid:a.lid,p:a.p,h:hh,rec:a.rec,rdl:a.rdl,rwhy:a.rwhy,X:-999,Y:-999};if(!q[2])return;let ang=Math.atan2(q2[1]-q[1],q2[0]-q[0])*DEG;if(!isFinite(ang)||a.p>.99)ang=a.ang||0;if(Math.abs(q2[0]-q[0])>200)ang=a.ang||0;a.ang=ang;MFL.push({f,r:a.r,t:a.t,dir:a.dir,arr:a.arr,dep:a.dep,lid:a.lid,p:a.p,h:hh,rec:a.rec,rdl:a.rdl,rwhy:a.rwhy,X:q[0],Y:q[1]});
     const sel=MSEL&&MSEL.fl===f.reg;let dd='',pen=0,pl2=null;for(const pv of fpl(a.p,24,o,d)){const gp=fpos(o,d,pv,hh),qq=P(gp[1],gp[0]);const brk=!qq[2]||(MS.proj==='flat'&&pl2!==null&&Math.abs(gp[1]-pl2)>180);if(brk)pen=0;else{dd+=(pen?'L':'M')+qq[0].toFixed(1)+' '+qq[1].toFixed(1);pen=1}pl2=gp[1]}
-    if(sel)tr+=mtrk(o,d,a.p,acc(),hh);else{
-    tr+='<path d="'+dd+'" fill="none" stroke="'+acc()+'" stroke-width="2.4" stroke-opacity=".95"/>'}
-    pl+='<g transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+') scale('+(sel?2.1:1.7)+')"><g transform="rotate('+ang.toFixed(1)+')'+catS(a.t)+'">'+(sel?'<circle r="14" fill="none" stroke="#fff" stroke-width="1.2"/>':'')+'<path d="'+planeP(a.t)+'" fill="'+acc()+'" stroke="#06241f" stroke-width="1.2"/></g></g>'});
+    if(sel)tr+=mtrk(o,d,a.p,radar.selection,hh);else{
+    tr+='<path d="'+dd+'" fill="none" stroke="'+radar.color+'" stroke-width="1.6" stroke-opacity=".65"/>'}
+    pl+='<g data-radar-marker="'+insEsc(f.reg)+'" transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+') scale('+(sel?1.9:1.35)+')"><g transform="rotate('+ang.toFixed(1)+')'+catS(a.t)+'">'+(sel?'<circle r="14" fill="none" stroke="#fff" stroke-width="1.2"/>':'')+'<path d="'+planeP(a.t)+'" fill="'+(sel?radar.selection:radar.color)+'" stroke="#06241f" stroke-width="1.2"/></g></g>'});
   try{const n0=now();S.fleet.forEach(f0=>{const P0=dvActive(f0.reg,n0);if(!P0)return;const x=P0.st.find(s=>n0>=s.t0&&n0<s.t1);if(!x||x.k!=='g')return;const A=AP[x.at],q=A&&P(A.lon,A.lat);if(!q||!q[2])return;pl+='<g transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><circle r="10" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="2 2"/><g transform="scale(1.3) rotate(-90)"><path d="'+PLANE+'" fill="#fbbf24" stroke="#06241f" stroke-width="1.2"/></g><text y="20" text-anchor="middle" font-size="9" fill="#fbbf24" stroke="#000" stroke-width="2.5" paint-order="stroke">'+f0.reg+' on ground</text></g>'})}catch(e){}
   let dl='',DLR='';S.orders.forEach(o=>{dlvOrd(o);const b=AP[S.base];if(!b)return;const t=TY[o.code],n0=now(),A=AP[o.from[0]]||{lat:o.from[1],lon:o.from[2],iata:o.from[0]},lbl=(o.kind==='lease'?'Lease':o.kind==='own'?'Used':'New')+' '+t[1]+(o.n>1?' x'+o.n:'');
     if(n0<o.fs){const q=P(A.lon,A.lat);if(q[2]&&q[0]>-20&&q[0]<W+20&&q[1]>-20&&q[1]<H+20){const k='o'+S.orders.indexOf(o);MDL.push({k,o,code:o.code,kind:o.kind,prep:1,X:q[0],Y:q[1]});const sl=MSEL&&MSEL.dl===k;dl+='<g transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><circle r="6" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="2 2"/><circle r="2" fill="#fbbf24"/>'+(sl?'<circle r="12" fill="none" stroke="#fff" stroke-width="1.2"/>':'')+'</g>'};DLR+='<div class="row" style="padding:4px 0;border-bottom:1px solid var(--line)"><span>'+lbl+'<br><small class="mut">'+(o.kind?'Preparing at ':'In production at ')+o.from[3]+'</small></span><span class="mut">ferry in '+fmtD(o.fs-n0)+'</span></div>';return}
@@ -2421,9 +2927,10 @@ function mapUpdate0(){const sv=$('#wm'),cv=$('#mcv');if(!sv||!cv)return;mapSize(
       const sel=MSEL&&MSEL.rv===a.key;RFL.push({a,X:q[0],Y:q[1],p,h:hh});
       if(sel)rt2+=mtrk(oo,dd,p,aiColC(a.c),hh);
       if(!offv)rp+='<g transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+') scale('+(sel?1.8:sc)+')"><g transform="rotate('+ang.toFixed(1)+')'+catS(TY[a.code]||'Narrow')+'">'+(sel?'<circle r="13" fill="none" stroke="#fff" stroke-width="1.2"/>':'')+'<path d="'+planeP(TY[a.code])+'" fill="'+aiColC(a.c)+'" fill-opacity="'+(sel?.95:rvo)+'" stroke="'+(MS.rv===2||sel?'#06241f':'none')+'" stroke-width="1"/></g></g>'}}
-  sv.innerHTML=h+(MS.wnd?wxLayer():'')+mapNet()+(typeof evLayer==='function'?evLayer():'')+(typeof incMapLayer==='function'?incMapLayer(P,ke,W,H):'')+rvl+tr+rt2+rp+rdl+pl+dl;
+  sv.innerHTML=h+(MS.wnd?wxLayer():'')+(typeof evLayer==='function'?evLayer():'')+(typeof incMapLayer==='function'?incMapLayer(P,ke,W,H):'')+rvl+tr+rt2+rp+rdl+pl+dl;
   if(MSEL&&(MSEL.fl||MSEL.dl||MSEL.rv))mapInfo();
-  const ml=$('#mlist');if(ml)ml.innerHTML=mapChips()+'<h3>In the air ('+L.length+')</h3>'+(L.join('')||'<div class="mut">No aircraft airborne right now.</div>')+(DLR?'<h3>Deliveries ('+S.orders.length+')</h3>'+DLR:'')+(RDR?'<h3>Rival deliveries</h3>'+RDR:'')+''}
+  if(MSEL?.fl&&!MFK[MSEL.fl]){MSEL=null;radar.follow=''}
+  radarSync(DLR+RDR)}
 
 /* ---- v0.64 delivery flights: real factories for new aircraft, made-up lessor/storage sites for used ---- */
 const FAC={TLS:[43.63,1.37,'Toulouse (Airbus)'],XFW:[53.54,9.84,'Hamburg-Finkenwerder (Airbus)'],TSN:[39.13,117.35,'Tianjin (Airbus)'],MOB:[30.69,-88.06,'Mobile, Alabama (Airbus)'],RNT:[47.49,-122.21,'Renton (Boeing)'],PAE:[47.91,-122.28,'Everett (Boeing)'],CHS:[32.90,-80.04,'Charleston (Boeing)'],SJK:[-23.23,-45.86,'Sao Jose dos Campos (Embraer)'],YMX:[45.68,-74.04,'Mirabel (Bombardier)'],YZD:[43.74,-79.47,'Downsview (De Havilland)'],LPI:[58.41,15.53,'Linkoping (Saab)'],LGB:[33.82,-118.15,'Long Beach (Douglas)'],WOE:[51.45,4.34,'Woensdrecht (Fokker)'],MAN:[53.34,-2.13,'Woodford (BAe)'],PVG:[31.14,121.80,'Shanghai (COMAC)'],ICT:[37.65,-97.43,'Wichita (Textron Aviation)'],YYC:[51.11,-114.02,'Calgary (Viking)'],UHE:[49.03,17.44,'Kunovice (LET)'],KUF:[53.50,50.16,'Samara (Aviacor)'],
@@ -2502,7 +3009,7 @@ window.addEventListener('resize',()=>{if(tab==='map'&&$('#wm'))mapUpdate()});
 document.addEventListener('click',e=>{const id=e.target.id;
   if(id==='mfit')mapFit();
   else if(id==='mmenu'){MS.menu=!MS.menu;const p=$('#mpanel');if(p)p.style.display=MS.menu?'grid':'none'}
-  else if(id==='mworld'){MS.cx=0;MS.cy=MS.proj==='flat'?0:20;MS.k=kMin();MS.R=Math.min(MS.W,MS.H)*.42;mapClamp();mapUpdate()}
+  else if(id==='mworld'){radar.follow='';MS.cx=0;MS.cy=MS.proj==='flat'?0:20;MS.k=kMin();MS.R=Math.min(MS.W,MS.H)*.42;mapClamp();mapUpdate()}
   else if(id==='mnight'){MS.night=MS.night?0:1;mapUpdate()}
   else if(id==='mrad'){MS.rad=MS.rad?0:1;if(MS.rad){RADR.at=0;radLoad()}mapUpdate()}
   else if(id==='mrv'){MS.rv=MS.rv===0?1:MS.rv===2?0:2;mapUpdate()}
@@ -6604,7 +7111,7 @@ loginView=function(msg){
   if(!s)h+='<div class="card" style="margin-top:14px"><b>'+(first?'Save your progress online':'Sign in to restore or back up')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">Sign in once to keep your airline safe and carry it to any device.</div><button class="pri" data-cl="in" style="width:100%;min-height:46px">'+wlG()+'Sign in with Google</button></div><div class="mut" style="text-align:center;margin:10px 0 2px;font-size:12px">or</div>';
   else h+='<div class="row" style="margin:12px 2px 2px;font-size:13px"><span class="mut">Signed in as '+esc(s.email||'your account')+'</span><button data-cl="out">Sign out</button></div>';
   h+='<div class="card" style="margin-top:8px"><b>'+(s?(PR.length||cloud.length?'Start another airline':'Start your airline'):'Play as a guest')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">'+(s?'Your airline will back up to your account automatically.':'Your airline stays on this device. You can sign in later from Settings to back it up.')+'</div><button class="pri" data-ac="guest" style="width:100%;min-height:46px">'+(s?'Start an airline':'Play as guest')+'</button></div>';
-  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v437</div>';
+  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v438</div>';
   AO(h);wlBg()};
 {const _u=clUi;clUi=function(){_u();if(document.getElementById('lgw')&&!CUR)loginView()}}
 
@@ -7433,14 +7940,8 @@ function rvMap(c){const pts={};c.hubs.forEach(h=>{if(AP[h])pts[h]=1});c.rt.forEa
 function rvSt(c){const st=aiStats(c);if(c.type!=='cgo')return st;let tpd=0,lf=0,w=0,rate=0;c.rt.forEach(r=>{const t=TY[r.code];if(!t||!t[23])return;const l=.58+.3*aiHash(c.name+r.o+r.d);tpd+=2*r.f*t[23]*l;lf+=l*r.f;rate+=cgRef100(r.nm,r.o,r.d)*1.25*r.f;w+=r.f});return Object.assign({},st,{tpd:tpd,lf:w?lf/w:0,fare:w?rate/w:0})}
 
 
-/* ---- Map hub: Route Map and Flight Radar ---- */
-NETT.mpm='Route Map and Flight Radar';NETT.map='Flight radar';NETT.rmap='Route map';NETP.map='mpm';NETP.rmap='mpm';NETMN.mpm=1;
-NETI.radar='<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>';
-{const _nh=netHome;netHome=function(tab){if(tab!=='mpm')return _nh.apply(this,arguments);
-  const nr=(S.routes||[]).length;let air=0;try{air=(S.fleet||[]).filter(f=>typeof fAir==='function'?fAir(f):0).length}catch(e){}
-  const tile=(t,ic,ti,su)=>'<button data-t="'+t+'" class="card" style="text-align:left;display:block;margin:0;padding:14px"><svg viewBox="0 0 24 24" width="26" height="26" style="color:var(--teal);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round">'+NETI[ic]+'</svg><div style="font-weight:700;font-size:16px;margin-top:8px">'+ti+'</div><div class="mut" style="font-size:12px;margin-top:2px">'+su+'</div></button>';
-  return'<div style="font-weight:700;font-size:17px;margin:2px 0 10px">Route Map and Flight Radar</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+tile('map','radar','Flight radar','Live aircraft in the air')+tile('rmap','map','Route map',nr?nr+(nr===1?' route':' routes')+' and earnings':'Your network')+'</div>'}}
-{const _nhd=netHead;netHead=function(t){if(t==='mpm')return'';return _nhd.apply(this,arguments)}}
+NETT.map='Flight Radar';NETT.rmap='Route map';NETP.rmap='net';
+{const _nhd=netHead;netHead=function(t){if(t==='map')return'';return _nhd.apply(this,arguments)}}
 
 function stopX(){try{if(!NR||!(NR.via||NR.vm)||!NR.d||typeof vaPick!=='function')return'';const f=S.fleet.find(x=>x.reg===NR.reg)||(typeof pendAc==='function'?pendAc().find(x=>x.reg===NR.reg):null);if(!f)return'';const t=TY[f.code],vI=NR.via&&typeof vaIssues==='function'?vaIssues(S.base,NR.via,NR.d):[];return vaPick(f,t,vI).replace(/<span class="lab">Routing<\/span><div class="flb"[\s\S]*?<\/div>/,'').replace(/<div class="axs" style="([^"]*)">/g,'<div style="text-align:right;margin-top:4px"><button class="ib" data-ix="1" aria-label="More info" style="min-width:32px;min-height:32px;border-radius:50%">i</button></div><div class="axs" style="display:none;$1">')}catch(e){return''}}
 
@@ -8476,7 +8977,7 @@ function createDesk(parts,i){
  body='<div class="cdHub">'+body.replace('placeholder="Search airport or city"','aria-label="Search airport or city" placeholder="Search airport or city"').replace('Start here','Launch airline →')+'</div><aside class="cdBrief"><div class="cdPhoto"></div><h3>Launch summary</h3>'+summary.map(([l,v])=>'<div><small>'+l+'</small><b>'+deskEscape(v)+'</b></div>').join('')+'</aside>'
  }else body='<div class="cdChoices">'+body+'</div>'
  const advance=last?'':'<button class="pri" data-wz="1">Continue &nbsp; →</button>'
- return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v437</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
+ return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v438</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
 }
 document.addEventListener('keydown',e=>{
  const el=e.target.closest('#createDesk [data-scn],#createDesk [data-pos],#createDesk [data-hmode],#createDesk div[data-hreg],#createDesk div[data-hsel]')
@@ -8538,22 +9039,87 @@ document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closes
 /* ---------- level-up splash: what is now available ---------- */
 function lvSplashItems(b){const out=[];LVU.filter(x=>x[0]===b).forEach(x=>{const t=x[1],m=t.match(/^Pages?: (.*)$/);if(m)m[1].split(', ').forEach(q=>out.push('The '+q+' page'));else t.split(', ').forEach(q=>out.push(q.charAt(0).toUpperCase()+q.slice(1)))});return out}
 function lvSplashGroups(b){const G={fleet:[],net:[],pg:[],ops:[]};lvSplashItems(b).forEach(x=>{const l=x.toLowerCase();if(/ page$/.test(l))G.pg.push(x.replace(/^The /,'').replace(/ page$/,''));else if(/aircraft|wet lease|leaseback|lease/.test(l))G.fleet.push(x);else if(/hub|airport|destination|bank|partner|competitor/.test(l))G.net.push(x);else G.ops.push(x)});return G}
-function lvSplashCss(){if(document.getElementById('lvsp_css'))return;const c=document.createElement('style');c.id='lvsp_css';c.textContent='@keyframes lvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes lvPop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}@keyframes lvGlow{0%,100%{box-shadow:0 0 28px rgba(45,212,191,.35)}50%{box-shadow:0 0 54px rgba(45,212,191,.7)}}@keyframes lvFall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:0}}.lvr{animation:lvIn .5s both}.lvc{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;animation:lvFall linear forwards;pointer-events:none}';document.head.appendChild(c)}
-function lvSplashShow(){const q=S.lvq;if(!q||!q.length||document.getElementById('lvsp'))return;lvSplashCss();const b=q[0],G=lvSplashGroups(b),pk=LVPK.find(x=>x[0]===b),gr=pk&&pk[2].grant,x0=LVX[b-1],x1=LVX[b],nxU=LVU.filter(x=>x[0]===b+1).map(x=>x[1].replace(/^Pages?: /,'')).join(', ');
-  let d=0;const row=(ic,h,items)=>items.length?'<div class="lvr" style="animation-delay:'+(d+=.12)+'s;text-align:left;margin-top:12px;padding:10px 12px;background:rgba(255,255,255,.04);border:1px solid var(--line,#1f2a37);border-radius:12px"><div style="font-size:12px;letter-spacing:.08em;color:var(--teal,#2dd4bf);font-weight:700">'+ic+' '+h+'</div>'+items.map(t=>'<div style="padding:4px 0;font-size:14.5px">'+t+'</div>').join('')+'</div>':'';
-  const o=document.createElement('div');o.id='lvsp';o.style.cssText='position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at 50% 18%,rgba(45,212,191,.22),rgba(5,10,16,0) 62%),#050a10;display:flex;align-items:flex-start;justify-content:center;padding:calc(22px + env(safe-area-inset-top)) 16px 28px;overflow:auto';
-  const cols=['#2dd4bf','#fbbf24','#60a5fa','#f472b6','#a3e635'];let cf='';for(let i=0;i<26;i++)cf+='<span class="lvc" style="left:'+Math.round(Math.random()*100)+'%;background:'+cols[i%5]+';animation-duration:'+(2.6+Math.random()*2.4).toFixed(2)+'s;animation-delay:'+(Math.random()*1.2).toFixed(2)+'s"></span>';
-  o.innerHTML=cf+'<div style="max-width:420px;width:100%;text-align:center;position:relative"><div class="lvr" style="font-size:12px;letter-spacing:.3em;color:#9fb3c8">LEVEL UP</div>'
-   +'<div style="margin:14px auto 0;width:132px;height:132px;border-radius:50%;border:3px solid var(--teal,#2dd4bf);background:rgba(45,212,191,.1);display:flex;align-items:center;justify-content:center;animation:lvPop .7s both,lvGlow 2.4s ease-in-out .7s infinite"><span style="font:800 68px var(--mono);color:var(--teal,#2dd4bf);line-height:1">'+b+'</span></div>'
-   +'<div class="lvr" style="font-size:26px;font-weight:800;margin-top:14px;animation-delay:.25s">'+(LVT[b-1]||'')+'</div><div class="lvr mut" style="margin-top:2px;animation-delay:.3s">'+S.name+' has grown</div>'
-   +(gr?'<div class="lvr" style="animation-delay:.4s;margin-top:16px;padding:12px;border-radius:12px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.5)"><div style="font-size:12px;letter-spacing:.08em;color:#fbbf24;font-weight:700">&#127873; REWARD</div><div style="font:800 28px var(--mono);color:#fbbf24;margin-top:2px">+$'+gr+'M</div></div>':'')
-   +(pk?'<div class="lvr" style="animation-delay:.45s;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.4);text-align:left"><div style="font-size:12px;letter-spacing:.08em;color:#60a5fa;font-weight:700">&#9889; PERK</div><div style="margin-top:3px;font-size:14.5px">'+pk[1].replace(/\$\d+M (?:level |seed |milestone )?grant;?\s*/g,'').replace(/;\s*$/,'').trim().replace(/^./,c=>c.toUpperCase())+'</div></div>':'')
-   +row('&#9992;&#65039;','FLEET',G.fleet)+row('&#127760;','NETWORK',G.net)+row('&#128196;','NEW PAGES',G.pg)+row('&#128295;','FEATURES',G.ops)
-   +(x1!=null?'<div class="lvr" style="animation-delay:'+(d+.15)+'s;margin-top:16px;text-align:left"><div class="row mut" style="font-size:12px"><span>Next: Level '+(b+1)+' at '+x1+' XP</span><span>'+Math.max(0,x1-(S.xp||0))+' XP to go</span></div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:5px"><div style="width:0;height:6px;border-radius:3px;background:var(--teal,#2dd4bf);transition:width 1.2s ease .6s" id="lvsp_bar"></div></div>'+(nxU?'<div class="mut" style="font-size:12.5px;margin-top:6px">Unlocks: '+nxU+'</div>':'')+'</div>':'<div class="lvr mut" style="animation-delay:'+(d+.15)+'s;margin-top:16px">You have reached the top level.</div>')
-   +'<button id="lvsp_ok" class="pri lvr" style="animation-delay:'+(d+.3)+'s;margin-top:20px;width:100%;padding:14px;font-size:16px;font-weight:700">Continue</button></div>';
-  document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}
-  setTimeout(()=>{const bar=document.getElementById('lvsp_bar');if(bar){const xp=S.xp||0;bar.style.width=Math.max(4,Math.min(100,(xp-x0)/Math.max(1,x1-x0)*100))+'%'}},50);
-  document.getElementById('lvsp_ok').onclick=()=>{S.lvq.shift();o.remove();save();setTimeout(lvSplashShow,150)}}
+const LEVEL_UP_ICONS = {
+  fleet: 'M22 2 8 16M22 2l-5 20-4-9-9-4 18-7Z',
+  network: 'M4 18 10 6l9 11M4 18l15-1 M4 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM10 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM19 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
+  pages: 'M6 3h9l4 4v14H6V3Zm9 0v5h4M9 12h7m-7 4h7',
+  features: 'M13 2 5 13h6l-1 9 9-12h-6l1-8Z',
+  perk: 'm12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6Z',
+};
+
+function levelUpIcon(key) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${LEVEL_UP_ICONS[key]}"/></svg>`;
+}
+
+function levelUpCard(key, label, items) {
+  if (!items.length) return '';
+  return `<section class="level-up-card" data-category="${key}">
+    <h3><span>${levelUpIcon(key)}</span>${label}</h3>
+    <ul>${items.map(item=>'<li>'+insEsc(item)+'</li>').join('')}</ul>
+  </section>`;
+}
+
+function lvSplashShow() {
+  if (!S.lvq?.length || document.getElementById('lvsp')) return;
+  const level = S.lvq[0];
+  const groups = lvSplashGroups(level);
+  const perk = LVPK.find(item=>item[0]===level);
+  const grant = perk?.[2].grant;
+  const perkText = perk?.[1].replace(/\$\d+M (?:level |seed |milestone )?grant;?\s*/g,'')
+    .replace(/;\s*$/,'').trim().replace(/^./,letter=>letter.toUpperCase());
+  const aircraft = S.fleet.find(item=>!item.pend&&TY[item.code]&&item.pt&&!obBare(item))
+    || S.fleet.find(item=>!item.pend&&TY[item.code]);
+  const type = aircraft ? TY[aircraft.code] : TY.B38M;
+  const art = aircraft ? brandAircraft(aircraft) : factoryWhiteArt(type);
+  const next = LVX[level];
+  const xp = S.xp || 0;
+  const start = LVX[level-1];
+  const nextUnlocks = LVU.filter(item=>item[0]===level+1).map(item=>item[1].replace(/^Pages?: /,'')).join(', ');
+  const cards = levelUpCard('fleet','Fleet',groups.fleet)
+    +levelUpCard('network','Network',groups.net)
+    +levelUpCard('pages','New pages',groups.pg)
+    +levelUpCard('features','Features',groups.ops);
+
+  const dialog = document.createElement('div');
+  dialog.id = 'lvsp';
+  dialog.setAttribute('role','dialog');
+  dialog.setAttribute('aria-modal','true');
+  dialog.setAttribute('aria-labelledby','lvsp_title');
+  dialog.innerHTML = `<div class="level-up-panel">
+    <header class="level-up-hero">
+      <div class="level-up-head">
+        <p class="level-up-label"><b>${level}</b> Level up</p>
+        <h1 id="lvsp_title">${insEsc(LVT[level-1]||'')}</h1>
+        <p class="level-up-airline">${insEsc(S.name)} has grown</p>
+        ${grant?`<div class="level-up-reward"><strong>+$${grant}M</strong><span>${S.lvg?.[level]?'credited':'level reward'}</span></div>`:''}
+      </div>
+      <figure class="level-up-art" data-art-source="${aircraft?'fleet':'factory-white'}">
+        ${art}<figcaption>${insEsc(type[1])}${aircraft?' · '+insEsc(aircraft.reg):''}</figcaption>
+      </figure>
+    </header>
+    <div class="level-up-content" tabindex="0" role="region" aria-label="Level benefits">
+      ${perkText?`<div class="level-up-perk">${levelUpIcon('perk')}<b>Level perk</b><span>${insEsc(perkText)}</span></div>`:''}
+      ${cards?`<h2>What unlocked</h2><div class="level-up-cards">${cards}</div>`:''}
+      ${next!=null?`<section class="level-up-next">
+        <div><b>Next · Level ${level+1}</b><span>${Math.max(0,next-xp)} XP to go</span></div>
+        <progress aria-label="Progress to level ${level+1}" max="${next-start}" value="${Math.max(0,Math.min(next-start,xp-start))}"></progress>
+        ${nextUnlocks?`<p>${insEsc(nextUnlocks)}</p>`:''}</section>`:'<p class="level-up-next">You have reached the top level.</p>'}
+    </div>
+    <footer class="level-up-footer"><button id="lvsp_ok" type="button" class="pri">Continue <span aria-hidden="true">→</span></button></footer>
+  </div>`;
+  dialog.querySelectorAll('.level-up-art [data-av]').forEach(node=>node.removeAttribute('data-av'));
+  document.body.appendChild(dialog);
+  try { navigator.vibrate?.([40,60,40]); } catch (error) {}
+  const button = dialog.querySelector('#lvsp_ok');
+  button.focus({preventScroll:true});
+  button.addEventListener('click',()=>{
+    S.lvq.shift();
+    dialog.remove();
+    save();
+    setTimeout(lvSplashShow,150);
+  },{once:true});
+}
+
 {const _x=xpAdd;xpAdd=function(n,why){const a=lvLevel();const r=_x.apply(this,arguments);try{const b=lvLevel();if(b>a){S.lvq=S.lvq||[];for(let l=a+1;l<=b;l++)S.lvq.push(l);S.lvSeen=b;setTimeout(lvSplashShow,400)}}catch(e){}return r}}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(S&&S.fleet){const L=lvLevel();if(S.lvSeen==null)S.lvSeen=L;else if(L>S.lvSeen){S.lvq=S.lvq||[];for(let l=S.lvSeen+1;l<=L;l++)S.lvq.push(l);S.lvSeen=L}if(S.lvq&&S.lvq.length)setTimeout(lvSplashShow,300)}}catch(e){}return r}}
 /* ---------- AI consolidation, and offers made to the player ---------- */
@@ -10060,10 +10626,10 @@ document.addEventListener('input',e=>{if(e.target.id==='ac_nm'){const v=e.target
 const by=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const menus=[
  ['ov','Home','ov prog','M3 10L12 3 21 10V21H15V14H9V21H3Z'],
- ['mpm','Map','mpm map rmap','M2 6L9 3 15 6 22 3V18L15 21 9 18 2 21ZM9 3V18M15 6V21'],
+ ['map','Flight Radar','map mpm','M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM17 12a5 5 0 1 1-5-5M12 12l7-7'],
  ['flm','Fleet','flm fleet used new les mxt','M10 10L2 15V17L10 15V19L7 21H17L14 19V15L22 17V15L14 10V5Q12 0 10 5Z'],
  ['opm','Ops','opm board','M2 12H7L10 4 14 20 17 12H22'],
- ['net','Network','net hubs ap apm routes avw tt plan gnd','M9 3H15V9H9ZM12 9V13M5 16V13H19V16M2 16H8V22H2ZM16 16H22V22H16Z'],
+ ['net','Network','net hubs ap apm routes rmap avw tt plan gnd','M9 3H15V9H9ZM12 9V13M5 16V13H19V16M2 16H8V22H2ZM16 16H22V22H16Z'],
  ['mkt','Commercial','mkt ads loy book svc cargo sims','M3 7H21V20H3ZM9 7V4H15V7M3 12H21M12 11V14'],
  ['mnm','Finance','mnm log bank inv stk ins','M3 9L12 3 21 9ZM5 12V18M12 12V18M19 12V18M2 21H22'],
  ['crew','People','crew','M3 20Q3 13 10 13T17 20M10 4A3.5 3.5 0 1 0 10.1 4M16 5Q22 8 16 11M18 14Q22 15 22 20'],
@@ -10083,7 +10649,7 @@ function shell(){
  document.body.classList.toggle('dHome',show&&tab==='ov')
  if(!show)return
  const N=by('tabs')
- N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v437</small>'
+ N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v438</small>'
  const top=document.querySelector('.hud .top')
  if(!by('dTools'))top.insertAdjacentHTML('afterbegin','<div id="dTools"><button title="Search" data-dcmd="more" aria-label="Find a screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg> <span>Search</span></button><button data-dcmd="alerts">Alerts</button></div>')
  if(!top.querySelector('.m5rail'))top.insertAdjacentHTML('afterbegin','<button type="button" class="m5rail" aria-controls="tabs">☰</button>');phone5.sync()
@@ -10108,10 +10674,13 @@ function network(){
  if(labels.length<10&&!labels.some(([u,v])=>Math.abs(u-tx)<42&&Math.abs(v-ty)<19)){labels.push([tx,ty]);map+='<text x="'+tx+'" y="'+ty+'" font-size="14" font-weight="700" stroke="#071d29" stroke-width="4" paint-order="stroke" fill="white">'+esc(k)+'</text>'}})
  return map+'</svg>'
 }
+const homeHubScene={"ATL":"atl","ORD":"nam","PEK":"pek","LHR":"lhr","CDG":"cdg","FRA":"fra","LAX":"lax","DFW":"nam","JFK":"jfk","AMS":"ams","PVG":"pvg","SIN":"sin","BCN":"eur","ICN":"icn","DEN":"nam","MIA":"mia","MUC":"eur","IST":"ist","DXB":"dxb","HKG":"hkg","LGW":"lhr","CAN":"asia","FCO":"eur","MAD":"eur","BKK":"southeast-asia","DME":"eur","CTU":"asia","YYZ":"yyz","BRU":"eur","MAN":"eur","VIE":"eur","CLT":"nam","PHL":"nam","NRT":"hnd","DUS":"eur","XIY":"asia","PMI":"eur","KMG":"asia","CKG":"asia","TPE":"asia","DEL":"south-asia","KUL":"southeast-asia","PHX":"nam","HGH":"asia","EWR":"jfk","SFO":"nam","LAS":"nam","ZRH":"eur","IAH":"nam","MEX":"cam","AUH":"me","MCO":"nam","SZX":"asia","XMN":"asia","CPH":"eur","BOM":"south-asia","ARN":"eur","LIS":"eur","DTW":"nam","MSP":"nam","BOS":"nam","DUB":"eur","SHA":"pvg","AGP":"eur","SYD":"syd","ORY":"cdg","SEA":"nam","ATH":"eur","SVO":"eur","DCA":"nam","GRU":"gru","IAD":"nam","MXP":"eur","MNL":"southeast-asia","JED":"me","DOH":"doh","CSX":"asia","TAO":"asia","FLL":"mia","WUH":"asia","YUL":"nam","LED":"eur","CGK":"southeast-asia","OSL":"eur","PRG":"eur","CGO":"asia","STN":"lhr","NKG":"asia","GVA":"eur","HAM":"eur","JNB":"afr","HEL":"eur","TFS":"eur","LGA":"jfk","YVR":"nam","HND":"hnd","ALC":"eur","CUN":"cam","LPA":"eur","BOG":"sam","URC":"asia","KIX":"asia","CAI":"cai","BNE":"oce","TSN":"asia","SAW":"ist","BWI":"nam","DLC":"asia","SLC":"nam","TPA":"nam","RUH":"me","LYS":"eur","KWE":"asia","STR":"eur","SHE":"asia","MDW":"nam","TLV":"me","TNA":"asia","NCE":"eur","MEL":"oce","FOC":"asia","CGN":"eur","MRS":"eur","BHX":"eur","HRB":"asia","NBO":"afr","AYT":"me","CMN":"me","MSY":"nam","VCE":"eur","WAW":"eur","KWI":"me","SAN":"nam","EDI":"eur","ACE":"eur","CTA":"eur","HNL":"nam","PDX":"nam","LIM":"sam","YYC":"nam","NNG":"asia","OTP":"eur","MLA":"eur","AMM":"me","STL":"nam","TYN":"asia","HER":"eur","SGN":"southeast-asia","SYX":"asia","HAK":"asia","LTN":"lhr","ADD":"afr","KWL":"asia","AKL":"oce","PTY":"cam","FAO":"eur","MAA":"south-asia","MCT":"me","SJU":"car","CMB":"south-asia","RIX":"eur","IBZ":"eur","OPO":"eur","DPS":"southeast-asia","BRS":"eur","SVX":"eur","BSB":"sam","GLA":"eur","BUD":"eur","SHJ":"me","BLR":"south-asia","GIG":"sam","CCU":"south-asia","EMA":"eur","FUE":"eur","LCA":"eur","BSL":"eur","GDL":"cam","NTE":"eur","PER":"oce","CCS":"sam","OVB":"eur","ALG":"me","BLQ":"eur","TUN":"me","SKG":"eur","HAN":"southeast-asia","HET":"asia","KHN":"asia","BEG":"eur","VKO":"eur","BAH":"me","FUK":"asia","NGO":"asia","CRL":"eur","RHO":"eur","LHW":"asia","NGB":"asia","AUS":"nam","RDU":"nam","NCL":"eur","BNA":"nam","DMM":"me","SJW":"asia","VLC":"eur","BGY":"eur","CTS":"asia","WNZ":"asia","CLE":"nam","TLS":"eur","LBA":"eur","PUS":"asia","TAS":"asia","MCI":"nam","NAP":"eur","SCL":"sam","MFM":"asia","HFE":"asia","HAJ":"eur","PSA":"eur","CVG":"nam","HOU":"nam","SJO":"cam","EZE":"sam","PIT":"nam","DAC":"south-asia","HYD":"south-asia","RAK":"me","MTY":"cam","PUJ":"car","LUX":"eur","YEG":"nam","IND":"nam","HKT":"southeast-asia","BGO":"eur","SAT":"nam","EIN":"eur","NAS":"car","BOD":"eur","ALA":"asia","DMK":"southeast-asia","ADB":"me","BEY":"me","SOF":"eur","SUB":"southeast-asia","INC":"asia","CGQ":"asia","KHH":"asia","LJG":"asia","LCY":"lhr","CMH":"nam","RSW":"nam","BIO":"eur","MHD":"me","AEP":"sam","GYD":"eur","SVQ":"eur","PMO":"eur","MKE":"nam","THR":"me","KHI":"south-asia","OKA":"asia","IKA":"me","DBV":"eur","SJC":"nam","BVA":"eur","LIN":"eur","LOS":"afr","ZUH":"asia","ANC":"nam","CJU":"asia","COK":"south-asia","ISB":"south-asia","LPL":"eur","VNO":"eur","DLM":"me","SSA":"sam","KRK":"eur","VCP":"sam","SXM":"car","MEM":"nam","UPG":"southeast-asia","YNT":"asia","OAK":"nam","LHE":"south-asia","CNF":"sam","CNS":"oce","SMF":"nam","MSQ":"eur","ACC":"afr","SVG":"eur","GOT":"eur","FLR":"eur","DYU":"asia","ESB":"me","SAL":"cam","OLB":"eur","FNC":"eur","BKI":"southeast-asia","BDL":"nam","CFU":"eur","POM":"oce","ABJ":"afr","ADL":"oce","GDN":"eur","SJD":"cam","BRE":"eur","BRI":"eur","CIA":"eur","RGN":"southeast-asia","XNN":"asia","DLA":"afr","GRO":"eur","MED":"me","SFB":"nam","SPU":"eur","CEB":"southeast-asia","YHZ":"nam","NUE":"eur","CNX":"southeast-asia","HHN":"eur","BLL":"eur","CGH":"gru","WUX":"asia","SDQ":"car","PVR":"cam","DWC":"dxb","KJA":"eur","KEF":"eur","JAX":"nam","KRR":"eur","NBE":"me","KGS":"eur","CHQ":"eur","AUA":"car","EVN":"eur","DRW":"oce","YOW":"nam","MBJ":"car","KTM":"south-asia","JJN":"asia","HAV":"car","TRD":"eur","CPT":"afr","SNA":"nam","CAG":"eur","TRN":"eur","CWB":"sam","POA":"sam","PFO":"eur","ZAG":"eur","MLE":"south-asia","OGG":"nam","ITM":"asia","TRV":"south-asia","PEN":"southeast-asia","ABQ":"nam","SDF":"nam","TIJ":"cam","NAN":"oce","ABZ":"eur","MRU":"afr","IKT":"eur","YWG":"nam","HBE":"me","KRT":"afr","OKC":"nam","COO":"afr","LIL":"eur","TSA":"asia","LEJ":"eur","HRG":"me","KGL":"afr","AJA":"eur","SYZ":"me","GMP":"icn","UIO":"sam","SSH":"me","VRN":"eur","GUA":"cam","PPT":"oce","NRN":"eur","TLL":"eur","JER":"eur","RIC":"nam","TSF":"eur","YKS":"eur","DAL":"nam","SAH":"me","KHV":"eur","TRF":"eur","ORF":"nam","CZX":"asia","DJE":"me","TIA":"eur","BIA":"eur","CHC":"oce","REC":"sam","BPN":"southeast-asia","BHM":"nam","BUF":"nam","FOR":"sam","GYE":"sam","SWA":"asia","BFS":"eur","MAH":"eur","SCQ":"eur","GUM":"oce","BEL":"sam","POS":"pos","AMD":"south-asia","CHS":"nam","OMA":"nam","SXB":"eur","SZG":"eur","ANU":"car","TBS":"eur","ORN":"me","ORK":"eur","MYR":"nam","PNQ":"south-asia","DTM":"eur","LUN":"afr","DAR":"afr","EBB":"afr","OUA":"afr","SOU":"eur","RTM":"eur","WRO":"eur","TFN":"eur","LJU":"eur","CGB":"sam","STT":"car","LBD":"asia","DAD":"southeast-asia","DAY":"nam","AZA":"nam","WLG":"oce","MAO":"sam","CWL":"eur","BJV":"me","CUR":"car","GAU":"south-asia","NYO":"eur","PIE":"nam","TUS":"nam","TYS":"nam","AHO":"eur","PLS":"car","SDJ":"asia","SDU":"sam","CCJ":"south-asia","ABV":"afr","ALB":"nam","ROC":"nam","PEW":"south-asia","EBL":"me","OSS":"asia","LXA":"asia","YZF":"nam","SNN":"eur","GSP":"nam","LIT":"nam","KIN":"kin","RMQ":"asia","PTP":"car","GOI":"south-asia","JOG":"southeast-asia","SZB":"southeast-asia","BAV":"asia","YCU":"asia","YQB":"nam","HRE":"afr","DSM":"nam","BET":"nam","CLO":"sam","KTW":"eur","AGA":"me","GRR":"nam","RNO":"nam","TPS":"eur","BZE":"cam","VLI":"oce","KZN":"eur","OOL":"oce","FIH":"afr","BKO":"afr","PVD":"nam","TUL":"nam","BMA":"eur","TNR":"afr","KBL":"south-asia","FAI":"nam","KUF":"eur","BTH":"southeast-asia","TOS":"eur","WMI":"eur","SYR":"nam","ZAD":"eur","MDE":"sam","VVO":"eur","AER":"eur","KCH":"southeast-asia","TXN":"asia","BZV":"afr","GSO":"nam","PSP":"nam","GCM":"car","LPB":"sam","BEN":"me","ONT":"nam","SUF":"eur","VTE":"southeast-asia","DSN":"asia","EXT":"eur","OME":"nam","HIR":"oce","YRT":"nam","LBV":"afr","XNA":"nam","MPL":"eur","SKP":"eur","HMO":"cam","PAP":"car","AWZ":"me","VVI":"sam","MYY":"southeast-asia","YIH":"asia","JHG":"asia","ELP":"nam","PDL":"eur","FMM":"eur","HPN":"nam","SAV":"nam","SAP":"cam","MVD":"sam","BGI":"car","FDF":"car","UFA":"eur","BWN":"southeast-asia","LIR":"cam","OTZ":"nam","TJM":"eur","YZV":"nam","DRS":"eur","FNA":"afr","CAK":"nam","BDS":"eur","ADE":"me","KTN":"nam","MRV":"eur","YYT":"nam","XRY":"eur","GYN":"sam","MIG":"asia","PRN":"eur","BHD":"eur","PIK":"eur","POZ":"eur","DUR":"afr","PNS":"nam","CLJ":"eur","LIH":"nam","FLN":"sam","SCO":"asia","MDC":"southeast-asia","BDO":"southeast-asia","DYG":"asia","LFW":"afr","AAL":"eur","JRO":"afr","BOI":"nam","KOA":"nam","FKB":"eur","RUN":"afr","JIB":"afr","FAT":"nam","ICT":"nam","LEX":"nam","MHT":"nam","CLY":"eur","GOA":"eur","BTS":"eur","IFN":"me","JNU":"nam","CEK":"eur","BHY":"asia","XUZ":"asia","MDT":"nam","REU":"eur","PMV":"sam","BOH":"eur","KUN":"eur","NSI":"afr","WDH":"afr","TNG":"me","SDR":"eur","GRZ":"eur","BND":"me","RAO":"sam","ZHA":"asia","WIL":"afr","UVF":"car","YFB":"nam","GCI":"eur","PNR":"afr","FEZ":"me","NDR":"me","CKY":"afr","BUR":"lax","HSV":"nam","JAN":"nam","LGB":"lax","LEI":"eur","TGU":"cam","KOJ":"asia","KLO":"southeast-asia","ASU":"sam","GOJ":"eur","LKO":"south-asia","VTZ":"south-asia","USM":"southeast-asia","PKU":"southeast-asia","JHB":"southeast-asia","HLD":"asia","LYI":"asia","NTG":"asia","YTY":"asia","YIW":"asia","BOO":"eur","SID":"afr","CID":"nam","PGD":"nam","DOM":"car","DJJ":"southeast-asia","YXL":"nam","NIM":"afr","MPM":"afr","RAI":"afr","CAE":"nam","MSN":"nam","OVD":"eur","BES":"eur","NGS":"asia","KMQ":"asia","HIJ":"asia","CGR":"sam","OMS":"eur","JAI":"south-asia","CJB":"south-asia","SRG":"southeast-asia","LGK":"southeast-asia","YNZ":"asia","YQR":"nam","EYW":"nam","ISP":"nam","ZTH":"eur","CUU":"cam","KIH":"me","UUS":"eur","MDL":"southeast-asia","CZL":"me","MMX":"eur","ROB":"afr","CHA":"nam","FWA":"nam","SJJ":"eur","TGD":"eur","CUL":"cam","CZM":"cam","VER":"cam","KIJ":"asia","NAT":"sam","VIX":"sam","NUX":"eur","IDR":"south-asia","IXB":"south-asia","CGP":"south-asia","KBV":"southeast-asia","LOP":"southeast-asia","TSV":"oce","CIH":"asia","JDZ":"asia","LYG":"asia","JZH":"asia","YWK":"nam","MIR":"me","JTR":"eur","SLZ":"sam","IXE":"south-asia","YLW":"nam","YXE":"nam","YYR":"nam","NOC":"eur","DZA":"afr","GEG":"nam","MLI":"nam","PIA":"nam","ROA":"nam","TLH":"nam","PUY":"eur","MID":"cam","MZT":"cam","FPO":"car","TBZ":"me","UDI":"sam","BDA":"car","KGD":"eur","ASB":"asia","NAG":"south-asia","CIF":"asia","WUS":"asia","ZYI":"asia","POP":"car","BJX":"cam","MGA":"cam","AHB":"me","GND":"car","NSK":"eur","SXR":"south-asia","BDJ":"southeast-asia","YTZ":"yyz","SEN":"eur","SSG":"afr","BVC":"afr","FAR":"nam","SGF":"nam","TTN":"nam","ECN":"eur","BIQ":"eur","FSC":"eur","RTB":"cam","MHH":"car","UET":"south-asia","BGW":"me","ISG":"asia","DVO":"southeast-asia","STM":"sam","MAR":"sam","NJC":"eur","SGC":"eur","AMQ":"southeast-asia","KBR":"southeast-asia","LZH":"asia","HYN":"asia","YNJ":"asia","YQT":"nam","BJM":"afr","BTV":"nam","COS":"nam","EUG":"nam","TLC":"cam","RAR":"oce","PLM":"southeast-asia","YYJ":"nam","FDH":"eur","AES":"eur","SEZ":"afr","BJL":"afr","MBA":"afr","ABE":"nam","CHO":"nam","FNT":"nam","FSD":"nam","ILM":"nam","SRQ":"nam","RNS":"eur","JMK":"eur","TSR":"eur","VSA":"cam","NOU":"oce","TIF":"me","OKJ":"asia","CRK":"southeast-asia","COR":"sam","AJU":"sam","MCZ":"sam","LPQ":"southeast-asia","ISA":"oce","CBR":"oce","TGO":"asia","XFN":"asia","KOW":"asia","HSN":"asia","LZO":"asia","KHG":"asia","RAB":"oce","YMM":"nam","LLW":"afr","ELQ":"me","ANI":"nam","PAT":"south-asia","TMP":"eur","HAU":"eur","MGQ":"afr","JUB":"afr","MRA":"me","ZNZ":"afr","AVL":"nam","BIL":"nam","BMI":"nam","GNV":"nam","BOJ":"eur","LCG":"eur","IAS":"eur","BRN":"eur","CJS":"cam","VRA":"car","MUX":"south-asia","UKB":"asia","MYJ":"asia","IGU":"sam","CTG":"sam","EIS":"car","NMA":"asia","IXJ":"south-asia","ASP":"oce","BME":"oce","UYN":"asia","HIA":"asia","WXN":"asia","NKC":"me","LNZ":"eur","SUV":"oce","SKT":"south-asia","LDB":"sam","HGU":"oce","LAE":"oce","SPR":"cam","FMO":"eur","PAD":"eur","IOM":"eur","KOI":"eur","KRS":"eur","RZE":"eur","RBA":"me","SBN":"nam","VGO":"eur","EGC":"eur","LIG":"eur","PVK":"eur","TRS":"eur","TER":"eur","TIV":"eur","STI":"car","SON":"oce","ZAH":"me","RIY":"me","KMI":"asia","JPA":"sam","MAB":"sam","THE":"sam","ANF":"sam","EOH":"sam","ADZ":"sam","CUZ":"sam","BLA":"sam","PZO":"sam","SKB":"car","HTA":"eur","UUD":"eur","RPR":"south-asia","IXZ":"south-asia","CEI":"southeast-asia","DAT":"asia","NZH":"asia","FUG":"asia","INV":"eur","CRW":"nam","VPS":"nam","NJF":"me","MDZ":"sam","BPS":"sam","SBH":"car","SLU":"car","CIT":"asia","IXR":"south-asia","KOE":"southeast-asia","YQM":"nam","YXS":"nam","SFA":"me","NWI":"eur","ALF":"eur","NLA":"afr","HAH":"afr","FBM":"afr","OUD":"me","LXR":"me","ACY":"nam","BLI":"nam","MRY":"nam","PWM":"nam","LRH":"eur","CCF":"eur","KLX":"eur","MJT":"eur","AOI":"eur","TZX":"me","LRM":"car","LAP":"cam","MLM":"cam","TRC":"cam","HOG":"car","RAS":"me","ISU":"me","UNK":"nam","SPN":"oce","HKD":"asia","FSZ":"asia","ILO":"southeast-asia","MGF":"sam","PMC":"sam","BAQ":"sam","PBM":"sam","AQP":"sam","VLN":"sam","GUW":"asia","VOG":"eur","VNS":"south-asia","JNG":"asia","YBP":"asia","HMI":"asia","KRL":"asia","JMU":"asia","MDG":"asia","YVP":"nam","MST":"eur","NDJ":"afr","AMA":"nam","AVP":"nam","LBB":"nam","YNB":"me","ROR":"oce","IQQ":"sam","CBB":"sam","GOH":"nam","JUV":"nam","JGS":"asia","AAE":"me","SCN":"eur","EVE":"eur","PLZ":"afr","GBE":"afr","APL":"afr","HMB":"me","ATW":"nam","EVV":"nam","GPT":"nam","MFR":"nam","MOB":"nam","PHF":"nam","VAR":"eur","GRX":"eur","CFE":"eur","BZR":"eur","SMI":"eur","PSR":"eur","GZT":"me","HTY":"me","AGU":"cam","ZIH":"cam","PAC":"cam","SNU":"car","GGT":"car","TUU":"me","OIT":"asia","KMJ":"asia","TOY":"asia","CJJ":"asia","PPS":"southeast-asia","IOS":"sam","PVH":"sam","STX":"car","BON":"car","ARH":"eur","SCW":"eur","IMF":"south-asia","ATQ":"south-asia","IXC":"south-asia","TRZ":"south-asia","SBW":"southeast-asia","HBA":"oce","LYA":"asia","DAX":"asia","TZA":"cam","LGG":"eur","MAF":"nam","ACA":"cam","GEA":"oce","ZQN":"oce","ADQ":"nam","NEV":"car","MJZ":"eur","BBI":"south-asia","MAG":"oce","SFJ":"nam","YEV":"nam","YRL":"nam","YYQ":"nam","YYY":"nam","QSF":"me","PHC":"afr","GWT":"eur","TKU":"eur","AAR":"eur","HFT":"eur","UME":"eur","VBY":"eur","POL":"afr","SPC":"eur","BGR":"nam","BTR":"nam","BZN":"nam","FAY":"nam","GJT":"nam","GRB":"nam","LAN":"nam","PIR":"nam","PSC":"nam","RAP":"nam","RDM":"nam","SBA":"nam","SHV":"nam","ZAZ":"eur","CIY":"eur","INN":"eur","REX":"cam","SLP":"cam","TGZ":"cam","ELH":"car","GSM":"me","BSR":"me","YGJ":"asia","TAK":"asia","AXT":"asia","SJP":"sam","VVC":"sam","TJA":"sam","TDD":"sam","GEO":"sam","UKK":"asia","KUT":"eur","ASF":"eur","SLY":"eur","HMA":"eur","NYM":"eur","VOZ":"eur","IXA":"south-asia","IXM":"south-asia","HEH":"southeast-asia","TTE":"southeast-asia","SOC":"southeast-asia","SOQ":"southeast-asia","LST":"oce","KNX":"oce","PHE":"oce","NTL":"oce","WUA":"asia","CGD":"asia","NNY":"asia","BFJ":"asia","GYS":"asia","NDG":"asia","YDF":"nam","KSU":"eur","VXO":"eur","HGA":"afr","BBO":"afr","ASM":"afr","HRL":"nam","ASR":"me","LCE":"cam","UGC":"asia","SKD":"asia","REN":"eur","PLW":"southeast-asia","DGA":"cam","YEK":"nam","YGW":"nam","YQQ":"nam","YVO":"nam","KAN":"afr","MOL":"eur","VDS":"eur","SZZ":"eur","MUB":"afr","LVI":"afr","BEW":"afr","TET":"afr","VFA":"afr","OXB":"afr","JJU":"nam","JUH":"asia","AGS":"nam","ECP":"nam","GTF":"nam","MGM":"nam","MSO":"nam","OAJ":"nam","PBG":"nam","TRI":"nam","RJK":"eur","PIS":"eur","KLU":"eur","DIY":"me","PBC":"cam","QRO":"cam","TAM":"cam","ZCL":"cam","ZLO":"cam","CCC":"car","AZD":"me","SLL":"me","TAI":"me","GAL":"nam","AKN":"nam","AKJ":"asia","CGY":"southeast-asia","ROS":"sam","CRD":"sam","BRC":"sam","IMP":"sam","NVT":"sam","PMW":"sam","LSC":"sam","SRZ":"sam","CAY":"sam","IQT":"sam","KGF":"asia","AKX":"asia","MMK":"eur","CEE":"eur","FEG":"asia","NBC":"eur","BHO":"south-asia","UDR":"south-asia","IXS":"south-asia","BMV":"southeast-asia","CXR":"southeast-asia","VII":"southeast-asia","TRK":"southeast-asia","PKN":"southeast-asia","MKW":"southeast-asia","BTU":"southeast-asia","TWU":"southeast-asia","PGK":"southeast-asia","PDG":"southeast-asia","TGG":"southeast-asia","HTI":"oce","MKY":"oce","KTA":"oce","HLH":"asia","XIL":"asia","DNH":"asia","JGN":"asia","DLU":"asia","DIG":"asia","AQG":"asia","WEF":"asia","JIQ":"asia","YTH":"nam","GRQ":"eur","KKN":"eur","TMM":"afr","EFL":"eur","AOK":"eur","PLJ":"cam","BRW":"nam","FYU":"nam","CJC":"sam","PUQ":"sam","JUL":"sam","TJU":"asia","BHK":"asia","HRI":"south-asia","NYU":"southeast-asia","HKN":"oce","WWK":"oce","VDC":"sam","CUK":"cam","ZGS":"nam","YBC":"nam","YBK":"nam","YBL":"nam","YCB":"nam","YCS":"nam","YKQ":"nam","YNA":"nam","YVQ":"nam","YXJ":"nam","YXU":"nam","BJA":"me","TLM":"me","HME":"me","ERF":"eur","NQY":"eur","KIR":"eur","LUZ":"eur","GEV":"eur","LLA":"eur","VPE":"afr","VXE":"afr","ATZ":"me","RMF":"me","WJR":"afr","MWZ":"afr","ACK":"nam","AEX":"nam","ALS":"nam","AZO":"nam","BFL":"nam","BIS":"nam","CYS":"nam","ELM":"nam","GRK":"nam","ILG":"nam","LFT":"nam","MFE":"nam","MLU":"nam","PGA":"nam","SAF":"nam","SOW":"nam","STS":"nam","SWF":"nam","JKH":"eur","KVA":"eur","JKL":"eur","LRS":"eur","REG":"eur","HOR":"eur","EZS":"me","GZP":"me","GIB":"eur","AZS":"car","OAX":"cam","PAZ":"cam","BOB":"oce","HEA":"south-asia","GIZ":"me","ABD":"me","KSH":"me","SRY":"me","LRR":"me","ZBR":"me","MCG":"nam","MMB":"asia","NKM":"asia","MWX":"asia","TAE":"asia","ZAM":"southeast-asia","BCD":"southeast-asia","SLA":"sam","NQN":"sam","LET":"sam","PEI":"sam","UIB":"sam","SRE":"sam","BRA":"sam","PCL":"sam","TPP":"sam","VQS":"car","AXA":"car","ULK":"eur","BUS":"eur","GDX":"eur","PKC":"eur","PEE":"eur","NVI":"asia","AJL":"south-asia","DIB":"south-asia","JDH":"south-asia","IXL":"south-asia","HDY":"southeast-asia","UTH":"southeast-asia","WBB":"nam","MUR":"southeast-asia","SDK":"southeast-asia","MZV":"southeast-asia","PNK":"southeast-asia","DJB":"southeast-asia","MQL":"oce","PQQ":"oce","HDG":"asia","TVS":"asia","JIC":"asia","IQN":"asia","LUM":"asia","DOY":"asia","JIU":"asia","JUZ":"asia","YIC":"asia","NAO":"asia","ACX":"asia","HTN":"asia","JXA":"asia","GUR":"oce","YSB":"nam","YTS":"nam","YXN":"nam","YZS":"nam","AZR":"me","OGX":"me","BVE":"eur","KSC":"eur","SCU":"car","APW":"oce","RGI":"oce","BHV":"south-asia","SKZ":"south-asia","TUK":"south-asia","SCC":"nam","SKK":"nam","REL":"sam","RGL":"sam","CCP":"sam","TKG":"southeast-asia","ENY":"asia","AKU":"asia","GKA":"oce","PNP":"oce","MAS":"oce","JAV":"nam","KUS":"nam","RKV":"eur","YCO":"nam","YGT":"nam","YKA":"nam","YKL":"nam","YQD":"nam","YUY":"nam","YWL":"nam","YXT":"nam","YXY":"nam","HDF":"eur","VAA":"eur","LDY":"eur","HUY":"eur","LSI":"eur","SYY":"eur","BNN":"eur","MEH":"eur","HAD":"eur","SDL":"eur","RLG":"eur","ELS":"afr","GRJ":"afr","DIE":"afr","BLZ":"afr","MLN":"eur","MYD":"afr","PZU":"afr","CRP":"nam","CWA":"nam","DAB":"nam","DDC":"nam","DRO":"nam","EWN":"nam","FSM":"nam","GFK":"nam","FCA":"nam","HTS":"nam","IAG":"nam","LBL":"nam","MBS":"nam","MLB":"nam","MOT":"nam","RFD":"nam","TOL":"nam","TVC":"nam","SCE":"nam","PUF":"eur","LDE":"eur","ETZ":"eur","PGF":"eur","TUF":"eur","VOL":"eur","LXS":"eur","JSH":"eur","CUF":"eur","EBA":"eur","PEG":"eur","KLV":"eur","ERZ":"me","VAN":"me","MQM":"me","GNY":"me","CEN":"cam","DGO":"cam","LMM":"cam","GHB":"car","TBU":"oce","NUS":"oce","TAH":"oce","DUD":"oce","PMR":"oce","KDH":"south-asia","HAS":"me","BUZ":"me","PGU":"me","GXF":"me","CDB":"nam","KKA":"nam","KSM":"nam","KNH":"asia","MZG":"asia","IBR":"asia","KUH":"asia","AOJ":"asia","MMY":"asia","GES":"southeast-asia","TAC":"southeast-asia","USH":"sam","XAP":"sam","JDO":"sam","JOI":"sam","PFB":"sam","PNZ":"sam","RBR":"sam","TFF":"sam","BGA":"sam","BRM":"sam","NER":"eur","PYJ":"eur","BQS":"eur","TOF":"eur","OVS":"eur","NOJ":"eur","KSQ":"asia","IXU":"south-asia","BDQ":"south-asia","ZYL":"south-asia","DED":"south-asia","PKZ":"southeast-asia","PBH":"south-asia","DLI":"southeast-asia","PQC":"southeast-asia","BKS":"southeast-asia","BTJ":"southeast-asia","AOR":"southeast-asia","KUA":"southeast-asia","BNK":"oce","ROK":"oce","MCY":"oce","CNJ":"oce","GOV":"oce","KGI":"oce","RLK":"asia","MXZ":"asia","FNJ":"asia","LZY":"asia","TCZ":"asia","TEN":"asia","XIC":"asia","NBS":"asia","DDG":"asia","DQA":"asia","JNZ":"asia","GZO":"oce","UNG":"oce","YFO":"nam","YHK":"nam","YTL":"nam","FRO":"eur","MJF":"eur","MQN":"eur","SSJ":"eur","HLN":"nam","SBZ":"eur","XQP":"cam","RFP":"oce","BTT":"nam","WAA":"nam","KWN":"nam","RBY":"nam","TAL":"nam","ELI":"nam","ARI":"sam","TAB":"car","SVD":"car","KQT":"asia","THL":"southeast-asia","MUA":"oce","BUA":"oce","DAU":"oce","KVG":"oce","LNV":"oce","TBG":"oce","YSO":"nam","XBE":"nam","YNP":"nam","YKU":"nam","YAM":"nam","YBG":"nam","YCY":"nam","YDP":"nam","YFC":"nam","YMN":"nam","YHM":"nam","YHO":"nam","YHR":"nam","YHU":"nam","YIF":"nam","YPX":"nam","YQU":"nam","YQZ":"nam","YSM":"nam","YUT":"nam","YUX":"nam","YXC":"nam","YXP":"nam","YYD":"nam","YYG":"nam","YYH":"nam","MSA":"nam","TMR":"me","BLJ":"me","BSK":"me","GHA":"me","KMS":"afr","LBC":"eur","MHQ":"eur","OUL":"eur","FAE":"eur","BJF":"eur","BVG":"eur","HOV":"eur","SOG":"eur","KRF":"eur","LYC":"eur","VHM":"eur","BFN":"afr","MQP":"afr","HLA":"afr","BBK":"afr","NOS":"afr","WMN":"afr","VNX":"afr","BUQ":"afr","EUN":"me","NDB":"me","BSA":"afr","GLK":"afr","ASW":"me","LAU":"afr","NYK":"afr","ABY":"nam","ART":"nam","BKG":"nam","BGM":"nam","CMI":"nam","COU":"nam","DLH":"nam","ERI":"nam","GRI":"nam","HHH":"nam","IDA":"nam","ITH":"nam","LRD":"nam","LWS":"nam","MHK":"nam","MVY":"nam","RST":"nam","SBP":"nam","SBY":"nam","OSI":"eur","RDZ":"eur","CFR":"eur","FNI":"eur","KIT":"eur","KSJ":"eur","JTY":"eur","PMF":"eur","OSR":"eur","FLW":"eur","PIX":"eur","VAS":"me","MLX":"me","GDT":"car","MXL":"cam","PJM":"cam","ZSA":"car","NHV":"oce","AUQ":"oce","HUH":"oce","HLZ":"oce","NSN":"oce","MZR":"south-asia","KER":"me","BKC":"nam","DRG":"nam","ABL":"nam","GLV":"nam","GAM":"nam","HSL":"nam","IAN":"nam","KLG":"nam","SMK":"nam","PHO":"nam","RSH":"nam","SVA":"nam","WMO":"nam","KTS":"nam","ORV":"nam","ITO":"nam","MAJ":"oce","CXI":"oce","HUN":"asia","FUJ":"asia","KCZ":"asia","FKS":"asia","HNA":"asia","KWJ":"asia","BXU":"southeast-asia","DPL":"southeast-asia","OZC":"southeast-asia","DGT":"southeast-asia","MPH":"southeast-asia","IGR":"sam","FTE":"sam","BHI":"sam","CKS":"sam","RIA":"sam","UBA":"sam","CPO":"sam","BBA":"sam","SCY":"sam","AGT":"sam","PUU":"sam","CUC":"sam","APO":"sam","SMR":"sam","LSP":"sam","MUN":"sam","STD":"sam","AUX":"sam","SFG":"car","BQN":"car","VIJ":"car","KZO":"asia","BTK":"eur","NNM":"eur","ABA":"eur","MCX":"eur","STW":"eur","NYA":"eur","EYK":"eur","IJK":"eur","NCU":"asia","UCT":"eur","UUA":"eur","URT":"southeast-asia","HPH":"southeast-asia","HUI":"southeast-asia","MYT":"southeast-asia","BIK":"southeast-asia","TIM":"southeast-asia","GTO":"southeast-asia","ENE":"southeast-asia","LBJ":"southeast-asia","KDI":"southeast-asia","LBU":"southeast-asia","TJQ":"southeast-asia","DIL":"southeast-asia","AYQ":"oce","CTL":"oce","BHQ":"oce","CFS":"oce","GLT":"oce","GTE":"oce","ABX":"oce","ENH":"asia","COQ":"asia","AVA":"asia","DCY":"asia","PZI":"asia","YIN":"asia","JGD":"asia","YPH":"nam","YPM":"nam","YVB":"nam","ANX":"eur","SKN":"eur","TMS":"afr","EDL":"afr","MRE":"afr","VLL":"eur","JIK":"eur","TGM":"eur","KYA":"me","GLF":"cam","MOZ":"oce","CCV":"oce","EMK":"nam","KWK":"nam","SGY":"nam","HNS":"nam","AKP":"nam","KOT":"nam","MKK":"nam","LNY":"nam","CAW":"sam","ATM":"sam","PET":"sam","DMB":"asia","FKQ":"southeast-asia","LRE":"oce","IRA":"oce","INU":"oce","MXH":"oce","TIZ":"oce","VAI":"oce","JEG":"nam","NAQ":"nam","JHS":"nam","CZH":"cam","INB":"cam","ZEL":"nam","ZAT":"asia","YKG":"nam","YAY":"nam","YBX":"nam","YFH":"nam","YGL":"nam","YGR":"nam","YGV":"nam","YHI":"nam","YHY":"nam","YIO":"nam","YKF":"nam","YPJ":"nam","YMO":"nam","YMT":"nam","YUD":"nam","YQG":"nam","YQK":"nam","YQX":"nam","YSJ":"nam","YSK":"nam","YTE":"nam","YYE":"nam","ZSJ":"nam","TML":"afr","ENU":"afr","TOE":"me","KOK":"eur","LPP":"eur","POR":"eur","NRL":"eur","PPW":"eur","ISC":"eur","MME":"eur","LKN":"eur","OSY":"eur","RVK":"eur","LYR":"eur","SVJ":"eur","SRP":"eur","VAW":"eur","BZG":"eur","RNB":"eur","KLR":"eur","KRN":"eur","SFT":"eur","OSD":"eur","VST":"eur","AGH":"eur","PLQ":"eur","BGF":"afr","ZSE":"afr","SMS":"afr","MJN":"afr","SVB":"afr","TLE":"afr","NOV":"afr","SPP":"afr","SZA":"afr","SDD":"afr","INH":"afr","UEL":"afr","WVB":"afr","ERS":"afr","GOM":"afr","KGA":"afr","VDE":"eur","VIL":"me","ESU":"me","OUZ":"me","DIR":"afr","JIJ":"afr","MQX":"afr","AKF":"me","LAQ":"me","ACV":"nam","AIA":"nam","ATY":"nam","BQK":"nam","BRO":"nam","CDR":"nam","CLL":"nam","CPR":"nam","CSG":"nam","DHN":"nam","GCC":"nam","GTR":"nam","KGX":"nam","LBE":"nam","LCH":"nam","LNK":"nam","LSE":"nam","LUK":"nam","YUM":"nam","PVU":"nam","RKS":"nam","MQT":"nam","TYR":"nam","VLD":"nam","EAS":"eur","DCM":"eur","DLE":"eur","TLN":"eur","FSP":"nam","AXD":"eur","GPA":"eur","SKU":"eur","LMP":"eur","PNL":"eur","RMI":"eur","SMA":"eur","PXO":"eur","BNX":"eur","TZL":"eur","ERC":"me","KSY":"me","BAL":"me","MSR":"me","KCM":"me","JBQ":"car","FRS":"cam","HUX":"cam","CME":"cam","TPQ":"cam","CLQ":"cam","PXM":"cam","FON":"cam","CAP":"car","CMW":"car","ATC":"car","TBI":"car","TVU":"oce","SVU":"oce","TRW":"oce","WLS":"oce","XMH":"oce","UAP":"oce","UAH":"oce","MAU":"oce","SLH":"oce","LNE":"oce","LIF":"oce","NPL":"oce","NPE":"oce","ROT":"oce","TRG":"oce","BHE":"oce","HOF":"me","ABT":"me","BHH":"me","EAM":"me","LFM":"me","ADU":"me","OMH":"me","GWD":"south-asia","RYK":"south-asia","CYF":"nam","CDV":"nam","DLG":"nam","DUT":"nam","KKH":"nam","EEK":"nam","ENA":"nam","SHG":"nam","GST":"nam","HCR":"nam","KPN":"nam","KAL":"nam","KLW":"nam","NUL":"nam","ANV":"nam","OBU":"nam","HNH":"nam","OOK":"nam","STG":"nam","SHH":"nam","SIT":"nam","SNP":"nam","TLA":"nam","KVL":"nam","AKI":"nam","KWT":"nam","KWA":"oce","PNI":"oce","OBO":"asia","UBJ":"asia","TSJ":"asia","KKJ":"asia","GAJ":"asia","RSU":"asia","HIN":"asia","USN":"asia","KPO":"asia","CBO":"southeast-asia","SUG":"southeast-asia","TAG":"southeast-asia","TUG":"southeast-asia","RXS":"southeast-asia","USU":"southeast-asia","EQS":"sam","MDQ":"sam","JTC":"sam","BVB":"sam","CAC":"sam","CFB":"sam","CXJ":"sam","FEN":"sam","IPN":"sam","MOC":"sam","MCP":"sam","OPS":"sam","SJK":"sam","ZCO":"sam","OCC":"sam","CUE":"sam","ESM":"sam","IBE":"sam","MTR":"sam","MVP":"sam","PCR":"sam","PDA":"sam","PSO":"sam","ORU":"sam","PEM":"sam","PDP":"sam","VIG":"sam","TLT":"nam","URA":"asia","PWQ":"asia","PLX":"asia","KSN":"asia","BAX":"eur","KEJ":"eur","PQS":"nam","URJ":"eur","KVX":"eur","AZN":"asia","JLR":"south-asia","STV":"south-asia","CXB":"south-asia","JSR":"south-asia","VGA":"south-asia","RJA":"south-asia","GAN":"south-asia","PHS":"southeast-asia","UBP":"southeast-asia","VCA":"southeast-asia","UIH":"southeast-asia","PXU":"southeast-asia","AKY":"southeast-asia","BMU":"southeast-asia","TMC":"southeast-asia","PKY":"southeast-asia","MKQ":"southeast-asia","LUV":"southeast-asia","BEJ":"southeast-asia","MLG":"southeast-asia","LWY":"southeast-asia","TNJ":"southeast-asia","ALH":"oce","BQB":"oce","PPP":"oce","DMD":"oce","GET":"oce","LDH":"oce","MIM":"oce","MNG":"oce","MOV":"oce","ONG":"oce","PBO":"oce","LEA":"oce","RMA":"oce","DBO":"oce","WGA":"oce","BWT":"oce","KKI":"nam","AEB":"asia","HJJ":"asia","LLF":"asia","WUZ":"asia","YZY":"asia","SYM":"asia","BPX":"asia","HZH":"asia","AOG":"asia","CHG":"asia","HEK":"asia","OHE":"asia","TNK":"nam","PND":"cam","YAX":"nam","WNN":"nam","YAG":"nam","YER":"nam","ZRJ":"nam","INZ":"me","JYV":"eur","KEM":"eur","NDY":"eur","FDE":"eur","HVG":"eur","SOJ":"eur","CAB":"afr","MDK":"afr","FKI":"afr","KIS":"afr","CKB":"nam","ELD":"nam","EWB":"nam","HYA":"nam","SPI":"nam","BOC":"cam","CYO":"car","CYB":"car","AIT":"oce","RUR":"oce","TUB":"oce","TIH":"oce","AHE":"oce","TKX":"oce","DEA":"south-asia","NME":"nam","WTK":"nam","AET":"nam","HSG":"asia","CIJ":"sam","KNG":"southeast-asia","MOF":"southeast-asia","EPR":"oce","NLK":"oce","NUP":"nam","ATT":"nam","KOZ":"nam","WTL":"nam","BNY":"oce","RNL":"oce","NNB":"oce","VAO":"oce","KGE":"oce","RBV":"oce","MIS":"oce","CNP":"nam","JSU":"nam","JFR":"nam","JQA":"nam","ORZ":"cam","YRG":"nam","YNO":"nam","KIF":"nam","LCR":"sam","ZTB":"nam","ZLT":"nam","YAB":"nam","YAC":"nam","XKS":"nam","YAT":"nam","YCD":"nam","YCG":"nam","YFA":"nam","YFS":"nam","YGH":"nam","YGP":"nam","YGX":"nam","YQC":"nam","YNS":"nam","YHP":"nam","YIK":"nam","YWB":"nam","AKV":"nam","YLH":"nam","YNC":"nam","YOJ":"nam","YPN":"nam","YPR":"nam","YPY":"nam","YQY":"nam","YRB":"nam","YSY":"nam","YTQ":"nam","YVM":"nam","YWJ":"nam","YWP":"nam","YXX":"nam","YYB":"nam","YZG":"nam","YZT":"nam","ZEM":"nam","ZFN":"nam","ZKE":"nam","ZPB":"nam","ZUM":"nam","ELG":"me","IAM":"me","BOY":"afr","TKD":"afr","ABB":"afr","BNI":"afr","CBQ":"afr","QOW":"afr","QRW":"afr","ANR":"eur","KSF":"eur","TAY":"eur","KAJ":"eur","KTT":"eur","RVN":"eur","SVL":"eur","SOY":"eur","WRY":"eur","ACI":"eur","WIC":"eur","BEB":"eur","CFN":"eur","EBJ":"eur","HAA":"eur","LKL":"eur","RET":"eur","SDN":"eur","JKG":"eur","MXX":"eur","EVG":"eur","AJR":"eur","ORB":"eur","HFS":"eur","KSD":"eur","BLE":"eur","LPI":"eur","NRK":"eur","TYF":"eur","PJA":"eur","HMV":"eur","HDS":"afr","KIM":"afr","UTN":"afr","FRW":"afr","BSG":"afr","GOU":"afr","SLI":"afr","MOQ":"afr","FTU":"afr","CBT":"afr","MEG":"afr","VXC":"afr","MPA":"afr","NDU":"afr","BUX":"afr","KND":"afr","MJM":"afr","MLW":"afr","OZZ":"me","SNE":"afr","AXU":"afr","GDQ":"afr","SZE":"afr","ELF":"afr","UYL":"afr","ABI":"nam","ACT":"nam","ALO":"nam","AOO":"nam","APN":"nam","ASE":"nam","BFD":"nam","BFI":"nam","BPT":"nam","BRD":"nam","BRL":"nam","CEC":"nam","COD":"nam","DBQ":"nam","DEC":"nam","DIK":"nam","DUJ":"nam","FLG":"nam","FLO":"nam","GCK":"nam","GGG":"nam","HGR":"nam","HOT":"nam","HRO":"nam","HVN":"nam","IMT":"nam","INL":"nam","IPL":"nam","IPT":"nam","JAC":"nam","JLN":"nam","JST":"nam","LAW":"nam","LCK":"nam","LEB":"nam","LWB":"nam","LYH":"nam","MCN":"nam","MGW":"nam","MKL":"nam","MMH":"nam","ORH":"nam","OTH":"nam","OWB":"nam","PGV":"nam","PQI":"nam","PUW":"nam","RHI":"nam","ROW":"nam","SGU":"nam","SJT":"nam","SMX":"nam","SPS":"nam","STC":"nam","SUX":"nam","TUP":"nam","TXK":"nam","PDV":"eur","BJZ":"eur","AVN":"eur","XCR":"eur","DOL":"eur","IOA":"eur","KZS":"eur","MLO":"eur","JNX":"eur","PAS":"eur","JSI":"eur","JSY":"eur","DEB":"eur","BZO":"eur","PED":"eur","HFA":"me","CVU":"eur","SJZ":"eur","BAY":"eur","CRA":"eur","OMR":"eur","SUJ":"eur","LUG":"eur","ACH":"eur","MZH":"me","ONQ":"me","DNZ":"me","NAV":"me","AJI":"me","ADF":"me","IGD":"me","BGG":"me","XSC":"car","PEU":"cam","CPE":"cam","CVM":"cam","SLW":"cam","MAM":"cam","MTT":"cam","PDS":"cam","UPN":"cam","TAP":"cam","DAV":"cam","AXP":"car","TCB":"car","BIM":"car","CRI":"car","RSD":"car","IGA":"car","LGI":"car","SML":"car","MYG":"car","KDV":"oce","LBS":"oce","RMT":"oce","RVV":"oce","FAV":"oce","MVT":"oce","LOD":"oce","PBJ":"oce","LPM":"oce","LNB":"oce","FTA":"oce","TGJ":"oce","KOC":"oce","UVE":"oce","TUO":"oce","GIS":"oce","IVC":"oce","WRE":"oce","ULH":"me","DWD":"me","URY":"me","AQI":"me","RAE":"me","SHW":"me","AJF":"me","WAE":"me","MRX":"me","BDH":"me","XBJ":"me","NSH":"me","RZR":"me","AQJ":"me","AAN":"me","CJL":"south-asia","LYP":"south-asia","PZH":"south-asia","SCT":"me","BTI":"nam","CIK":"nam","MLL":"nam","WWT":"nam","HOM":"nam","HPB":"nam","HUS":"nam","MOU":"nam","PSG":"nam","NUI":"nam","SDP":"nam","WLK":"nam","SLQ":"nam","ATK":"nam","AUK":"nam","VAK":"nam","VDZ":"nam","VEE":"nam","WBQ":"nam","WRG":"nam","AIN":"nam","YAK":"nam","KUK":"nam","KYU":"nam","ROP":"oce","JHM":"nam","PIZ":"nam","TKK":"oce","KSA":"oce","YAP":"oce","MMJ":"asia","SHB":"asia","WKJ":"asia","IKI":"asia","ASJ":"asia","TKS":"asia","MSJ":"asia","KUV":"asia","LAO":"southeast-asia","PAG":"southeast-asia","WNP":"southeast-asia","BSO":"southeast-asia","CRM":"southeast-asia","PRA":"sam","SFN":"sam","AFA":"sam","TUC":"sam","UAQ":"sam","JUJ":"sam","RGA":"sam","ARU":"sam","CLV":"sam","PPB":"sam","ITB":"sam","JPR":"sam","CPV":"sam","MII":"sam","GEL":"sam","PHB":"sam","IZA":"sam","IPC":"sam","ZAL":"sam","GPS":"sam","LTX":"sam","LOH":"sam","AXM":"sam","BUN":"sam","CZU":"sam","FLA":"sam","GPI":"sam","NVA":"sam","RVE":"sam","SJE":"sam","SVI":"sam","TME":"sam","AUC":"sam","VUP":"sam","EYP":"sam","RBQ":"sam","AYP":"sam","CJA":"sam","HUU":"sam","TCQ":"sam","PIU":"sam","BNS":"sam","SVS":"nam","VLV":"sam","SXP":"nam","PSE":"car","KOV":"asia","PPK":"asia","DZN":"asia","LLK":"eur","MQJ":"eur","CKH":"eur","CYX":"eur","IKS":"eur","DYR":"eur","ODO":"eur","UKX":"eur","NOZ":"eur","MQF":"eur","KRO":"eur","TMJ":"asia","USK":"eur","VKT":"eur","CSY":"eur","ULV":"eur","SKX":"eur","DIU":"south-asia","BHJ":"south-asia","BHU":"south-asia","HBX":"south-asia","PBD":"south-asia","KCT":"south-asia","GOP":"south-asia","DMU":"south-asia","AGR":"south-asia","IXD":"south-asia","DHM":"south-asia","TIR":"south-asia","DRV":"south-asia","HAQ":"south-asia","KDO":"south-asia","GKK":"south-asia","KDM":"south-asia","UTP":"southeast-asia","NNT":"southeast-asia","NST":"southeast-asia","TST":"southeast-asia","KKC":"southeast-asia","KOP":"southeast-asia","VCL":"southeast-asia","VCS":"southeast-asia","VDH":"southeast-asia","TBB":"southeast-asia","TVY":"southeast-asia","MGZ":"southeast-asia","NYT":"southeast-asia","SNW":"southeast-asia","RCE":"nam","KBU":"southeast-asia","LGL":"southeast-asia","ODN":"southeast-asia","MKM":"southeast-asia","BBN":"southeast-asia","KUD":"southeast-asia","KTG":"southeast-asia","IPH":"southeast-asia","ARM":"oce","AUU":"oce","BVI":"oce","BEU":"oce","BUC":"oce","BQL":"oce","BHS":"oce","BDB":"oce","WEI":"oce","CMA":"oce","EMD":"oce","GFF":"oce","HVB":"oce","JCK":"oce","KNS":"oce","KWM":"oce","IRG":"oce","MYA":"oce","MGB":"oce","NRA":"oce","NTN":"oce","ZNE":"oce","PKE":"oce","PLO":"oce","EDR":"oce","XCH":"oce","ULP":"oce","SGO":"oce","WNR":"oce","WIN":"oce","ERL":"asia","ZQZ":"asia","FUO":"asia","GOQ":"asia","GXH":"asia","YUS":"asia","ZHY":"asia","BYN":"asia","MXV":"asia","BSD":"asia","LNJ":"asia","WNH":"asia","NGQ":"asia","AAT":"asia","KCA":"asia","KRY":"asia","NLT":"asia","TCG":"asia","LDS":"asia","CHY":"oce","FRE":"oce","TFI":"oce","CKD":"nam","QBC":"nam","YVZ":"nam","ZBF":"nam","DJG":"me","IVL":"eur","EOI":"eur","ZIG":"afr","AMH":"afr","BJR":"afr","GMB":"afr","JIM":"afr","ASO":"afr","ASV":"afr","BKW":"nam","SHD":"nam","PNA":"eur","AIU":"oce","HOI":"oce","BMY":"oce","OLH":"nam","ORI":"nam","AAY":"me","SCM":"nam","LUQ":"sam","SAB":"car","SPD":"south-asia","BKQ":"oce","CUQ":"oce","FLS":"oce","MNT":"nam","CHU":"nam","KCQ":"nam","SCZ":"oce","RUS":"oce","CMU":"oce","LSA":"oce","MDU":"oce","WBM":"oce","AEY":"eur","EGS":"eur","IFJ":"eur","YZZ":"nam","YAA":"nam","YLE":"nam","SUR":"nam","CKX":"nam","KEW":"nam","YBR":"nam","YGZ":"nam","YOG":"nam","YLC":"nam","YSG":"nam","YLL":"nam","XGR":"nam","YPC":"nam","YPL":"nam","YPO":"nam","YPW":"nam","YQL":"nam","YRA":"nam","YFJ":"nam","YXH":"nam","YYF":"nam","YZP":"nam","ZFM":"nam","ZMT":"nam","MZW":"me","TEE":"me","CFK":"me","CBH":"me","EBH":"me","BMW":"me","TGR":"me","ELU":"me","NYI":"afr","QUO":"afr","GMO":"afr","IBA":"afr","ILR":"afr","JOS":"afr","KAD":"afr","SKO":"afr","YOL":"afr","OST":"eur","MHG":"eur","URE":"eur","JOE":"eur","KAO":"eur","KUO":"eur","CAL":"eur","LEQ":"eur","ILY":"eur","DND":"eur","BRR":"eur","TRE":"eur","MPN":"sam","KRP":"eur","RNN":"eur","SGD":"eur","BDU":"eur","OLA":"eur","RRS":"eur","THN":"eur","OER":"eur","SHC":"afr","MGH":"afr","PHW":"afr","PZB":"afr","PTG":"afr","RCB":"afr","UTT":"afr","RRG":"afr","MVR":"afr","NGE":"afr","KAA":"afr","MFU":"afr","SSY":"afr","MSZ":"afr","POG":"afr","VPY":"afr","PRI":"afr","MSU":"afr","LUD":"afr","OND":"afr","OMD":"afr","GMA":"afr","BNB":"afr","IRP":"afr","GMZ":"eur","TTA":"me","AHU":"me","TTU":"me","GNU":"nam","CSK":"afr","MMO":"afr","SFL":"afr","GDE":"afr","ABS":"me","LTD":"me","KME":"afr","ARK":"afr","BKZ":"afr","MBI":"afr","MYW":"afr","RUA":"afr","BLD":"nam","ABR":"nam","ALW":"nam","AUG":"nam","BFF":"nam","BHB":"nam","BLV":"nam","BTM":"nam","CDC":"nam","CEZ":"nam","CGI":"nam","CIU":"nam","CMX":"nam","CNM":"nam","CNY":"nam","CLD":"nam","EAR":"nam","EAT":"nam","EAU":"nam","EGE":"nam","EKO":"nam","ESC":"nam","FRD":"nam","GCN":"nam","GDV":"nam","GGW":"nam","GLH":"nam","GUC":"nam","HDN":"nam","HIB":"nam","HOB":"nam","HVR":"nam","IRK":"nam","JBR":"nam","LAR":"nam","LBF":"nam","LNS":"nam","MBL":"nam","MCE":"nam","MCK":"nam","MEI":"nam","MKG":"nam","MSL":"nam","MSS":"nam","MTJ":"nam","MWA":"nam","OGD":"nam","OGS":"nam","OLF":"nam","ESD":"nam","PAH":"nam","PDT":"nam","PIB":"nam","PIH":"nam","PKB":"nam","PLN":"nam","PRC":"nam","PSM":"nam","PUB":"nam","RDD":"nam","RIW":"nam","RKD":"nam","RUT":"nam","SCK":"nam","SDY":"nam","UST":"nam","SHR":"nam","SLK":"nam","SLN":"nam","SVC":"nam","TBN":"nam","TEB":"nam","TVF":"nam","TWF":"nam","UIN":"nam","VCT":"nam","VEL":"nam","YKM":"nam","BWK":"eur","ILD":"eur","LEN":"eur","RJL":"eur","SLM":"eur","LPY":"eur","AUR":"eur","KSO":"eur","BRQ":"eur","GRW":"eur","OMO":"eur","ARW":"eur","CND":"eur","KFS":"me","CKZ":"me","TEQ":"me","AOE":"me","KZR":"me","NOP":"me","ISE":"me","EDO":"me","SLX":"car","GJA":"cam","CTM":"cam","LTO":"cam","NLD":"cam","CHX":"cam","NOB":"cam","SYQ":"cam","LBP":"southeast-asia","MUK":"oce","MOI":"oce","ICI":"oce","LKB":"oce","RTA":"oce","VBV":"oce","FUN":"oce","FUT":"oce","PPG":"oce","GMR":"oce","KKR":"oce","MKP":"oce","TKP":"oce","AXR":"oce","KHZ":"oce","SSR":"oce","TGH":"oce","VLS":"oce","WLH":"oce","KNQ":"oce","ILP":"oce","MEE":"oce","TOU":"oce","HKK":"oce","KKE":"oce","KAT":"oce","TIU":"oce","WHK":"oce","WSZ":"oce","WAG":"oce","RAH":"me","TUI":"me","EJH":"me","DEF":"me","GCH":"me","KHD":"me","SDG":"me","HDM":"me","BXR":"me","BJB":"me","AFZ":"me","PFQ":"me","ZDY":"me","FJR":"me","KHS":"me","DBA":"south-asia","GIL":"south-asia","KDU":"south-asia","BFQ":"cam","OTD":"cam","AKB":"nam","CEM":"nam","IRC":"nam","ADK":"nam","NIB":"nam","IGG":"nam","EGX":"nam","ILI":"nam","KCG":"nam","KFP":"nam","AKK":"nam","IKO":"nam","KLN":"nam","LUR":"nam","LMA":"nam","MLY":"nam","MYU":"nam","WNA":"nam","NLG":"nam","KPV":"nam","PTH":"nam","PKA":"nam","PTU":"nam","PIP":"nam","ARC":"nam","TNC":"nam","TOG":"nam","KQA":"nam","KVC":"nam","TKJ":"nam","WSN":"nam","HNM":"nam","MUE":"nam","TTT":"asia","TNN":"asia","RDV":"nam","SHM":"asia","MBE":"asia","NTQ":"asia","IZO":"asia","IWK":"asia","TTJ":"asia","IWJ":"asia","ONJ":"asia","SYO":"asia","HAC":"asia","OIM":"asia","WJU":"asia","YNY":"asia","RMP":"nam","UEO":"asia","CGM":"southeast-asia","JOL":"southeast-asia","IAO":"southeast-asia","SJI":"southeast-asia","VRC":"southeast-asia","CYZ":"southeast-asia","CYP":"southeast-asia","MBT":"southeast-asia","KVK":"eur","LPS":"nam","CTC":"sam","SDE":"sam","IRJ":"sam","RHD":"sam","RES":"sam","FMA":"sam","PSS":"sam","VDM":"sam","PMY":"sam","RSA":"sam","CPC":"sam","AQA":"sam","AFL":"sam","AAX":"sam","CMG":"sam","CZS":"sam","BYO":"sam","GVR":"sam","LEC":"sam","ROO":"sam","TMT":"sam","TBT":"sam","TUR":"sam","SJL":"sam","PAV":"sam","URG":"sam","BVH":"sam","ZOS":"sam","MHC":"sam","XMS":"sam","MEC":"sam","ETR":"sam","BSC":"sam","TCO":"sam","EJA":"sam","IPI":"sam","LQM":"sam","LPD":"sam","MZL":"sam","LMC":"sam","NQU":"sam","PPN":"sam","PVA":"sam","TCD":"sam","RCH":"sam","GYA":"sam","RIB":"sam","UYU":"sam","CIX":"sam","ANS":"sam","JAU":"sam","TBP":"sam","TRU":"sam","SRV":"nam","OAL":"sam","SRA":"sam","CAJ":"sam","CZE":"sam","CUM":"sam","SVZ":"sam","SNV":"sam","SOM":"sam","BAZ":"sam","IRZ":"sam","OGL":"sam","TCT":"nam","CPX":"car","MAZ":"car","EUX":"car","SZI":"asia","NAJ":"eur","GBB":"eur","LWN":"eur","SUK":"eur","PWE":"eur","EKS":"eur","DEE":"eur","NGK":"eur","CSH":"eur","PES":"eur","VUS":"eur","KYZ":"eur","IAA":"eur","THX":"eur","GDZ":"eur","GRV":"eur","OGZ":"eur","ESL":"eur","KGP":"eur","IAR":"eur","OSW":"eur","PEZ":"eur","IXG":"south-asia","JGA":"south-asia","HJR":"south-asia","BTC":"south-asia","TRR":"south-asia","KOS":"southeast-asia","SHL":"south-asia","BZL":"south-asia","RJH":"south-asia","KUU":"south-asia","KNU":"south-asia","GWL":"south-asia","LXG":"southeast-asia","ODY":"southeast-asia","XKH":"southeast-asia","BHR":"south-asia","BWA":"south-asia","BDP":"south-asia","JKR":"south-asia","KEP":"south-asia","PKR":"south-asia","TMI":"south-asia","BIR":"south-asia","AGX":"south-asia","MYQ":"south-asia","TCR":"south-asia","TDX":"southeast-asia","HGN":"southeast-asia","LPT":"southeast-asia","MAQ":"southeast-asia","THS":"southeast-asia","NAW":"southeast-asia","CJM":"southeast-asia","UNN":"southeast-asia","SNO":"southeast-asia","LOE":"southeast-asia","BFV":"southeast-asia","ROI":"southeast-asia","CAH":"southeast-asia","DIN":"southeast-asia","VKG":"southeast-asia","THD":"southeast-asia","KET":"southeast-asia","KYP":"southeast-asia","KAW":"southeast-asia","PBU":"southeast-asia","WGP":"southeast-asia","OKL":"southeast-asia","NAH":"southeast-asia","WMX":"southeast-asia","LMN":"southeast-asia","BKM":"southeast-asia","LDU":"southeast-asia","NTX":"southeast-asia","SXK":"southeast-asia","BCI":"oce","CPD":"oce","CED":"oce","DPO":"oce","ELC":"oce","HID":"oce","KGC":"oce","LSY":"oce","AVV":"oce","MEB":"oce","MGT":"oce","MCV":"oce","MRZ":"oce","ABM":"oce","OLP":"oce","PUG":"oce","CCK":"oce","RCM":"oce","TMW":"oce","XTG":"oce","WYA":"oce","KBC":"nam","YIE":"asia","LTI":"asia","ULZ":"asia","HVD":"asia","ULO":"asia","ULG":"asia","LCX":"asia","KGT":"asia","LLB":"asia","BPL":"asia","FMI":"afr","KZI":"eur","UII":"cam","IUE":"oce","KYK":"nam","TUA":"sam","BVS":"sam","PTJ":"oce","DLZ":"asia","UTK":"oce","BYW":"nam","PDB":"nam","WKK":"nam","CWS":"nam","TEK":"nam","SSW":"nam","WDN":"nam","TWA":"nam","BBQ":"car","AKS":"oce","BAS":"oce","MNY":"oce","XYA":"oce","MHM":"oce","GTA":"oce","GYZ":"oce","WSI":"syd","AXF":"asia","VMU":"oce","OPU":"oce","BOT":"oce","GMI":"oce","KIE":"oce","KRI":"oce","KMA":"oce","OBX":"oce","TDS":"oce","TPI":"oce","GRY":"eur","HFN":"eur","THO":"eur","VPN":"eur","CJZ":"sam","BGK":"cam","CYC":"cam","XQU":"nam","YMP":"nam","YWM":"nam","YBI":"nam","YHG":"nam","YFX":"nam","YHA":"nam","BZX":"asia","HSC":"asia","JNH":"asia","DDR":"asia","HQL":"asia","LSG":"asia","ZFL":"asia","HJB":"asia","JBK":"asia","BFY":"asia","YAL":"nam","YAZ":"nam","YBB":"nam","YBE":"nam","YBY":"nam","XTL":"nam","YBT":"nam","YBV":"nam","YRF":"nam","YCR":"nam","YDA":"nam","YDL":"nam","YDN":"nam","YGO":"nam","YIV":"nam","LAK":"nam","YLK":"nam","YMH":"nam","YMX":"nam","YND":"nam","YNE":"nam","YNL":"nam","YOC":"nam","YOH":"nam","YPA":"nam","YPE":"nam","YPQ":"nam","YPZ":"nam","YQA":"nam","YQH":"nam","YQN":"nam","YRJ":"nam","YRO":"nam","YRS":"nam","YSF":"nam","YCM":"nam","YST":"nam","YVC":"nam","YCK":"nam","YVV":"nam","YYL":"nam","YZU":"nam","ILF":"nam","ZFD":"nam","XPK":"nam","ZGI":"nam","XSI":"nam","YDV":"nam","ZTM":"nam","XLB":"nam","ZWL":"nam","VVZ":"me","GJL":"me","TIN":"me","LOO":"me","TMX":"me","DEX":"southeast-asia","BYK":"afr","HGO":"afr","SPY":"afr","DLR":"eur","DKA":"afr","AKR":"afr","BCU":"afr","MIU":"afr","MDI":"afr","DPT":"eur","ZND":"afr","TBJ":"me","BER":"eur","EME":"eur","AGE":"eur","JUI":"eur","BMK":"eur","NOD":"eur","NRD":"eur","BMR":"eur","HEI":"eur","HGL":"eur","KDL":"eur","EPU":"eur","ENF":"eur","FIE":"eur","COL":"eur","OBN":"eur","LWK":"eur","CSA":"eur","NNR":"eur","IOR":"eur","INQ":"eur","IIA":"eur","EJT":"oce","BYR":"eur","ODE":"eur","RKE":"eur","LCJ":"eur","RDO":"eur","SZY":"eur","IEG":"eur","SCR":"eur","FCN":"eur","MBD":"afr","MZQ":"afr","SIS":"afr","SZK":"afr","SWX":"afr","SHO":"afr","NBN":"afr","GEM":"afr","ASI":"afr","HLE":"afr","AJN":"afr","WTA":"afr","DWB":"afr","BPY":"afr","TTS":"afr","MNJ":"afr","NBJ":"afr","FND":"south-asia","DUE":"afr","GXG":"afr","OYE":"afr","MKU":"afr","MVB":"afr","PCP":"afr","MNC":"afr","VJB":"afr","KAB":"afr","HAL":"afr","INO":"afr","FDU":"afr","KKW":"afr","BDT":"afr","KWZ":"afr","KMN":"afr","PFR":"afr","GAX":"afr","GAQ":"afr","KYS":"afr","MZI":"afr","TOM":"afr","FOA":"eur","OZG":"me","UAR":"me","ERH":"me","SMW":"me","BEM":"me","DSS":"afr","DSE":"afr","DEM":"afr","DBM":"afr","HUE":"afr","BCO":"afr","ABK":"afr","AWA":"afr","MTF":"afr","HIL":"afr","TIE":"afr","GID":"afr","KRE":"afr","BLW":"afr","GGR":"afr","DBB":"me","AAC":"me","CCE":"me","MUH":"me","PSD":"me","SPX":"cai","TCP":"me","JJM":"afr","MJI":"me","SEB":"me","DOG":"afr","KSL":"afr","EBD":"afr","MAK":"afr","WUU":"afr","DOD":"afr","TKQ":"afr","MFA":"afr","MUZ":"afr","SEU":"afr","SHY":"afr","TBO":"afr","TGT":"afr","ULU":"afr","SRT":"afr","FSH":"southeast-asia","DHX":"southeast-asia","KRC":"southeast-asia","RKI":"southeast-asia","UGU":"southeast-asia","AYJ":"south-asia","AVR":"south-asia","SDW":"south-asia","NMI":"south-asia","HGI":"south-asia","DXN":"south-asia","AHA":"south-asia","JGB":"south-asia","JIO":"southeast-asia","OTS":"nam","BED":"nam","BID":"nam","BIH":"nam","BJC":"nam","CCR":"nam","CVN":"nam","DOV":"nam","DSI":"nam","DVL":"nam","KEB":"nam","FOD":"nam","FTW":"nam","GUP":"nam","GYY":"nam","DSY":"southeast-asia","KTI":"southeast-asia","HHR":"nam","HII":"nam","HYS":"nam","IWD":"nam","JMS":"nam","USA":"nam","LAF":"nam","LAL":"nam","LRU":"nam","MCW":"nam","MGC":"nam","MTP":"nam","MWL":"nam","MYL":"nam","OLM":"nam","OPF":"nam","OCE":"nam","PAE":"nam","DJT":"nam","PDK":"nam","SBD":"nam","TSM":"nam","SLE":"nam","SMN":"nam","SQL":"nam","SUN":"nam","SWO":"nam","TEX":"nam","TIW":"nam","TKF":"nam","NPT":"nam","VRB":"nam","WST":"nam","WYS":"nam","XWA":"nam","BOR":"southeast-asia","ODB":"eur","CDT":"eur","RMU":"eur","LEU":"eur","VIT":"eur","OUI":"eur","CMF":"eur","NCY":"eur","GNB":"eur","LTT":"eur","MQC":"nam","PEV":"eur","SOB":"eur","CRV":"eur","FOG":"eur","FRL":"eur","VBS":"eur","QSR":"eur","MBX":"eur","JCL":"eur","ETM":"me","BGC":"eur","CAT":"eur","PRM":"eur","VRL":"eur","VSE":"eur","BCM":"eur","BBU":"eur","GHV":"eur","SCV":"eur","TJK":"me","BZI":"me","YEI":"me","OGU":"me","NKT":"me","YKO":"me","COV":"me","SZF":"me","RZV":"me","RMO":"eur","OHD":"eur","KVO":"eur","INI":"eur","LZG":"asia","SLD":"eur","TAT":"eur","NCA":"car","BRX":"car","HUG":"cam","PBR":"cam","AAZ":"cam","RER":"cam","UJE":"oce","AUL":"oce","JEJ":"oce","LIK":"oce","MJE":"oce","RNP":"oce","UIT":"oce","WTE":"oce","WTO":"oce","XPL":"cam","OCJ":"car","KTP":"car","MIJ":"oce","CUA":"cam","GYM":"cam","GUB":"cam","IZT":"cam","PPE":"cam","CSW":"cam","NLU":"cam","TQO":"cam","BEF":"cam","RNI":"cam","PUZ":"cam","MOH":"southeast-asia","CTD":"cam","ONX":"cam","BLB":"cam","PDM":"cam","RIH":"cam","LIO":"cam","ILS":"cam","CYA":"car","JEE":"car","BCA":"car","BYM":"car","CFG":"car","MZO":"car","GER":"car","TND":"car","VTU":"car","FMT":"south-asia","ASD":"car","TZN":"car","SAQ":"car","CCZ":"car","MYK":"nam","MHX":"oce","PTF":"oce","MNF":"oce","MFJ":"oce","LEV":"oce","NGI":"oce","KXF":"oce","YAS":"oce","EUA":"oce","HPA":"oce","NTT":"oce","VAV":"oce","PHG":"afr","BBG":"oce","AAK":"oce","NLH":"asia","PHH":"south-asia","OFU":"oce","FTI":"oce","AAA":"oce","FGU":"oce","APK":"oce","HHZ":"oce","NAU":"oce","TKV":"oce","PKP":"oce","FHZ":"oce","NIU":"oce","RRR":"oce","OLJ":"oce","CHT":"oce","GBZ":"oce","PCN":"oce","WKA":"oce","FBD":"south-asia","KHT":"south-asia","OCS":"afr","KMC":"me","NUM":"me","AEU":"me","KHK":"me","KKS":"me","PYK":"me","SNX":"me","RJN":"me","JSK":"me","ADJ":"me","DQM":"me","RKT":"me","OHS":"me","HDD":"south-asia","KDD":"south-asia","MFG":"south-asia","WNS":"south-asia","KIK":"me","ALP":"me","DAM":"me","KAC":"me","LTK":"me","CYT":"nam","EAA":"nam","GKN":"nam","UTO":"nam","KGK":"nam","PTA":"nam","KMO":"nam","MRI":"nam","KNW":"nam","ORT":"nam","SOV":"nam","NCN":"nam","CLP":"nam","KNK":"nam","LMY":"oce","PGM":"nam","TIQ":"oce","LUP":"nam","ENT":"oce","AWK":"oce","KIO":"oce","LZN":"asia","CYI":"asia","KYD":"asia","MFK":"asia","RHT":"asia","TJH":"asia","OKD":"asia","AXJ":"asia","OIR":"asia","RIS":"asia","KUM":"asia","TNE":"asia","OKE":"asia","KKX":"asia","TKN":"asia","OKI":"asia","SDS":"asia","MYE":"asia","MMD":"asia","AGJ":"asia","KTD":"asia","SHI":"asia","TRA":"asia","RNJ":"asia","OGN":"asia","ENI":"southeast-asia","SFS":"southeast-asia","BSI":"southeast-asia","DRP":"southeast-asia","CYU":"southeast-asia","TWT":"southeast-asia","SWL":"southeast-asia","TBH":"southeast-asia","RSI":"me","TKM":"eur","MJY":"eur","CNQ":"sam","LHS":"sam","OES":"sam","PUD":"sam","PMQ":"sam","GGS":"sam","RYO":"sam","SST":"sam","NEC":"sam","JJG":"sam","JJD":"sam","JDF":"sam","LAJ":"sam","MVF":"sam","MNX":"sam","PGZ":"sam","PTO":"sam","PMG":"sam","SMT":"sam","UNA":"sam","TOW":"sam","TJL":"sam","ESR":"sam","PNT":"sam","ZPC":"sam","SOD":"sam","IBB":"sam","SNC":"sam","PSY":"sam","ENO":"sam","TLU":"sam","CCA":"sam","PSZ":"sam","DRJ":"sam","MOJ":"sam","AGI":"sam","ORG":"sam","JPE":"sam","GUZ":"sam","SET":"sam","CAU":"sam","OPP":"sam","VAL":"sam","GGF":"sam","PYT":"sam","MPY":"sam","LDX":"sam","CHM":"sam","JAE":"sam","ILQ":"sam","YMS":"sam","CHH":"sam","TYL":"sam","NZC":"sam","EAX":"sam","SRL":"cam","CEL":"sam","FBE":"sam","GGJ":"sam","UMU":"sam","UVI":"sam","RVY":"sam","CUP":"sam","ICC":"sam","LRV":"sam","RBB":"sam","CAF":"sam","LBR":"sam","TGQ":"sam","KAI":"sam","LTM":"sam","DCF":"car","DSD":"car","BBR":"car","SFC":"car","GBJ":"car","CRU":"car","SIG":"car","NRR":"car","BKN":"asia","MNI":"car","BQU":"car","CIW":"car","MQS":"car","UNI":"car","TWC":"asia","BXH":"asia","USJ":"asia","TDK":"asia","NQZ":"asia","BSZ":"asia","IKG":"asia","HSA":"asia","BXY":"asia","GNJ":"eur","LHL":"eur","IKU":"asia","BQJ":"eur","UKG":"eur","OLZ":"eur","USR":"eur","UMS":"eur","VHV":"eur","SUY":"eur","VYI":"eur","SYS":"eur","SEK":"eur","ZKP":"eur","ZIX":"eur","KXO":"afr","KHX":"afr","SUI":"eur","KXK":"eur","KPW":"eur","KVM":"eur","BQG":"eur","NLI":"eur","OHO":"eur","ITU":"eur","TLY":"eur","NZG":"eur","LDG":"eur","AMV":"eur","KSZ":"eur","PKV":"eur","BQT":"eur","GME":"eur","MVQ":"eur","EIE":"eur","VEO":"eur","GOY":"eur","VAQ":"eur","KCY":"eur","HTG":"eur","NAL":"eur","IGT":"eur","SBT":"eur","BVJ":"eur","RMZ":"eur","KRW":"asia","MYP":"asia","TAZ":"asia","CRZ":"asia","TVT":"asia","OMN":"asia","KMW":"eur","IWA":"eur","ZIA":"eur","PEX":"eur","ULY":"eur","BWO":"eur","GSV":"eur","UZR":"asia","REW":"south-asia","GDB":"south-asia","HSR":"south-asia","JLG":"south-asia","IXY":"south-asia","KLH":"south-asia","IXK":"south-asia","LTU":"south-asia","NDC":"south-asia","ISK":"south-asia","SAG":"south-asia","RML":"south-asia","JAF":"south-asia","BBM":"southeast-asia","SAI":"southeast-asia","PAB":"south-asia","RDP":"south-asia","DBR":"south-asia","DGH":"south-asia","GAY":"south-asia","JRG":"south-asia","JRH":"south-asia","IXI":"south-asia","TEZ":"south-asia","UKE":"south-asia","AIP":"south-asia","BEK":"south-asia","HDO":"south-asia","HSS":"south-asia","HWR":"south-asia","JSA":"south-asia","KQH":"south-asia","MZS":"south-asia","IXP":"south-asia","PGH":"south-asia","VSV":"south-asia","DOP":"south-asia","SIH":"south-asia","JUM":"south-asia","JMO":"south-asia","LUA":"south-asia","SIF":"south-asia","SKH":"south-asia","IMK":"south-asia","TPJ":"south-asia","CDP":"south-asia","GOX":"south-asia","GBI":"south-asia","CNN":"south-asia","KJB":"south-asia","PNY":"south-asia","BUT":"south-asia","YON":"south-asia","HRF":"south-asia","HDK":"south-asia","NMF":"south-asia","VAM":"south-asia","TMF":"south-asia","RUL":"south-asia","PHY":"southeast-asia","HHQ":"southeast-asia","PXR":"southeast-asia","VDO":"southeast-asia","BMO":"southeast-asia","KHM":"southeast-asia","LIW":"southeast-asia","LSH":"southeast-asia","MNU":"southeast-asia","MOG":"southeast-asia","MWQ":"southeast-asia","BSX":"southeast-asia","SWQ":"southeast-asia","BWX":"southeast-asia","TRT":"southeast-asia","LLO":"southeast-asia","TLI":"southeast-asia","OJU":"southeast-asia","HMS":"southeast-asia","KLP":"southeast-asia","YIA":"southeast-asia","CXP":"southeast-asia","KWB":"southeast-asia","BUI":"southeast-asia","TMH":"southeast-asia","TJS":"southeast-asia","DTD":"southeast-asia","AAP":"southeast-asia","LKM":"southeast-asia","UOL":"southeast-asia","BTW":"southeast-asia","TJG":"southeast-asia","SMQ":"southeast-asia","TBM":"southeast-asia","NAM":"southeast-asia","LNU":"southeast-asia","JBB":"southeast-asia","RJM":"southeast-asia","ABU":"southeast-asia","RTG":"southeast-asia","LKA":"southeast-asia","ARD":"southeast-asia","RTI":"southeast-asia","WNI":"southeast-asia","KSR":"southeast-asia","KXB":"southeast-asia","TMG":"southeast-asia","DUM":"southeast-asia","KJT":"southeast-asia","CJN":"southeast-asia","MPC":"southeast-asia","HLP":"southeast-asia","LSW":"southeast-asia","GNS":"southeast-asia","KNO":"southeast-asia","DTB":"southeast-asia","FLZ":"southeast-asia","LSR":"southeast-asia","NPO":"southeast-asia","PSU":"southeast-asia","SQG":"southeast-asia","BUU":"southeast-asia","PDO":"southeast-asia","MEQ":"southeast-asia","LKI":"southeast-asia","TXE":"southeast-asia","TOD":"southeast-asia","MKZ":"southeast-asia","PKG":"southeast-asia","DTR":"nam","UAI":"southeast-asia","BCH":"southeast-asia","OEC":"southeast-asia","LBW":"southeast-asia","BXT":"southeast-asia","LPU":"southeast-asia","XSP":"sin","BDD":"oce","BXG":"oce","BRK":"oce","GIC":"oce","OKY":"oce","WTB":"oce","CVQ":"oce","CAZ":"oce","CNC":"oce","CKW":"oce","CTN":"oce","CNB":"oce","OOM":"oce","NLF":"oce","FIZ":"oce","HOK":"oce","MHU":"oce","HGD":"oce","KQR":"oce","KAX":"oce","KFG":"oce","KRB":"oce","KUG":"oce","LNO":"oce","LEL":"oce","LHG":"oce","LER":"oce","LVO":"oce","UBB":"oce","MYI":"oce","MKR":"oce","MBW":"oce","MMG":"oce","NAA":"oce","PMK":"oce","PXH":"oce","RAM":"oce","MJK":"oce","SBR":"oce","SNB":"oce","THG":"oce","TCA":"oce","SYU":"oce","WGE":"oce","WUN":"oce","OKR":"oce","XMY":"oce","PKX":"pek","CDE":"asia","BPE":"asia","HUO":"asia","LFQ":"asia","LLV":"asia","SZH":"asia","UCB":"asia","WUT":"asia","NZL":"asia","HCZ":"asia","HCJ":"asia","HNY":"asia","HUZ":"asia","WGN":"asia","DXJ":"asia","YLX":"asia","YYA":"asia","EHU":"asia","SHS":"asia","HQQ":"asia","HPG":"asia","WDS":"asia","XAI":"asia","BAR":"asia","RGO":"asia","DSO":"asia","WOS":"asia","AKA":"asia","HXD":"asia","GMQ":"asia","GYU":"asia","HBQ":"asia","HTT":"asia","HZG":"asia","LNL":"asia","THQ":"asia","AVK":"asia","UGA":"asia","UBN":"asia","MXW":"asia","CWJ":"asia","JMJ":"asia","HZA":"asia","RIZ":"asia","SQJ":"asia","SQD":"asia","WHA":"asia","WEH":"asia","DZH":"asia","GZG":"asia","KJH":"asia","WMT":"asia","LPF":"asia","RKZ":"asia","LGZ":"asia","TFU":"asia","CQW":"asia","WSK":"asia","ACF":"asia","IQM":"asia","FYN":"asia","SHF":"asia","KJI":"asia","RQA":"asia","QSZ":"asia","TLQ":"asia","YTW":"asia","DBC":"asia","CNI":"asia","DTU":"asia","FYJ":"asia","JSJ":"asia","YSQ":"asia","TNH":"asia","YKH":"asia"}
 function hero(){
  const f=S.fleet[0]||S.orders[0],t=f&&TY[f.code],h=AP[S.base]
  const a=brandAircraft(f)
- return '<div class="dHero"><div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v437</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
+ const scene=Object.hasOwn(homeHubScene,S.base)?homeHubScene[S.base]:"gen"
+ const scenery='<div class="dHubScenery" aria-hidden="true"><img alt="" decoding="async" fetchpriority="high" onerror="this.hidden=true" src="img/home-hubs/'+scene+'.webp"></div>'
+ return '<div class="dHero">'+scenery+'<div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v438</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
 }
 function metrics(){
  const w=actWin(),st=S.stat
@@ -10161,7 +10730,7 @@ hud=function(){const r=clock.apply(this,arguments)
 const shortcuts={
  routes:'Routes',book:'Bookings',used:'Market',fleet:'My aircraft',hubs:'Hubs',apm:'Airports',ap:'Permits and slots',
  tt:'Timetable',plan:'Planner',board:'Flight board and airport departures',gnd:'Ground handling',mxt:'Maintenance',
- map:'Live map',rmap:'Route map',log:'Financial overview',bank:'Bank',ads:'Advertising',loy:'Loyalty',
+ rmap:'Route map',log:'Financial overview',bank:'Bank',ads:'Advertising',loy:'Loyalty',
  riv:'Competitors',svc:'Services',cargo:'Cargo',news:'News',tools:'Backups',prog:'Progress'
 };
 const searchLinks=()=>Object.entries(shortcuts).map(([target,label])=>'<button type="button" hidden data-search-result '+(target==='book'?'data-t="commercial" data-commercial-view="bookings"':target==='tools'?'data-t="settings" data-find-backup':'data-t="'+target+'"')+'>'+label+'</button>').join('');
@@ -10714,7 +11283,7 @@ html{scroll-padding-top:58px;scroll-padding-bottom:12px}
 body.dShell,body.dShell.dSlim{--rail:50px;--space:var(--pad5);padding-left:calc(var(--rail) + env(safe-area-inset-left))}
 body.dShell #tabs.nav,body.dShell.dSlim #tabs.nav{width:calc(var(--rail) + env(safe-area-inset-left));padding-top:calc(3px + env(safe-area-inset-top));gap:2px;box-shadow:none}
 body.dShell #tabs.nav .ni{display:none}
-body.dShell #tabs.nav :is(.ni[data-t=ov],.ni[data-t=mpm],.ni[data-t=flm],.ni[data-t=opm],.ni[data-t=net],.ni[data-dcmd=more],.dbrand){display:flex;justify-content:center;align-items:center;min-height:40px;flex:1 0 40px;max-height:56px;padding:6px;margin:0}
+body.dShell #tabs.nav :is(.ni[data-t=ov],.ni[data-t=map],.ni[data-t=flm],.ni[data-t=opm],.ni[data-t=net],.ni[data-dcmd=more],.dbrand){display:flex;justify-content:center;align-items:center;min-height:40px;flex:1 0 40px;max-height:56px;padding:6px;margin:0}
 body.dShell #tabs.nav .dbrand{order:5}
 body.dShell #tabs.nav .ni[data-dcmd=more]{order:4}
 body.dShell #tabs.nav span,body.dShell #tabs.nav .dall,body.dShell #tabs.nav .dfoot{display:none}
