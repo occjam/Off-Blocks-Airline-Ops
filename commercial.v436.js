@@ -240,13 +240,14 @@ function pricing(r) {
   const result=api.estimate(r.id,next.id,factor);
   if(!result)return '<section class="panel"><p>This departure changed. Refresh to select another service.</p></section>';
   const {current: before,proposed,closed,base}=result;
-  const options=r.flights.map(f=>'<option value="'+safe(f.id)+'" '+(f.id===next.id?'selected':'')+'>'+utc(f.dep)+' · '+(f.dir?safe(r.dest)+' → '+safe(r.origin):code(r))+(f.closed?' · Closed':'')+'</option>').join('');
+  const options=r.flights.map(f=>'<option value="'+safe(f.id)+'" '+(f.id===next.id?'selected':'')+'>'+safe(f.number)+' · '+utc(f.dep)+' · '+(f.dir?safe(r.dest)+' → '+safe(r.origin):code(r))+(f.closed?' · Closed':'')+'</option>').join('');
   const values=[['Passengers',before.pax,proposed.pax],['Revenue',usd(before.rev),usd(proposed.rev)],['Flight costs',usd(before.cost),usd(proposed.cost)],['Contribution',usd(before.profit),usd(proposed.profit)]];
   return '<section class="panel editor">'+title('Departure fare')+'<div class="two inputs"><div><label for="flight">Departure</label><select id="flight">'+options+'</select>'+
-    pair('Current fare',usd(base*result.factor))+rivalQuoteSummary(base)+pair('Estimated share of bookings so far',percent(result.bookedShare))+
-    '<label for="fare-factor">Proposed fare <b>'+usd(base*factor)+'</b></label><input id="fare-factor" type="range" min=".5" max="2" step=".01" value="'+factor+'" '+(closed?'disabled':'')+'>'+
+    pair('Route fare',usd(base))+pair('Recurring fare · '+safe(next.number),next.serviceFactor===1?'Uses route fare':usd(base*next.serviceFactor))+pair('Current fare',usd(base*result.factor))+rivalQuoteSummary(base)+pair('Estimated share of bookings so far',percent(result.bookedShare))+
+    '<label for="fare-factor">Proposed fare <b>'+usd(base*factor)+'</b></label><input id="fare-factor" type="range" min=".5" max="2" step=".01" value="'+factor+'">'+
     '<div class="tools">'+button('fare:lower','−5%')+button('fare:base','Base fare')+button('fare:higher','+5%')+'</div>'+
-    '<p>Existing booking segments retain their price. A manual fare overrides Smart Pricing for this departure.</p></div><div><div class="projection"><div>Estimate</div><div>Current</div><div>Proposed</div>'+
+    '<div class="tools">'+(factor!==next.serviceFactor?button('service-fare','Save for flight '+safe(next.number),'primary'):'')+(next.serviceFactor!==1?button('service-clear','Use route fare for '+safe(next.number)):'')+'</div>'+
+    '<p>A flight number fare applies to future flights with that number. It follows changes to the route fare as a percentage. Existing bookings and manual fares for individual dates keep their prices.</p></div><div><div class="projection"><div>Estimate</div><div>Current</div><div>Proposed</div>'+
     values.map(([label,b,a])=>'<span>'+label+'</span><b>'+b+'</b><b>'+a+'</b>').join('')+'</div>'+
     pair('Change in contribution',usd(proposed.profit-before.profit),proposed.profit<before.profit?'bad':'good')+
     (closed?'<p>This departure is outside its pricing window or closed for check-in.</p>':factor!==result.factor?button('apply','Apply fare to this departure','primary full'):'')+
@@ -495,7 +496,12 @@ function activate(event) {
   if(action==='sort') sort=argument;
   if(action==='filter') filter=argument;
   if(action==='zoom') zoom=argument==='fit'?1:Math.max(.65,Math.min(2.25,zoom*(argument==='in'?1.25:.8)));
-  if(action==='fare'&&flight()&&!flight().closed) factor=argument==='base'?1:Math.max(.5,Math.min(2,Math.round(factor*(argument==='lower'?.95:1.05)*100)/100));
+  if(action==='fare'&&flight()) factor=argument==='base'?1:Math.max(.5,Math.min(2,Math.round(factor*(argument==='lower'?.95:1.05)*100)/100));
+  if((action==='service-fare'||action==='service-clear')&&flight()){
+    const outcome=api.applyServiceFare(current,flightId,flight().serviceFactor,action==='service-clear'?1:factor);
+    flash=outcome.message;
+    if(outcome.ok){refresh();factor=null;rivalQuote=null}
+  }
   if(action==='apply'&&flight()&&!flight().closed){
     const outcome=api.apply(current,flightId,flight().factor,factor);
     flash=outcome.message;

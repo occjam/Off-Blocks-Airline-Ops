@@ -1,5 +1,5 @@
 (()=>{
-let host,last,cache,toolHistory
+let host,last,cache,toolHistory,crewFlight
 const toolPages=new Set(['tt','plan','crew','mxt','gnd','board','svc','cargo'])
 function sync(){
  if(!toolPages.has(tab))toolHistory=null
@@ -28,12 +28,18 @@ function snapshot(){
  const dep=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN,id=r.id+':'+d+':'+k+':'+dir
  if(dep<r.created||dep>n+DAY||S.early?.[id]||S.ran?.[id])continue
  const arr=dep+(dir&&g.rb?g.rb:g.b)*MIN
- const user=!!S.cxl?.[id],blocked=dvCx(id),cx=user||blocked,mx=!cx&&f.mx?.until>dep
+ const user=!!S.cxl?.[id],blocked=dvCx(id),cx=user||blocked,mx=!cx&&maintenanceConflict(f,dep)
  const chain=!cx&&dep<=n+75*MIN?flLeg(f,id):null
  const c=chain&&Math.abs(chain.std-dep)<MIN?chain:null
- const plan=S.dispatch5?.[id],late=Math.max(0,Math.round(c?.push||plan?.delay||0)),at=dep+late*MIN
+ const plan=S.dispatch5?.[id]
+ const origin=dir?r.d:r.o
+ const ground=!cx&&dep>n+75*MIN&&S.hubs.includes(origin)?gnDelay(origin,dep,id,isCg(t),dep+(plan?.delay||0)*MIN):null
  const p=S.dvs?.[id],div=p&&dvKn(p)&&p.alt!==p.dst
- const eta=div?p.tA:c?.ata||(plan?plan.end:arr+late*MIN)
+ const cover=mx&&!plan&&!div?maintenanceCover({r,f,t,g,id,dir,dep,arr}):null
+ const held=mx&&!plan&&!div&&(!cover||cover.at>n),awaitingCover=held&&dep<=n
+ const at=cover?.at??(dep+Math.max(0,c?.push||((plan?.delay||0)+(ground?.d||0)))*MIN)
+ const eta=div?p.tA:cover?.eta??c?.ata??((plan?.end??arr)+(ground?.d||0)*MIN)
+ const late=Math.max(0,Math.floor(((awaitingCover?n:at)-dep)/MIN))
  if((cx?dep:eta)<=n)continue
  const o=dir?r.d:r.o,dst=div?p.alt:dir?r.o:r.d
  put(o);put(dst)
@@ -45,11 +51,20 @@ function snapshot(){
  else if(crCheck(r,assigned,TY[assigned.code],g.b,id,null,dep).cancel)forecast='Crew shortage'
  else if(S.hubs.includes(o)&&gnStrikeAt(o,dep)&&rng(hs('sk'+r.id+dep))()<.4)forecast='Ground strike'
  }
- const state=cx?'Cancelled':mx&&!plan?'Maintenance':div?'Diverted':at<=n?'Airborne':late?'Delayed':dep-n<=45*MIN?'Upcoming':'Scheduled'
- const spare=mx?mxSpare({r,f,t,g,id,dir,dep,arr}):null
- const reason=forecast?forecast+' · cancellation forecast':plan&&!cx&&!div?'Dispatch · '+plan.name:blocked?'Diversion disruption':user?'Cancelled by airline':mx?(spare?'Possible cover • '+spare.f.reg+' +'+spare.dly+' min':'No automatic spare forecast'):div?'Diverted from '+p.dst:late?(c.tc>=late?'Technical delay':c.gk>=c.gd?'Late inbound':'Ground handling'):''
- list.push({id,code:fltNo(S.name,r.id,dir+2*k),tail:plan?.kind==="swap"?plan.reg:f.reg,o,d:dst,home:r.o,dep:dep/MIN,at:cx?null:at/MIN,dur:(eta-at)/MIN,state,late,reason,pending:!!reason&&!user&&(!plan||!!forecast||!!div||!!blocked),can:!blocked&&!div&&dep-n>=HRMS,user,r,dir,f,passenger:!isCg(t)})
+ const state=cx?'Cancelled':div?'Diverted':awaitingCover?'Delayed':held?'Maintenance':at<=n?'Airborne':late?'Delayed':dep-n<=45*MIN?'Upcoming':'Scheduled'
+ const reason=forecast?forecast+' · cancellation forecast':plan&&!cx&&!div?'Dispatch · '+plan.name:blocked?'Diversion disruption':user?'Cancelled by airline':mx?(held?'Awaiting cover'+(cover?' · '+(cover.wl?'Wet lease forecast':'Possible spare '+cover.f.reg)+' +'+cover.dly+' min':''):'Operating with '+(cover?.wl?'wet lease cover':cover?.f.reg||'spare cover')):div?'Diverted from '+p.dst:late?(c?.tc>=late?'Technical delay':c?.gk>=c?.gd?'Late inbound':(c?.gTeam||ground?.team||'Ground handling')):''
+ list.push({id,code:ownFlightNo(r,k,dir),tail:plan?.kind==="swap"?plan.reg:state==='Airborne'&&cover&&!cover.wl?cover.f.reg:f.reg,o,d:dst,home:r.o,dep:dep/MIN,at:cx||awaitingCover?null:at/MIN,dur:(eta-at)/MIN,state,late,reason,groundDelay:c?.gd??ground?.d??0,groundTeam:c?.gTeam??ground?.team??'',groundShortages:c?.gShort??ground?.shortages??[],groundType:assigned.code,groundProfile:S.hubs.includes(origin)?groundProfile439(TY[assigned.code]):null,held,awaitingCover,pending:!!reason&&!user&&(!plan||!!forecast||!!div||!!blocked)&&(!cover||held)||!cx&&!div&&at>n&&!!(c?.gShort??ground?.shortages)?.length,can:!blocked&&!div&&dep-n>=HRMS,swapOpen:!cx&&!div&&(held||at>n),user,r,dir,f,passenger:!isCg(t)})
  }}
+ const byId=new Map(list.map(f=>[f.id,f]))
+ for(const outbound of list){
+  if(outbound.dir||outbound.state==='Cancelled'||outbound.state==='Diverted')continue
+  const returning=byId.get(outbound.id.slice(0,-1)+'1')
+  if(!returning||['Airborne','Diverted','Cancelled'].includes(returning.state))continue
+  const plan=S.dispatch5?.[outbound.id]
+  if(!outbound.awaitingCover&&!(plan?.kind==='swap'&&plan.end/MIN+(plan.turn||30)>returning.dep))continue
+  returning.returnRisk='Return at risk · '+outbound.code+(outbound.awaitingCover?' awaiting cover':' delayed inbound')
+  returning.pending=true
+ }
  for(const [,msg,group] of crAlerts())alerts.push({page:'crew',title:'People · Crew',msg,group})
  for(const [,msg,hub,section] of gnAlerts())alerts.push({page:'gnd',title:'Network · Ground handling',msg:msg.replace(/ Open Ops, Ground(?: to (?:respond|decide))?\./,''),hub,section})
  for(const [reg,kind,,warning] of mxWarns())alerts.push({page:'mxt',title:'Fleet · Maintenance',msg:reg+' '+warning,reg,kind})
@@ -59,6 +74,8 @@ window.ops={
  challenge(){window.openDispatchChallenge()},
  passengerRecovery(){window.openPassengerRecovery()},
  snapshot,quote:recovery5.quote,commit:recovery5.commit,land:()=>LANDD,
+ openCrewFlight(id){crewFlight=id;tab='opm';render()},
+ takeCrewFlight(){const id=crewFlight;crewFlight=null;return id},
  image(f){
  if(!f)return
  if(!cache){cache=document.createElement('div');cache.style.cssText='position:fixed;top:0;left:0;width:240px;pointer-events:none;opacity:0';document.body.append(cache)}
@@ -73,17 +90,8 @@ window.ops={
    GH=alert.hub
    GNV=Object.hasOwn(GNT,alert.section)?alert.section:''
   }
-  const crewGroup=page==='crew'&&CRK[alert?.group]?alert.group.replace(/^C_/,''):null
-  if(crewGroup)CRO[crewGroup]=true
   tab=page;render();window.scrollTo(0,0)
-  if(crewGroup)requestAnimationFrame(()=>{
-   if(tab!=='crew')return
-   const row=[...document.querySelectorAll('[data-crt]')].find(el=>el.dataset.crt===crewGroup)
-   if(!row)return
-   row.tabIndex=-1
-   row.focus({preventScroll:true})
-   row.scrollIntoView({block:'nearest'})
-  })
+  if(page==='crew'&&Object.hasOwn(CRK,alert?.group))requestAnimationFrame(()=>{if(tab==='crew')people437.focusRole(alert.group)})
  },
  returnFromTool(){
   if(!toolHistory||!toolPages.has(tab))return false

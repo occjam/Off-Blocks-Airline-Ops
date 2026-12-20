@@ -72,7 +72,7 @@ const booking6 = (() => {
       const baseline = bkExp(route,aircraft,type,at);
       for (const flight of bkFlights(route,aircraft,type,geometry,at,BKW)) {
         if (advanced(flight.dep)) continue;
-        total += baseline.rev * bkSf(route,flight.dep) * legacyShare(route,flight.dep,at) * ffFac(flight.id);
+        total += baseline.rev * bkSf(route,flight.dep) * legacyShare(route,flight.dep,at) * ffFac(flight.id,route,flight.dep);
       }
       for (const flight of schedule(route,geometry,at,horizon)) {
         if (!advanced(flight.dep)) continue;
@@ -86,7 +86,7 @@ const booking6 = (() => {
         if (increment > 0) {
           // Integrate only the portion sold since the previous refresh. A fare
           // change can split that portion before the next accounting tick.
-          const segments = ffSeg(flight.id) || [[0,1]];
+          const segments = ffSeg(flight.id,route,flight.dep) || [[0,1]];
           const salesFactor = bkSf(route,flight.dep);
           for (const [index,[start,fare]] of segments.entries()) {
             const end = segments[index+1]?.[0] ?? 1;

@@ -82,7 +82,7 @@
     const leased=S.fleet.reduce((n,aircraft)=>n+(aircraft.how==='lease'),0);
     const incoming=S.orders.reduce((n,order)=>n+(order.n||1),0);
     const total=(label,value)=>`<div><dt>${label}</dt><dd>${value}</dd></div>`;
-    return `<div class="fleet-workspace"><div class="fleet-heading"><h1>Fleet</h1><div class="fleet-actions">${button('market','Market')}<button type="button" data-psgo="1">Liveries</button></div></div>
+    return `<div class="fleet-workspace"><div class="fleet-heading"><h1>Fleet</h1><div class="fleet-actions">${button('market','Market')}<button type="button" data-psgo="1">Paint Shop</button></div></div>
       <section class="fleet-hero" aria-label="Fleet summary"><dl>${total('Owned',fleet.length-leased)}${total('Leased',leased)}${total('Airborne',fleet.filter(row=>row.state==='air').length)}${total('Incoming',incoming)}</dl>${first?`<div class="fleet-art" aria-hidden="true">${brandAircraft(first)}</div>`:''}</section>
       <div class="fleet-grid">${availabilityPanel(fleet)}${maintenancePanel(maintenance)}${deliveryPanel(orders)}</div></div>`;
   }
