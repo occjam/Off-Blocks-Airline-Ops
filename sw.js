@@ -1,6 +1,6 @@
 // Keep the game shell and its offline assets together. Change BUILD for a new release.
-const BUILD='v438-rc2', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
-const legacy=['ob-v438-flight-radar-dev@'+ROOT,'ob-v438-rc1@'+ROOT,'ob-v437-manufacturer-livery@'+ROOT,'ob-v437-home-hub-dev@'+ROOT,'ob-v437-level-up-redesign-dev@'+ROOT,'ob-v437-level-up-dev@'+ROOT,'ob-v437-manufacturer-livery-dev@'+ROOT,'ob-v437@'+ROOT,'ob-v437-rc1@'+ROOT,'ob-v437-people-finance-visuals-dev@'+ROOT,'ob-v437-visuals-dev@'+ROOT,'ob-v437-finance-layout-dev@'+ROOT,'ob-v437-fleet-dev@'+ROOT,'ob-v437-corporate-dev@'+ROOT,'ob-v437-people-dev@'+ROOT,'ob-v437-commercial-dev@'+ROOT,'ob-v437-finance-dev@'+ROOT,'ob-v437-occ-dev@'+ROOT,'ob-v437-autosave-dev@'+ROOT,'ob-v437-save-dev@'+ROOT,'ob-v436@'+ROOT,'ob-v436-navigation-dev@'+ROOT,'ob-v436-rc1@'+ROOT,'ob-v435-p12-dev@'+ROOT,'ob-v435-p9-dev@'+ROOT,'ob-v435-p11-dev@'+ROOT,'ob-v435-p10-dev@'+ROOT,'ob-v435-p8-dev@'+ROOT,'ob-v435-p7-connection-dev@'+ROOT,'ob-v435-p7-dev@'+ROOT,'ob-v435-p6g-dev@'+ROOT,'ob-v435-p6f-dev@'+ROOT,'ob-v435-p6e-dev@'+ROOT,'ob-v435-p6d-dev@'+ROOT,'ob-v435-p6-dev@'+ROOT,'ob-v435@'+ROOT,'ob-v435-rc1@'+ROOT,'ob-v434-rc1@'+ROOT,'ob-v434-rc2@'+ROOT,'ob-v435-rc2@'+ROOT,'ob-v434@'+ROOT,'ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
+const BUILD='v438', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
+const legacy=['ob-v438-rc2@'+ROOT,'ob-v438-flight-radar-dev@'+ROOT,'ob-v438-rc1@'+ROOT,'ob-v437-manufacturer-livery@'+ROOT,'ob-v437-home-hub-dev@'+ROOT,'ob-v437-level-up-redesign-dev@'+ROOT,'ob-v437-level-up-dev@'+ROOT,'ob-v437-manufacturer-livery-dev@'+ROOT,'ob-v437@'+ROOT,'ob-v437-rc1@'+ROOT,'ob-v437-people-finance-visuals-dev@'+ROOT,'ob-v437-visuals-dev@'+ROOT,'ob-v437-finance-layout-dev@'+ROOT,'ob-v437-fleet-dev@'+ROOT,'ob-v437-corporate-dev@'+ROOT,'ob-v437-people-dev@'+ROOT,'ob-v437-commercial-dev@'+ROOT,'ob-v437-finance-dev@'+ROOT,'ob-v437-occ-dev@'+ROOT,'ob-v437-autosave-dev@'+ROOT,'ob-v437-save-dev@'+ROOT,'ob-v436@'+ROOT,'ob-v436-navigation-dev@'+ROOT,'ob-v436-rc1@'+ROOT,'ob-v435-p12-dev@'+ROOT,'ob-v435-p9-dev@'+ROOT,'ob-v435-p11-dev@'+ROOT,'ob-v435-p10-dev@'+ROOT,'ob-v435-p8-dev@'+ROOT,'ob-v435-p7-connection-dev@'+ROOT,'ob-v435-p7-dev@'+ROOT,'ob-v435-p6g-dev@'+ROOT,'ob-v435-p6f-dev@'+ROOT,'ob-v435-p6e-dev@'+ROOT,'ob-v435-p6d-dev@'+ROOT,'ob-v435-p6-dev@'+ROOT,'ob-v435@'+ROOT,'ob-v435-rc1@'+ROOT,'ob-v434-rc1@'+ROOT,'ob-v434-rc2@'+ROOT,'ob-v435-rc2@'+ROOT,'ob-v434@'+ROOT,'ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
 const url=p=>new URL(p,ROOT).href;
 const assets={
   "img/home-hubs/hkg.webp": "2PRDnS0bh9rpgifSIl8UD4Pzla42cZPxk5VEBJI5i7U=",
@@ -78,7 +78,7 @@ const assets={
   "commercial.v436.css": "pSiOpmhxCMNEwPMsEcHuWg6LWzhZkZLtR5QIrDSZadw=",
   "bridge.v436.js": "x6Ymi0AFhWKtBJPbQLCU1Mzl3wGGITSuLaJUj1pqSqU=",
   "dispatch.v436.html": "ftC7txFM5fu7suPGI2lbQyljEGRiVG1G5KBZkz13JEM=",
-  "dispatch.v436.js": "OA39zNj+4Rs45hrjeCI/hVUzPSJ0HeaT7chddzsUS70=",
+  "dispatch.v436.js": "X2Y/r6XrJ71W69FVKIpFBgM47bM9v6XeUoPkw/M752M=",
   "fleet.png": "275IZ5GcFcfkUa1LT6hRaIQJ50xJoLhyc7RmrHd6aZs=",
   "home.png": "vOnqT0r3aeD/0vNgoaENuSMJYshmTPK8f17dPsr73GE=",
   "icons/icon-192.png": "8QA2bZwFRls9mFEp2FPkR3Jakt6I52JyFfyveoWqZuI=",
@@ -571,7 +571,7 @@ const assets={
   "mapimg/terrain.webp": "fZ34R2AIO04XF5YA6GMjzkHHMwrUKqUr9mTlTrm6chk=",
   "network.json": "me8Oys56823abKqi7oMSquIO8eOJkNis9sxowSPWqBI=",
   "occ.v436.html": "l8I6bRtCyuGdck+DuBirZCr2QUzUnTF6ZuJsO0CfQks=",
-  "ops.v436.js": "n0msTRVRt7az3lOtPETv3XQAWN3NLGcyoMLxfHjSWIk=",
+  "ops.v436.js": "po72gHJ5lbqsoW+rmAtqwjkM45RKDFWxXPapGfVGFIY=",
   "studio/cut_a.png": "Y0Ppn4WqL9uwaWJfUGJSkRwGi6iBJL5ZXF/iQrROtks=",
   "studio/cut_k.jpg": "aGcRmQBRRgqPl05xNoGny4/npH6SjhvrkqBBNUl1hPA=",
   "studio/cut_map.png": "Xehg/DhYSovTZbpgA1dpq4F0V1hMQh007CG4yrZMa+I=",
