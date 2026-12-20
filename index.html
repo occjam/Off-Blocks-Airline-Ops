@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v438-rc1"><script src="save-recovery-437.js"></script>
+<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v438-rc2"><script src="save-recovery-437.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Off Blocks: Airline Ops</title>
 <style>
@@ -744,8 +744,79 @@ html:has(#lvsp), body:has(#lvsp) { overflow: hidden; }
     background: linear-gradient(0deg,#081a29 0%,#081a29e8 17%,#0a1f3066 47%,#0a1e3008 75%);
   }
 }
+</style><style id="flight-radar-styles">
+.dShell:not(.dHome) #view:has(#flight-radar) { width:100%; max-width:none; }
+#flight-radar { color:#eaf5fc; }
+#flight-radar .radar-header { display:flex; align-items:center; justify-content:space-between; gap:8px 14px; margin:4px 0 12px; }
+#flight-radar h1 { font-size:clamp(20px,3vw,32px); letter-spacing:-.035em; margin:0; line-height:1.1; }
+#radar-summary { display:flex; gap:7px 11px; flex-wrap:wrap; margin:6px 0 0; color:#b7cedb; font-size:12px; }
+#radar-summary .radar-live { color:#79ecd9; }
+#radar-summary .radar-live::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:#64e5cf; margin-right:5px; }
+#flight-radar .radar-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+#flight-radar button, #flight-radar .radar-layers summary {
+  min-height:40px; padding:6px 11px; border:1px solid #345464; border-radius:8px; background:#112837; color:#edf8ff;
+}
+#flight-radar button:focus-visible, #flight-radar summary:focus-visible { outline:2px solid #8cfbe7; outline-offset:-3px; }
+#flight-radar button[aria-pressed="true"], #flight-radar .radar-fit { border-color:#66cbb9; background:#183d46; color:#b5ffee; }
+#flight-radar .radar-layers { position:relative; z-index:5; }
+#flight-radar .radar-layers summary { display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:650; list-style:none; }
+#flight-radar .radar-layers summary::after { content:"▾"; }
+#flight-radar .radar-options { position:absolute; top:calc(100% + 5px); right:0; width:min(300px,86vw); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; padding:8px; background:#0c202e; border:1px solid #345464; border-radius:10px; box-shadow:0 12px 30px #020810b5; }
+#flight-radar .radar-options button { min-width:0; font-size:12px; }
+#flight-radar .radar-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,300px); gap:10px; }
+#flight-radar .radar-map { position:relative; overflow:hidden; border:1px solid #294a5d; border-radius:14px; align-self:start; }
+#flight-radar #mwrap { position:relative; height:clamp(390px,67dvh,810px)!important; background:#081624; }
+#flight-radar :is(#mcv,#wm) { position:absolute; inset:0; display:block; width:100%; height:100%; }
+#flight-radar #wm { touch-action:none; }
+#flight-radar .radar-zoom { position:absolute; top:9px; left:9px; display:grid; gap:5px; }
+#flight-radar .radar-zoom button { width:39px; min-height:38px; padding:0; font-size:19px; }
+#flight-radar .radar-key { position:absolute; bottom:8px; left:8px; display:flex; flex-wrap:wrap; gap:6px 12px; border-radius:8px; padding:5px 8px; background:#071927eb; color:#dcecf4; font-size:11px; pointer-events:none; }
+#flight-radar .radar-key span::before { content:""; display:inline-block; width:7px; height:7px; margin-right:5px; border-radius:50%; background:#64e5cf; }
+#flight-radar .radar-key span+span::before { background:#ffd38a; }
+#radar-sidebar { overflow:auto; overscroll-behavior:contain; max-height:clamp(390px,67dvh,810px); min-width:0; padding:10px; background:#0e1e2c; border:1px solid #294a5d; border-radius:14px; }
+#radar-sidebar h2 { display:flex; justify-content:space-between; font-size:15px; margin:3px 0 9px; }
+#radar-count { color:#9eebde; }
+#radar-selection:empty, #minfo:empty { display:none; }
+#flight-radar .radar-selected { padding:10px; margin-bottom:10px; border:1px solid #656047; border-radius:9px; background:#152d39; overflow-wrap:anywhere; }
+#flight-radar .radar-selected header { display:flex; justify-content:space-between; gap:4px; font-size:12px; color:#ffd38a; margin-bottom:4px; }
+#flight-radar .radar-selected > strong { font-size:20px; }
+#flight-radar .radar-selected p { margin:3px 0; color:#c0d8e6; font-size:12px; }
+#flight-radar progress { display:block; width:100%; height:6px; margin:9px 0 4px; accent-color:#ffd38a; }
+#flight-radar .radar-flight-data { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 8px; font-size:11px; color:#deebf1; }
+#flight-radar .radar-card-actions { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+#flight-radar .radar-card-actions button { flex:1; min-height:37px; font-size:12px; padding-inline:6px; }
+#flight-radar .radar-flight { display:flex; align-items:center; justify-content:space-between; gap:5px; width:100%; margin:0 0 5px; text-align:left; }
+#flight-radar .radar-flight small { display:block; color:#b2c9d8; font-size:11px; }
+#flight-radar .radar-eta { text-align:right; font-size:12px; }
+#flight-radar .radar-empty { padding:9px; background:#122735; border-radius:8px; font-size:13px; }
+#flight-radar .radar-empty p { color:#b9d0dc; margin:7px 0; }
+#flight-radar #minfo { margin-bottom:9px; }
+#radar-deliveries { margin-top:7px; font-size:12px; }
+#flight-radar.radar-collapsed .radar-layout { grid-template-columns:minmax(0,1fr); }
+#flight-radar.radar-collapsed #radar-sidebar { display:none; }
+
+@media (max-width:720px) and (orientation:portrait) {
+  #flight-radar .radar-header { align-items:flex-start; flex-direction:column; }
+  #flight-radar .radar-layout { grid-template-columns:minmax(0,1fr); }
+  #flight-radar #mwrap { height:clamp(225px,36dvh,350px)!important; }
+  #radar-sidebar { overflow:visible; max-height:none; }
+}
+@media (max-height:550px) and (orientation:landscape) {
+  #flight-radar .radar-header { margin:0 0 5px; }
+  #flight-radar h1 { font-size:19px; }
+  #radar-summary { margin-top:2px; }
+  #flight-radar .radar-layout { grid-template-columns:minmax(0,1fr) minmax(180px,27%); gap:6px; }
+  #flight-radar #mwrap { height:max(150px,calc(100dvh - 113px))!important; }
+  #radar-sidebar { max-height:max(152px,calc(100dvh - 111px)); padding:7px; }
+  #flight-radar .radar-options { max-height:calc(100dvh - 110px); overflow:auto; }
+  #flight-radar .radar-actions > button, #flight-radar .radar-layers summary { min-height:35px; font-size:12px; }
+}
+@media (max-width:590px) and (orientation:landscape) {
+  #flight-radar .radar-layout { grid-template-columns:minmax(0,1fr) minmax(145px,34%); }
+  #flight-radar .radar-card-actions button { flex-basis:100%; }
+}
 </style></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
-<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v438 RC1 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
+<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v438 RC2 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
 <div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
 <script>
@@ -1886,7 +1957,7 @@ function render0(){
   hud();
   const tabs=[['routes','Routes'],['fleet','Fleet'],['used','Used'],['new','New'],['hubs','Hubs'],['ap','Airports'],['log','Finance'],['more','Tools']];
   const IC={ov:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',routes:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',fleet:'<path d="M2 16l20-5-20-5 3 5-3 5zM5 11h8"/>',market:'<path d="M4 7h16l-1.5 11h-13zM9 7a3 3 0 016 0"/>',net:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',log:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',ops:'<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
-  if(tab==='more')tab='ov';const GR=[['ov','Home',['ov','prog','settings','tools'],'ov'],['mpm','Map',['mpm','map','rmap'],'map'],['flm','Fleet',['flm','fleet','used','new','les'],'fleet'],['opm','Ops',['opm','tt','mxt','crew','plan','svc','cargo','gnd','board'],'ops'],['net','Network',['net','mkt','apm','rvm','routes','book','hubs','cx','ap','riv','ads','loy','sims','news','avw'],'net'],['mnm','Money',['mnm','log','bank','inv','stk','ins','rbd'],'log']];
+  if(tab==='more')tab='ov';if(tab==='mpm')tab='map';const GR=[['ov','Home',['ov','prog','settings','tools'],'ov'],['map','Flight Radar',['mpm','map'],'map'],['flm','Fleet',['flm','fleet','used','new','les'],'fleet'],['opm','Ops',['opm','tt','mxt','crew','plan','svc','cargo','gnd','board'],'ops'],['net','Network',['net','mkt','apm','rvm','routes','book','hubs','cx','ap','riv','ads','loy','sims','news','avw'],'net'],['mnm','Money',['mnm','log','bank','inv','stk','ins','rbd'],'log']];
   $('#tabs').innerHTML=GR.map(g=>{const on=g[2].includes(tab);return'<button class="ni '+(on?'on':'')+'" data-t="'+g[0]+'"><svg viewBox="0 0 24 24">'+IC[g[3]]+'</svg>'+g[1]+'</button>'}).join('');
   const SG={map:[['map','Live'],['rmap','Routes']],fleet:[['fleet','My aircraft'],['used','Market']],ops:[['tt','Timetable'],['crew','Crew'],['mxt','Maintenance'],['gnd','Ground'],['svc','Services']],net:[['routes','Routes'],['hubs','Airports'],['ads','Marketing'],['news','Newsroom'],['riv','Competitors']],fin:[['log','Overview'],['bank','Bank and investors'],['stk','Stocks'],['tools','Backup'],['settings','Settings']]},
     GOF={flm:'fleet',opm:'ops',mnm:'fin',net:'net',mkt:'net',apm:'net',rvm:'net',map:'mp',mpm:'mp',tt:'ops',routes:'net',rmap:'mp',book:'net',fleet:'fleet',mxt:'ops',crew:'ops',plan:'ops',used:'fleet',new:'fleet',cargo:'ops',svc:'ops',les:'fleet',hubs:'net',cx:'net',ap:'net',riv:'net',gnd:'ops',ads:'net',loy:'net',sims:'net',news:'net',avw:'net',board:'ops',log:'fin',bank:'fin',inv:'fin',stk:'fin',ins:'fin',tools:'ov',settings:'ov'},sg=SG[GOF[tab]],PRI={book:'routes',ap:'hubs',cx:'riv',loy:'ads',sims:'ads',board:'gnd',new:'used',les:'used',plan:'tt',cargo:'svc'},SUB={hubs:[['hubs','Hubs'],['ap','Permits & slots']],riv:[['riv','Rivals'],['cx','Connections']],ads:[['ads','Advertising'],['loy','Loyalty'],['sims','Travellers']],gnd:[['gnd','Ground'],['board','Flight board']],used:[['used','Used'],['new','New orders'],['les','Lessors']],tt:[['tt','Timetable'],['plan','Planner']],svc:[['svc','Services'],['cargo','Cargo']]},act=PRI[tab]||tab,
@@ -2282,7 +2353,7 @@ function airFlight(f,noRec){if(!NETOK)return null;const t=TY[f.code],n=now();
 
 
 /* ---- v0.30 map: flat + globe, dark / hybrid / terrain ---- */
-const MS={proj:'flat',style:'esri',cx:-77,cy:18,k:3,R:200,night:1,W:360,H:500,sel:null,rad:1},MP={};
+const MS={proj:'flat',style:'sat',cx:-77,cy:18,k:3,R:200,night:0,W:360,H:500,sel:null,rad:0,rv:0},MP={};
 function rvAcInfo(a){let f;try{f=aiFlt(a)}catch(e){return''}
   return(f.dm?'<div class="mut" style="margin-top:6px;color:#fbbf24">Delayed '+f.dm+' min'+(a.dis&&a.dis.why?' \u00b7 '+a.dis.why:'')+'</div>':'')+'<div class="mut" style="margin-top:6px">Aircraft <b style="color:var(--tx)">'+a.code+' · '+f.t[1]+'</b></div><div class="mut">Seats <b style="color:var(--tx)">'+f.seats+'</b></div>'}
 function rvDelay(a){try{const f=aiFlt(a);return f.dm?'<div class="mut" style="margin-top:6px;color:#fbbf24">Delayed '+f.dm+' min</div>':''}catch(e){return''}}
@@ -2361,27 +2432,232 @@ function kEff(){return MS.proj==='flat'?MS.k:MS.R/DEG}
 function P(lon,lat){if(MS.proj==='flat')return[MS.W/2+(lon-MS.cx)*MS.k,MS.H/2-(lat-MS.cy)*MS.k,1];
   const f=lat*RAD,l=(lon-MS.cx)*RAD,f0=MS.cy*RAD,c=Math.sin(f0)*Math.sin(f)+Math.cos(f0)*Math.cos(f)*Math.cos(l);
   return[MS.W/2+MS.R*Math.cos(f)*Math.sin(l),MS.H/2-MS.R*(Math.cos(f0)*Math.sin(f)-Math.sin(f0)*Math.cos(f)*Math.cos(l)),c>0.02?1:0]}
-function mapView(){const rs=S.routes.filter(r=>AP[r.o]&&AP[r.d]);
-  const bt='style="background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px"';
-  return '<div class="card" style="padding:0;overflow:hidden;position:relative"><div id="mwrap" style="position:relative;width:100%;height:'+MAPH+';min-height:380px"><canvas id="mcv" style="position:absolute;inset:0;width:100%;height:100%;display:block;background:#05080c"></canvas><svg id="wm" viewBox="0 0 360 500" style="position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none"></svg></div>'
-   +'<div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:78%"><div style="display:flex;gap:6px"><button type="button" class="m5expand" aria-expanded="false">Expand</button><button id="mfit" '+bt+'>Fit</button><button id="mmenu" '+bt+'>Map options &#9662;</button></div><div id="mpanel" style="display:'+(MS.menu?'grid':'none')+';grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.45)"><button id="mproj" '+bt+'></button><button id="mstyle" '+bt+'></button><button id="mworld" '+bt+'>World</button><button id="mnight" '+bt+'>Day/night</button><button id="mrad" '+bt+'></button><button id="mrv" '+bt+'></button><button id="mspd" '+bt+'></button><button id="mwnd" '+bt+'></button></div></div>'
-   +'<div style="position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px"><button id="mzi" '+bt+'>+</button><button id="mzo" '+bt+'>&minus;</button></div>'
-   +'<div style="position:absolute;left:8px;bottom:8px;display:flex;gap:8px;font-size:10.5px;background:rgba(5,8,12,.62);padding:4px 8px;border-radius:99px;color:#cfd8e3"><span><b style="color:#4ade80">&#9679;</b> earning</span><span><b style="color:#fbbf24">&#9679;</b> weak</span><span><b style="color:#f87171">&#9679;</b> losing</span></div>'
-   +'</div><div id="minfo"></div><div id="mlist"></div>'+(rs.length?'':'<div class="mut">No routes yet. Tap an airport on the map, or use the Routes tab.</div>')}
+const radar = {
+  airports: false,
+  follow: '',
+  hadFlights: undefined,
+  departures: null,
+  collapsed: false,
+  color: '#64e5cf',
+  selection: '#ffd38a',
+};
+
+function radarView() {
+  return `<section id="flight-radar" class="${radar.collapsed?'radar-collapsed':''}" aria-labelledby="radar-title">
+    <header class="radar-header">
+      <div><h1 id="radar-title">Flight Radar</h1><p id="radar-summary"></p></div>
+      <div class="radar-actions">
+        <button type="button" class="radar-fit" id="mfit">Fit my flights</button>
+        <details class="radar-layers"><summary>Layers</summary>
+          <div class="radar-options">
+            <button type="button" data-radar-action="rivals" aria-pressed="false">Competitor traffic</button>
+            <button type="button" data-radar-action="airports" aria-pressed="false">Airport labels</button>
+            <button type="button" id="mrad" aria-pressed="false">Rain radar</button>
+            <button type="button" id="mwnd"></button>
+            <button type="button" id="mstyle"></button>
+            <button type="button" id="mproj"></button>
+            <button type="button" id="mworld">World view</button>
+            <button type="button" id="mnight">Day / night</button>
+            <button type="button" id="mspd"></button>
+          </div>
+        </details>
+        <button type="button" data-radar-action="panel" aria-controls="radar-sidebar" aria-expanded="${!radar.collapsed}">Flights</button>
+      </div>
+    </header>
+    <div class="radar-layout">
+      <div class="radar-map">
+        <div id="mwrap">
+          <canvas id="mcv" aria-hidden="true"></canvas>
+          <svg id="wm" viewBox="0 0 360 500" role="img" aria-label="Positions of flights in the game"></svg>
+        </div>
+        <div class="radar-zoom" aria-label="Zoom controls">
+          <button type="button" id="mzi" aria-label="Zoom in">+</button>
+          <button type="button" id="mzo" aria-label="Zoom out">−</button>
+        </div>
+        <div class="radar-key" aria-label="Map legend"><span>Your aircraft</span><span>Selected</span></div>
+      </div>
+      <aside id="radar-sidebar" aria-label="Flights">
+        <div id="radar-selection"></div>
+        <div id="minfo"></div>
+        <h2>Airborne flights <span id="radar-count"></span></h2>
+        <div id="radar-flights"></div>
+        <details id="radar-deliveries" hidden><summary>Deliveries</summary><div></div></details>
+      </aside>
+    </div>
+  </section>`;
+}
+
+function radarLeg(flight, time) {
+  const origin = AP[flight.dir?flight.r.d:flight.r.o];
+  const scheduled = AP[flight.dir?flight.r.o:flight.r.d];
+  const diversion = dvLeg(flight.h,time);
+  return {
+    origin,scheduled,destination:diversion?.d || scheduled,eta:diversion?.end || flight.arr,
+    progress:Math.max(0,Math.min(1,diversion?.p ?? flight.p)),
+    status:diversion?'Diverting':flight.rec?'Recovery flight':flight.rwhy?'Rerouted':flight.rdl?'Delayed':'Airborne',
+  };
+}
+
+function radarPosition(flight) {
+  const {origin,scheduled} = radarLeg(flight,now());
+  return fpos(origin,scheduled,flight.p,flight.h);
+}
+
+function radarFit() {
+  radar.follow = '';
+  if (!mapSize()) return;
+  const points = Object.values(MFK).flatMap(flight=>{
+    const {origin,destination} = radarLeg(flight,now());
+    const [lat,lon] = radarPosition(flight);
+    return [origin,destination,{lat,lon}];
+  });
+  if (!points.length && AP[S.base]) points.push(AP[S.base]);
+  if (!points.length) return;
+  const minLat = Math.min(...points.map(point=>point.lat));
+  const maxLat = Math.max(...points.map(point=>point.lat));
+  const minLon = Math.min(...points.map(point=>point.lon));
+  const maxLon = Math.max(...points.map(point=>point.lon));
+  const acrossDateLine = maxLon-minLon>180;
+  const spanLon = acrossDateLine ? 360+minLon-maxLon : maxLon-minLon;
+  MS.cx = (minLon+maxLon)/2;
+  if (acrossDateLine) {
+    MS.cx += MS.cx>0?-180:180;
+    MS.proj = 'globe';
+  }
+  MS.cy = (minLat+maxLat)/2;
+  MS.k = Math.min(MS.W/Math.max(13,spanLon*1.25),MS.H/Math.max(10,(maxLat-minLat)*1.35));
+  MS.R = Math.min(MS.W,MS.H)*.44*Math.min(6,Math.max(1,142/Math.max(spanLon,maxLat-minLat,10)));
+  mapClamp();
+  mapUpdate();
+}
+
+function radarFollowPosition() {
+  const flight = MSEL?.fl===radar.follow && MFK[radar.follow];
+  if (!flight) {
+    radar.follow = '';
+    return;
+  }
+  [MS.cy,MS.cx] = radarPosition(flight);
+}
+
+function radarNext() {
+  if (!AP[S.base]) return null;
+  const time = now();
+  const key = S.base+'|'+S.routes.length+'|'+Math.floor(time/15000);
+  if (radar.departures?.key===key) return radar.departures.flight;
+  const flight = bdRows(S.base,'dep').filter(item=>item.own&&!item.cx).map(item=>({
+    ...item,at:item.t+bdVis(item,'dep',time).dl*MIN,
+  })).filter(item=>item.at>=time).sort((a,b)=>a.at-b.at)[0];
+  radar.departures = {key,flight};
+  return flight;
+}
+
+function radarSet(id, html) {
+  const element = document.getElementById(id);
+  if (!element || element.radarHTML===html) return;
+  const active = document.activeElement;
+  const key = element.contains(active) && (active.dataset.radarFlight || active.dataset.radarAction || active.dataset.mfd);
+  element.innerHTML = html;
+  element.radarHTML = html;
+  if (key) [...element.querySelectorAll('button')].find(button=>
+    [button.dataset.radarFlight,button.dataset.radarAction,button.dataset.mfd].includes(key))?.focus({preventScroll:true});
+}
+
+function radarSync(deliveries) {
+  const root = document.getElementById('flight-radar');
+  if (!root) return;
+  const flights = Object.values(MFK).sort((a,b)=>a.arr-b.arr);
+  const count = flights.length;
+  const time = now();
+  const controls = {
+    rivals:MS.rv>0,
+    airports:radar.airports,
+    panel:!radar.collapsed,
+  };
+  for (const [action,enabled] of Object.entries(controls)) {
+    const button = root.querySelector('[data-radar-action="'+action+'"]');
+    button.setAttribute(action==='panel'?'aria-expanded':'aria-pressed',String(enabled));
+  }
+  root.querySelector('#mrad').setAttribute('aria-pressed',String(!!MS.rad));
+  const status = MV.sp===1?'Live':'Playback ×'+MV.sp;
+  radarSet('radar-summary',`<span class="radar-live">${status}</span><span>${count} airborne</span><span>Hub ${insEsc(S.base||'—')}</span>`);
+  radarSet('radar-count',String(count));
+  const picked = MSEL?.fl && MFK[MSEL.fl];
+  if (picked) {
+    const {origin,destination,progress,eta,status} = radarLeg(picked,time);
+    const number = fltNo(S.name,picked.r.id,picked.dir+2*(+String(picked.lid||'').split(':')[2]||0));
+    radarSet('radar-selection',`<section class="radar-selected">
+      <header><span>${insEsc(number)}</span><b>${status}</b></header>
+      <strong>${insEsc(origin.iata)} → ${insEsc(destination.iata)}</strong>
+      <p>${insEsc(origin.city)} to ${insEsc(destination.city)}</p>
+      <p>${insEsc(picked.f.reg)} · ${insEsc(picked.t[1])}</p>
+      <progress max="100" value="${Math.round(progress*100)}" aria-label="Flight progress"></progress>
+      <div class="radar-flight-data"><span>${Math.round(progress*100)}% flown</span><span>ETA ${new Date(eta).toISOString().slice(11,16)} UTC</span></div>
+      <div class="radar-card-actions"><button type="button" data-radar-action="follow" aria-pressed="${radar.follow===picked.f.reg}">${radar.follow===picked.f.reg?'Following':'Follow aircraft'}</button>
+      ${picked.lid?`<button type="button" data-mfd="${insEsc(picked.lid)}">Flight details</button>`:''}</div>
+    </section>`);
+  } else radarSet('radar-selection','');
+
+  radarSet('radar-flights',count?flights.map(flight=>{
+    const {origin,destination,eta} = radarLeg(flight,time);
+    return `<button type="button" class="radar-flight" data-radar-flight="${insEsc(flight.f.reg)}" aria-pressed="${picked===flight}">
+      <span><b>${insEsc(origin.iata)} → ${insEsc(destination.iata)}</b><small>${insEsc(flight.f.reg)}</small></span>
+      <span class="radar-eta">${fmtD(Math.max(0,eta-time))}<small>to landing</small></span>
+    </button>`;
+  }).join(''):(()=>{
+    const next = radarNext();
+    return '<div class="radar-empty"><b>No aircraft airborne</b>'
+      +(next?`<p>Next departure · ${insEsc(S.base)} → ${insEsc(next.far)}<br>${new Date(next.at).toISOString().slice(11,16)} UTC</p>`:
+        '<p>No upcoming departures from this hub.</p>')+'<button type="button" data-t="board">Flight board</button></div>';
+  })());
+  const deliveryPanel = root.querySelector('#radar-deliveries');
+  deliveryPanel.hidden = !deliveries;
+  if (deliveryPanel.radarHTML!==deliveries) {
+    deliveryPanel.querySelector('div').innerHTML = deliveries;
+    deliveryPanel.radarHTML = deliveries;
+  }
+  if (radar.hadFlights && !count) {
+    radar.departures = null;
+    requestAnimationFrame(()=>{if(tab==='map'&&Object.keys(MFK).length===0)radarFit()});
+  }
+  radar.hadFlights = !!count;
+}
+
+document.addEventListener('click',event=>{
+  const button = event.target.closest('#flight-radar [data-radar-action],#flight-radar [data-radar-flight]');
+  if (!button) return;
+  const flight = MFK[button.dataset.radarFlight];
+  if (flight) {
+    radar.follow = '';
+    MSEL = {fl:flight.f.reg};
+    [MS.cy,MS.cx] = radarPosition(flight);
+    mapClamp();
+  } else if (button.dataset.radarAction==='follow') {
+    radar.follow = radar.follow===MSEL?.fl?'':MSEL?.fl || '';
+  } else if (button.dataset.radarAction==='airports') {
+    radar.airports = !radar.airports;
+    if (!radar.airports && MSEL?.ap && !MHUB.has(MSEL.ap)) MSEL = null;
+  } else if (button.dataset.radarAction==='rivals') {
+    MS.rv = MS.rv ? 0 : 2;
+    if (!MS.rv&&(MSEL?.rv||MSEL?.dl?.startsWith('r'))) MSEL = null;
+  } else if (button.dataset.radarAction==='panel') {
+    radar.collapsed = !radar.collapsed;
+    button.closest('#flight-radar').classList.toggle('radar-collapsed',radar.collapsed);
+  } else return;
+  mapInfo();
+  mapUpdate();
+});
+
+function mapView(){return radarView()}
 function mapStormStatus(){let h='';try{const E=typeof evAll==='function'?evAll(now()).filter(e=>e.k!=='fue'&&e.k!=='stk'&&e.r1>0&&now()<e.b):[];if(E.length)h+='<div class="mut" style="margin:6px 0;font-size:12px">Storms on the map: '+E.map(e=>e.nm+' near '+e.ap+(now()>=e.a?' (active, aircraft route around it)':' (warning)')).join(' · ')+'</div>';
   h+='<div class="mut" style="margin:6px 0;font-size:12px">Rain radar: '+(MS.rad?(RADR.path?'live, '+new Date(RADR.t).toISOString().slice(11,16)+' UTC':(RADR.err?'not available ('+RADR.err+')':'loading')):'off')+'</div>'}catch(e){}return h}
 function mapLabels(){{const rb=$('#mrad');if(rb)rb.textContent='Rain radar: '+(MS.rad?'on':'off')}const p=$('#mproj'),s=$('#mstyle'),q=$('#mspd'),wq=$('#mwnd');if(wq){wq.textContent='Winds: '+(MS.wnd?'on':'off');wq.style.borderColor=MS.wnd?'#7dd3fc':''}if(q){q.textContent=MV.sp>1?'Time: ×'+MV.sp+' · +'+fmtD(MV.off):'Time: Live';q.style.borderColor=MV.sp>1?'#fbbf24':''}if(p)p.textContent=MS.proj==='flat'?'View: Flat':'View: Globe';if(s)s.textContent='Style: '+{dark:'Dark',sat:'Hybrid',ter:'Terrain',esri:'Satellite (live)',osm:'Street (live)'}[MS.style]}
 function mapInit(){const sv=$('#wm');if(!sv)return;mapSize();
-  if(!MT){MT=1;mapFit(1)}
+  const first=!MT;MT=1;
   loadImg('sat',IMG_SAT);loadImg('ter',IMG_TER);mapLabels();
   sv.onpointerdown=mapDown;sv.onpointermove=mapMove;sv.onpointerup=mapUp;sv.onpointercancel=e=>{delete MP[e.pointerId]};sv.onwheel=e=>{e.preventDefault();mapZoom(e.deltaY<0?.8:1.25,e.clientX,e.clientY)};
-  mapUpdate();mapInfo()}
-function mapFit(init){const rs=S.routes.filter(r=>AP[r.o]&&AP[r.d]);mapSize();const pts=[];rs.forEach(r=>{[r.o,r.d].forEach(a=>pts.push(AP[a]))});
-  if(!pts.length&&S.base&&AP[S.base])pts.push(AP[S.base]);
-  if(!pts.length||(init&&!rs.length)){if(pts.length){MS.cx=pts[0].lon;MS.cy=pts[0].lat;MS.k=Math.max(kMin(),4);MS.R=Math.min(MS.W,MS.H)*.9}else{MS.cx=0;MS.cy=20;MS.k=kMin();MS.R=Math.min(MS.W,MS.H)*.42}return mapClamp(),mapUpdate()}
-  const lo=pts.map(p=>p.lon),la=pts.map(p=>p.lat),x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la);
-  MS.cx=(x0+x1)/2;MS.cy=(y0+y1)/2;MS.k=Math.min(MS.W/Math.max(10,(x1-x0)*1.5),MS.H/Math.max(8,(y1-y0)*1.8));
-  const sp=Math.max(x1-x0,y1-y0,6);MS.R=Math.min(MS.W,MS.H)*.42*Math.min(5,Math.max(1,150/sp));mapClamp();mapUpdate()}
+  mapUpdate();if(first&&!MSEL)mapFit();mapInfo()}
+function mapFit(){radarFit()}
 function mapAt(cx,cy){const sv=$('#wm'),b=sv.getBoundingClientRect();return[cx-b.left,cy-b.top]}
 function unP(x,y){if(MS.proj==='flat')return[MS.cx+(x-MS.W/2)/MS.k,MS.cy-(y-MS.H/2)/MS.k];
   const X=(x-MS.W/2)/MS.R,Y=-(y-MS.H/2)/MS.R,r=Math.hypot(X,Y);if(r>1)return null;const c=Math.asin(r),f0=MS.cy*RAD;
@@ -2392,7 +2668,7 @@ function mapZoom(k,cx,cy){if(!$('#wm'))return;const [x,y]=mapAt(cx,cy);
   else{MS.R/=k;mapClamp()}mapUpdate()}
 function mapDown(e){this.setPointerCapture(e.pointerId);MP[e.pointerId]=[e.clientX,e.clientY];if(Object.keys(MP).length===1){MPD=0;MP0=[e.clientX,e.clientY]}else MPD=99}
 function mapMove(e){if(!MP[e.pointerId])return;const ids=Object.keys(MP);
-  if(ids.length===1){const o=MP[e.pointerId],dx=e.clientX-o[0],dy=e.clientY-o[1];MP[e.pointerId]=[e.clientX,e.clientY];MPD=Math.max(MPD,Math.hypot(e.clientX-MP0[0],e.clientY-MP0[1]));
+  if(ids.length===1){const o=MP[e.pointerId],dx=e.clientX-o[0],dy=e.clientY-o[1];if(dx||dy)radar.follow='';MP[e.pointerId]=[e.clientX,e.clientY];MPD=Math.max(MPD,Math.hypot(e.clientX-MP0[0],e.clientY-MP0[1]));
     if(MS.proj==='flat'){MS.cx-=dx/MS.k;MS.cy+=dy/MS.k}else{const s=DEG/MS.R/Math.max(.35,Math.cos(MS.cy*RAD));MS.cx-=dx*DEG/MS.R/Math.max(.3,Math.cos(MS.cy*RAD)*.7+.3);MS.cy+=dy*DEG/MS.R}
     mapClamp();mapQuick()}
   else if(ids.length===2){const [a,c]=ids.map(i=>MP[i]),d0=Math.hypot(a[0]-c[0],a[1]-c[1]);MP[e.pointerId]=[e.clientX,e.clientY];const [a2,c2]=ids.map(i=>MP[i]),d1=Math.hypot(a2[0]-c2[0],a2[1]-c2[1]);if(d0>0&&d1>0){mapZoom(d0/d1,(a2[0]+c2[0])/2,(a2[1]+c2[1])/2)}}}
@@ -2400,7 +2676,7 @@ function mapUp(e){const was=MP[e.pointerId];delete MP[e.pointerId];if(was&&MPD<6
 function mapQuick(){if(MS.proj==='globe'){MQ=.55;clearTimeout(MQT);MQT=setTimeout(()=>{MQ=MQ0();mapUpdate()},180)}
   if(!MRAF)MRAF=requestAnimationFrame(()=>{MRAF=0;mapUpdate()})}
 let MDV=new Set();
-function apVis(A,k,ke){if(A.tier===1)return 1;if(MDV.has(k))return 1;if(MSEL&&MSEL.ap===k)return 1;if(A.tier===2)return ke>=1.6||MHUB.has(k);return ke>=4.5||MHUB.has(k)}
+function apVis(A,k,ke){if(!radar.airports)return MHUB.has(k)||MDV.has(k)||MSEL?.ap===k;if(A.tier===1)return 1;if(MDV.has(k))return 1;if(MSEL&&MSEL.ap===k)return 1;if(A.tier===2)return ke>=1.6||MHUB.has(k);return ke>=4.5||MHUB.has(k)}
 let MHUB=new Set(),MDL=[];
 function mapTap(cx,cy){const [x,y]=mapAt(cx,cy);let best=null,bd=22;
   if(typeof MGA!=='undefined'&&MGA.length){let gb=null,gd=34;MGA.forEach(g=>{const d=Math.hypot(g.X-x,g.Y-y);if(d<gd){gd=d;gb=g}});if(gb){MSEL=null;mapInfo();if(String(gb.id)[0]==='x'){AO(incInfo(gb));return}GH=gb.hub;GNX=gb.id;AO(gnFlightCard(gb.id));return}}
@@ -2408,7 +2684,7 @@ function mapTap(cx,cy){const [x,y]=mapAt(cx,cy);let best=null,bd=22;
   if(!best){bd=20;(MDL||[]).forEach(r=>{const d=Math.hypot(r.X-x,r.Y-y);if(d<bd){bd=d;best={dl:r.k}}})}
   if(!best){bd=16;(RFL||[]).forEach(r=>{const d=Math.hypot(r.X-x,r.Y-y);if(d<bd){bd=d;best={rv:r.a.key}}})}
   if(!best){bd=17;const ke=kEff();for(const k in AP){if(!apVis(AP[k],k,ke))continue;const q=P(AP[k].lon,AP[k].lat);if(!q[2])continue;const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best={ap:k}}}}
-  MSEL=best?(best.fl?{fl:best.fl.f.reg}:best.dl?{dl:best.dl}:best.rv?{rv:best.rv}:{ap:best.ap}):null;mapInfo();mapUpdate()}
+  MSEL=best?(best.fl?{fl:best.fl.f.reg}:best.dl?{dl:best.dl}:best.rv?{rv:best.rv}:{ap:best.ap}):null;if(MSEL&&radar.collapsed){radar.collapsed=false;$('#flight-radar').classList.remove('radar-collapsed')}mapInfo();mapUpdate()}
 /* flight levels: hemispheric rule + step climbs. Heavy aircraft on long sectors start lower and climb in steps as fuel burns off. */
 function flHemi(c,ea){return c>=29000?(ea?[41000,37000,33000,29000]:[38000,34000,30000]).find(v=>v<=c)||(ea?29000:30000):(ea?(Math.floor((c/1000-1)/2)*2+1)*1000:Math.floor(c/2000)*2000)}
 function flOpt(D,c0,x){return c0-Math.min(7000,1.5*Math.max(0,Math.max(200,D-x)-1200))}
@@ -2492,7 +2768,7 @@ function wxMetLoad(k){const A=AP[k];if(!A)return;const c=WXMT[k];if(c&&(c.busy||
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wxm){WXMO=d.open;if(d.open)wxMetLoad(d.dataset.wxm)}},true);
 function mapInfo0(){const el=$('#minfo');if(!el)return;MPREV=null;
   const card=h=>{const tt=((h.match(/<b[^>]*>([^<]+)<\/b>/)||[])[1]||'Details').replace(/\s+$/,'');return '<div style="margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px 10px;box-shadow:0 4px 18px rgba(0,0,0,.35)"><div data-mic="1" style="position:sticky;top:-6px;z-index:2;display:flex;justify-content:space-between;align-items:center;background:var(--panel);padding:6px 0;margin-bottom:'+(MIC?0:4)+'px;cursor:pointer;font-weight:700"><span>'+tt+'</span><span class="mut" style="font-weight:600">'+(MIC?'Show details &#9652;':'Hide &#9662;')+'</span></div>'+(MIC?'':h)+'</div>'};
-  if(!MSEL){el.innerHTML='';return}
+  if(!MSEL||MSEL.fl){el.innerHTML='';return}
   if(MSEL.rv){const r=RFL.find(x=>x.a.key===MSEL.rv);if(!r){el.innerHTML='';MSEL=null;return}const a=r.a,o=AP[a.o],d=AP[a.d],T=AIT[a.c.type];
     const tc=TY[a.code],ph=tc?th(tc,AIC.indexOf(a.c)):'',et=now()+a.bm*(1-r.p)*60000;
     el.innerHTML=card(frCard(ph,'<div class="row"><b>'+fltNo(a.c.name,[a.o,a.d].sort().join('-'),a.o<a.d?0:1)+'</b><span class="badge" style="color:'+aiColC(a.c)+'">'+T.n+'</span></div>','<div class="mut">'+a.c.name+'</div><div style="margin-top:2px"><b>'+o.iata+' → '+d.iata+'</b> <span class="mut">'+o.city+' to '+d.city+'</span></div>',mapFS(o,d,r.p,tc,et,'a')+rvDelay(a)+holdTxt(r.h,r.p,d.iata)+'<button data-mfr="'+a.key+'" class="pri" style="width:100%;margin-top:8px">More info</button>',mapFS(o,d,r.p,tc,et,'b')+rvAcInfo(a)+'<div class="mut" style="margin-top:4px">Typical schedule</div>'));return}
@@ -2604,16 +2880,17 @@ const MV={sp:1,off:0,t:performance.now(),last:0,in:0};
 function mvWrap(fn){if(MV.in||!MV.off)return fn();const o=TOFF;TOFF+=MV.off;MV.in=1;try{return fn()}finally{TOFF=o;MV.in=0}}
 function mapUpdate(){return mvWrap(mapUpdate0)}
 function mapInfo(){return mvWrap(mapInfo0)}
-function mapUpdate0(){const sv=$('#wm'),cv=$('#mcv');if(!sv||!cv)return;mapSize();mapClamp();mapLabels();{const b=$('#mrv');if(b)b.textContent='Rivals: '+(MS.rv===0?'off':MS.rv===2?'bright':'dim')}
+function mapUpdate0(){const sv=$('#wm'),cv=$('#mcv');if(!sv||!cv)return;mapSize();radarFollowPosition();mapClamp();mapLabels();{const b=$('#mrv');if(b)b.textContent='Rivals: '+(MS.rv===0?'off':MS.rv===2?'bright':'dim')}
   const W=MS.W,H=MS.H,g=cv.getContext('2d');if(MS.proj==='flat')drawFlat(g,W,H,cv.width/W);else drawGlobe(g,W,H);
-  const light=MSB()!=='dark',hubs=new Set(S.hubs||[]),rtc={};S.routes.forEach(r=>{rtc[r.o]=1;rtc[r.d]=1});
+  const light=MSB()!=='dark',hubs=new Set([S.base,...S.hubs||[]]),rtc={};Object.values(MFK).forEach(({r})=>{rtc[r.o]=1;rtc[r.d]=1});
   const ke=kEff(),lim=ke<8?0:ke<14?1:ke<24?1.5:ke<40?2.6:4;let all='',rt='',hb='',sl='',dvp='';const lab=[];MDV=new Set();try{const D=S.dvs||{},n0=now();for(const k in D){const P=D[k];if(n0>=P.dep&&n0<P.tA&&P.alt!==P.dst)MDV.add(P.alt);else if(n0>=P.dep&&n0<P.tA&&P.alt===P.dst)MDV.add(P.dst)}}catch(e){}
   MHUB=new Set([...hubs,...Object.keys(rtc)]);for(const k in AP){const A=AP[k];if(!apVis(A,k,ke))continue;const q=P(A.lon,A.lat);if(!q[2]||q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;const seg='M'+q[0].toFixed(1)+' '+q[1].toFixed(1)+'h0';
     if(MDV.has(k))dvp+=seg;
     if(MSEL&&MSEL.ap===k)sl+=seg;else if(hubs.has(k))hb+=seg;else if(rtc[k])rt+=seg;else all+=seg;
     const pri=hubs.has(k)||rtc[k]||MDV.has(k)||(MSEL&&MSEL.ap===k)?0:(A.tier===1?1:A.tier===2?2:3);if(pri<=lim)lab.push([pri,A.pop||0,k,q[0],q[1]])}
   lab.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);const grid={};let lh='';
-  for(const [,,k,X,Y] of lab){const key=Math.floor(X/46)+','+Math.floor(Y/22);if(grid[key]&&!(hubs.has(k)||rtc[k]))continue;grid[key]=1;lh+='<text x="'+(X+6).toFixed(1)+'" y="'+(Y-5).toFixed(1)+'" font-size="11">'+k+'</text>'}
+  const selectedRoute=MFK[MSEL?.fl]?.r;
+  for(const [,,k,X,Y] of lab){if(selectedRoute&&(selectedRoute.o===k||selectedRoute.d===k))continue;const key=Math.floor(X/46)+','+Math.floor(Y/22);if(grid[key]&&!(hubs.has(k)||rtc[k]))continue;grid[key]=1;lh+='<text x="'+(X+6).toFixed(1)+'" y="'+(Y-5).toFixed(1)+'" font-size="11">'+k+'</text>'}
   const lc=light?'#fff':'var(--tx)',halo=light?'rgba(0,0,0,.75)':'var(--mapbg)';
   let h='<g fill="none" stroke-linecap="round">';
   if(MPREV&&AP[MPREV[0]]&&AP[MPREV[1]])h+='<path d="'+gcLine(AP[MPREV[0]],AP[MPREV[1]],64)+'" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="2 4"/>';
@@ -2621,14 +2898,13 @@ function mapUpdate0(){const sv=$('#wm'),cv=$('#mcv');if(!sv||!cv)return;mapSize(
   h+='<path d="'+all+'" stroke="'+(light?'#fff':'var(--mut)')+'" stroke-opacity=".8" stroke-width="4"/><path d="'+rt+'" stroke="'+lc+'" stroke-width="6"/><path d="'+hb+'" stroke="#fbbf24" stroke-width="9"/><path d="'+sl+'" stroke="#fff" stroke-width="10"/></g>';
   h+='<g font-family="ui-monospace,monospace" fill="'+lc+'" paint-order="stroke" stroke="'+halo+'" stroke-width="3" stroke-linejoin="round">'+lh+'</g>';
   let rvl='';if(typeof RIVMAP!=='undefined'&&RIVMAP!=null&&AIC&&AIC[RIVMAP]){const c=AIC[RIVMAP];c.rt.forEach(r=>{if(AP[r.o]&&AP[r.d])rvl+='<path d="'+gcLine(AP[r.o],AP[r.d],32)+'" fill="none" stroke="'+aiColC(c)+'" stroke-opacity=".7" stroke-width="1.2"/>'})}
-  const L=[];let tr='',pl='';MFL=[];MDL=[];MFK={};
+  let tr='',pl='';MFL=[];MDL=[];MFK={};
   S.fleet.flatMap(f0=>{const r=[airFlight(f0)];try{r.push(dvWlFl(f0,TY[f0.code],now()))}catch(e){}return r.map(a=>[f0,a])}).forEach(([f0,a])=>{if(!a)return;const f=a.f||f0,o=AP[a.dir?a.r.d:a.r.o],d=AP[a.dir?a.r.o:a.r.d],hh=holdOf(a.lid,d,a.t,a.arr,a.arr-a.dep),p=fpos(o,d,a.p,hh),pp=fpos(o,d,Math.min(1,a.p+fst(a.p,o,d)),hh),q=P(p[1],p[0]),q2=P(pp[1],pp[0]);
-    {const late=a.rdl||a.rwhy||a.rec,pc=Math.round(100*Math.max(0,Math.min(1,a.p||0))),cc=late?'#fbbf24':'#2dd4bf';L.push('<div class="card" data-mfl="'+f.reg+'" style="margin:0 0 8px;padding:10px 12px;cursor:pointer"><div class="row" style="align-items:center"><span><b>'+o.iata+' \u2192 '+d.iata+'</b><span class="mut" style="font-size:11.5px;display:block">'+f.reg+' \u00b7 '+a.t[1]+(a.rec?' \u00b7 covering '+a.rec:'')+'</span></span><span style="font-size:12px;padding:3px 10px;border-radius:10px;background:'+cc+'22;color:'+cc+'" class="nuc">'+(a.rec?'Covering':a.rwhy?'Rerouted':a.rdl?'Delayed':'On time')+'</span></div><div class="axb" style="margin-top:8px"><i style="width:'+pc+'%;background:'+cc+'"></i></div><div class="row mut" style="font-size:12px;margin-top:5px"><span>'+pc+'% flown</span><span>lands in '+fmtD(a.arr-now())+'</span></div></div>')}
     MFK[f.reg]={f,r:a.r,t:a.t,dir:a.dir,arr:a.arr,dep:a.dep,lid:a.lid,p:a.p,h:hh,rec:a.rec,rdl:a.rdl,rwhy:a.rwhy,X:-999,Y:-999};if(!q[2])return;let ang=Math.atan2(q2[1]-q[1],q2[0]-q[0])*DEG;if(!isFinite(ang)||a.p>.99)ang=a.ang||0;if(Math.abs(q2[0]-q[0])>200)ang=a.ang||0;a.ang=ang;MFL.push({f,r:a.r,t:a.t,dir:a.dir,arr:a.arr,dep:a.dep,lid:a.lid,p:a.p,h:hh,rec:a.rec,rdl:a.rdl,rwhy:a.rwhy,X:q[0],Y:q[1]});
     const sel=MSEL&&MSEL.fl===f.reg;let dd='',pen=0,pl2=null;for(const pv of fpl(a.p,24,o,d)){const gp=fpos(o,d,pv,hh),qq=P(gp[1],gp[0]);const brk=!qq[2]||(MS.proj==='flat'&&pl2!==null&&Math.abs(gp[1]-pl2)>180);if(brk)pen=0;else{dd+=(pen?'L':'M')+qq[0].toFixed(1)+' '+qq[1].toFixed(1);pen=1}pl2=gp[1]}
-    if(sel)tr+=mtrk(o,d,a.p,acc(),hh);else{
-    tr+='<path d="'+dd+'" fill="none" stroke="'+acc()+'" stroke-width="2.4" stroke-opacity=".95"/>'}
-    pl+='<g transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+') scale('+(sel?2.1:1.7)+')"><g transform="rotate('+ang.toFixed(1)+')'+catS(a.t)+'">'+(sel?'<circle r="14" fill="none" stroke="#fff" stroke-width="1.2"/>':'')+'<path d="'+planeP(a.t)+'" fill="'+acc()+'" stroke="#06241f" stroke-width="1.2"/></g></g>'});
+    if(sel)tr+=mtrk(o,d,a.p,radar.selection,hh);else{
+    tr+='<path d="'+dd+'" fill="none" stroke="'+radar.color+'" stroke-width="1.6" stroke-opacity=".65"/>'}
+    pl+='<g data-radar-marker="'+insEsc(f.reg)+'" transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+') scale('+(sel?1.9:1.35)+')"><g transform="rotate('+ang.toFixed(1)+')'+catS(a.t)+'">'+(sel?'<circle r="14" fill="none" stroke="#fff" stroke-width="1.2"/>':'')+'<path d="'+planeP(a.t)+'" fill="'+(sel?radar.selection:radar.color)+'" stroke="#06241f" stroke-width="1.2"/></g></g>'});
   try{const n0=now();S.fleet.forEach(f0=>{const P0=dvActive(f0.reg,n0);if(!P0)return;const x=P0.st.find(s=>n0>=s.t0&&n0<s.t1);if(!x||x.k!=='g')return;const A=AP[x.at],q=A&&P(A.lon,A.lat);if(!q||!q[2])return;pl+='<g transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><circle r="10" fill="none" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="2 2"/><g transform="scale(1.3) rotate(-90)"><path d="'+PLANE+'" fill="#fbbf24" stroke="#06241f" stroke-width="1.2"/></g><text y="20" text-anchor="middle" font-size="9" fill="#fbbf24" stroke="#000" stroke-width="2.5" paint-order="stroke">'+f0.reg+' on ground</text></g>'})}catch(e){}
   let dl='',DLR='';S.orders.forEach(o=>{dlvOrd(o);const b=AP[S.base];if(!b)return;const t=TY[o.code],n0=now(),A=AP[o.from[0]]||{lat:o.from[1],lon:o.from[2],iata:o.from[0]},lbl=(o.kind==='lease'?'Lease':o.kind==='own'?'Used':'New')+' '+t[1]+(o.n>1?' x'+o.n:'');
     if(n0<o.fs){const q=P(A.lon,A.lat);if(q[2]&&q[0]>-20&&q[0]<W+20&&q[1]>-20&&q[1]<H+20){const k='o'+S.orders.indexOf(o);MDL.push({k,o,code:o.code,kind:o.kind,prep:1,X:q[0],Y:q[1]});const sl=MSEL&&MSEL.dl===k;dl+='<g transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+')"><circle r="6" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="2 2"/><circle r="2" fill="#fbbf24"/>'+(sl?'<circle r="12" fill="none" stroke="#fff" stroke-width="1.2"/>':'')+'</g>'};DLR+='<div class="row" style="padding:4px 0;border-bottom:1px solid var(--line)"><span>'+lbl+'<br><small class="mut">'+(o.kind?'Preparing at ':'In production at ')+o.from[3]+'</small></span><span class="mut">ferry in '+fmtD(o.fs-n0)+'</span></div>';return}
@@ -2651,9 +2927,10 @@ function mapUpdate0(){const sv=$('#wm'),cv=$('#mcv');if(!sv||!cv)return;mapSize(
       const sel=MSEL&&MSEL.rv===a.key;RFL.push({a,X:q[0],Y:q[1],p,h:hh});
       if(sel)rt2+=mtrk(oo,dd,p,aiColC(a.c),hh);
       if(!offv)rp+='<g transform="translate('+q[0].toFixed(1)+' '+q[1].toFixed(1)+') scale('+(sel?1.8:sc)+')"><g transform="rotate('+ang.toFixed(1)+')'+catS(TY[a.code]||'Narrow')+'">'+(sel?'<circle r="13" fill="none" stroke="#fff" stroke-width="1.2"/>':'')+'<path d="'+planeP(TY[a.code])+'" fill="'+aiColC(a.c)+'" fill-opacity="'+(sel?.95:rvo)+'" stroke="'+(MS.rv===2||sel?'#06241f':'none')+'" stroke-width="1"/></g></g>'}}
-  sv.innerHTML=h+(MS.wnd?wxLayer():'')+mapNet()+(typeof evLayer==='function'?evLayer():'')+(typeof incMapLayer==='function'?incMapLayer(P,ke,W,H):'')+rvl+tr+rt2+rp+rdl+pl+dl;
+  sv.innerHTML=h+(MS.wnd?wxLayer():'')+(typeof evLayer==='function'?evLayer():'')+(typeof incMapLayer==='function'?incMapLayer(P,ke,W,H):'')+rvl+tr+rt2+rp+rdl+pl+dl;
   if(MSEL&&(MSEL.fl||MSEL.dl||MSEL.rv))mapInfo();
-  const ml=$('#mlist');if(ml)ml.innerHTML=mapChips()+'<h3>In the air ('+L.length+')</h3>'+(L.join('')||'<div class="mut">No aircraft airborne right now.</div>')+(DLR?'<h3>Deliveries ('+S.orders.length+')</h3>'+DLR:'')+(RDR?'<h3>Rival deliveries</h3>'+RDR:'')+''}
+  if(MSEL?.fl&&!MFK[MSEL.fl]){MSEL=null;radar.follow=''}
+  radarSync(DLR+RDR)}
 
 /* ---- v0.64 delivery flights: real factories for new aircraft, made-up lessor/storage sites for used ---- */
 const FAC={TLS:[43.63,1.37,'Toulouse (Airbus)'],XFW:[53.54,9.84,'Hamburg-Finkenwerder (Airbus)'],TSN:[39.13,117.35,'Tianjin (Airbus)'],MOB:[30.69,-88.06,'Mobile, Alabama (Airbus)'],RNT:[47.49,-122.21,'Renton (Boeing)'],PAE:[47.91,-122.28,'Everett (Boeing)'],CHS:[32.90,-80.04,'Charleston (Boeing)'],SJK:[-23.23,-45.86,'Sao Jose dos Campos (Embraer)'],YMX:[45.68,-74.04,'Mirabel (Bombardier)'],YZD:[43.74,-79.47,'Downsview (De Havilland)'],LPI:[58.41,15.53,'Linkoping (Saab)'],LGB:[33.82,-118.15,'Long Beach (Douglas)'],WOE:[51.45,4.34,'Woensdrecht (Fokker)'],MAN:[53.34,-2.13,'Woodford (BAe)'],PVG:[31.14,121.80,'Shanghai (COMAC)'],ICT:[37.65,-97.43,'Wichita (Textron Aviation)'],YYC:[51.11,-114.02,'Calgary (Viking)'],UHE:[49.03,17.44,'Kunovice (LET)'],KUF:[53.50,50.16,'Samara (Aviacor)'],
@@ -2732,7 +3009,7 @@ window.addEventListener('resize',()=>{if(tab==='map'&&$('#wm'))mapUpdate()});
 document.addEventListener('click',e=>{const id=e.target.id;
   if(id==='mfit')mapFit();
   else if(id==='mmenu'){MS.menu=!MS.menu;const p=$('#mpanel');if(p)p.style.display=MS.menu?'grid':'none'}
-  else if(id==='mworld'){MS.cx=0;MS.cy=MS.proj==='flat'?0:20;MS.k=kMin();MS.R=Math.min(MS.W,MS.H)*.42;mapClamp();mapUpdate()}
+  else if(id==='mworld'){radar.follow='';MS.cx=0;MS.cy=MS.proj==='flat'?0:20;MS.k=kMin();MS.R=Math.min(MS.W,MS.H)*.42;mapClamp();mapUpdate()}
   else if(id==='mnight'){MS.night=MS.night?0:1;mapUpdate()}
   else if(id==='mrad'){MS.rad=MS.rad?0:1;if(MS.rad){RADR.at=0;radLoad()}mapUpdate()}
   else if(id==='mrv'){MS.rv=MS.rv===0?1:MS.rv===2?0:2;mapUpdate()}
@@ -6834,7 +7111,7 @@ loginView=function(msg){
   if(!s)h+='<div class="card" style="margin-top:14px"><b>'+(first?'Save your progress online':'Sign in to restore or back up')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">Sign in once to keep your airline safe and carry it to any device.</div><button class="pri" data-cl="in" style="width:100%;min-height:46px">'+wlG()+'Sign in with Google</button></div><div class="mut" style="text-align:center;margin:10px 0 2px;font-size:12px">or</div>';
   else h+='<div class="row" style="margin:12px 2px 2px;font-size:13px"><span class="mut">Signed in as '+esc(s.email||'your account')+'</span><button data-cl="out">Sign out</button></div>';
   h+='<div class="card" style="margin-top:8px"><b>'+(s?(PR.length||cloud.length?'Start another airline':'Start your airline'):'Play as a guest')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">'+(s?'Your airline will back up to your account automatically.':'Your airline stays on this device. You can sign in later from Settings to back it up.')+'</div><button class="pri" data-ac="guest" style="width:100%;min-height:46px">'+(s?'Start an airline':'Play as guest')+'</button></div>';
-  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v438 RC1</div>';
+  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v438 RC2</div>';
   AO(h);wlBg()};
 {const _u=clUi;clUi=function(){_u();if(document.getElementById('lgw')&&!CUR)loginView()}}
 
@@ -7663,14 +7940,8 @@ function rvMap(c){const pts={};c.hubs.forEach(h=>{if(AP[h])pts[h]=1});c.rt.forEa
 function rvSt(c){const st=aiStats(c);if(c.type!=='cgo')return st;let tpd=0,lf=0,w=0,rate=0;c.rt.forEach(r=>{const t=TY[r.code];if(!t||!t[23])return;const l=.58+.3*aiHash(c.name+r.o+r.d);tpd+=2*r.f*t[23]*l;lf+=l*r.f;rate+=cgRef100(r.nm,r.o,r.d)*1.25*r.f;w+=r.f});return Object.assign({},st,{tpd:tpd,lf:w?lf/w:0,fare:w?rate/w:0})}
 
 
-/* ---- Map hub: Route Map and Flight Radar ---- */
-NETT.mpm='Route Map and Flight Radar';NETT.map='Flight radar';NETT.rmap='Route map';NETP.map='mpm';NETP.rmap='mpm';NETMN.mpm=1;
-NETI.radar='<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>';
-{const _nh=netHome;netHome=function(tab){if(tab!=='mpm')return _nh.apply(this,arguments);
-  const nr=(S.routes||[]).length;let air=0;try{air=(S.fleet||[]).filter(f=>typeof fAir==='function'?fAir(f):0).length}catch(e){}
-  const tile=(t,ic,ti,su)=>'<button data-t="'+t+'" class="card" style="text-align:left;display:block;margin:0;padding:14px"><svg viewBox="0 0 24 24" width="26" height="26" style="color:var(--teal);stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round">'+NETI[ic]+'</svg><div style="font-weight:700;font-size:16px;margin-top:8px">'+ti+'</div><div class="mut" style="font-size:12px;margin-top:2px">'+su+'</div></button>';
-  return'<div style="font-weight:700;font-size:17px;margin:2px 0 10px">Route Map and Flight Radar</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+tile('map','radar','Flight radar','Live aircraft in the air')+tile('rmap','map','Route map',nr?nr+(nr===1?' route':' routes')+' and earnings':'Your network')+'</div>'}}
-{const _nhd=netHead;netHead=function(t){if(t==='mpm')return'';return _nhd.apply(this,arguments)}}
+NETT.map='Flight Radar';NETT.rmap='Route map';NETP.rmap='net';
+{const _nhd=netHead;netHead=function(t){if(t==='map')return'';return _nhd.apply(this,arguments)}}
 
 function stopX(){try{if(!NR||!(NR.via||NR.vm)||!NR.d||typeof vaPick!=='function')return'';const f=S.fleet.find(x=>x.reg===NR.reg)||(typeof pendAc==='function'?pendAc().find(x=>x.reg===NR.reg):null);if(!f)return'';const t=TY[f.code],vI=NR.via&&typeof vaIssues==='function'?vaIssues(S.base,NR.via,NR.d):[];return vaPick(f,t,vI).replace(/<span class="lab">Routing<\/span><div class="flb"[\s\S]*?<\/div>/,'').replace(/<div class="axs" style="([^"]*)">/g,'<div style="text-align:right;margin-top:4px"><button class="ib" data-ix="1" aria-label="More info" style="min-width:32px;min-height:32px;border-radius:50%">i</button></div><div class="axs" style="display:none;$1">')}catch(e){return''}}
 
@@ -8706,7 +8977,7 @@ function createDesk(parts,i){
  body='<div class="cdHub">'+body.replace('placeholder="Search airport or city"','aria-label="Search airport or city" placeholder="Search airport or city"').replace('Start here','Launch airline →')+'</div><aside class="cdBrief"><div class="cdPhoto"></div><h3>Launch summary</h3>'+summary.map(([l,v])=>'<div><small>'+l+'</small><b>'+deskEscape(v)+'</b></div>').join('')+'</aside>'
  }else body='<div class="cdChoices">'+body+'</div>'
  const advance=last?'':'<button class="pri" data-wz="1">Continue &nbsp; →</button>'
- return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v438 RC1</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
+ return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v438 RC2</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
 }
 document.addEventListener('keydown',e=>{
  const el=e.target.closest('#createDesk [data-scn],#createDesk [data-pos],#createDesk [data-hmode],#createDesk div[data-hreg],#createDesk div[data-hsel]')
@@ -10355,10 +10626,10 @@ document.addEventListener('input',e=>{if(e.target.id==='ac_nm'){const v=e.target
 const by=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const menus=[
  ['ov','Home','ov prog','M3 10L12 3 21 10V21H15V14H9V21H3Z'],
- ['mpm','Map','mpm map rmap','M2 6L9 3 15 6 22 3V18L15 21 9 18 2 21ZM9 3V18M15 6V21'],
+ ['map','Flight Radar','map mpm','M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM17 12a5 5 0 1 1-5-5M12 12l7-7'],
  ['flm','Fleet','flm fleet used new les mxt','M10 10L2 15V17L10 15V19L7 21H17L14 19V15L22 17V15L14 10V5Q12 0 10 5Z'],
  ['opm','Ops','opm board','M2 12H7L10 4 14 20 17 12H22'],
- ['net','Network','net hubs ap apm routes avw tt plan gnd','M9 3H15V9H9ZM12 9V13M5 16V13H19V16M2 16H8V22H2ZM16 16H22V22H16Z'],
+ ['net','Network','net hubs ap apm routes rmap avw tt plan gnd','M9 3H15V9H9ZM12 9V13M5 16V13H19V16M2 16H8V22H2ZM16 16H22V22H16Z'],
  ['mkt','Commercial','mkt ads loy book svc cargo sims','M3 7H21V20H3ZM9 7V4H15V7M3 12H21M12 11V14'],
  ['mnm','Finance','mnm log bank inv stk ins','M3 9L12 3 21 9ZM5 12V18M12 12V18M19 12V18M2 21H22'],
  ['crew','People','crew','M3 20Q3 13 10 13T17 20M10 4A3.5 3.5 0 1 0 10.1 4M16 5Q22 8 16 11M18 14Q22 15 22 20'],
@@ -10378,7 +10649,7 @@ function shell(){
  document.body.classList.toggle('dHome',show&&tab==='ov')
  if(!show)return
  const N=by('tabs')
- N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v438 RC1</small>'
+ N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v438 RC2</small>'
  const top=document.querySelector('.hud .top')
  if(!by('dTools'))top.insertAdjacentHTML('afterbegin','<div id="dTools"><button title="Search" data-dcmd="more" aria-label="Find a screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg> <span>Search</span></button><button data-dcmd="alerts">Alerts</button></div>')
  if(!top.querySelector('.m5rail'))top.insertAdjacentHTML('afterbegin','<button type="button" class="m5rail" aria-controls="tabs">☰</button>');phone5.sync()
@@ -10409,7 +10680,7 @@ function hero(){
  const a=brandAircraft(f)
  const scene=Object.hasOwn(homeHubScene,S.base)?homeHubScene[S.base]:"gen"
  const scenery='<div class="dHubScenery" aria-hidden="true"><img alt="" decoding="async" fetchpriority="high" onerror="this.hidden=true" src="img/home-hubs/'+scene+'.webp"></div>'
- return '<div class="dHero">'+scenery+'<div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v438 RC1</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
+ return '<div class="dHero">'+scenery+'<div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v438 RC2</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
 }
 function metrics(){
  const w=actWin(),st=S.stat
@@ -10459,7 +10730,7 @@ hud=function(){const r=clock.apply(this,arguments)
 const shortcuts={
  routes:'Routes',book:'Bookings',used:'Market',fleet:'My aircraft',hubs:'Hubs',apm:'Airports',ap:'Permits and slots',
  tt:'Timetable',plan:'Planner',board:'Flight board and airport departures',gnd:'Ground handling',mxt:'Maintenance',
- map:'Live map',rmap:'Route map',log:'Financial overview',bank:'Bank',ads:'Advertising',loy:'Loyalty',
+ rmap:'Route map',log:'Financial overview',bank:'Bank',ads:'Advertising',loy:'Loyalty',
  riv:'Competitors',svc:'Services',cargo:'Cargo',news:'News',tools:'Backups',prog:'Progress'
 };
 const searchLinks=()=>Object.entries(shortcuts).map(([target,label])=>'<button type="button" hidden data-search-result '+(target==='book'?'data-t="commercial" data-commercial-view="bookings"':target==='tools'?'data-t="settings" data-find-backup':'data-t="'+target+'"')+'>'+label+'</button>').join('');
@@ -11012,7 +11283,7 @@ html{scroll-padding-top:58px;scroll-padding-bottom:12px}
 body.dShell,body.dShell.dSlim{--rail:50px;--space:var(--pad5);padding-left:calc(var(--rail) + env(safe-area-inset-left))}
 body.dShell #tabs.nav,body.dShell.dSlim #tabs.nav{width:calc(var(--rail) + env(safe-area-inset-left));padding-top:calc(3px + env(safe-area-inset-top));gap:2px;box-shadow:none}
 body.dShell #tabs.nav .ni{display:none}
-body.dShell #tabs.nav :is(.ni[data-t=ov],.ni[data-t=mpm],.ni[data-t=flm],.ni[data-t=opm],.ni[data-t=net],.ni[data-dcmd=more],.dbrand){display:flex;justify-content:center;align-items:center;min-height:40px;flex:1 0 40px;max-height:56px;padding:6px;margin:0}
+body.dShell #tabs.nav :is(.ni[data-t=ov],.ni[data-t=map],.ni[data-t=flm],.ni[data-t=opm],.ni[data-t=net],.ni[data-dcmd=more],.dbrand){display:flex;justify-content:center;align-items:center;min-height:40px;flex:1 0 40px;max-height:56px;padding:6px;margin:0}
 body.dShell #tabs.nav .dbrand{order:5}
 body.dShell #tabs.nav .ni[data-dcmd=more]{order:4}
 body.dShell #tabs.nav span,body.dShell #tabs.nav .dall,body.dShell #tabs.nav .dfoot{display:none}
