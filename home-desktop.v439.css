@@ -1,0 +1,45 @@
+.home439-reports{background:var(--panel);border:1px solid var(--line);border-radius:15px}
+.home439-reports summary{cursor:pointer;padding:13px 17px;color:var(--tx)}
+.home439-reports summary::marker{color:var(--teal)}
+.home439-reports summary small{margin-left:8px;color:var(--mut)}
+.home439-reports #dMetrics{padding:0 15px 15px}
+#dDash.home439-desktop .dHero{height:clamp(184px,16.5vw,248px);min-height:184px;aspect-ratio:auto}
+#dDash.home439-desktop.dCompact .dHero{height:auto;min-height:0}
+body.dHome:has(.home439-desktop) .hud .stats{grid-template-columns:repeat(2,minmax(0,1fr));max-width:460px}
+body.dHome:has(.home439-desktop) .hud .stats > div:has(#fc){display:none}
+#home439-panels{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+#dDash .home439-panel{padding:16px 18px}
+.home439-panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.home439-panelhead h2{margin:0;font-size:17px;font-weight:750}
+#dDash .home439-board{padding:0;--board-amber:#f5c542}
+.home439-board-head{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:13px 15px;border-bottom:1px solid var(--line)}
+.home439-board-head h2{margin:0;color:var(--board-amber);font:750 17px var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.home439-board-head p{margin:5px 0 0;color:var(--mut);font:12px var(--mono)}
+.home439-board-switch{display:flex;gap:3px;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.home439-board-switch button{padding:6px 9px;font-size:12px;border:1px solid transparent;background:transparent}
+.home439-board-switch button[aria-pressed=true]{color:var(--board-amber);border-color:var(--line);background:var(--panel2)}
+.home439-board-scroll{max-height:420px;overflow:auto}
+.home439-board table{width:100%;border-collapse:collapse;text-align:left}
+.home439-board th,.home439-board td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.home439-board th{position:sticky;top:0;background:var(--panel2);color:var(--mut);font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.home439-board td:last-child,.home439-board th:last-child{text-align:right}
+.home439-board tbody tr{cursor:pointer}
+.home439-board tbody tr:hover,.home439-board tbody tr:focus-within{background:var(--panel2)}
+.home439-board tbody tr:last-child td{border-bottom:0}
+.home439-board td small{margin-top:4px;font:11px var(--mono)}
+.home439-board .home439-flight-button{background:none;border:0;padding:4px 0;white-space:nowrap;color:inherit}
+.home439-tiles,.home439-tiles>span{display:inline-flex;vertical-align:middle;gap:2px;white-space:nowrap}
+.home439-board-city .home439-tiles{flex-wrap:wrap;gap:3px .5ch}
+.home439-tiles i{display:grid;place-items:center;width:.84em;height:1.55em;border-radius:2px;color:#eef5fb;background:linear-gradient(#212a34 48%,#0c131a 49%,#0c131a 53%,#18212a 55%);font:750 clamp(10px,1vw,15px) var(--mono);animation:home439-flip .68s var(--home-tile-delay) both}
+.home439-board-time i{color:var(--board-amber)}
+.home439-board-status{font:700 10px/1.3 var(--mono);text-transform:uppercase}
+.home439-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes home439-flip{0%{transform:rotateX(90deg);opacity:0}60%{transform:rotateX(-12deg);opacity:1}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.home439-tiles i{animation:none}}
+@media(max-width:1150px){#home439-panels{grid-template-columns:1fr}}
+.home439-alert-list .dIssue,#dDrawer [data-home-issue]{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left}
+.home439-alert-list strong,#dDrawer [data-home-issue] strong{display:block;font-size:14px}
+.home439-alert-list small,#dDrawer [data-home-issue] small{display:block;margin-top:3px;color:var(--mut)}
+.home439-alert-list{max-height:350px;overflow:auto;padding:0 2px 2px}
+.home439-count{background:#4b3923;color:#ffce92;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:750;white-space:nowrap}
+.home439-back{margin-bottom:10px}
