@@ -54,4 +54,52 @@ body.D dialog,body.C dialog{max-height:90dvh;overflow:auto}
 .D .ops-workspace-header{gap:8px}
 .D .ops-workspace-header .seg{min-width:0}
 .D .ops-workspace-header .seg button{flex:none}
-</style><body class="D"><main></main><dialog></dialog><script src="ops.v436.js"></script></body></html>
+.D .occ-overview{display:grid;gap:14px;padding-top:15px}
+.D .occ-title h1{margin:0;font-size:clamp(24px,3vw,38px)}
+.D .occ-title label{color:var(--mint)}
+.D .occ-overview .occ-filters{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.D .occ-overview .occ-filters button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:6px}
+.D .occ-timeline{overflow:auto;margin:0}
+.D .occ-timeline .chart{min-width:690px}
+.D .occ-timeline .track{grid-template-columns:116px 1fr}
+.D .occ-timeline .tail small{display:block;margin-top:3px}
+.D .occ-timeline .lane{height:57px}
+.D .occ-timeline .lane>div{top:8px;bottom:8px}
+.D .occ-timeline .occ-mx .lane{height:74px}
+.D .occ-timeline .occ-mx .lane>div{top:28px}
+.D .occ-timeline .occ-mx .mx{top:4px;bottom:auto;height:19px}
+.D .occ-timeline .block{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-inline:5px;min-width:0;overflow:hidden;line-height:1.15}
+.D .occ-timeline .block>*{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.D .occ-timeline .block small{font-size:10px;color:inherit}
+.D .occ-timeline .block.occ-warning{border-left-color:var(--amber);color:var(--amber)}
+.D .occ-timeline .block[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--mint)}
+.D .occ-overview .occ-focus{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start;gap:14px}
+.D .occ-selection-body{padding:10px var(--pad) 4px}
+.D .occ-selection-body p{margin:0 0 8px;padding:0}
+.D .occ-selection-body .tools{flex-wrap:wrap;justify-content:flex-start;gap:8px}
+.D .occ-selection-body .facts{grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin-bottom:10px}
+.D .occ-selection-body .facts b{font-size:14px}
+.D .occ-desktop-tab{display:grid;gap:14px;padding-top:16px}
+.D .occ-desktop-tab>h1{margin:0;font-size:clamp(24px,3vw,38px)}
+#occ-desktop-board{--mono:Consolas,monospace;--panel2:#182b3b;--board-amber:#f5c542}
+#occ-desktop-board .home439-board{margin:0;padding:0}
+#occ-desktop-board .home439-board-head p{padding:0;margin-top:5px}
+#occ-desktop-board .home439-board-status.am{color:var(--amber)}
+#occ-desktop-board .home439-board-status.rd{color:var(--red)}
+#occ-desktop-board .home439-board-status.gn{color:var(--mint)}
+#occ-desktop-board .home439-board-scroll{max-height:min(650px,70vh)}
+.D .occ-decision-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:start;gap:14px}
+.D .occ-decision-queue .issue>span{display:grid;gap:3px;text-align:left}
+.D .occ-decision-queue .issue[aria-pressed=true]{background:#163641;box-shadow:inset 3px 0 var(--mint)}
+.D .occ-decision-queue .issue small:first-child{color:var(--amber)}
+.D .occ-history{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.D .occ-history summary{cursor:pointer;padding:12px var(--pad);font-weight:700}
+.D .occ-history summary small{margin-left:6px;color:var(--mut)}
+.D .occ-history p{border-top:1px solid var(--line);margin:0}
+.D .occ-recovery-links{display:flex;gap:10px;flex-wrap:wrap}
+.D .occ-weather-movement{padding:8px var(--pad);border-bottom:1px solid var(--line)}
+.D .occ-weather-movement:last-child{border-bottom:0}
+.D .occ-weather-movement p{padding:0;margin:3px 0}
+@media(max-width:840px){.D .occ-decision-layout{grid-template-columns:1fr}}
+@media(max-width:840px){.D .occ-overview .occ-focus{grid-template-columns:1fr}}
+</style><body class="D"><main></main><dialog></dialog><link rel="stylesheet" href="weather-439.css"><link rel="stylesheet" href="home-desktop.v439.css"><script src="occ-weather-439.js"></script><script src="ops.v436.js"></script></body></html>

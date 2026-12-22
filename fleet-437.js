@@ -77,6 +77,9 @@
   }
 
   function view() {
+    if (window.desktopFleet439?.media.matches) {
+      return window.desktopFleet439.view();
+    }
     const fleet=availability(), orders=deliveries(), maintenance=maintenanceItems();
     const first=S.fleet[0]||S.orders[0];
     const leased=S.fleet.reduce((n,aircraft)=>n+(aircraft.how==='lease'),0);
@@ -112,11 +115,19 @@
 
   const beforeRender=render;
   render=function() {
+    const search=document.activeElement?.closest('ob-fleet-hangar input');
+    const prevChoice=document.activeElement?.dataset?.hangarTail;
     const result=beforeRender.apply(this,arguments);
+    if (tab==='flm'&&search) document.querySelector('ob-fleet-hangar input')?.focus({preventScroll:true});
+    if (tab==='flm'&&prevChoice) {
+      [...document.querySelectorAll('[data-hangar-tail]')].find(el=>el.dataset.hangarTail===prevChoice)?.focus({preventScroll:true});
+    }
     if (origin?.page===tab) {
       const container=document.querySelector('#view');
       if (container&&!container.querySelector('[data-fleet-back]')) {
-        const previous=container.querySelector('[data-nbk],[data-bk]');
+        const selector=window.desktopFleet439?.media.matches&&origin.action==='aircraft'
+          ? '[data-nbk],[data-bk],[data-fsx]' : '[data-nbk],[data-bk]';
+        const previous=container.querySelector(selector);
         const back='<button type="button" class="fleet-back" data-fleet-back>Back to Fleet</button>';
         if (previous) previous.outerHTML=back;
         else container.insertAdjacentHTML('afterbegin',back);

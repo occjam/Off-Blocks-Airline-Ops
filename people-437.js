@@ -307,5 +307,16 @@
       refresh('[data-people-pay="'+pay+'"]');
     }
   });
-  window.people437={view,focusRole};
+  function focusGround(hub,key){
+    if(!S.hubs.includes(hub)||!Object.hasOwn(GROUND_TEAMS_439,key))return;
+    mode='ground';groundHub=hub;groundDraft={key,target:gnCfg(hub)[key]+1};message='';
+    ops.go('crew');
+    requestAnimationFrame(()=>{
+      if(tab!=='crew')return;
+      const card=document.querySelector('[data-ground-team="'+key+'"]');
+      card?.querySelector('input')?.focus({preventScroll:true});
+      card?.scrollIntoView({block:'nearest'});
+    });
+  }
+  window.people437={view,focusRole,focusGround};
 })();

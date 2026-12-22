@@ -1,0 +1,58 @@
+ob-fleet-hangar { display: grid; gap: 13px; min-width: 0; }
+ob-fleet-hangar .fleet-heading p { color: var(--fleet-muted); }
+.hangar439-layout { display: grid; grid-template-columns: minmax(225px,26%) minmax(0,1fr); align-items: start; gap: 13px; }
+.hangar439-roster input { width: 100%; }
+.hangar439-roster .hangar439-count { color: var(--fleet-muted); font-size: 12px; margin: 8px 0 5px; }
+.hangar439-rows { max-height: min(58vh, 560px); overflow-y: auto; scrollbar-color: #416475 #0c2231; padding: 3px; }
+.hangar439-rows button { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 6px; align-items: start; width: 100%; text-align: left; border-color: transparent; background: transparent; }
+.hangar439-rows button[aria-pressed="true"] { background: #153b44; border-color: #579c92; }
+.hangar439-rows button:hover { border-color: #579c92; }
+.hangar439-rows small { grid-column: 1 / -1; color: var(--fleet-muted); }
+.hangar439-display { display: grid; gap: 12px; min-width: 0; }
+.hangar439-stage { position: relative; isolation: isolate; overflow: hidden; margin: 0; width: 100%; aspect-ratio: 16/9; border: 1px solid var(--fleet-line); border-radius: 12px; background: linear-gradient(154deg,#153c53,#0b1c2b 75%); }
+.hangar439-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hangar439-stage::after { position: absolute; inset: 0; content: ""; background: linear-gradient(#07152345,transparent 28%,transparent 68%,#061322b5); pointer-events: none; }
+.hangar439-art { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.hangar439-art img { width: var(--size,78%); max-height: 74%; object-fit: contain; }
+.hangar439-art.hangar439-ground { inset: auto 0 var(--wheel-line,20%); }
+.hangar439-ground img { max-height: none; transform: translateY(var(--sprite-padding,9%)); filter: drop-shadow(0 6px 5px #07131c65); }
+.hangar439-stage[data-model="E175"] { --size: 69%; }
+.hangar439-stage[data-model="E190"] { --size: 73%; --sprite-padding: 12%; }
+.hangar439-stage[data-model="A320"] { --size: 77%; --sprite-padding: 8%; }
+.hangar439-stage[data-model="B738"] { --size: 79%; --sprite-padding: 7%; }
+.hangar439-stage[data-model="A321"] { --size: 82%; --sprite-padding: 14%; }
+.hangar439-stage[data-model="B789"] { --size: 87%; --sprite-padding: 13%; }
+.hangar439-stage:is([data-scene="maintenance"],[data-scene="factory"]) { --wheel-line: 18%; }
+.hangar439-scene, .hangar439-stage figcaption, .hangar439-missing { position: absolute; z-index: 1; color: #eef8ff; }
+.hangar439-scene { top: 12px; left: 12px; padding: 7px 9px; border: 1px solid #cfeeff45; border-radius: 7px; background: #091e2bf0; }
+.hangar439-scene span { display: block; font-size: .85em; color: #c7dce9; }
+.hangar439-stage figcaption { bottom: 12px; left: 12px; right: 12px; text-shadow: 0 1px 4px #000; }
+.hangar439-stage .hangar439-missing { inset: 47% 20px auto; width: fit-content; margin: auto; padding: 7px 10px; border-radius: 7px; background: #091e2bf0; }
+.hangar439-detail { display: grid; justify-items: start; gap: 7px; }
+.hangar439-detail header { width: 100%; }
+.fleet439-path { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--fleet-muted); }
+.fleet439-path button { min-height: 30px; padding: 4px 3px; border: 0; background: transparent; color: var(--fleet-accent); font-weight: 650; }
+.fleet439-tiles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 13px; }
+.fleet439-catalog { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.fleet439-tile { position: relative; display: grid; width: 100%; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--fleet-line); border-radius: 12px; background: #0f2635; text-align: left; }
+.fleet439-tile:hover { border-color: var(--fleet-accent); background: #153542; }
+.fleet439-hero { position: relative; display: block; height: clamp(135px,18vw,220px); overflow: hidden; }
+.fleet439-hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fleet439-hero .fleet439-parked { position: absolute; inset: auto 12% 4%; width: 76%; height: auto; object-fit: contain; }
+.fleet439-tile-text { display: grid; gap: 4px; padding: 13px 34px 15px 15px; }
+.fleet439-tile-text strong { font-size: clamp(17px,1.8vw,24px); }
+.fleet439-tile-text small, .fleet439-model-body p { color: var(--fleet-muted); font-size: 13px; }
+.fleet439-tile-arrow { position: absolute; right: 13px; bottom: 17px; color: var(--fleet-accent); font-size: 24px; line-height: 1; }
+.fleet439-type-art { display: grid; align-items: center; height: clamp(96px,12vw,151px); padding: 8px 12px; background: radial-gradient(ellipse at 65% 78%,#265a6f,#132f42 75%); }
+.fleet439-type-art img { display: block; width: 100%; max-height: 100%; object-fit: contain; }
+.fleet439-manufacturer-art { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; background: #f4f6f8; }
+.fleet439-factory-exterior { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fleet439-manufacturer-logo { position: absolute; top: var(--manufacturer-sign,41%); left: 50%; width: 36%; max-height: 11%; object-fit: contain; transform: translate(-50%,-50%); mix-blend-mode: multiply; }
+.fleet439-manufacturer-art[data-manufacturer="airbus"] { --manufacturer-sign: 49%; }
+.fleet439-manufacturer-art[data-manufacturer="boeing"] { --manufacturer-sign: 44%; }
+.fleet439-model { padding: 0; overflow: hidden; }
+.fleet439-model-body { padding: 12px 14px; }
+.fleet439-model-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.fleet439-model-actions [data-ord] { background: #16454b; border-color: #579c92; color: #d5fffa; }
+.fleet439-unavailable { color: var(--fleet-muted); font-size: 13px; }
+.fleet439-offer-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

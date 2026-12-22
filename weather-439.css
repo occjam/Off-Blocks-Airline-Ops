@@ -1,0 +1,26 @@
+@media (min-width: 961px) and (min-height: 551px) and (pointer: fine) {
+  #flight-radar[data-desktop-radar439] #mwrap { height: max(440px, calc(100dvh - 170px)) !important }
+  #flight-radar[data-desktop-radar439] .radar-layout { grid-template-columns: minmax(0, 1fr) minmax(235px, 290px) }
+  #flight-radar[data-desktop-radar439] #radar-sidebar { overflow: auto }
+  #flight-radar[data-desktop-radar439] .radar-card-actions { flex-wrap: wrap }
+  #flight-radar[data-desktop-radar439] .radar-card-actions small { flex-basis: 100% }
+  .radar439-storms { display: grid; gap: 7px; padding: 8px }
+  .radar439-storms button { text-align: left; border: 1px solid #64537c; background: #26223d; color: #f2e8ff }
+  .radar439-storms small { display: block; margin-top: 3px }
+  .radar439-storms p { font-size: 12px; line-height: 1.5; margin: 4px 0 }
+  .radar439-wind { fill: #a876d52d; stroke: #e1a8ff; stroke-width: 1.6; stroke-dasharray: 5 3 }
+  .radar439-cone { fill: #b6dbff42; stroke: #d2e8ffcc; stroke-width: 1.2 }
+  .radar439-forecast { fill: none; stroke: #f4f8ff; stroke-width: 1.8; stroke-dasharray: 5 4 }
+  .radar439-storm-marker { fill: #3d2b54; stroke: #ecceff; stroke-width: 1.8 }
+  .radar439-storm-eye { fill: #efd7ff }
+  .radar439-storm-name { fill: #fff2ff; font: 700 11px system-ui; paint-order: stroke; stroke: #191326; stroke-width: 3px }
+  .wx439 { display: grid; gap: 14px; max-width: 1050px; margin: 0 auto }
+  .wx439 section { border: 1px solid #294453; border-radius: 12px; background: #0e2130 }
+  .wx439 form, .wx439-crew { padding: 14px }
+  .wx439 section > p { margin: 10px 14px }
+  .wx439-crew + .wx439-crew { border-top: 1px solid #294453 }
+  .wx439 label { display: grid; gap: 5px }
+  .wx439 input { color: #edf7ff; color-scheme: dark; padding: 8px; background: #122c3c; border: 1px solid #436176; border-radius: 7px }
+  .wx439-times { display: grid; grid-template-columns: repeat(2,minmax(0, 1fr)); gap: 12px; max-width: 540px }
+  .wx439-actions { display: flex; flex-wrap: wrap; gap: 8px }
+}

@@ -1,18 +1,40 @@
 (()=>{
-let host,last,cache,toolHistory,crewFlight
+let host,last,cache,toolHistory,crewFlight,homeFlight,radarFlight,layoutObserver
 const toolPages=new Set(['tt','plan','crew','mxt','gnd','board','svc','cargo'])
+function place(){
+ if(!host)return
+ const app=document.getElementById('app'),hud=app?.querySelector('.hud'),rail=document.getElementById('tabs')
+ const desktop=window.ops.weatherDesktop()&&document.body.classList.contains('dShell')&&hud&&rail
+ if(!desktop){Object.assign(host.style,{inset:'0',width:'100%',height:'100%',zIndex:'99999'});return}
+ const box=app.getBoundingClientRect(),left=Math.ceil(Math.max(box.left,rail.getBoundingClientRect().right)),top=Math.ceil(hud.getBoundingClientRect().bottom)
+ Object.assign(host.style,{top:top+'px',left:left+'px',right:'auto',bottom:'auto',width:(box.right-left)+'px',height:'calc(100dvh - '+top+'px)',zIndex:'20'})
+}
 function sync(){
  if(!toolPages.has(tab))toolHistory=null
  if(tab!=='opm'||LOCKED||!NETOK||!S.hubs?.length){close();return}
- if(host)return
+ if(host){place();return}
  host=document.createElement('iframe')
  host.title='Operations Control Centre'
  host.id='occ'
  host.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:none;background:#081722;z-index:99999'
  host.src='occ.v436.html'
  document.body.append(host)
+ place()
+ layoutObserver=new ResizeObserver(place)
+ for(const item of [document.getElementById('app'),document.querySelector('.hud'),document.getElementById('tabs')]){
+  if(item)layoutObserver.observe(item)
+ }
+ window.addEventListener('resize',place)
+ window.addEventListener('scroll',place,{passive:true})
 }
-function close(){host?.remove();host=null;cache?.remove();cache=null;last=null}
+function close(){
+ if(host){
+  layoutObserver?.disconnect();layoutObserver=null
+  window.removeEventListener('resize',place)
+  window.removeEventListener('scroll',place)
+ }
+ host?.remove();host=null;cache?.remove();cache=null;last=null
+}
 const prev=render
 render=function(){const result=prev.apply(this,arguments);sync();return result}
 function snapshot(){
@@ -29,7 +51,7 @@ function snapshot(){
  if(dep<r.created||dep>n+DAY||S.early?.[id]||S.ran?.[id])continue
  const arr=dep+(dir&&g.rb?g.rb:g.b)*MIN
  const user=!!S.cxl?.[id],blocked=dvCx(id),cx=user||blocked,mx=!cx&&maintenanceConflict(f,dep)
- const chain=!cx&&dep<=n+75*MIN?flLeg(f,id):null
+ const chain=!cx&&(dep<=n+75*MIN||weatherOps439.pausedUntil(dir?r.o:r.d,dep,n).held)?flLeg(f,id):null
  const c=chain&&Math.abs(chain.std-dep)<MIN?chain:null
  const plan=S.dispatch5?.[id]
  const origin=dir?r.d:r.o
@@ -37,8 +59,11 @@ function snapshot(){
  const p=S.dvs?.[id],div=p&&dvKn(p)&&p.alt!==p.dst
  const cover=mx&&!plan&&!div?maintenanceCover({r,f,t,g,id,dir,dep,arr}):null
  const held=mx&&!plan&&!div&&(!cover||cover.at>n),awaitingCover=held&&dep<=n
- const at=cover?.at??(dep+Math.max(0,c?.push||((plan?.delay||0)+(ground?.d||0)))*MIN)
- const eta=div?p.tA:cover?.eta??c?.ata??((plan?.end??arr)+(ground?.d||0)*MIN)
+ const legacyAt=cover?.at??(dep+Math.max(0,c?.push||((plan?.delay||0)+(ground?.d||0)))*MIN);
+ const airportPause=weatherOps439.pausedUntil(dir?r.o:r.d,cover?.at??c?.atd??legacyAt,n);
+ const changedByWeather=c?.airportPaused||airportPause.held||weatherOps439.crew(id)||airportPause.at>(cover?.at??c?.atd??legacyAt);
+ const at=changedByWeather?airportPause.at:legacyAt
+ const eta=div?p.tA:(cover?.eta??c?.ata??((plan?.end??arr)+(ground?.d||0)*MIN))+(changedByWeather?Math.max(0,at-(cover?.at??c?.atd??legacyAt)):0)
  const late=Math.max(0,Math.floor(((awaitingCover?n:at)-dep)/MIN))
  if((cx?dep:eta)<=n)continue
  const o=dir?r.d:r.o,dst=div?p.alt:dir?r.o:r.d
@@ -52,8 +77,8 @@ function snapshot(){
  else if(S.hubs.includes(o)&&gnStrikeAt(o,dep)&&rng(hs('sk'+r.id+dep))()<.4)forecast='Ground strike'
  }
  const state=cx?'Cancelled':div?'Diverted':awaitingCover?'Delayed':held?'Maintenance':at<=n?'Airborne':late?'Delayed':dep-n<=45*MIN?'Upcoming':'Scheduled'
- const reason=forecast?forecast+' · cancellation forecast':plan&&!cx&&!div?'Dispatch · '+plan.name:blocked?'Diversion disruption':user?'Cancelled by airline':mx?(held?'Awaiting cover'+(cover?' · '+(cover.wl?'Wet lease forecast':'Possible spare '+cover.f.reg)+' +'+cover.dly+' min':''):'Operating with '+(cover?.wl?'wet lease cover':cover?.f.reg||'spare cover')):div?'Diverted from '+p.dst:late?(c?.tc>=late?'Technical delay':c?.gk>=c?.gd?'Late inbound':(c?.gTeam||ground?.team||'Ground handling')):''
- list.push({id,code:ownFlightNo(r,k,dir),tail:plan?.kind==="swap"?plan.reg:state==='Airborne'&&cover&&!cover.wl?cover.f.reg:f.reg,o,d:dst,home:r.o,dep:dep/MIN,at:cx||awaitingCover?null:at/MIN,dur:(eta-at)/MIN,state,late,reason,groundDelay:c?.gd??ground?.d??0,groundTeam:c?.gTeam??ground?.team??'',groundShortages:c?.gShort??ground?.shortages??[],groundType:assigned.code,groundProfile:S.hubs.includes(origin)?groundProfile439(TY[assigned.code]):null,held,awaitingCover,pending:!!reason&&!user&&(!plan||!!forecast||!!div||!!blocked)&&(!cover||held)||!cx&&!div&&at>n&&!!(c?.gShort??ground?.shortages)?.length,can:!blocked&&!div&&dep-n>=HRMS,swapOpen:!cx&&!div&&(held||at>n),user,r,dir,f,passenger:!isCg(t)})
+ const reason=c?.airportPaused||airportPause.held?'Airport departure pause':weatherOps439.crew(id)?.action|| (forecast?forecast+' · cancellation forecast':plan&&!cx&&!div?'Dispatch · '+plan.name:blocked?'Diversion disruption':user?'Cancelled by airline':mx?(held?'Awaiting cover'+(cover?' · '+(cover.wl?'Wet lease forecast':'Possible spare '+cover.f.reg)+' +'+cover.dly+' min':''):'Operating with '+(cover?.wl?'wet lease cover':cover?.f.reg||'spare cover')):div?'Diverted from '+p.dst:late?(c?.tc>=late?'Technical delay':c?.gk>=c?.gd?'Late inbound':(c?.gTeam||ground?.team||'Ground handling')):'')
+ list.push({id,code:ownFlightNo(r,k,dir),tail:plan?.kind==="swap"?plan.reg:state==='Airborne'&&cover&&!cover.wl?cover.f.reg:f.reg,o,d:dst,home:r.o,sta:arr/MIN,model:TY[assigned.code][1],airportPaused:!!(c?.airportPaused||airportPause.held),dep:dep/MIN,at:cx||awaitingCover?null:at/MIN,dur:(eta-at)/MIN,state,late,reason,groundDelay:c?.gd??ground?.d??0,groundTeam:c?.gTeam??ground?.team??'',groundShortages:c?.gShort??ground?.shortages??[],groundType:assigned.code,groundProfile:S.hubs.includes(origin)?groundProfile439(TY[assigned.code]):null,held,awaitingCover,pending:!!reason&&!user&&(!plan||!!forecast||!!div||!!blocked)&&(!cover||held)||!cx&&!div&&at>n&&!!(c?.gShort??ground?.shortages)?.length,can:!blocked&&!div&&dep-n>=HRMS,swapOpen:!cx&&!div&&(held||at>n),user,r,dir,f,passenger:!isCg(t)})
  }}
  const byId=new Map(list.map(f=>[f.id,f]))
  for(const outbound of list){
@@ -76,6 +101,15 @@ window.ops={
  snapshot,quote:recovery5.quote,commit:recovery5.commit,land:()=>LANDD,
  openCrewFlight(id){crewFlight=id;tab='opm';render()},
  takeCrewFlight(){const id=crewFlight;crewFlight=null;return id},
+ openHomeFlight(id,swap,board){homeFlight={id,swap,board};tab='opm';render();window.scrollTo(0,0)},
+ openRadarWeather(id){radarFlight={id};tab='opm';render();window.scrollTo(0,0)},
+ takeRadarWeather(){const request=radarFlight;radarFlight=null;return request},
+ weatherDesktop:()=>weatherOps439.desktop.matches,
+ hubBoard:(snapshot,direction,targets)=>window.desktopHome439.boardPanel(snapshot,direction,targets),
+ weatherSnapshot:()=>({airports:weatherOps439.plans(),crew:weatherOps439.decisions(),log:(S.occLog||[]).filter(item=>item.msg.includes(' · Crew')||item.msg.includes(' · No eligible alternate'))}),
+ applyWeatherAirport:(...args)=>weatherOps439.applyAirport(...args),
+ applyWeatherCrew:(...args)=>weatherOps439.applyCrew(...args),
+ takeHomeFlight(){const flight=homeFlight;homeFlight=null;return flight},
  image(f){
  if(!f)return
  if(!cache){cache=document.createElement('div');cache.style.cssText='position:fixed;top:0;left:0;width:240px;pointer-events:none;opacity:0';document.body.append(cache)}
@@ -90,6 +124,7 @@ window.ops={
    GH=alert.hub
    GNV=Object.hasOwn(GNT,alert.section)?alert.section:''
   }
+  if(page==='map')desktopRadar439.restore();
   tab=page;render();window.scrollTo(0,0)
   if(page==='crew'&&Object.hasOwn(CRK,alert?.group))requestAnimationFrame(()=>{if(tab==='crew')people437.focusRole(alert.group)})
  },
