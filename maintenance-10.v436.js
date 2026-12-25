@@ -34,8 +34,16 @@ const maintenance10=(()=>{
     if(p?.error)return p.error;
     const previous=f?.mx10;
     if(!f||(!kind&&!previous))return 'No maintenance booking to cancel.';
+    if(previous?.ferry)return 'Manage the maintenance ferry in desktop Operations.';
+    const queued=f.mxQueue440;
     if(p)f.mx10={kind,start,status:'scheduled'};else delete f.mx10;
-    try{persist435(S);}catch(error){if(previous)f.mx10=previous;else delete f.mx10;return 'The maintenance booking could not be saved.';}
+    if(queued?.kind!=='R')delete f.mxQueue440;
+    try{persist435(S);}catch(error){
+      if(previous)f.mx10=previous;else delete f.mx10;
+      if(queued)f.mxQueue440=queued;
+      return 'The maintenance booking could not be saved.';
+    }
+    FLC.clear();
     return '';
   }
   function tick(n){
@@ -44,6 +52,7 @@ const maintenance10=(()=>{
     for(const f of S.fleet){
       const p=f.mx10;
       if(p?.status!=='scheduled'||p.start>n)continue;
+      if(p.ferry||maintenanceQueue440.queuedCheck(p))continue;
       const t=TY[f.code],st=status(f);
       const inbound=departures(f,p.start-HRMS,p.start+MIN).some(row=>{
         const timing=flLeg(f,row.id);
@@ -51,13 +60,15 @@ const maintenance10=(()=>{
       });
       const reason=st.air||inbound?'Aircraft was still airborne at the start time.':
         f.mx?.until>n||f.acmi||f.chr||/divert|inspect|crew rest|duty limit/i.test(st.txt||'')?'Aircraft was unavailable at the start time.':
+        p.occ&&status(f,n,true).airport!==p.origin?'Aircraft is no longer at the planned station.':
+        p.occ&&maintenanceOcc440.hasConflict(f,p)?'The aircraft has conflicting flights.':
         !f.mp&&S.cash<chkCost(t,p.kind)?'Insufficient cash for the check.':
         n-p.start>30*MIN?'Start window passed while the airline was offline.':'';
       if(reason){
         f.mx10={...p,status:'review',reason};
         log(f.reg+' scheduled '+p.kind+'-check needs review · '+reason);
       }else{
-        beginCheck(f,t,p.kind,n,1);
+        beginCheck(f,t,p.kind,n,p.occ&&f.mp?0:1);
         f.mx.planned=true;
         delete f.mx10;
         FLC.clear();
@@ -66,5 +77,5 @@ const maintenance10=(()=>{
     }
     return changed;
   }
-  return {quote,update,tick};
+  return {quote,update,tick,departures};
 })();

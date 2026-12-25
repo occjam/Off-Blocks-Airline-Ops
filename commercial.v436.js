@@ -23,6 +23,7 @@ const landingLinks = () => landing ? '<section class="cm-activity-links" aria-la
 const entryPage = {bookings:'Bookings',finance:'Finance'}[entry.get('view')];
 let entryRoute = entry.get('route');
 let data, current, other, page=entryPage?pages.indexOf(entryPage):0, metric='Profit', period=7, zoom=1, sort='Profit', filter='All', flightId='', factor=null, flash='';
+let deskMode=false,deskScreen='landing',routeQuery='',bookingDirection='all';
 const chosen = () => data.routes.find(r=>r.id===current);
 const flight = () => chosen()?.flights.find(f=>f.id===flightId);
 const color = r => r.profit<0?'bad':r.seats && r.pax/r.seats<.8?'warn':'good';
@@ -91,9 +92,9 @@ const scoreSize=10;
 const scoreNet=row=>row.rev-row.cost;
 const scoreLoad=row=>row.seats?percent(row.pax/row.seats):'—';
 
-function overview(route) {
+function reviewList(heading='Routes to review') {
   reviewSignals ??= api.commercialSignals(data.routes);
-  const actionList='<section class="panel cm-actions">'+title('Routes to review')+
+  return '<section class="panel cm-actions">'+title(heading)+
     (reviewSignals.map((signal,index)=>{
       const item=data.routes.find(row=>row.id===signal.id);
       let heading, detail, label;
@@ -113,21 +114,23 @@ function overview(route) {
       }
       return '<article><div><h3>'+heading+'</h3><p>'+detail+'</p></div>'+button('commercial-review:'+index,label,'ghost')+'</article>';
     }).join('')||'<p>No routes meet the review thresholds right now.</p>')+'</section>';
-  return '<div class="cm-map-feature">'+mapPanel(true)+selectedService(route)+'</div><div class="cm-overview">'+actionList+commercialRouteResults(route)+'</div>'+commercialScorecard();
+}
+function overview(route) {
+  return '<div class="cm-map-feature">'+mapPanel(true)+selectedService(route)+'</div><div class="cm-overview">'+reviewList()+commercialRouteResults(route)+'</div>'+commercialScorecard();
 }
 
-function commercialRouteResults(route) {
+function commercialRouteResults(route,forecastDays=7) {
   const {recent,lifetime,since,start,partial}=route.settled;
   const date=value=>new Date(value).toISOString().slice(0,10);
   const tracking=!since?'Tracking begins when the simulation next runs.':partial?
     'Partial history from '+utc(since)+'.':'From '+date(start)+' UTC, including today.';
   const facts=row=>pair('Flights',String(row.fl))+pair('Revenue',usd(row.rev))+
     pair('Flight contribution',usd(scoreNet(row)),scoreNet(row)<0?'bad':'')+pair('Load',scoreLoad(row));
-  const baseline=key=>perReturn(route,key)*route.daily.slice(0,7).reduce((sum,count)=>sum+count,0);
+  const baseline=key=>perReturn(route,key)*route.daily.slice(0,forecastDays).reduce((sum,count)=>sum+count,0);
   return '<section class="panel cm-selected">'+title(code(route))+
     '<div class="cm-windows"><div><h3>Settled · 7 UTC days</h3><p class="mut">'+tracking+'</p>'+
     (recent.fl?facts(recent):'<p>No tracked flights settled in this window.</p>')+'</div>'+
-    '<div><h3>Forecast · Next 7 UTC days</h3><p class="mut">Scheduled service starting tomorrow.</p>'+
+    '<div><h3>Forecast · Next '+forecastDays+' UTC days</h3><p class="mut">Scheduled service starting tomorrow.</p>'+
     pair('Revenue estimate',usd(baseline('Revenue')))+pair('Contribution estimate',usd(baseline('Profit')))+
     pair('Expected load',route.seats?percent(value(route,'Load')):'—')+'</div></div>'+
     (lifetime.fl?'<details><summary>Lifetime results</summary>'+facts(lifetime)+'</details>':'')+
@@ -163,6 +166,7 @@ function commercialAction(action,argument) {
   const signal=reviewSignals?.[Number(argument)];
   if(!signal)return;
   selectRoute(signal.id);
+  if(deskMode){deskScreen='routes';bookingDirection='all';routeQuery=''}
   if(signal.kind==='loss')page=3;
   if(signal.kind==='rival'){page=6;rivalsReverse=signal.reverse;selectedRival='';rivalQuote=null}
   if(signal.kind==='booking'){
@@ -280,7 +284,7 @@ function bookingChart(detail,row){
 function bookingsPage(route){
   const data=api.bookings(route.id,bookingDays);
   if(!data)return '<section class="panel"><p>Booking information is unavailable for this route.</p></section>';
-  const filtered=data.rows.filter(row=>bookingStatus==='All'||row.status===bookingStatus);
+  const filtered=visibleBookings(data.rows);
   const limit=12;
   bookingPage=Math.min(bookingPage,Math.max(0,Math.ceil(filtered.length/limit)-1));
   const visible=filtered.slice(bookingPage*limit,(bookingPage+1)*limit);
@@ -289,9 +293,10 @@ function bookingsPage(route){
   const counts=['Selling','Forecast','Closed','Cancelled'].map(status=>[status,data.rows.filter(r=>r.status===status).length]);
   const direction=f=>f.dir?safe(route.dest)+' → '+safe(route.origin):code(route);
   const detail=row?api.bookingDetail(route.id,row.id):null;
-  const selected=row?'<section class="panel detail">'+title('Departure detail')+'<h2>'+direction(row)+'</h2><p>'+utc(row.dep)+' · '+safe(row.status)+'</p>'+
+  const selected=row?'<section class="panel detail">'+title('Departure detail')+'<h2>'+(deskMode?safe(row.number)+' · ':'')+direction(row)+'</h2><p>'+utc(row.dep)+' · '+safe(row.status)+'</p>'+
     pair('Seats',row.seats)+pair('Estimated travellers booked',row.status==='Cancelled'?'—':row.booked)+pair('Estimated load at departure',row.status==='Cancelled'||!row.seats?'—':percent(row.expected/row.seats))+
-    pair('Sales open',utc(row.opens))+pair('Advance sales for this flight',row.cash===null?'—':usd(row.cash))+(detail?.appliedLoad!=null?pair('Estimated load with current fare',percent(detail.appliedLoad)):'')+(row.editable?button('booking-edit','Review departure fare','primary full'):'')+'</section>':'';
+    pair('Sales open',utc(row.opens))+pair('Advance sales for this flight',row.cash===null?'—':usd(row.cash))+(detail?.appliedLoad!=null?pair('Estimated load with current fare',percent(detail.appliedLoad)):'')+
+    (deskMode?flightPanel(route,row,detail):row.editable?button('booking-edit','Review departure fare','primary full'):'')+'</section>':'';
   return '<div class="work booking-tools"><section class="panel">'+title('Forward sales',toggle([1,7,30],bookingDays,'booking-days'))+
     '<p>'+counts.map(([key,count])=>key+' '+count).join(' · ')+'</p>'+
     pair('Airline-wide advance ticket sales',usd(data.advance))+
@@ -302,7 +307,10 @@ function bookingsPage(route){
     (bookingConfirmation?button('booking-confirm','Confirm for this airline','primary')+button('booking-dismiss','Cancel','ghost'):button('booking-enable','Enable seven-day sales','primary')))+
     '<div role="status">'+safe(bookingNotice)+'</div></section></div>'+
     '<div class="work booking-work"><section class="panel booking-board">'+title('Scheduled departures')+
-    (visible.map((flight,index)=>button('booking-pick:'+index,'<b>'+direction(flight)+'</b><span>'+utc(flight.dep)+'</span><span class="booking-tag">'+flight.status+'</span>',flight===row?'active':'')).join('')||
+    (deskMode?'<div class="tools" aria-label="Flight direction">'+[['all','All flights'],['0','Departures'],['1','Returns']].map(([key,label])=>
+      button('desk-direction:'+key,label,bookingDirection===key?'primary':'ghost')).join('')+'</div>':'')+
+    (visible.map((flight,index)=>button('booking-pick:'+index,'<b>'+(deskMode?safe(flight.number)+' · ':'')+direction(flight)+'</b><span>'+utc(flight.dep)+'</span>'+
+      '<span class="booking-tag">'+(deskMode?flight.booked+'/'+flight.seats+' · '+usd(flight.fare):flight.status)+'</span>',flight===row?'active':'')).join('')||
     '<p>No matching departures in this window.</p>')+
     (filtered.length>limit?'<div class="row booking-pages">'+(bookingPage?button('booking-prev','Previous'):'<span></span>')+
     '<span>'+(bookingPage+1)+' of '+Math.ceil(filtered.length/limit)+'</span>'+(visible.at(-1)!==filtered.at(-1)?button('booking-next','Next'):'<span></span>')+'</div>':'')+
@@ -311,14 +319,34 @@ function bookingsPage(route){
     '<p class="mut">Booking counts and cabin loads use the airline simulation. Longer forecasts assume today’s schedule and aircraft.</p>';
 }
 
+function visibleBookings(rows){
+  return rows.filter(row=>(bookingStatus==='All'||row.status===bookingStatus)&&
+    (!deskMode||bookingDirection==='all'||Number(bookingDirection)===row.dir));
+}
+
+function flightPanel(route,row,detail){
+  const service=route.flights.find(item=>item.id===row.id);
+  const cabins=detail?.cabins.map(c=>pair(safe(c.name),c.booked+' / '+c.seats+' booked')).join('')||'';
+  const records=detail?'<div class="tools">'+button('desk-record:manifest','Manifest','ghost')+
+    button('desk-record:seats','Seat map','ghost')+'</div>':'';
+  const footer='<p class="mut">Flight-number fares apply to new bookings for that service. The adjustment follows the route fare as a percentage.</p>';
+  const editor=service?'<form id="cm-flight-fare"><div class="cm-fare-row"><label for="cm-exact-fare">Fare for '+safe(service.number)+
+    '<br><input id="cm-exact-fare" type="number" step="1" min="'+Math.ceil(route.base*.5)+'" max="'+Math.floor(route.base*2)+
+    '" value="'+Math.round(route.base*service.serviceFactor)+'" required></label><button class="primary" type="submit">Save flight fare</button>'+
+    (service.serviceFactor!==1?button('desk-clear-fare','Use route fare','ghost'):'')+'</div></form>'+footer:'';
+  return pair('Current fare',usd(row.fare))+pair('Route default',usd(route.base))+cabins+records+editor+
+    (service&&!service.closed?button('booking-edit','Fare simulator & one-off fare','ghost'):'')+'<p role="status">'+safe(flash)+'</p>';
+}
+
 function bookingAction(action,argument) {
   if(action==='booking-days'){bookingDays=Number(argument);bookingPage=0}
   if(action==='booking-status'){bookingStatus=argument;bookingPage=0}
   if(action==='booking-next')bookingPage++;
   if(action==='booking-prev')bookingPage--;
   if(action==='booking-pick'){
-    const rows=api.bookings(current,bookingDays).rows.filter(row=>bookingStatus==='All'||row.status===bookingStatus);
+    const rows=visibleBookings(api.bookings(current,bookingDays).rows);
     bookingFlight=rows[bookingPage*12+Number(argument)]?.id||'';
+    if(deskMode)flash='';
   }
   if(action==='booking-edit'){flightId=bookingFlight;factor=null;flash='';page=2;window.scrollTo(0,0)}
   if(action==='booking-enable')bookingConfirmation=true;
@@ -461,8 +489,120 @@ function revenueAction(action){
   }
 }
 
+function deskRoutes(){
+  const search=routeQuery.trim().toLowerCase();
+  return data.routes.map((route,index)=>({route,index})).filter(({route})=>
+    [route.origin,route.dest,route.from,route.city].join(' ').toLowerCase().includes(search))
+    .map(({route,index})=>'<button type="button" data-act="route:'+index+'" aria-pressed="'+(route.id===current)+
+      '" class="'+(route.id===current?'active':'')+'"><b>'+code(route)+'</b><small>'+safe(route.city)+' · '+usd(route.base)+'</small></button>')
+    .join('')||'<p>No matching routes.</p>';
+}
+
+function deskRender(){
+  const listScroll=document.querySelector('.cm-route-list')?.scrollTop||0;
+  const tile=(key,action,label,summary,css='')=>button(action,'<img alt="" src="img/commercial/'+key+'.jpg"><strong>'+
+    label+' ↗</strong><em>'+summary+'</em>','cm-tile '+css);
+  const back=button('desk-landing','Back to Commercial','ghost');
+  const heading=(text,extra='')=>'<div class="row cm-title"><h1 tabindex="-1">'+text+'</h1>'+extra+'</div>';
+  if(deskScreen==='landing'){
+    root.innerHTML='<main>'+heading('Commercial')+'<section class="cm-tiles" aria-label="Commercial workspaces">'+
+      tile('routes','desk-routes','Routes & fares','Bookings, fares and route performance','cm-routes-tile')+
+      tile('cargo','tool:cargo','Cargo','Cargo lanes, booked loads and capacity')+
+      tile('advertising','tool:ads','Advertising','Campaigns, coverage and spend')+
+      tile('customers','desk-customers','Customers','Passenger insights and loyalty','cm-customers-tile')+'</section>'+
+      (data?.routes.length?reviewList('Needs review'):'')+'</main>';
+    return;
+  }
+  if(deskScreen==='customers'){
+    root.innerHTML='<main>'+heading('Customers',back)+'<section class="panel cm-customer-actions" aria-label="Customer tools">'+
+      button('tool:sims','Passenger insights','primary')+button('tool:loy','Loyalty programme','ghost')+'</section></main>';
+    return;
+  }
+  if(!data?.routes.length){
+    root.innerHTML='<main>'+heading('Routes & fares',back)+'<section class="panel"><p>Schedule a passenger route to review bookings and fares.</p>'+
+      button('tool:routes','Plan a route','primary')+'</section></main>';
+    return;
+  }
+  const route=chosen(), routeTools=[[5,'Bookings & fares'],[3,'Performance'],[6,'Rivals'],[7,'Auto pricing']];
+  const tools='<div class="panel cm-route-actions"><b>'+code(route)+'</b><div class="tools">'+routeTools.map(([i,label])=>
+    button('page:'+i,label,(i===page||i===5&&page===2?'primary':'ghost'))).join('')+'</div></div>';
+  const secondary='<div class="tools">'+[[1,'Route forecast'],[4,'Compare routes']].map(([i,label])=>
+    button('page:'+i,label,i===page?'primary':'ghost')).join('')+'</div>';
+  const content={
+    1:()=>secondary+'<div class="work network-work">'+mapPanel()+routeDetails(route)+'</div>'+routeTable(),
+    2:()=>button('page:5','Back to bookings & fares','ghost')+pricing(route),
+    3:()=>secondary+'<div class="cm-finance">'+commercialRouteResults(route,period)+kpis()+scheduleChart()+commercialScorecard()+'</div>',
+    4:()=>secondary+(other?selector('secondary',other,data.routes.filter(item=>item.id!==current)):'')+compare(route),
+    5:()=>bookingsPage(route),6:()=>rivalComparison(route),7:()=>automaticPricing(route)
+  };
+  const rendered=(content[page]||content[5])();
+  root.innerHTML='<main>'+heading('Routes & fares',back)+'<div class="cm-desk-grid">'+
+    '<section class="panel cm-route-nav"><label for="cm-route-search">Find route</label>'+
+    '<input id="cm-route-search" type="search" placeholder="Airport code or city"><div class="cm-route-list">'+deskRoutes()+'</div></section>'+
+    '<div class="cm-route-body">'+tools+rendered+'</div></div></main>';
+  document.querySelector('#cm-route-search').value=routeQuery;
+  document.querySelector('.cm-route-list').scrollTop=listScroll;
+}
+
+function openPassengerRecord(kind){
+  const result=api.passengerRecord(current,bookingFlight,kind);
+  let dialog=document.querySelector('dialog.cm-passenger');
+  if(!dialog){
+    dialog=document.createElement('dialog');
+    dialog.className='cm-passenger';
+    dialog.setAttribute('aria-labelledby','cm-record-title');
+    dialog.addEventListener('click',event=>{
+      if(event.target.closest('[data-record-back]')){dialog.close();return}
+      const seat=event.target.closest('[data-smseat]');
+      const info=dialog.querySelector('.smi');
+      if(seat&&info)info.textContent=seat.dataset.smseat;
+    });
+    dialog.addEventListener('keydown',event=>{
+      if(event.target.matches('[data-smseat]')&&[' ','Enter'].includes(event.key)){
+        event.preventDefault();event.target.click();
+      }
+    });
+    dialog.addEventListener('input',event=>{
+      if(event.target.id!=='cm-manifest-search')return;
+      const query=event.target.value.trim().toLowerCase();
+      for(const row of dialog.querySelectorAll('[data-cm-passenger-row]')){
+        row.hidden=!row.textContent.toLowerCase().includes(query);
+        row.style.display=row.hidden?'none':'flex';
+      }
+    });
+    document.body.append(dialog);
+  }
+  dialog.innerHTML='<div class="row head"><h2 id="cm-record-title">'+(kind==='manifest'?'Manifest':'Seat map')+safe(result?' · '+result.number:'')+
+    '</h2><button type="button" class="ghost" data-record-back autofocus>Back to flight</button></div>'+
+    (result?'<p>'+utc(result.dep)+'</p>'+(kind==='manifest'?
+      '<label for="cm-manifest-search">Search passengers</label> <input id="cm-manifest-search" type="search" placeholder="Name or seat">':'')+
+      result.html:'<p>This departure is no longer available.</p>');
+  for(const seat of dialog.querySelectorAll('[data-smseat]')){
+    seat.tabIndex=0;
+    seat.setAttribute('role','button');
+    seat.setAttribute('aria-label',seat.dataset.smseat);
+  }
+  dialog.showModal();
+}
+
+function saveDeskFare(clear=false){
+  const route=chosen(),service=route?.flights.find(item=>item.id===bookingFlight);
+  if(!service)return;
+  const price=document.querySelector('#cm-exact-fare');
+  if(!clear&&!price?.reportValidity())return;
+  const result=api.applyServiceFare(current,bookingFlight,service.serviceFactor,clear?1:price.valueAsNumber/route.base);
+  if(result.ok)refresh();
+  flash=result.message;
+  render();
+  document.querySelector('#cm-exact-fare')?.focus({preventScroll:true});
+}
 
 function render() {
+  const desktop=!!api.desktop?.();
+  if(deskMode&&!desktop)page=entryPage?pages.indexOf(entryPage):0;
+  deskMode=desktop;
+  document.body.classList.toggle('cm-desk',deskMode);
+  if(deskMode){deskRender();return;}
   if (!data?.routes.length) {
     root.innerHTML='<main><div class="row heading"><h1>Commercial Control Centre</h1>'+button('close',landing?'Home':'Back to game')+'</div><section class="panel cm-empty"><p>Schedule a passenger route to see fares and revenue estimates.</p>'+(landing?button('tool:routes','Plan a route','primary'):'')+'</section>'+landingLinks()+'</main>';
     return;
@@ -482,12 +622,25 @@ function activate(event) {
   const target=event.target.closest('[data-act]');
   if(!target) return;
   const [action,argument]=target.dataset.act.split(':');
+  if(deskMode){
+    if(action==='desk-routes'||action==='desk-landing'||action==='desk-customers'){
+      if(action==='desk-routes')page=5;
+      deskScreen=action.slice(5);
+      render();window.scrollTo(0,0);document.querySelector('h1')?.focus({preventScroll:true});return;
+    }
+    if(action==='desk-record')return openPassengerRecord(argument);
+    if(action==='desk-clear-fare')return saveDeskFare(true);
+    if(action==='desk-direction'){bookingDirection=argument;bookingPage=0;flash='';render();return}
+  }
   if(action.startsWith('booking-')){bookingAction(action,argument);render();return}
   if(action.startsWith('rival-')){rivalAction(action,argument);render();return}
   if(action.startsWith('commercial-')){commercialAction(action,argument);render();return}
   if(action.startsWith('revenue-')){revenueAction(action);render();return}
   if(action==='close')return api.close();
-  if(action==='tool')return api.openTool(argument);
+  if(action==='tool'){
+    if(deskMode)deskScreen='landing';
+    return api.openTool(argument);
+  }
   if(action==='refresh'){refresh();factor=null;flash='';rivalQuote=null;revenueDraft=null;revenueView=null;revenueMessage='';configuredKey='';}
   if(action==='page'){rivalQuote=null;page=Number(argument);window.scrollTo(0,0)}
   if(action==='route'||action==='edit'){selectRoute(data.routes[argument].id);if(action==='edit'){page=2;window.scrollTo(0,0)}}
@@ -509,10 +662,19 @@ function activate(event) {
   }
   render();
 }
-document.addEventListener('submit',event=>{if(event.target.id==='strategy-form'){event.preventDefault();revenueAction('revenue-preview');render()}});
+document.addEventListener('submit',event=>{
+  if(event.target.id==='strategy-form'){event.preventDefault();revenueAction('revenue-preview');render()}
+  if(event.target.id==='cm-flight-fare'){event.preventDefault();saveDeskFare()}
+});
+document.addEventListener('input',event=>{
+  if(event.target.id!=='cm-route-search')return;
+  routeQuery=event.target.value;
+  const list=document.querySelector('.cm-route-list');
+  list.innerHTML=deskRoutes();list.scrollTop=0;
+});
 document.addEventListener('click',activate);
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape') api.close();
+  if(event.key==='Escape'&&!document.querySelector('dialog[open]')) api.close();
   if(event.target.matches?.('.pin')&&[' ','Enter'].includes(event.key)){event.preventDefault();activate(event)}
 });
 document.addEventListener('change',event=>{
@@ -527,6 +689,7 @@ document.addEventListener('change',event=>{
   document.getElementById(id)?.focus({preventScroll:true});
 });
 window.addEventListener('commercial-resume',()=>{refresh();render()});
+window.addEventListener('commercial-layout',()=>{if(data)render()});
 if(api){refresh();render()}
 else root.innerHTML='<main><p>Open Commercial from the game menu.</p></main>';
 

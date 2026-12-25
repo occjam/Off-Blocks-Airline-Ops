@@ -22,18 +22,15 @@ const occWeather439 = (() => {
     }).join(''):'<p>No departures in the displayed schedule are affected by this estimate.</p>';
   }
 
-  function render(snapshot, weather, button, escape) {
+  function render(snapshot, weather, button, escape, chooseAirport) {
     if (!weather.airports.some(plan=>plan.code===airport)) airport = weather.airports.find(plan=>plan.restricted||plan.paused)?.code || weather.airports[0]?.code;
     const plan = weather.airports.find(item=>item.code===airport);
     displayed = plan;
     const values=draft|| (plan&&{review:inputDate(plan.review),reopening:inputDate(plan.reopening)});
     const planOptions = weather.airports.map(item=>'<option value="'+escape(item.code)+'"'+(item===plan?' selected':'')+'>'+
       escape(item.code+' · '+item.city+(item.paused?' · departures paused':item.restricted?' · '+item.weather:''))+'</option>').join('');
-    const crew=weather.crew.filter(item=>item.dst===airport&&item.deadline>snapshot.n*60000);
-    const log=snapshot.log.filter(item=>item.airport===airport);
-
-    return '<div class="wx439"><section><div class="cap"><h2>Airport weather plans</h2></div>'+
-      (plan?'<form id="occ-weather-plan"><label>Airport<select id="occ-weather-airport">'+planOptions+'</select></label>'+
+    return '<div class="wx439"><section><div class="cap"><h2>'+escape(plan?plan.city+' · '+plan.code:'Airport')+'</h2></div>'+
+      (plan?'<form id="occ-weather-plan">'+(chooseAirport?'<label>Airport<select id="occ-weather-airport">'+planOptions+'</select></label>':'')+
     '<p><b>'+escape(plan.weather)+'</b> · '+(plan.paused?'Departures paused'+(plan.review<=snapshot.n*60000?' · Review due':''):plan.restricted?'Weather restriction':'No departure pause')+'</p>'+
         '<div class="wx439-times"><label>Review (UTC)<input name="review" type="datetime-local" value="'+escape(values.review)+'" required></label>'+
         '<label>Estimated reopening (UTC)<input name="reopening" type="datetime-local" value="'+escape(values.reopening)+'" required></label></div>'+
@@ -42,14 +39,7 @@ const occWeather439 = (() => {
         (plan.paused?(plan.restricted?'<button type="button" disabled>Resume departures</button>':button('wx-resume','Resume departures','link')):'')+'</div>'+
         (message?'<p role="status">'+escape(message)+'</p>':'')+'</form>':'<p>Schedule a route to manage weather at its airports.</p>')+'</section>'+
       '<section><div class="cap"><h2>Affected departures</h2></div><div id="occ-weather-impact">'+
-      impact(snapshot,plan,Date.parse(values?.reopening+'Z'),button,escape)+'</div></section>'+
-      '<section><div class="cap"><h2>Inbound decisions</h2></div>'+
-      (crew.length?crew.map(item=>'<div class="wx439-crew"><b>'+escape(item.code+' · '+item.tail+' · '+item.model)+'</b>'+
-        '<p>'+escape(item.action)+' · Crew deadline '+format(item.deadline)+'</p>'+
-        button('occ-decision:'+item.id,'Open '+escape(item.code)+' decision','primary')+'</div>').join(''):
-        '<p>No inbound decisions pending at this airport.</p>')+'</section>'+
-      '<section><div class="cap"><h2>Airport plan log</h2></div>'+
-      (log.length?log.map(item=>'<p>'+format(item.time*60000)+' · '+escape(item.msg)+'</p>').join(''):'<p>No airport plan changes recorded.</p>')+'</section></div>';
+      impact(snapshot,plan,Date.parse(values?.reopening+'Z'),button,escape)+'</div></section></div>';
   }
 
   function apply(api, data) {
@@ -73,13 +63,9 @@ const occWeather439 = (() => {
       return ok;
     }
   }
-  function refreshAllowed() {
-    const form = document.getElementById('occ-weather-plan');
-    return !form || !draft;
-  }
   function preview(snapshot,form,button,escape){
     draft={review:form.elements.review.value,reopening:form.elements.reopening.value};
     document.getElementById('occ-weather-impact').innerHTML=impact(snapshot,displayed,Date.parse(draft.reopening+'Z'),button,escape);
   }
-  return {render,apply,command,preview,crewActions,refreshAllowed,select(code){airport=code;message='';draft=null;}};
+  return {render,apply,command,preview,crewActions,select(code){airport=code;message='';draft=null;}};
 })();
