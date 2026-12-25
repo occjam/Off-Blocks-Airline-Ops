@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v440"><script src="save-recovery-437.js"></script>
+<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="maintenance-occ.v440.js"></script><script src="rotation-occ.v440.js"></script><script src="crew-bases.v440.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v441"><script src="save-recovery-437.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Off Blocks: Airline Ops</title>
 <style>
@@ -822,7 +822,7 @@ html:has(#lvsp), body:has(#lvsp) { overflow: hidden; }
   #flight-radar .radar-options { left:0; right:auto; }
 }
 </style></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
-<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v440 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
+<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v441 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
 <div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
 <script>
@@ -1722,12 +1722,15 @@ function valid(q,L){
  if(!q||q.tail!==L.f.reg||q.dep!==L.dep||q.route!==L.r.o+'-'+L.r.d||q.id!==L.id)return false
  if(q.kind==='cancel')return !!S.cxl?.[L.id]
  if(S.cxl?.[L.id]||dvCx(L.id))return false
+ if(q.occMove)return rotationOcc440.dispatchReady(q,L)
  if(!Number.isFinite(q.delay)||q.delay<0||!Number.isFinite(q.dur)||q.dur<1)return false
  if(q.kind==='lease')return lvLevel()>=4&&L.g.b>=45&&S.wl!=='off'
  if(q.kind==='wait')return !(L.f.mx?.until>L.dep+q.delay*MIN)&&!mxRisk(L.f,L.t).ground
  if(q.kind==='swap'){
- const sp=mxSpare(L,q.reg,q.hold,q.local,q.delayFloor)
- return sp&&sp.f.reg===q.reg&&sp.dly+q.hold===q.delay
+ if(q.maintenanceOutbound&&!Number.isFinite(q.maintenanceLanded))return false
+ const paired=q.maintenanceOutbound?{airport:L.r.d,ready:q.maintenanceLanded+q.turn*MIN}:null
+ const sp=mxSpare(L,q.reg,q.hold,q.local,q.delayFloor,paired,q.maintenanceReturn)
+ return sp&&sp.f.reg===q.reg&&(paired?sp.dly<=q.delay:sp.dly+q.hold===q.delay)
  }
  return false
 }
@@ -1778,11 +1781,11 @@ function commit(data,p){
  if(RLD||SAVT===rev){if(old)S.dispatch5[id]=old;else delete S.dispatch5[id];if(p?.kind==='cancel')delete S.cxl[id];S.occLog=log0;return false}
  return true
 }
-function settle(L){
+function settle(L,timing){
  const q=get(L.id)
  if(!q)return
  delete S.dispatch5[L.id]
- if(!valid(q,L)){log('Recovery no longer eligible · '+L.id+' · standard dispatch applies');return}
+ if(!(q.occMove?rotationOcc440.dispatchReady(q,L,timing):valid(q,L))){log('Recovery no longer eligible · '+L.id+' · standard dispatch applies');return}
  return q
 }
 function overflow(q,L,e){
@@ -1798,12 +1801,20 @@ return {quote,commit,settle,get,overflow,cost}
 
 
 
-function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes(f)||!S.routes.includes(r))return;const STA=arr,CL=(()=>{try{return flLeg(f,L.id)}catch(e){return null}})();if(CL)arr=CL.ata;const rs=r.st||(r.st={rev:0,cost:0,fl:0,pax:0,seats:0,canc:0});const nm=(dir?r.d+'-'+r.o:r.o+'-'+r.d);
+function runLeg(L){
+  settleFlightLeg(L);
+  crewBases440.recordUnserved(L);
+}
+function settleFlightLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes(f)||!S.routes.includes(r))return;const STA=arr,CL=(()=>{try{return flLeg(f,L.id)}catch(e){return null}})();if(CL)arr=CL.ata;const rs=r.st||(r.st={rev:0,cost:0,fl:0,pax:0,seats:0,canc:0});const nm=(dir?r.d+'-'+r.o:r.o+'-'+r.d);
   if(dvWl(L.id)){rcv={o:f,dly:180,why:'earlier diversion',wl:1};arr=dep+180*MIN+((dir&&g.rb)?g.rb:g.b)*MIN}else if(dvCx(L.id)){rbCx(L,'cancelled after an earlier diversion',false);rs.canc++;S.stat.canc++;log(f.reg+' '+nm+' cancelled: aircraft delayed by an earlier diversion');return}
-  const plan5=recovery5.settle(L)
+  const intendedMove=S.dispatch5?.[L.id]?.occMove;
+  const plan5=recovery5.settle(L,CL)
   if(S.cxl&&S.cxl[L.id]){rbCx(L,'cancelled by you',dep-S.cxl[L.id]>=12*HRMS);if(plan5){const n=S.rbq?.find(x=>x.id===L.id)?.pax||0;LG('Passenger care and refunds').cash-=recovery5.cost(plan5,n)/1e6}rs.canc++;S.stat.canc++;log(f.reg+' '+nm+' cancelled by you');return}
+  if(intendedMove&&!plan5){rbCx(L,'assigned aircraft no longer available');rs.canc++;S.stat.canc++;return}
   if(plan5){
-    if(plan5.kind==='swap'||plan5.kind==='lease'){
+    if(plan5.occMove==='turn'){
+      f=S.fleet.find(x=>x.reg===plan5.reg);t=TY[f.code];g=geom(r,t)
+    }else if(plan5.kind==='swap'||plan5.kind==='lease'){
       rcv={o:f,dly:plan5.delay,why:'Dispatch decision',wl:plan5.kind==='lease',local:plan5.local}
       if(!rcv.wl){f=S.fleet.find(x=>x.reg===plan5.reg);t=TY[f.code];g=geom(r,t)}
     }
@@ -1814,27 +1825,38 @@ function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes
     rcv={o:f,dly:cover.dly,why:mxName(f.mx),wl:cover.wl,autoDeparture:cover.at};
     f=cover.f;t=cover.t;g=cover.g;arr=cover.eta;
   }
+  if(!plan5&&!rcv&&f.occPosition?.at<=dep&&f.occPosition.airport!==(dir?r.d:r.o)){
+    log(f.reg+' '+nm+' cancelled: aircraft remains at '+f.occPosition.airport);
+    rbCx(L,'aircraft at another airport');rs.canc++;S.stat.canc++;return;
+  }
   if(f.mx&&dep>=f.mx.until)f.mx=null;
   try{const ec=evCause(r,dep);if(ec){const pre=S.evPre&&S.evPre[ec.e.id+'|'+r.id];
     if(pre){S.evSeen=S.evSeen||{};const key='pc'+ec.e.id+r.id+dayIdx(dep);if(!S.evSeen[key]){S.evSeen[key]=1;log(r.o+'-'+r.d+' flights cancelled ahead: '+ec.e.nm)}rbCx(L,ec.e.nm,1);rs.canc++;S.stat.canc++;return}
     if(rng(hs(L.id+'ev'))()<ec.q){const c=(f.seats||150)*.7*65/1e6*ECO();LG('Passenger care and refunds').cash-=c;try{insDisr(f,c,'cancellation, '+ec.e.nm)}catch(x){}S.repPen=Math.min(.12,(S.repPen||0)+.004);log(f.reg+' '+nm+' cancelled: '+ec.e.nm+'. Passenger care '+money(c));rbCx(L,ec.e.nm);rs.canc++;S.stat.canc++;return}}}catch(e){}
   const k=mxRisk(f,t);
   if(k.ground){log(f.reg+' '+nm+' cancelled: grounded, overdue maintenance');rbCx(L,'aircraft grounded');rs.canc++;S.stat.canc++;return}
+  const crewAllocation=crewBases440.decision(L,f,g,rcv?.wl);
+  if(crewAllocation?.reason){
+    crewBases440.record(L,crewAllocation,false);
+    try{simCancel(r,L,'crew shortage');disS().cn.crew++}catch(x){}
+    log(f.reg+' '+nm+' cancelled: '+crewAllocation.reason);
+    rbCx(L,'crew shortage');rs.canc++;S.stat.canc++;return;
+  }
   if(k.over&&rng(hs(L.id+'x'))()<.002+.014*Math.min(1,k.x)**2)return crash(f,r,t,nm,arr);
   const rand=rng(hs(L.id))();const e=econ(r,f,t,dir,rand,dep);if(!isCg(t))try{bkApply(r,e,dep);ffApply(r,e,L.id,dep)}catch(x){}try{rbFill(r,e,dir,dep,L)}catch(x){}try{L.f=f;scMiss(r,e,dir,dep,L)}catch(x){}try{obApply(r,e,L,dir,dep)}catch(x){}
   if(rcv){const wc0=rcv.wl?Math.max(2,g.b/60)*(1500+(f.seats||t[3])*12):0;if(rcv.wl)e.cost+=wc0-((e.cb&&e.cb.crew)||0)-((e.cb&&e.cb.mxr)||0);const dc=e.pax*(15+rcv.dly/60*10)*ECO(),fc=rcv.wl||rcv.local?0:dir?((e.cb.fuel||0)+(e.cb.crew||0)+(e.cb.land||0)+(e.cb.nav||0)):0;e.cost+=dc+fc;rcv.fer=fc;e.rev*=.97;rs.rec=(rs.rec||0)+1;S.stat.rec=(S.stat.rec||0)+1;(S.rcl=S.rcl||[]).push({t:dep,from:rcv.o.reg,to:f.reg,rt:nm,dly:rcv.dly,why:rcv.why,c:dc});if(S.rcl.length>40)S.rcl.shift();log(rcv.wl?(rcv.o.reg+' '+nm+' flown by a wet-leased aircraft ('+rcv.why+'), 3 h late. Lease cost '+usd(wc0)+'. Passenger care '+usd(dc)):f.reg+' operated '+nm+' as recovery for '+rcv.o.reg+' ('+rcv.why+'), delayed '+rcv.dly+' min'+(fc?', ferried out empty first (cost '+usd(fc)+')':'')+'. Passenger care '+usd(dc))}
-  {let cw={};try{cw=crCheck(r,f,t,g.b,L.id,e,L.dep)}catch(x){}if(cw.cancel){try{simCancel(r,L,'crew shortage');disS().cn.crew++}catch(x){}log(f.reg+' '+nm+' cancelled: crew shortage');rbCx(L,'crew shortage');rs.canc++;S.stat.canc++;return}if(cw.extra)e.cost+=cw.extra*ECO()}
+  {let cw={};try{cw=crCheck(r,f,t,g.b,L.id,e,L.dep,!!crewAllocation)}catch(x){}if(cw.cancel){try{simCancel(r,L,'crew shortage');disS().cn.crew++}catch(x){}log(f.reg+' '+nm+' cancelled: crew shortage');rbCx(L,'crew shortage');rs.canc++;S.stat.canc++;return}if(cw.extra&&!crewAllocation?.contract)e.cost+=cw.extra*ECO()}
   let wd=0;try{const wxDestination=dir?r.o:r.d;let wo=weatherOps439.managedWeather(L.id,wxOps(wxDestination,t,STA,L.id,e.pax),wxDestination,now());const P1=(S.dvs&&S.dvs[L.id])||dvMake(L.id,r,f,t,dir,rcv?.autoDeparture??CL?.atd??dep,arr,wo);if(P1&&P1.cat==='wx'&&!(wo&&wo.div))wo={s:3,hold:P1.hold||0,div:{code:P1.alt,km:P1.km},cost:0,rev:1};
   if(wo||P1){const fp=fuelMul(arr),dst=dir?r.o:r.d;let ex=P1?0:t[7]*(wo.hold/60)*fp;wd=P1?0:wo.hold;
     if(P1){const trm=S.divPol==='term'&&P1.alt!==P1.dst,xh=Math.max(0,P1.fh-(arr-dep)/36e5);const ow=P1.own?({h:.45,p:.5,s:.55,b:.6})[P1.q]||.55:1;ex+=t[7]*xh*fp+t[5]*.9*10*P1.hops*ow+e.pax*(trm||P1.rtb?150:P1.cat==='wx'?28:18)*ow+(P1.cat==='tech'?({hub:15000,full:25000,limited:40000})[P1.cap]||60000:P1.cat==='wx'?0:8000);wd=Math.round((P1.tA-P1.a0)/MIN);if(P1.rest){if(P1.rl)ex+=e.pax*35+P1.rc;else{ex+=e.pax*95+9000;S.repPen=Math.min(.12,(S.repPen||0)+.003)}}if(P1.fy)P1.fy.forEach(y=>{ex+=t[7]*(y.t1-y.t0)/36e5*fp+t[5]*9});P1.trm=trm?1:0;if(P1.rtb){e.rtb=1;e.rev=0;rs.canc++;S.stat.canc++;try{simCancel(r,L,'technical fault, returned to '+P1.org)}catch(x){}}else e.rev*=trm?.55:P1.alt===P1.org?.9:.96;S.repPen=Math.min(.12,(S.repPen||0)+(trm?.006:P1.cat==='tech'?.002:.001));rs.div=(rs.div||0)+1;S.stat.div=(S.stat.div||0)+1;
-      if(P1.cat==='tech'){const u=rng(hs(L.id+'ins'))(),pr=P1.hub?.3:P1.cap==='none'?.55:.45;f.cond=Math.max(30,(f.cond==null?100:f.cond)-1);if(u<pr){const d=(1+3*u/pr)*HRMS*(P1.hub?.6:1),c2=t[13]*(.002+.004*u/pr);LG('Unscheduled repairs').cash-=c2;try{insRepair(f,t,c2,d,'technical fault')}catch(x){}f.mx={kind:'R',until:P1.tA+d,from:P1.tA,cost:c2,why:'Technical fault on '+nm+' (found at inspection)'};const m=f.reg+' technical fault on '+nm+': unscheduled repair for '+fmtD(d)+', cost '+money(c2);log(m);MXQ.push(m)}}
+      if(P1.cat==='tech'){const u=rng(hs(L.id+'ins'))(),pr=P1.hub?.3:P1.cap==='none'?.55:.45;f.cond=Math.max(30,(f.cond==null?100:f.cond)-1);if(u<pr){const d=(1+3*u/pr)*HRMS*(P1.hub?.6:1),c2=t[13]*(.002+.004*u/pr);LG('Unscheduled repairs').cash-=c2;try{insRepair(f,t,c2,d,'technical fault')}catch(x){}maintenanceQueue440.repair(f,P1.alt,P1.tA,d,c2,'Technical fault on '+nm+' (found at inspection)');const m=f.reg+' technical fault on '+nm+': unscheduled repair for '+fmtD(d)+', cost '+money(c2);log(m);MXQ.push(m)}}
       const X=dvText(P1,f,nm,ex,trm);log(X.log);try{newsAdd('wx',X.title,X.paras,X.note)}catch(x){}try{memoAdd(X.memo.h,X.memo.paras)}catch(x){}}
     else if(wo.hold>=20)log(f.reg+' '+nm+' held '+wo.hold+' min before landing at '+dst+' (weather)');e.cost+=ex*ECO()}}catch(x){}
   try{const dh0=dir?r.d:r.o;if(S.hubs&&S.hubs.includes(dh0)&&gnStrikeAt(dh0,dep)&&rng(hs('sk'+r.id+dep))()<.4){const c=(f.seats||150)*.7*65/1e6*ECO();LG('Passenger care and refunds').cash-=c;try{insDisr(f,c,'strike at '+dh0)}catch(x){}S.repPen=Math.min(.12,(S.repPen||0)+.004);log(f.reg+' '+nm+' cancelled: ground staff strike at '+dh0+'. Passenger care '+money(c));rs.canc++;S.stat.canc++;try{simCancel(r,L,'ground staff strike');disS().cn.strike++}catch(x){}rbCx(L,'ground staff strike');return}}catch(x){}
   let gd=0;try{const dh=dir?r.d:r.o,hh=S.hubs&&(S.hubs.includes(dh)?dh:S.hubs.includes(dir?r.o:r.d)?(dir?r.o:r.d):'');if(hh){const gx=gnDelay(hh,dep,L.id,isCg(t),rcv?.autoDeparture??dep+(plan5?.delay||0)*MIN);if(dh===hh){gd=gx.d;gnNote(hh,gd);if(gd>0)e.cost+=gd*55*ECO();if(gd>=30)log(f.reg+' '+nm+' delayed '+gd+' min by ground handling at '+hh+' ('+(gx.team||GNU[gx.k].n).toLowerCase()+')')}if(gnPeak(hh)<=1)e.cost-=.3*e.cb.turn}}catch(x){}
   let od=0;try{const A=dir?r.d:r.o,B=dir?r.o:r.d,hb=S.hubs||[];if(!hb.includes(A))od=osLeg(A,dep,e,L.id,e.pax,1);if(!hb.includes(B))osLeg(B,dep,e,L.id,e.pax,0);if(od>=15)log(f.reg+' '+nm+' delayed '+od+' min by the handler at '+A+'. SLA credit '+usd(osSt(A).lc||0))}catch(x){}
   let gk=0;try{if(dep-(f.lastArr||0)>4*HRMS)f.carry=0;gk=CL&&CL.gk!=null?CL.gk:Math.max(0,Math.round((f.carry||0)-.33*(g.turn||40)));if(gk>0){e.cost+=gk*55*ECO();if(gk>=20)log(f.reg+' '+nm+' departs '+gk+' min late: knock-on from the previous flight')}}catch(x){}
-  let ax=0,tc=0,dt=0;try{ax=disAtc(dir?r.o:r.d,STA,L.id);tc=disTech(f,L.id,dep);if(tc>=30&&disSwap(f,nm)){tc=Math.min(tc,20);e.cost+=15000*ECO()}dt=disDuty(f,t,g,dep,L.id,gk);if(dt>0)log(f.reg+' '+nm+' delayed '+dt+' min: crew reached duty limit');if(ax>=20)log(f.reg+' '+nm+' held '+ax+' min by air traffic control flow restrictions');if(tc>=30)log(f.reg+' '+nm+' delayed '+tc+' min: technical fault');if(tc>0)e.cost+=tc*40*ECO();disTally({wx:Math.min(wd,90),atc:ax,tech:tc,gnd:gd,crew:od+dt+(rcv?rcv.dly:0),knock:gk})}catch(x){}
+  let ax=0,tc=0,dt=0;try{ax=disAtc(dir?r.o:r.d,STA,L.id);tc=CL?.maintenanceDelay||(!maintenanceQueue440.homeTurn(f,dir?r.d:r.o)?disTech(f,L.id,dep):0);if(tc>=30&&!CL?.maintenanceDelay&&disSwap(f,nm)){tc=Math.min(tc,20);e.cost+=15000*ECO()}dt=disDuty(f,t,g,dep,L.id,gk);if(dt>0)log(f.reg+' '+nm+' delayed '+dt+' min: crew reached duty limit');if(ax>=20)log(f.reg+' '+nm+' held '+ax+' min by air traffic control flow restrictions');if(tc>=30)log(f.reg+' '+nm+' delayed '+tc+' min: technical fault');if(tc>0)e.cost+=tc*40*ECO();disTally({wx:Math.min(wd,90),atc:ax,tech:tc,gnd:gd,crew:od+dt+(rcv?rcv.dly:0),knock:gk})}catch(x){}
   try{insEvents(f,t,L,nm,e,arr)}catch(x){}try{const dl=(wd||0)+gk;if(dl>=180&&e.pax>0){const rt=dl>=360?300:dl>=240?200:120,cm=e.pax*rt;e.cost+=cm;try{insDisr(f,cm/1e6,'delay compensation')}catch(x){}log(f.reg+' '+nm+' delayed about '+Math.round(dl/60*10)/10+' h: passenger compensation '+usd(cm))}}catch(x){}const gt0=Math.min(150,gd+gk+od+ax+tc+dt+Math.min(wd,90)+(rcv?rcv.dly:0)),gt=Math.max(0,gt0+Math.round(CL?CL.wA:0)-(g.pad||0));try{scFeeder(r,e,dir,gt,L)}catch(x){}f.carry=Math.max(0,gt-5)+Math.max(0,wd-90);f.lastArr=arr;
   if(plan5){e.cost+=(plan5.kind==='wait'?plan5.delay:plan5.hold)*40*ECO();recovery5.overflow(plan5,L,e)}const diverted9=!!(S.dvs?.[L.id]?.alt&&S.dvs[L.id].alt!==(dir?r.o:r.d));recovery9.onFlight(L,e,arr,CL?.atd??dep,diverted9,!!plan5||!!rcv);recovery9.fill(L,e,CL?.atd??dep,diverted9);log(f.reg+' '+nm+' landed '+hhmm(arr)+': '+(e.cgT!=null?e.cgT.toFixed(1)+'/'+e.cgCap.toFixed(1)+' t cargo':e.pax+'/'+e.seats+' pax')+', revenue '+usd(e.rev)+', cost '+usd(e.cost)+', result '+usd(e.rev-e.cost));
   try{S.sav=S.sav||{};S.sav.step=(S.sav.step||0)+(e.stepSave||0)/1e6;const lf=lvM('fuel');if(lf<1&&e.cb)S.sav.fuel=(S.sav.fuel||0)+e.cb.fuel*(1/lf-1)/1e6}catch(x){}
@@ -1845,19 +1867,25 @@ function runLeg(L){let {r,f,t,g,dep,arr,dir}=L;let rcv=null;if(!S.fleet.includes
   const p=(1-t[16])+(1-f.cond/100)*0.05;if(!e.rtb){S.stat.n++;if(!fail&&gt<15&&rng(hs(L.id+'d'))()>=p)S.stat.ot++}try{if(!fail&&gt<5){let wa=0;try{wa=wxLeg(r,t,g,dir,dayStart(dayIdx(arr)))||0}catch(x){}const nz=Math.round((rng(hs(L.id+'e'))()-.5)*14),net=Math.round(wa)+nz-Math.round(.45*Math.max(0,(g.pad||0)-gt0));if(net<=-5){S.stat.er=(S.stat.er||0)+1;S.stat.em=(S.stat.em||0)-net}}}catch(x){}
   const hrs=(g.ab||g.b)/60;f.fh+=hrs;f.cyc++;f.aFH-=hrs;f.cFH-=hrs;f.cond=Math.max(30,f.cond-0.01);if(f.mp)LG('Maintenance plan').cash-=mpFee(f,t,hrs);
   if(fail){const sv=fr/fp,u=rng(hs(L.id+'u'))();
-    if(sv<.7){const c=t[13]*(.0002+.0003*u);LG('Unscheduled repairs').cash-=c*(f.mp===2?0:f.mp===1?.5:1);log(f.reg+' '+nm+': minor technical snag, delay and repair '+money(c))}
-    else if(sv<.92){const d=(1+3*u)*HRMS,c=t[13]*(.002+.004*u);LG('Unscheduled repairs').cash-=c*(f.mp===2?0:f.mp===1?.5:1);f.cond=Math.max(30,f.cond-1);f.mx={kind:'R',until:arr+d,from:arr,cost:c,why:'Technical failure on '+nm+' (minor system fault)'};const m=f.reg+' failure on '+nm+': unscheduled repair for '+fmtD(d)+', cost '+money(c);log(m);MXQ.push(m)}
-    else{const d=(4+8*u)*HRMS,c=t[13]*(.01+.02*u);LG('Unscheduled repairs').cash-=c*(f.mp===2?0:f.mp===1?.5:1);f.cond=Math.max(30,f.cond-3);f.mx={kind:'R',until:arr+d,from:arr,cost:c,why:'Major failure on '+nm+' (engine or system)'};const m=f.reg+' major failure on '+nm+' (engine or system): out for '+fmtD(d)+', cost '+money(c);log(m);MXQ.push(m)}}
-  if(S.autoMx&&!f.mx&&(f.cFH<=0||f.aFH<=0))beginCheck(f,t,f.cFH<=0?'C':'A',arr,1.25)}
+    if(sv<.7){const c=t[13]*(.0002+.0003*u);LG('Unscheduled repairs').cash-=c*(f.mp===2?0:f.mp===1?.5:1);const station=dir?r.o:r.d;if(maintenanceQueue440.homeTurn(f,station))maintenanceQueue440.enqueue(f,'R',station,arr,10,'Minor technical snag',c);log(f.reg+' '+nm+': minor technical snag, delay and repair '+money(c))}
+    else if(sv<.92){const d=(1+3*u)*HRMS,c=t[13]*(.002+.004*u);LG('Unscheduled repairs').cash-=c*(f.mp===2?0:f.mp===1?.5:1);f.cond=Math.max(30,f.cond-1);maintenanceQueue440.repair(f,dir?r.o:r.d,arr,d,c,'Technical failure on '+nm+' (minor system fault)');const m=f.reg+' failure on '+nm+': unscheduled repair for '+fmtD(d)+', cost '+money(c);log(m);MXQ.push(m)}
+    else{const d=(4+8*u)*HRMS,c=t[13]*(.01+.02*u);LG('Unscheduled repairs').cash-=c*(f.mp===2?0:f.mp===1?.5:1);f.cond=Math.max(30,f.cond-3);maintenanceQueue440.repair(f,dir?r.o:r.d,arr,d,c,'Major failure on '+nm+' (engine or system)');const m=f.reg+' major failure on '+nm+' (engine or system): out for '+fmtD(d)+', cost '+money(c);log(m);MXQ.push(m)}}
+  crewBases440.record(L,crewAllocation,!e.rtb&&!diverted9,arr);
+  if(!e.rtb)rotationOcc440.record(L,f,arr,diverted9?S.dvs[L.id].alt:(dir?r.o:r.d),plan5);
+  if(plan5?.maintenanceReturn&&!e.rtb&&!diverted9){
+    const back=S.dispatch5?.[plan5.maintenanceReturn];
+    if(back?.maintenanceOutbound===L.id&&back.reg===f.reg)back.maintenanceLanded=arr;
+  }
+  if(S.autoMx&&!f.mx&&!f.mxQueue440&&(f.cFH<=0||f.aFH<=0))maintenanceQueue440.automaticCheck(f,t,f.cFH<=0?'C':'A',dir?r.o:r.d,arr)}
 function settle(n){if(!S.cm6Since&&S.hubs?.length)S.cm6Since=n;const from=Math.max(S.sim,n-14*DAY);const legs=[];
   S.routes.forEach(r=>{const f=S.fleet.find(x=>x.reg===r.reg);if(!f)return;const t=TY[f.code],g=geom(r,t);if(!g)return;
     for(let d=dayIdx(from)-1;d<=dayIdx(n);d++)for(let k=0;k<nD(r,d);k++)for(let dir=0;dir<2;dir++){
       const dep=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN,arr=dep+g.b*MIN;
-      const id=r.id+':'+d+':'+k+':'+dir;if(dep<r.created||(S.early&&S.early[id])||(S.ran&&S.ran[id])||arr<=from-12*HRMS)continue;if(!S.ranV&&arr<=S.sim)continue;let C=null;try{C=flChain(f,d)[id]}catch(e){}const cover=maintenanceConflict(f,dep)&&!S.dispatch5?.[id]&&!S.cxl?.[id]&&!dvCx(id)&&!dvWl(id)?maintenanceCover({r,f,t,g,dep,arr,dir,id}):null;const gate=cover?weatherOps439.pausedUntil(dir?r.o:r.d,cover.at,n):null;
-      if(gate?.held||C?.airportPaused)continue;
-      const ata=cover?cover.eta+gate.at-cover.at:C?.ata??arr;if(ata<=n&&(ata>from||arr>from)){(S.ran||(S.ran={}))[id]=arr;legs.push({r,f,t,g,dep,arr,dir,id})}}});
+      const id=r.id+':'+d+':'+k+':'+dir;if(dep<r.created||(S.early&&S.early[id])||(S.ran&&S.ran[id])||arr<=from-12*HRMS&&!S.dispatch5?.[id]?.occMove)continue;if(!S.ranV&&arr<=S.sim)continue;let C=null;try{C=flChain(f,d)[id]}catch(e){}const cover=maintenanceConflict(f,dep)&&!S.dispatch5?.[id]&&!S.cxl?.[id]&&!dvCx(id)&&!dvWl(id)?maintenanceCover({r,f,t,g,dep,arr,dir,id}):null;const gate=cover?weatherOps439.pausedUntil(dir?r.o:r.d,cover.at,n):null;
+      if(gate?.held||C?.airportPaused||C?.maintenanceWaiting)continue;
+      const ata=cover?cover.eta+gate.at-cover.at:C?.ata??arr;if(ata<=n&&(ata>from||arr>from)){(S.ran||(S.ran={}))[id]=arr;legs.push({r,f,t,g,dep,arr,dir,id,actual:S.dispatch5?.[id]?.occMove?(C?.atd??dep):dep})}}});
   S.ranV=1;if(S.ran)for(const k in S.ran)if(S.ran[k]<n-20*DAY)delete S.ran[k];
-  legs.sort((a,b)=>a.dep-b.dep);legs.forEach(runLeg);if(S.dispatch5)for(const [id,p] of Object.entries(S.dispatch5))if(p.dep<n-2*DAY)delete S.dispatch5[id];if(S.dvs)for(const k in S.dvs)if(S.dvs[k].tA<n-15*DAY)delete S.dvs[k];try{rbExpire(n)}catch(x){}recovery9.prune(n);S.sim=n;if(S.cxl)for(const k in S.cxl)if(S.cxl[k]<n-16*DAY)delete S.cxl[k];if(S.early)for(const k in S.early)if(S.early[k]<n-16*DAY)delete S.early[k];return legs.length}
+  legs.sort((a,b)=>a.actual-b.actual);legs.forEach(runLeg);if(S.dispatch5)for(const [id,p] of Object.entries(S.dispatch5))if((p.occMove?p.end:p.dep)<n-2*DAY)delete S.dispatch5[id];if(S.dvs)for(const k in S.dvs)if(S.dvs[k].tA<n-15*DAY)delete S.dvs[k];try{rbExpire(n)}catch(x){}recovery9.prune(n);S.sim=n;if(S.cxl)for(const k in S.cxl)if(S.cxl[k]<n-16*DAY)delete S.cxl[k];if(S.early)for(const k in S.early)if(S.early[k]<n-16*DAY)delete S.early[k];return legs.length}
 (function(){if(!S.utc){S.utc=1;(S.routes||[]).forEach(r=>{r.dep=(r.dep||0)+300})}})();
 const DEV=/[?&]dev=1/.test(location.search)||(()=>{try{return localStorage.getItem('gdev')==='1'}catch(e){return false}})();
 (function(){if(!DEV&&S.skew){S.sim=Math.min(S.sim||0,Date.now());S.skew=0}})();
@@ -1895,7 +1923,7 @@ function tick(){if(saveProblem437)return false;const n=now(),previousCash=S.cash
   S.orders=keep;
   if(S.pre&&S.pre.length){const rest=[];S.pre.forEach(r=>{if(S.fleet.some(x=>x.reg===r.reg)){const sb=S.routes.find(x=>(x.o<x.d?x.o+'|'+x.d:x.d+'|'+x.o)===(r.o<r.d?r.o+'|'+r.d:r.d+'|'+r.o));r.created=sb?sb.created:n;if(sb)r.fare=sb.fare;S.routes.push(r);lg.push('First flights start: '+r.o+'-'+r.d);ch=true;if(!sb)try{newsAdd('mkt',S.name+' launches '+r.o+'-'+r.d+' service',[S.name+' has taken delivery of its aircraft and the first flights between '+((AP[r.o]&&AP[r.o].city)||r.o)+' and '+((AP[r.d]&&AP[r.d].city)||r.d)+' are now operating.','Tickets have been on sale for some weeks, so early loads are expected to be healthy.'].concat(rivTxt(r.o,r.d,r.rt)))}catch(e){}}else rest.push(r)});S.pre=rest}
   Object.keys(S.apx).forEach(a=>{const p=S.apx[a].proj;if(p&&p.due<=n){const x=S.apx[a];x.capAdd+=p.cap||0;x.effAdd+=p.eff||0;x.mult*=1+(p.tar||0);x.done.push(p.name);log(a+': '+p.name+' completed');lg.push(a+': '+p.name+' completed');x.proj=null;ch=true}});
-  if(NETOK){if(maintenance10.tick(n))ch=true;if(weatherOps439.tick(n))ch=true;const c0=S.cash,k=settle(n);
+  if(NETOK){if(maintenanceQueue440.tick(n))ch=true;if(maintenance10.tick(n))ch=true;if(maintenanceOcc440.tick(n))ch=true;if(weatherOps439.tick(n))ch=true;const c0=S.cash,k=settle(n);
     if(k>0){ch=true;const d=S.cash-c0;lg.push(k+' flight'+(k>1?'s':'')+' landed, '+(d<0?'-':'+')+money(Math.abs(d)))}
     try{if(booking6.activated()&&bkTick(n,k>0))ch=true}catch(e){}
   }
@@ -1905,21 +1933,37 @@ function tick(){if(saveProblem437)return false;const n=now(),previousCash=S.cash
   if(S.repPen)S.repPen*=Math.pow(.5,Math.max(0,n-S.last)/(14*DAY));
   try{lvGrants()}catch(e){}try{cgTick(n)}catch(e){}try{loyTick(n)}catch(e){}try{ctTick(n)}catch(e){}histRec(n);S.last=n;saveSimulationTick(ch||S.cash!==previousCash||S.log[0]!==previousLog);if(lg.length)toast(lg.join('. '));return ch}
 /* ---------- fleet status ---------- */
-function status(f,n=now()){const rs=S.routes.filter(x=>x.reg===f.reg);
+function status(f,n=now(),ignoreGrounding=false){const rs=S.routes.filter(x=>x.reg===f.reg);
+  const ferry=f.mx?.ferryPlan;
+  if(ferry&&n>=ferry.start&&n<ferry.end){
+    if(n<ferry.arrive)return{txt:'Maintenance ferry to '+ferry.station,cls:'am',air:1};
+    if(n<ferry.release)return{txt:'In '+ferry.kind+'-check at '+ferry.station,cls:'am',airport:ferry.station};
+    return{txt:'Returning from maintenance to '+ferry.origin,cls:'am',air:1};
+  }
   try{const P=dvActive(f.reg,n);if(P){const z=dvStat(P,n);if(z)return z}}catch(e){}try{const z=dvFerSt(f,n);if(z)return z}catch(e){}
+  if(f.mxQueue440&&!ignoreGrounding)return{txt:'Waiting for mechanic at '+f.mxQueue440.station,cls:'am',airport:f.mxQueue440.station};
   if(f.mx&&n<f.mx.until)return{txt:(mxName(f.mx)==='being painted'?'Being painted':'In '+mxName(f.mx))+', back in '+fmtD(f.mx.until-n),cls:'am'};
-  if(mxRisk(f,TY[f.code]).ground)return{txt:'Grounded: overdue maintenance',cls:'rd'};
+  if(!ignoreGrounding&&mxRisk(f,TY[f.code]).ground)return{txt:'Grounded: overdue maintenance',cls:'rd'};
   try{const P=dvActive(f.reg,n);if(P){const z=dvStat(P,n);if(z)return z}}catch(e){}try{const z=dvFerSt(f,n);if(z)return z}catch(e){}
   const DVE=(()=>{try{return dvEff(f)||{}}catch(e){return{}}})();
-  if(!rs.length||!NETOK)return{txt:'Idle at '+S.base,cls:'',airport:S.base};
-  let last=null,nx=null;
+  const position=f.occPosition;
+  const moved=Object.values(S.dispatch5||{}).filter(p=>p.occMove&&p.reg===f.reg);
+  for(const move of moved){
+    const r=S.routes.find(route=>String(route.id)===move.id.split(':')[0]),source=r&&S.fleet.find(x=>x.reg===r.reg);
+    const c=source&&flLeg(source,move.id);
+    if(c&&!c.airportPaused&&c.atd<=n&&n<c.ata)return{txt:'Airborne · '+move.name,cls:'ok',air:1,rid:r.id};
+  }
+  if(!rs.length||!NETOK){const at=position?.at<=n?position.airport:S.base;return{txt:'Idle at '+at,cls:'',airport:at}}
+  let last=position?.at<=n?{arr:position.at,at:position.airport}:null,nx=null;
   for(const r of rs){const t=TY[f.code],g=geom(r,t);if(!g)continue;
     for(let d=dayIdx(n)-1;d<=dayIdx(n)+2;d++)for(let k=0;k<nD(r,d);k++)for(let dir=0;dir<2;dir++){
       let dep=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN,arr=dep+(dir&&g.rb?g.rb:g.b)*MIN;if(dep<r.created)continue;{const sh=DVE[r.id+':'+d+':'+k+':'+dir]||0;dep+=sh;arr+=sh}
+      const movedPlan=S.dispatch5?.[r.id+':'+d+':'+k+':'+dir];
+      if(movedPlan?.occMove)continue;
       if(S.early&&S.early[r.id+':'+d+':'+k+':'+dir]){if(arr>=n-DAY&&(!last||n>last.arr))last={arr:n,at:dir?r.o:r.d};continue}
       if(d>dayIdx(n))continue;
       if(dep<=n&&n<arr)return{txt:'Airborne '+(dir?r.d+' to '+r.o:r.o+' to '+r.d)+', lands in '+fmtD(arr-n),cls:'ok',air:1,rid:r.id};
-      if(arr<=n&&(!last||arr>last.arr))last={arr,at:dir?r.o:r.d}}
+      if(arr<=n&&(!position||arr<position.at)&&(!last||arr>last.arr))last={arr,at:dir?r.o:r.d}}
     for(let d=dayIdx(n);d<=dayIdx(n)+7;d++)for(let k=0;k<nD(r,d);k++)for(let dir=0;dir<2;dir++){let dep=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN;dep+=DVE[r.id+':'+d+':'+k+':'+dir]||0;if(dep>n&&dep>=r.created&&!(S.early&&S.early[r.id+':'+d+':'+k+':'+dir])&&(!nx||dep<nx))nx=dep}}
   return{txt:'On ground at '+(last?last.at:rs[0].o)+(nx?' · next departure '+hhmm(nx)+' (in '+fmtD(nx-n)+')':''),cls:'',airport:last?last.at:rs[0].o}}
 /* one aircraft, several routes: check weekly timetable for overlaps */
@@ -2349,8 +2393,10 @@ function airFlight(f,noRec){if(!NETOK)return null;const t=TY[f.code],n=now();
     for(let d=dayIdx(n)-1;d<=dayIdx(n);d++)for(let k=0;k<nD(r,d);k++)for(let dir=0;dir<2;dir++){
       const lid=r.id+':'+d+':'+k+':'+dir,sh=(DVE&&DVE[lid])||0;let dep=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN+sh,arr=dep+(((dir&&g.rb)?(g.rab||g.rb):(g.ab||g.b))+wxLeg(r,t,g,dir,dayStart(d)))*MIN;{const C=CH[lid];if(C){dep=C.atd;arr=C.ata}}if(dep<r.created||(S.early&&S.early[lid]))continue;
       if(S.dvs&&S.dvs[lid])continue;if(dvCx(lid)||dvWl(lid))continue;
-      if(dep<=n&&n<arr){let P=null;try{const dst=dir?r.o:r.d,wo=weatherOps439.managedWeather(lid,wxOps(dst,t,arr,lid,0),dst,n);P=dvMake(lid,r,f,t,dir,dep,arr,wo)}catch(e){}if(P){const z=dvFl(f,t,P,n);if(z)return z}
-        return{f,r,t,dir,dep,arr,p:(n-dep)/(arr-dep),lid}}}}return null}
+      if(dep<=n&&n<arr){
+        const move=S.dispatch5?.[lid],actual=move?.occMove?S.fleet.find(aircraft=>aircraft.reg===move.reg)||f:f,actualType=TY[actual.code];
+        let P=null;try{const dst=dir?r.o:r.d,wo=weatherOps439.managedWeather(lid,wxOps(dst,actualType,arr,lid,0),dst,n);P=dvMake(lid,r,actual,actualType,dir,dep,arr,wo)}catch(e){}if(P){const z=dvFl(actual,actualType,P,n);if(z)return z}
+        return{f:actual,r,t:actualType,dir,dep,arr,p:(n-dep)/(arr-dep),lid}}}}return null}
 
 
 /* ---- v0.30 map: flat + globe, dark / hybrid / terrain ---- */
@@ -3646,12 +3692,12 @@ function mxBanner(){const w=mxWarns();if(!w.length)return'';return '<div class="
 document.addEventListener('click',e=>{if(e.target.id==='automx'){S.autoMx=!S.autoMx;save();e.target.textContent=(S.autoMx?'ON (+25%)':'OFF')}});
 
 function mxBusy(x,a,b){const t=TY[x.code];for(const r of S.routes){if(r.reg!==x.reg)continue;const g=geom(r,t);if(!g)continue;for(let d=dayIdx(a)-1;d<=dayIdx(b);d++){for(let k=0;k<nD(r,d);k++)for(let dir=0;dir<2;dir++){const s=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN,e=s+(g.b+30)*MIN;if(s-30*MIN<b&&e>a)return true}}}return false}
-function mxSpare(L,target,hold=0,local=false,delayFloor=0){const {r,f,t,g,dep,arr}=L;if(!target&&S.rec===false)return null;let best=null;const need=f.seats||t[3];
+function mxSpare(L,target,hold=0,local=false,delayFloor=0,paired=null,linkedId=null){const {r,f,t,g,dep,arr}=L;if(!target&&S.rec===false)return null;let best=null;const need=f.seats||t[3];
   for(const x of S.fleet){if(x===f||target&&x.reg!==target||local&&x.pend)continue;const tx=TY[x.code];if(!tx)continue;if(!!tx[23]!==!!t[23])continue;if(x.mx&&x.mx.until>dep)continue;if(Object.values(S.dvs||{}).some(P=>P.reg===x.reg&&P.tA>dep-30*MIN&&P.dep<dep))continue;if(tx[9]<(g.dm||g.d)*1.05)continue;if(local&&(!lim(tx,r.o)||!lim(tx,r.d))||r.via&&(!lim(tx,r.via)||!lim(tx,r.d)))continue;if((x.seats||tx[3])<need*.6)continue;let gr=false;try{gr=mxRisk(x,tx).ground}catch(e){}if(gr)continue;
-    const gx=geom(r,tx)||g,base=Math.round(75+rng(hs(L.id+'rc'))()*75+(L.dir&&!local?(r.via?((geom(Object.assign({},r,{via:null,ret:null}),tx)||gx).b):gx.b):0));const dly=Math.max(base,delayFloor-hold);if(local&&status(x,dep+(dly+hold)*MIN).airport!==(L.dir?r.d:r.o))continue;if(Object.values(S.dispatch5||{}).some(p=>p.id!==L.id&&p.kind==='swap'&&p.reg===x.reg&&p.end+30*MIN>dep&&p.dep<dep+(dly+hold+gx.b+30)*MIN))continue;if(mxBusy(x,dep+(dly+hold)*MIN,dep+(dly+hold)*MIN+(((L.dir&&gx.rb)?gx.rb:gx.b))*MIN))continue;
+    const gx=geom(r,tx)||g,base=paired?Math.max(0,Math.ceil((paired.ready-dep)/MIN)):Math.round(75+rng(hs(L.id+'rc'))()*75+(L.dir&&!local?(r.via?((geom(Object.assign({},r,{via:null,ret:null}),tx)||gx).b):gx.b):0));const dly=Math.max(base,delayFloor-hold);if(local&&(paired?paired.airport:status(x,dep+(dly+hold)*MIN).airport)!==(L.dir?r.d:r.o))continue;if(Object.values(S.dispatch5||{}).some(p=>p.id!==L.id&&p.id!==linkedId&&p.kind==='swap'&&p.reg===x.reg&&p.end+30*MIN>dep&&p.dep<dep+(dly+hold+gx.b+30)*MIN))continue;if(mxBusy(x,dep+(dly+hold)*MIN,dep+(dly+hold)*MIN+(((L.dir&&gx.rb)?gx.rb:gx.b))*MIN))continue;
     const sc=Math.abs((x.seats||tx[3])-need)+(S.routes.some(q=>q.reg===x.reg)?60:0);if(!best||sc<best.sc)best={f:x,dly,sc,delayFloor:dly>base?delayFloor:0}}
   return best}
-function maintenanceConflict(f,dep){return !!f.mx&&f.mx.until>dep&&(!f.mx.planned||dep>=f.mx.from)}
+function maintenanceConflict(f,dep){return !!f.mx&&!f.mx.sharedMechanic&&f.mx.until>dep&&(!f.mx.planned||dep>=f.mx.from)}
 function maintenanceCover(L){
   const {f,r,t,g,dir,dep}=L;
   if(!maintenanceConflict(f,dep))return null;
@@ -4121,8 +4167,8 @@ let CRC={t:0,u:null},CRO={};
 function crUtil(){const n=Date.now();if(CRC.u&&n-CRC.t<30000)return CRC.u;const c=crState(),nd=crNeed(),u={};CRG.forEach(([k])=>{const cap=c.n[k]*crCap(k),qs=c.q.filter(z=>z.k===k),inq=qs.reduce((a,z)=>a+z.n,0),cq=(c.n[k]+inq)*crCap(k);u[k]={need:nd[k],cap,u:cap>0?nd[k]/cap:(nd[k]>0?9:0),inq,uq:cq>0?nd[k]/cq:(nd[k]>0?9:0),eta:qs.length?Math.min(...qs.map(z=>z.due)):0}});CRC={t:n,u};return u}
 const crDirty=()=>{CRC.t=0};
 /* crew check for one flight: may cancel it, or add overtime cost */
-function crCheck(r,f,t,b,id,e,dep){const u=crUtil(),c=crState(),at=dep||now(),ks=[crGrp(t),crCg(t)];let p=0,ot=0;ks.forEach(k=>{const hc=c.n[k]+c.q.filter(z=>z.k===k&&z.due<=at).reduce((a,z)=>a+z.n,0),x=hc>0?u[k].need/(hc*crCap(k)):(u[k].need>0?9:0);if(x>1.3)p=Math.max(p,(x-1.3)/x);if(x>1)ot=Math.max(ot,(Math.min(x,1.3)-1)/Math.min(x,1.3)*.8)});
-  if(p>0&&rng(hs(id+'crew'))()<p)return{cancel:1};return{extra:ot&&e&&e.cb?e.cb.crew*ot:0}}
+function crCheck(r,f,t,b,id,e,dep,localCrew=false){const u=crUtil(),c=crState(),at=dep||now(),ks=[crGrp(t),crCg(t)];let p=0,ot=0;ks.forEach(k=>{const hc=c.n[k]+c.q.filter(z=>z.k===k&&z.due<=at).reduce((a,z)=>a+z.n,0),x=hc>0?u[k].need/(hc*crCap(k)):(u[k].need>0?9:0);if(x>1.3)p=Math.max(p,(x-1.3)/x);if(x>1)ot=Math.max(ot,(Math.min(x,1.3)-1)/Math.min(x,1.3)*.8)});
+  if(!localCrew&&p>0&&rng(hs(id+'crew'))()<p)return{cancel:1};return{extra:ot&&e&&e.cb?e.cb.crew*ot:0}}
 const crIdle=(at=now())=>{if(!S.crew&&!S.routes.length)return 0;const u=crUtil();let c=0;CRG.forEach(([k,,,,hr])=>{c+=Math.max(0,u[k].cap-u[k].need)*hr*crewPayPercent(k,at)/100/1e6});return c}
 function crTick(n){if(!S.routes.length&&!S.crew?.q.length&&!Object.keys(S.crew?.pay||{}).some(key=>S.crew.n[key]>0))return false;const c=crState();let ch=false;const keep=[];
   c.q.forEach(q=>{if(q.due>n){keep.push(q);return}c.n[q.k]+=q.n;crDirty();log(q.n+' '+CRK[q.k][1].toLowerCase()+' finished training');ch=true});c.q=keep;
@@ -5685,14 +5731,14 @@ function mfFrHtml(L,r,f,t,n){try{const o=L.dir?r.d:r.o,d=L.dir?r.o:r.d,e=econ(r,
   let h='<div style="margin-top:10px;font-family:system-ui,sans-serif"><div class="mut" style="font-size:12px;margin-bottom:6px">Cargo manifest &middot; '+o+' &rarr; '+d+' &middot; '+f.reg+' &middot; '+t[1]+'</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:12px;text-align:center">'+box('Main deck',(e.cgMain||0).toFixed(1)+' / '+(e.cgMainCap||0).toFixed(0)+' t')+box('Lower deck',(e.cgLow||0).toFixed(1)+' / '+(e.cgLowCap||0).toFixed(0)+' t')+box('Total load',(e.cgT||0).toFixed(1)+' t')+box('Shipments',C&&C.list?C.list.length:0)+'</div>'
    +'<div class="mut" style="font-size:12px;margin:6px 0">Main deck holds '+Math.round((e.cgMainCap||0)/ (t[23]*t[24]/ 9.6)||0)+' pallet positions of general and outsize cargo. Lower deck '+(rf?Math.round(rf*100)+'% temperature-controlled for pharma and perishables.':'carries dense general cargo and mail.')+' Revenue '+usd(e.rev||0)+'.</div>';
   h+=mfCargoHtml(L,r,f,t,n);h+='<div style="margin-top:10px;font-size:11px;font-weight:700">FLIGHT DECK</div><div class="mut" style="font-size:12px">Captain, first officer and loadmaster</div></div>';return h}catch(x){return'<div class="mut">Manifest unavailable</div>'}}
-function mfHtml(L,r,f,t,cl,n){if(isCg(t))return mfFrHtml(L,r,f,t,n);try{const M=mfBuild(L,r,f,t,cl,n),all=MFA[L.id],list=all?M.pax:M.pax.slice(0,24),ns=M.pax.filter(p=>p.st==='NSH').length,ck=M.pax.filter(p=>p.st==='CHK'||p.st==='BRD').length;
+function mfHtml(L,r,f,t,cl,n,full=false){if(isCg(t))return mfFrHtml(L,r,f,t,n);try{const M=mfBuild(L,r,f,t,cl,n),all=full||MFA[L.id],list=all?M.pax:M.pax.slice(0,24),ns=M.pax.filter(p=>p.st==='NSH').length,ck=M.pax.filter(p=>p.st==='CHK'||p.st==='BRD').length;
   let h='<div style="margin-top:10px;font-family:system-ui,sans-serif"><div class="mut" style="font-size:12px;margin-bottom:6px">Manifest &middot; '+M.o+' &rarr; '+M.d+' &middot; '+f.reg+' &middot; '+t[1]+'</div>'
    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:12px;text-align:center">'+[['Passengers',M.pax.length],['Children',M.chd],['Infants',M.inf],['Bags',M.bags]].map(x=>'<div style="background:rgba(255,255,255,.05);border-radius:8px;padding:6px 2px"><div class="mut" style="font-size:10px">'+x[0]+'</div><b>'+x[1]+'</b></div>').join('')+'</div>'
    +'<div class="mut" style="font-size:12px;margin:6px 0">Checked in '+ck+' of '+M.pax.length+(ns?', '+ns+' no-show'+(ns>1?'s':''):'')+'. Estimated payload '+M.payload.toLocaleString()+' kg (84 kg per adult, 18 kg per bag).</div>';
   let last='';list.forEach(p=>{if(p.cls!==last){last=p.cls;h+='<div style="margin:8px 0 3px;font-size:11px;font-weight:700;color:'+({F:'#f5c542',J:'#f59e0b',PY:'#a78bfa',Y:'#2dd4bf'}[p.cls])+'">'+CN[p.cls].toUpperCase()+'</div>'}
-    const tags=[p.ty==='CHD'?'CHD '+p.age:'',...p.ssr,p.ff?(S.name||'').split(' ')[0].toUpperCase()+' '+p.ff:'',p.corp?'CORP':'',p.sim?simTag(p.sim):'',p.bags?p.bags+' bag'+(p.bags>1?'s':''):'no bags'].filter(Boolean),st=MFS[p.st];
-    h+='<div style="display:flex;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12px"><b style="width:34px;flex:none">'+p.seat+'</b><span style="flex:1;min-width:0"><b>'+p.sn+'/'+p.gn+'</b> <span class="mut">'+p.ti+'</span><div class="mut" style="font-size:10.5px">'+tags.join(' &middot; ')+'</div></span><span style="font-size:10.5px;color:'+st[1]+';flex:none">'+st[0]+'</span></div>'});
-  if(!all&&M.pax.length>24)h+='<button data-mfa="'+L.id+'" style="margin-top:8px;padding:5px 12px">Show all '+M.pax.length+'</button>';else if(all)h+='<button data-mfa="'+L.id+'" style="margin-top:8px;padding:5px 12px">Show fewer</button>';
+    const tags=[p.ty==='CHD'?'CHD '+p.age:'',...p.ssr,p.ff?insEsc((S.name||'').split(' ')[0].toUpperCase())+' '+p.ff:'',p.corp?'CORP':'',p.sim?simTag(p.sim):'',p.bags?p.bags+' bag'+(p.bags>1?'s':''):'no bags'].filter(Boolean),st=MFS[p.st];
+    h+='<div'+(full?' data-cm-passenger-row':'')+' style="display:flex;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12px"><b style="width:34px;flex:none">'+p.seat+'</b><span style="flex:1;min-width:0"><b>'+p.sn+'/'+p.gn+'</b> <span class="mut">'+p.ti+'</span><div class="mut" style="font-size:10.5px">'+tags.join(' &middot; ')+'</div></span><span style="font-size:10.5px;color:'+st[1]+';flex:none">'+st[0]+'</span></div>'});
+  if(!all&&M.pax.length>24)h+='<button data-mfa="'+L.id+'" style="margin-top:8px;padding:5px 12px">Show all '+M.pax.length+'</button>';else if(all&&!full)h+='<button data-mfa="'+L.id+'" style="margin-top:8px;padding:5px 12px">Show fewer</button>';
   h+=mfCargoHtml(L,r,f,t,n);
   h+='<div style="margin-top:10px;font-size:11px;font-weight:700">CREW</div>'+M.crew.map(c=>'<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-top:1px solid rgba(255,255,255,.06)"><span class="mut">'+c[0]+'</span><b>'+c[1]+'</b></div>').join('')
    +'<div class="mut" style="font-size:11px;margin-top:8px;line-height:1.5">Names are generated for this game and are not real people. CHD child, INF lap infant, WCHR wheelchair assistance, UMNR unaccompanied minor, PETC pet in cabin, VGML/KSML/DBML/GFML/MOML special meals. Check-in opens 24 hours before departure and closes 45 minutes before.</div></div>';return h}catch(e){return'<div class="mut">Manifest unavailable</div>'}}
@@ -5845,20 +5891,23 @@ function flChain(f,d0){const n=now(),key=f.reg+'|'+d0+'|'+Math.floor(n/10000)+'|
   C={};const t=TY[f.code],L=[];
   S.routes.forEach(r=>{if(r.reg!==f.reg)return;const g=geom(r,t);if(!g)return;for(let d=d0-1;d<=d0+1;d++){let wA=[0,0];try{wA=[wxLeg(r,t,g,0,dayStart(d))||0,wxLeg(r,t,g,1,dayStart(d))||0]}catch(e){}
     for(let k=0;k<nD(r,d);k++)for(let dir=0;dir<2;dir++){const std0=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN;if(std0<r.created)continue;L.push({lid:r.id+':'+d+':'+k+':'+dir,r,g,d,dir,std0,wA:wA[dir]})}}});
-  L.sort((a,b)=>a.std0-b.std0);let M=null;try{M=dvEff(f)}catch(e){}let carry=0,lastA=-1e18,weatherReady=0;
+  const order=leg=>leg.std0+(S.dispatch5?.[leg.lid]?.occMove?S.dispatch5[leg.lid].delay*MIN:0);
+  L.sort((a,b)=>order(a)-order(b));let M=null;try{M=dvEff(f)}catch(e){}let carry=0,lastA=-1e18,weatherReady=0;
   L.forEach(l=>{const{r,g,dir,lid}=l;if((S.early&&S.early[lid])||(S.cxl&&S.cxl[lid])||dvCx(lid))return;const sta=l.std0+g.b*MIN,P=S.dvs&&S.dvs[lid];
     if(P){const late=Math.max(0,Math.round((P.tA-sta)/MIN));C[lid]={lid,std:l.std0,atd:P.dep,ata:P.tA,sta,push:0,air:Math.round((P.tA-P.dep)/MIN),late,gk:0,wA:l.wA,dv:1};carry=Math.max(0,Math.min(150,late)-5);lastA=P.tA;return}
     const sh=(M&&M[lid])||0,std=l.std0+sh,orig=dir?r.d:r.o,dest=dir?r.o:r.d;
     const dispatch=S.dispatch5?.[lid];let gd=0,gTeam='',gShort=[];try{if(S.hubs?.includes(orig)){const estimate=gnDelay(orig,l.std0,lid,isCg(t),l.std0+(dispatch?.delay||0)*MIN);gd=estimate.d;gTeam=estimate.team;gShort=estimate.shortages}}catch(e){}
-    let tc=0;try{tc=disTech(f,lid,l.std0)||0}catch(e){}
+    const maintenance=dispatch?.kind==='swap'||dispatch?.kind==='lease'?{}:maintenanceQueue440.flight(f,l.std0);
+    let tc=0;try{if(!maintenanceQueue440.homeTurn(f,orig)&&!maintenance.release)tc=disTech(f,lid,l.std0)||0}catch(e){}
     if(std-lastA>4*HRMS)carry=0;const gk=sh?0:Math.max(0,Math.round(carry-.33*(g.turn||40)));
     let push=gd+tc+gk+(dispatch?.tail===f.reg&&dispatch.dep===l.std0?dispatch.delay||0:recovery9.holdFor(lid,f.reg,l.std0));let ax=0,hold=0;try{ax=disAtc(dest,sta,lid)||0}catch(e){}try{const wo=wxOps(dest,t,sta,lid,0);if(wo&&!wo.div&&wo.hold>0)hold=wo.hold}catch(e){}
     const air=Math.max(20,(dispatch?.tail===f.reg&&dispatch.dep===l.std0?dispatch.dur:g.ab||g.b)+Math.round(l.wA)+ax+hold);
-    const earliest=Math.max(std+push*MIN,weatherReady),pause=weatherOps439.pausedUntil(dest,earliest,n),atd=pause.at;
+    const paired=dispatch?.occOutbound?C[dispatch.occOutbound]:null;
+    const earliest=Math.max(std+push*MIN,weatherReady,maintenance.release||0,paired?paired.ata+dispatch.turn*MIN:0),pause=weatherOps439.pausedUntil(dest,earliest,n),atd=pause.at;
     const ata=weatherOps439.arrival(lid,atd+air*MIN,n),late=Math.max(0,Math.round((ata-sta)/MIN));
     if(atd>std+push*MIN||ata>atd+air*MIN)weatherReady=ata+g.turn*MIN;else weatherReady=0;
     push=Math.round((atd-std)/MIN);
-    C[lid]={lid,std,atd,ata,sta,push,air,late,gk,gd,gTeam,gShort,tc,ax,hold,wA:l.wA,airportPaused:pause.held};carry=Math.max(0,Math.min(150,late)-5);lastA=ata});
+    C[lid]={lid,std,atd,ata,sta,push,air,late,gk,gd,gTeam,gShort,tc,ax,hold,wA:l.wA,airportPaused:pause.held,maintenanceWaiting:maintenance.waiting,maintenanceDelay:Math.max(0,Math.ceil(((maintenance.release||0)-std)/MIN))};carry=Math.max(0,Math.min(150,late)-5);lastA=ata});
   FLC.set(key,C);if(FLC.size>300)FLC.delete(FLC.keys().next().value);return C}
 function flLeg(f,lid){try{const d=+String(lid).split(':')[1];return flChain(f,d)[lid]||null}catch(e){return null}}
 /* ---------- freighters: real fleet aircraft with main-deck and lower-deck cargo. Seats are "seat equivalents" of 100 kg so the whole airline engine can size them. ---------- */
@@ -7482,7 +7531,7 @@ loginView=function(msg){
   if(!s)h+='<div class="card" style="margin-top:14px"><b>'+(first?'Save your progress online':'Sign in to restore or back up')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">Sign in once to keep your airline safe and carry it to any device.</div><button class="pri" data-cl="in" style="width:100%;min-height:46px">'+wlG()+'Sign in with Google</button></div><div class="mut" style="text-align:center;margin:10px 0 2px;font-size:12px">or</div>';
   else h+='<div class="row" style="margin:12px 2px 2px;font-size:13px"><span class="mut">Signed in as '+esc(s.email||'your account')+'</span><button data-cl="out">Sign out</button></div>';
   h+='<div class="card" style="margin-top:8px"><b>'+(s?(PR.length||cloud.length?'Start another airline':'Start your airline'):'Play as a guest')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">'+(s?'Your airline will back up to your account automatically.':'Your airline stays on this device. You can sign in later from Settings to back it up.')+'</div><button class="pri" data-ac="guest" style="width:100%;min-height:46px">'+(s?'Start an airline':'Play as guest')+'</button></div>';
-  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v440</div>';
+  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v441</div>';
   AO(h);wlBg()};
 {const _u=clUi;clUi=function(){_u();if(document.getElementById('lgw')&&!CUR)loginView()}}
 
@@ -9207,7 +9256,7 @@ function createDesk(parts,i){
  body='<div class="cdHub">'+body.replace('placeholder="Search airport or city"','aria-label="Search airport or city" placeholder="Search airport or city"').replace('Start here','Launch airline →')+'</div><aside class="cdBrief"><div class="cdPhoto"><img data-off-blocks="B38M" alt="Boeing 737 MAX 8 in Off Blocks livery" src="'+offBlocksSrc("B38M")+'"></div><h3>Launch summary</h3>'+summary.map(([l,v])=>'<div><small>'+l+'</small><b>'+deskEscape(v)+'</b></div>').join('')+'</aside>'
  }else body='<div class="cdChoices">'+body+'</div>'
  const advance=last?'':'<button class="pri" data-wz="1">Continue &nbsp; →</button>'
- return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v440</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
+ return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v441</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
 }
 document.addEventListener('keydown',e=>{
  const el=e.target.closest('#createDesk [data-scn],#createDesk [data-pos],#createDesk [data-hmode],#createDesk div[data-hreg],#createDesk div[data-hsel]')
@@ -10867,7 +10916,7 @@ function shell(){
  document.body.classList.toggle('dHome',show&&tab==='ov')
  if(!show)return
  const N=by('tabs')
- N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v440</small>'
+ N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v441</small>'
  const top=document.querySelector('.hud .top')
  if(!by('dTools'))top.insertAdjacentHTML('afterbegin','<div id="dTools"><button title="Search" data-dcmd="more" aria-label="Find a screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg> <span>Search</span></button><button data-dcmd="alerts">Alerts</button></div>')
  if(!top.querySelector('.m5rail'))top.insertAdjacentHTML('afterbegin','<button type="button" class="m5rail" aria-controls="tabs">☰</button>');phone5.sync()
@@ -10898,7 +10947,7 @@ function hero(){
  const a=brandAircraft(f)
  const scene=Object.hasOwn(homeHubScene,S.base)?homeHubScene[S.base]:"gen"
  const scenery='<div class="dHubScenery" aria-hidden="true"><img alt="" decoding="async" fetchpriority="high" onerror="this.hidden=true" src="img/home-hubs/'+scene+'.webp"></div>'
- return '<div class="dHero">'+scenery+'<div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v440</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
+ return '<div class="dHero">'+scenery+'<div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v441</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
 }
 function metrics(){
  const w=actWin(),st=S.stat
@@ -11546,4 +11595,4 @@ body.dShell ob-network .nxGeo.m5focus .nxStage{min-height:0}
 </style><script src="bridge.v436.js"></script>
 <script src="booking-6d.v436.js"></script>
 <script src="revenue-6f.v436.js"></script>
-<script src="commercial-bridge.v436.js"></script><style>html:has(#morning-rush[open]){overflow:hidden}</style><script src="morning-rush.v436.js"></script><script src="last-connection.v436.js"></script><script src="challenge-bridge.v436.js"></script><script src="timetable-ui.v436.js"></script><script src="maintenance-ui.v436.js"></script><script src="recovery-ui.v436.js"></script><script src="renewal-ui.v436.js"></script><script src="finance-437.js"></script><script src="people-437.js"></script><script src="corporate-437.js"></script><script src="fleet-437.js"></script><link rel="stylesheet" href="fleet-hangar.v439.css"><script src="fleet-hangar.v439.js"></script><link rel="stylesheet" href="home-desktop.v439.css"><script src="home-desktop.v439.js"></script></body></html>
+<script src="commercial-bridge.v436.js"></script><style>html:has(#morning-rush[open]){overflow:hidden}</style><script src="morning-rush.v436.js"></script><script src="last-connection.v436.js"></script><script src="challenge-bridge.v436.js"></script><script src="timetable-ui.v436.js"></script><script src="maintenance-ui.v436.js"></script><script src="recovery-ui.v436.js"></script><script src="renewal-ui.v436.js"></script><script src="finance-437.js"></script><script src="people-437.js"></script><script src="corporate-437.js"></script><script src="fleet-437.js"></script><link rel="stylesheet" href="fleet-hangar.v439.css"><script src="fleet-hangar.v439.js"></script><script src="desktop-order-cabin.v439.js"></script><link rel="stylesheet" href="home-desktop.v439.css"><script src="home-desktop.v439.js"></script></body></html>

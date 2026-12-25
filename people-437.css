@@ -147,3 +147,89 @@ body.dShell #view:has(.people-workspace) { max-width: 100%; }
 }
 
 .ground-profile label{display:block;margin-top:7px}.ground-profile select{width:100%;margin:4px 0 9px}.ground-profile dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ground-profile dd{font-weight:700}
+.people-desktop .people-art {
+  position:relative; isolation:isolate; display:grid; justify-items:start; align-content:center; gap:6px;
+  min-height:150px; padding:20px 26px; border:1px solid var(--people-line); border-radius:14px; background:#102837;
+}
+.people-desktop .people-overview-art {min-height:230px}
+.people-art img,.people-art::before {position:absolute; inset:0; width:100%; height:100%; border-radius:inherit}
+.people-art img {z-index:-2; object-fit:cover; object-position:center 42%}
+.people-art::before {content:""; z-index:-1; background:linear-gradient(90deg,#102837 24%,#102837e0 41%,#10283744 73%,transparent)}
+.people-sub-art img {inset:0 0 0 auto; width:66%}
+.people-desktop .people-art h1 {font-size:clamp(28px,3vw,43px); line-height:1.1; letter-spacing:-.04em}
+.people-art p {margin:0; color:#daeaf5; font-weight:650}
+.people-art .people-back {min-height:36px; border:0; background:transparent; color:var(--people-mint); padding:0}
+.people-back::before {content:"‹" / ""; margin-right:5px}
+#view:has(.people-desktop) [data-nbk] {display:none}
+.people-desktop-tiles {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.people-desktop-tiles .people-desktop-tile {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding:0; overflow:hidden; text-align:left;
+  background:var(--people-card); border:1px solid var(--people-line); border-radius:12px; color:inherit;
+}
+.people-desktop-tiles .people-desktop-tile:hover {border-color:var(--people-mint)}
+.people-desktop-tile img {grid-column:1/-1; width:100%; height:clamp(105px,12vw,168px); object-fit:cover}
+.people-desktop-tile span {display:grid; gap:3px; min-width:0; padding:9px 12px}
+.people-desktop-tile strong {font-size:17px}
+.people-desktop-tile small {display:block; color:var(--people-muted)}
+.people-desktop-tile i {padding-right:12px; color:var(--people-mint); font-size:22px; font-style:normal}
+.people-attention {display:grid; gap:6px}
+.people-attention button {
+  display:grid; justify-items:start; text-align:left; color:#ffe0b1; background:#34291e; border-color:#685032;
+}
+.people-attention small {color:var(--people-muted)}
+.people-desktop .people-title,.people-crew-actions,.people-ground-controls {display:flex; align-items:center; gap:10px}
+.people-crew-actions {justify-content:flex-end}
+.people-ground-controls>.people-title {margin-right:auto}
+.people-ground-controls label {display:grid; gap:4px; color:var(--people-muted)}
+.people-reference {position:relative}
+.people-reference summary {
+  display:grid; place-items:center; width:30px; height:30px; background:var(--people-card); color:var(--people-mint);
+  border:1px solid var(--people-line); border-radius:50%; font-weight:800; cursor:pointer; list-style:none;
+}
+.people-reference summary::-webkit-details-marker {display:none}
+.people-reference-body {
+  position:absolute; z-index:5; left:0; top:calc(100% + 6px); width:300px; padding:11px;
+  background:var(--people-card); border:1px solid var(--people-line); border-radius:10px;
+}
+.people-reference-body .ground-profile {margin-bottom:0}
+.people-reference-body dl {display:grid; gap:8px}
+.people-reference-body dt,.people-row-labels {color:var(--people-muted)}
+.people-desktop .people-readiness-head {display:block}
+.people-desktop .people-readiness-head .people-photo {display:none}
+.people-ground-row {
+  display:grid; align-items:center; gap:7px; padding-block:6px; border-bottom:1px solid var(--people-line);
+}
+.people-ground-row {grid-template-columns:minmax(65px,1fr) minmax(30px,.55fr) minmax(36px,.6fr) minmax(48px,.65fr) auto}
+.people-ground-row button {font-size:12px; padding-inline:6px}
+.people-family-entry {border-top:1px solid var(--people-line); margin-top:8px}
+.people-family-entry>summary {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:9px 2px; cursor:pointer; color:inherit;
+}
+.people-family-entry>summary span {color:var(--people-muted); font-size:12px}
+.people-desktop .people-family-entry .people-coverage-row {
+  grid-template-columns:minmax(90px,1fr) minmax(78px,.75fr) minmax(95px,1fr) minmax(170px,auto);
+}
+.people-role-actions {display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px}
+.people-mx-crew h3 {margin:0; font-size:inherit}
+.people-crew-dialog:not([open]) {display:none}
+.people-crew-dialog[open] {
+  box-sizing:border-box; position:fixed; width:min(520px,calc(100vw - 32px)); max-height:calc(100vh - 40px);
+  margin:auto; overflow:auto; padding:16px; border:1px solid var(--people-line);
+  border-radius:14px; background:var(--people-card); color:inherit;
+}
+.people-crew-dialog::backdrop {background:#020912b8}
+.people-crew-dialog > header {display:flex; align-items:center; justify-content:space-between; gap:12px}
+.people-crew-dialog h2,.people-crew-dialog dl {margin:0}
+.people-crew-dialog > dl > div {display:flex; justify-content:space-between; gap:12px}
+.people-bases-dialog[open] {width:min(740px,calc(100vw - 32px))}
+.people-bases-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.people-bases-form label {display:grid;gap:4px}
+.people-base-transfer-actions {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.people-base-counts dl {display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:6px}
+.people-base-flight {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--people-line)}
+.people-base-flight small {display:block;color:var(--people-muted)}
+.people-base-flight .people-warn {color:#ffd092;text-align:right}
+.people-mx-form {display:grid; gap:6px; margin-top:6px}
+.people-mx-form label {display:grid; gap:3px; color:var(--people-muted); font-size:12px}
+.people-mx-form :is(select,input) {width:100%; min-width:0}

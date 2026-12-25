@@ -3,32 +3,57 @@
   const esc=deskEscape;
   const media=matchMedia('(min-width: 961px) and (min-height: 551px) and (pointer: fine)');
   const assets='img/fleet-hangar/';
+  const otherMakers='Other manufacturers', groupedMakers='Sukhoi / Irkut / Ilyushin';
   const manufacturerArt={
-    Airbus:{key:'airbus',logo:'svg'},
-    Boeing:{key:'boeing',logo:'svg'},
-    Embraer:{key:'embraer',logo:'png'}
+    Airbus:['airbus',[26.5,40,47,17],'airbus.svg','png'],
+    ATR:['atr',[35,27,31,17],'atr.jpg'],
+    BAe:['bae',[36,34,28,14],'',null,'British Aerospace'],
+    Beechcraft:['beechcraft',[30,35.5,42,12],'beechcraft.svg'],
+    Boeing:['boeing',[28,36.5,44,16],'boeing.png','png'],
+    Bombardier:['bombardier',[30,29,43,13],'bombardier.svg'],
+    COMAC:['comac',[27,32,38,13],'comac.jpg'],
+    Cessna:['cessna',[25,30,50,14],'cessna-horizontal.png'],
+    'De Havilland Canada':['de-havilland-canada',[19,27,65,17],'de-havilland-canada.svg'],
+    Embraer:['embraer',[28.5,32.5,43,16],'embraer.svg','png'],
+    Fokker:['fokker',[33,37,34,13]],
+    Gulfstream:['gulfstream',[29,34,45,10],'gulfstream.svg'],
+    'McDonnell Douglas':['mcdonnell-douglas',[15.5,40,70,11]],
+    [otherMakers]:['other',[29,31,42,12]],
+    Saab:['saab',[40,28.5,28,12],'saab.svg'],
+    [groupedMakers]:['sukhoi-irkut-ilyushin',[20,25,60,12]],
+    Tupolev:['tupolev',[33,33.5,36,13]]
+  };
+  const categories={
+    airliners:['Airliners','Regional jets, turboprops and passenger airliners','A20N'],
+    business:['Business & corporate jets','Executive jets and corporate aircraft','C700'],
+    freighters:['Freighters','Purpose-built cargo aircraft and passenger-to-freighter conversions','B77F'],
+    light:['Light aircraft','Small utility aircraft, including the Cessna Caravan','C208']
+  };
+  const acquisitions={
+    new:['Buy new','Order directly from a manufacturer','buy-new'],
+    sale:['Buy second-hand','Browse available pre-owned aircraft','second-hand'],
+    lease:['Lease','Browse aircraft offered by lessors','lease']
   };
   const gates={KIN:['kingston-gate','Norman Manley International'],NAS:['nassau-gate','Lynden Pindling International']};
   const groundArt=new Set(['E175','E190','A320','A321','B738','B789']);
   const airport=code=>AP[code]?.city ? AP[code].city+' · '+code : code;
   let airline, query='', selected='', rosterScroll=0;
   let fleetSection='home';
-  let marketAirline, maker='', family='', offerCode='', offerKind='', offerSort='price';
+  let marketAirline, category='', method='', browsingMakers=false, maker='', family='', offerCode='', offerSort='price';
 
   const step=(action,label,value='')=>`<button type="button" data-desktop-fleet="${action}" data-fleet-value="${esc(value)}">${esc(label)}</button>`;
   const path=entries=>`<nav class="fleet439-path" aria-label="Fleet location">${entries.join('<span aria-hidden="true">/</span>')}</nav>`;
   const fleetLink=()=>step('home','‹ Fleet');
   const illustration=code=>`<span class="fleet439-type-art"><img loading="lazy" src="${esc(offBlocksSrc(code))}" alt=""></span>`;
-  function manufacturerArtwork(name,code) {
-    const art=manufacturerArt[name];
-    if (!art) return illustration(code);
-    const base=assets+'manufacturer-'+art.key;
-    return `<span class="fleet439-manufacturer-art" data-manufacturer="${art.key}">
-      <img class="fleet439-factory-exterior" src="${base}-exterior.png" alt="">
-      <img class="fleet439-manufacturer-logo" src="${base}-logo.${art.logo}" alt=""></span>`;
+  function manufacturerArtwork(name) {
+    const [key,[x,y,w,h],mark,ext='jpg',label=name]=manufacturerArt[name]||manufacturerArt[otherMakers];
+    const logo=mark?`<img loading="lazy" src="${assets}marks/${mark}" alt="">`:`<b>${esc(label)}</b>`;
+    return `<span class="fleet439-manufacturer-art" data-manufacturer="${key}">
+      <img class="fleet439-factory-exterior" loading="lazy" src="${assets}manufacturer-${key}-exterior.${ext}" alt="">
+      <span class="fleet439-factory-sign" aria-hidden="true" style="--x:${x}%;--y:${y}%;--w:${w}%;--h:${h}%">${logo}</span></span>`;
   }
   const tile=(action,value,title,description,art)=>`<button type="button" class="fleet439-tile" data-desktop-fleet="${action}" data-fleet-value="${esc(value)}">
-    ${art}<span class="fleet439-tile-text"><strong>${esc(title)}</strong><small>${esc(description)}</small></span><span class="fleet439-tile-arrow" aria-hidden="true">›</span></button>`;
+    ${art}<span class="fleet439-tile-text"><strong>${esc(title)}</strong>${description?`<small>${esc(description)}</small>`:''}</span><span class="fleet439-tile-arrow" aria-hidden="true">›</span></button>`;
 
   function view() {
     if (fleetSection==='hangar') return '<div class="fleet-workspace"><ob-fleet-hangar></ob-fleet-hangar></div>';
@@ -39,12 +64,22 @@
       ${tile('market','','Aircraft Market','Browse new, used and leased aircraft',factory)}</div></section>`;
   }
 
+  function marketCategory(type) {
+    if (isCg(type)) return 'freighters';
+    if (['C208','BE35'].includes(type[0])) return 'light';
+    return BIZJ.includes(type[0])?'business':'airliners';
+  }
+
+  function marketRows() {
+    return mkMk().filter(row=>method==='lease'?row.kind==='lease':row.kind!=='lease');
+  }
+
   function catalog(listings) {
-    const available=new Set(listings.map(listing=>listing.t[0]));
+    const types=method==='new'?T.filter(type=>!type[17]):[...new Map(listings.map(row=>[row.t[0],row.t])).values()];
     const makers=new Map();
-    for (const type of T) {
-      if (type[17]&&!available.has(type[0])) continue;
-      const name=mkOf(type), group=faOf(type);
+    for (const type of types) {
+      if (marketCategory(type)!==category) continue;
+      const [name,group]=type[0]==='C208'?['Cessna','Caravan']:[mkOf(type),faOf(type)];
       if (!makers.has(name)) makers.set(name,new Map());
       const families=makers.get(name);
       if (!families.has(group)) families.set(group,[]);
@@ -53,57 +88,130 @@
     return makers;
   }
 
+  function countLabel(count,singular,plural=singular+'s') {
+    return count+' '+(count===1?singular:plural);
+  }
+
+  function chooseAcquisition() {
+    const prefix=category==='airliners'?'':category+'-';
+    return Object.entries(acquisitions).map(([key,[label,,photo]])=>
+      tile('method',key,label,'',`<span class="fleet439-market-scene"><img src="${assets}acquisition/${prefix}${photo}-off-blocks.jpg" alt=""></span>`)).join('');
+  }
+
+  function makerCards(makers) {
+    if (maker===otherMakers) {
+      const count=makers.get(groupedMakers)?.size||0;
+      return tile('manufacturer',groupedMakers,groupedMakers,count?countLabel(count,'family','families'):'No aircraft available',manufacturerArtwork(groupedMakers))+
+        (makers.has(otherMakers)?tile('manufacturer',otherMakers,'Other aircraft families',countLabel(makers.get(otherMakers).size,'family','families'),manufacturerArtwork(otherMakers)):'');
+    }
+    const names=[...makers.keys()].filter(name=>name!==groupedMakers&&name!==otherMakers).sort((a,b)=>a.localeCompare(b));
+    names.push(otherMakers);
+    return names.map(name=>tile(name===otherMakers?'other':'manufacturer',name,name,
+      name===otherMakers?'Includes Sukhoi, Irkut and Ilyushin':countLabel(makers.get(name).size,'family','families'),
+      manufacturerArtwork(name))).join('');
+  }
+
+  function familyCards(makers) {
+    const groups=maker?[[maker,makers.get(maker)||new Map()]]:[...makers].sort(([a],[b])=>a.localeCompare(b));
+    return groups.flatMap(([name,families])=>[...families].sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).map(([group,types])=>{
+      const sample=types.find(type=>type[0]===categories[category][2])||types[0];
+      return tile('family',name+'|'+group,group,(maker?'':name+' · ')+countLabel(types.length,'model'),illustration(sample[0]));
+    })).join('');
+  }
+
+  function marketHelp(title,details) {
+    const description=Array.isArray(details)?'<dl>'+details.map(([label,text])=>`<dt>${esc(label)}</dt><dd>${esc(text)}</dd>`).join('')+'</dl>':`<p>${esc(details)}</p>`;
+    return `<button class="fleet439-info" type="button" data-desktop-fleet="info" aria-label="${esc(title)} information" aria-haspopup="dialog">i</button>
+      <dialog class="fleet439-help" aria-labelledby="fleet439-help-title">
+        <header><h2 id="fleet439-help-title">${esc(title)} information</h2><form method="dialog"><button type="submit" autofocus>Close</button></form></header>
+        ${description}</dialog>`;
+  }
+
   function marketView() {
-    if (marketAirline!==S) { marketAirline=S; maker=family=offerCode=offerKind=''; offerSort='price'; }
-    const listings=mkMk(), makers=catalog(listings), families=makers.get(maker);
-    const models=families?.get(family);
+    if (marketAirline!==S) { marketAirline=S; resetMarket(); }
     const crumbs=[fleetLink()];
-    if (families) crumbs.push(step('maker','Aircraft Market'));
-    if (models) crumbs.push(step('maker',maker,maker));
-    if (offerCode&&models?.some(type=>type[0]===offerCode)) {
-      crumbs.push(step('family',family,family));
-      return `<section class="fleet-workspace">${path(crumbs)}<h1>${esc(TY[offerCode][1])}</h1>
-        ${marketOffers(listings)}</section>`;
-    }
-    let title='Aircraft Market', prompt='Choose a manufacturer', cards;
-    if (models) {
-      title=family; prompt='';
-      const locked=newLocked();
-      cards=models.map(type=>marketModel(type,listings,locked)).join('');
-    } else if (families) {
-      title=maker; prompt='Choose an aircraft family';
-      cards=[...families].map(([name,types])=>tile('family',name,name,
-        types.length+' '+(types.length===1?'model':'models'),illustration(types[0][0]))).join('');
+    let title='Aircraft Market', context='', help=Object.values(categories), body='', cards='', grid='fleet439-tiles';
+    if (!category) {
+      cards=Object.entries(categories).map(([key,[label,,code]])=>tile('category',key,label,'',illustration(code))).join('');
     } else {
-      cards=[...makers].sort(([a],[b])=>a.localeCompare(b)).map(([name,groups])=>
-        tile('maker',name,name,groups.size+' '+(groups.size===1?'family':'families'),
-          manufacturerArtwork(name,groups.values().next().value[0][0]))).join('');
+      const label=categories[category][0];
+      crumbs.push(step('market','Aircraft Market'));
+      if (!method) {
+        title=label;
+        help=Object.values(acquisitions);
+        cards=chooseAcquisition();
+        grid+=' fleet439-catalog';
+      } else {
+        const listings=method==='new'?[]:marketRows();
+        const makers=catalog(listings);
+        crumbs.push(step('category',label,category));
+        context=label+' · '+acquisitions[method][0];
+        grid+=' fleet439-catalog';
+        if (method!=='new'&&(browsingMakers||maker||family)) crumbs.push(step('all-families','All families'));
+        if (maker) crumbs.push(step('manufacturers','Manufacturers'));
+        if (maker===groupedMakers) crumbs.push(step('other',otherMakers));
+        if (family) crumbs.push(step('manufacturer',maker,maker));
+        if (offerCode) {
+          title=TY[offerCode][1];
+          crumbs.push(step('family',family,maker+'|'+family));
+          help=method==='lease'?'Review the rent, deposit and lessor terms before confirming.':'Review the price and aircraft condition before confirming.';
+          body=marketOffers(listings);
+        } else if (family) {
+          title=family;
+          help='Review aircraft specifications and available offers for this family.';
+          const locked=method==='new'&&newLocked();
+          cards=(makers.get(maker)?.get(family)||[]).map(type=>marketModel(type,listings,locked)).join('');
+        } else if (browsingMakers) {
+          title=maker||'Manufacturers';
+          help='Select a factory to see the aircraft families available for this acquisition method.';
+          cards=makerCards(makers);
+          grid+=' fleet439-manufacturers';
+        } else {
+          title=maker||'Aircraft families';
+          help=method==='new'?'Select a family to see aircraft available for manufacturer orders.':
+            'Select a family to see eligible models. Browse by manufacturer opens the factory tiles.';
+          if (method!=='new') body=`<div class="fleet439-market-tools">${step('manufacturers','Browse by manufacturer')}</div>`;
+          cards=familyCards(makers);
+        }
+      }
     }
-    return `<section class="fleet-workspace">${path(crumbs)}<header class="fleet-heading"><div><h1>${esc(title)}</h1>
-      ${prompt?`<p>${prompt}</p>`:''}</div></header><div class="fleet439-tiles ${models?'':'fleet439-catalog'}">${cards}</div></section>`;
+    if (!offerCode) body+=cards?`<div class="${grid}">${cards}</div>`:'<p class="fleet-panel">No aircraft are available in this group.</p>';
+    return `<section class="fleet-workspace fleet439-market">${path(crumbs)}<header class="fleet-heading"><div>
+      <div class="fleet439-market-title"><h1>${esc(title)}</h1>${marketHelp(title,help)}</div>
+      ${context?`<p>${esc(context)}</p>`:''}</div></header>${body}</section>`;
   }
 
   function marketModel(type,listings,marketLock) {
     const [code,name,size,seats]=type;
-    const offers=listings.filter(row=>row.t[0]===code);
-    const used=offers.filter(row=>row.kind!=='lease').length, leases=offers.length-used;
-    const newOrder=type[17]?'':marketLock||acLock(type)
-      ? '<span class="fleet439-unavailable">New order locked</span>'
-      : `<button type="button" data-ord="${code}">New · ${money(type[13])}</button>`;
-    const actions=[newOrder,used?step('sale','Used · '+used,code):'',leases?step('lease','Lease · '+leases,code):''].join('');
+    const count=listings.filter(row=>row.t[0]===code).length;
+    const reason=marketLock?'New orders unlock at Level '+marketLock:method==='new'?acLock(type):'';
+    const action=method!=='new'?step('offers','View '+countLabel(count,'listing'),code):reason?
+      `<span class="fleet439-unavailable">${esc(reason)}</span>`:
+      step('order', (type[14]==='upcoming'?'Preorder':'Order new')+' · '+money(type[13]),code);
     return `<article class="fleet-panel fleet439-model">${illustration(code)}<div class="fleet439-model-body">
       <h2>${esc(name)}</h2><p>${esc(size)} · ${type[23]?type[23]+' t payload':seats+' seats'}</p>
-      <div class="fleet439-model-actions">${actions||'<span>No current offers</span>'}</div></div></article>`;
+      <div class="fleet439-model-actions">${action}</div></div></article>`;
   }
 
   function marketOffers(listings) {
-    const offers=listings.filter(row=>row.t[0]===offerCode&&(row.kind==='lease')===(offerKind==='lease'));
-    offers.sort((a,b)=>offerSort==='age'?a.age-b.age:offerSort==='cond'?b.cond-a.cond:offerKind==='lease'?a.lease-b.lease:a.v-b.v);
+    const leasing=method==='lease';
+    const offers=listings.filter(row=>row.t[0]===offerCode).map(row=>({row,quote:leasing?minOffer(row):null}));
+    const price=offer=>leasing?(offer.quote?.lease??Infinity):offer.row.v;
+    offers.sort((a,b)=>offerSort==='age'?a.row.age-b.row.age:offerSort==='cond'?b.row.cond-a.row.cond:price(a)-price(b));
     const sorting=[['price','Price'],['age','Age'],['cond','Condition']].map(([key,label])=>
       `<button type="button" data-desktop-fleet="sort" data-fleet-value="${key}" aria-pressed="${offerSort===key}">${label}</button>`).join('');
-    return `<div class="fleet439-offer-bar"><strong>${offerKind==='lease'?'For lease':'For sale'}</strong>
+    const cards=offers.map(({row,quote})=>{
+      const seller=leasing?(quote?.les.n||LESM[row.les]?.n||'Lessor'):(row.seller?.n||'Seller');
+      const cost=leasing?(quote?money(amtL(quote.lease))+(S.bill==='week'?'/wk':'/mo'):'Lease unavailable'):money(row.v);
+      return `<article class="fleet-panel fleet439-model"><div class="fleet439-model-body">
+        <h2>${esc(cost)}</h2><p>${esc(seller)} · ${row.year} · ${row.cond}% condition</p>
+        <p>${row.fh.toLocaleString()} flight hours · C-check in ${Math.round(row.cdue*270)} FH${quote?' · '+money(quote.dep)+' deposit':''}</p>
+        <div class="fleet439-model-actions">${!leasing||quote?step('deal','Review '+(leasing?'lease':'purchase'),row.id):''}</div>
+        </div></article>`;
+    }).join('');
+    return `<div class="fleet439-offer-bar"><strong>${offers.length} aircraft ${leasing?'for lease':'for sale'}</strong>
       <div class="fleet-filters" role="group" aria-label="Sort aircraft listings">${sorting}</div></div>
-      <div class="fleet439-tiles">${offers.length?offers.map(row=>mkU(row)).join(''):'<p class="fleet-panel">No matching listings right now.</p>'}</div>`;
+      <div class="fleet439-tiles">${cards||'<p class="fleet-panel">No matching listings right now.</p>'}</div>`;
   }
 
   function aircraftRow(aircraft,n) {
@@ -224,6 +332,85 @@
   }
   customElements.define('ob-fleet-hangar',DesktopFleetHangar);
   window.desktopFleet439={media,view,marketView,get showRenewal(){return !media.matches||fleetSection==='hangar';}};
+
+  function resetMarket() {
+    category=method=maker=family=offerCode='';
+    browsingMakers=false;
+    offerSort='price';
+  }
+
+  const originalDrawDeal=drawDeal;
+  let displayedDeal, displayedListing;
+  drawDeal=function() {
+    const result=originalDrawDeal.apply(this,arguments);
+    const overlay=document.getElementById('deal');
+    if (!overlay) {
+      displayedDeal=displayedListing=null;
+      return result;
+    }
+    if (!media.matches||tab!=='used'||DEAL?.k!=='used'||!DEAL.wz) {
+      overlay.removeAttribute('data-desktop-acquisition');
+      return result;
+    }
+    if (displayedDeal!==DEAL) {
+      displayedDeal=DEAL;
+      displayedListing=mkMk().find(row=>row.id===DEAL.id);
+    }
+    const listing=displayedListing;
+    if (!listing) {
+      overlay.removeAttribute('data-desktop-acquisition');
+      return result;
+    }
+    showDesktopAcquisition(overlay,listing);
+    return result;
+  };
+
+  function showDesktopAcquisition(overlay,listing) {
+    const lease=DEAL.mode==='lease',type=listing.t;
+    const stages=acqStages(DEAL,type),current=stages[DEAL.i||0];
+    const header=overlay.querySelector('.ih'),footer=overlay.querySelector('.ft');
+    if (!header||!footer) return;
+    const title=lease?'Aircraft lease':'Second-hand purchase';
+    const counterparty=lease?(LESM[DEAL.ls||listing.les]?.n||'Lessor'):(listing.seller?.n||'Seller');
+    const shell=document.createElement('div');
+    shell.className='fleet439-acquisition';
+    shell.innerHTML=`<aside class="fleet439-acquisition-aircraft" aria-label="Selected aircraft">
+      ${illustration(type[0])}<div><h2>${esc(type[1])}</h2>
+      <p>${esc(type[0])} · ${esc(type[23]?type[23]+' t payload':type[3]+' seats')}</p>
+      <dl><dt>${lease?'Lessor':'Seller'}</dt><dd>${esc(counterparty)}</dd>
+      <dt>Year</dt><dd>${esc(listing.year)}</dd>
+      <dt>Condition</dt><dd>${esc(listing.cond)}%</dd>
+      <dt>Flight hours</dt><dd>${listing.fh.toLocaleString()}</dd></dl></div></aside>
+      <section class="fleet439-acquisition-panel" aria-label="${title}"></section>`;
+    const panel=shell.querySelector('section');
+    const progress=document.createElement('ol');
+    progress.className='fleet439-acquisition-progress';
+    progress.setAttribute('aria-label',title+' steps');
+    for (const key of stages) {
+      const label=document.createElement('li');
+      label.textContent=ACQ_LB[key];
+      if (key===current) label.setAttribute('aria-current','step');
+      progress.append(label);
+    }
+    header.append(progress);
+    const detail=document.createElement('div');
+    detail.className='fleet439-acquisition-detail';
+    const heading=document.createElement('h2');
+    heading.textContent=ACQ_LB[current];
+    detail.append(heading);
+    const stageNodes=[...overlay.children].filter(node=>node!==header&&node!==footer);
+    if (current==='terms'&&stageNodes[0]?.querySelector('img[data-off-blocks]')) stageNodes.shift().remove();
+    detail.append(...stageNodes);
+    const back=header.querySelector('[data-ad="back"]');
+    if (back) {
+      back.textContent='Back';
+      footer.querySelector('.r')?.prepend(back);
+    }
+    panel.append(header,detail,footer);
+    overlay.dataset.desktopAcquisition=lease?'lease':'purchase';
+    overlay.replaceChildren(shell);
+  }
+
   document.addEventListener('click',event=>{
     if (!media.matches) return;
     if (event.target.closest('#tabs [data-t="flm"]')) fleetSection='home';
@@ -231,10 +418,31 @@
     if (!button||!['flm','used'].includes(tab)) return;
     const action=button.dataset.desktopFleet, value=button.dataset.fleetValue;
     if (action==='home'||action==='hangar') {fleetSection=action;tab='flm';}
-    if (action==='market') {maker=family=offerCode=offerKind='';tab='used';}
-    if (action==='maker') {maker=value;family=offerCode='';}
-    if (action==='family') {family=value;offerCode='';}
-    if (action==='lease'||action==='sale') {offerCode=value;offerKind=action;offerSort='price';}
+    if (action==='market') {resetMarket();tab='used';}
+    if (action==='category') {resetMarket();category=value;}
+    if (action==='method') {method=value;maker=family=offerCode='';browsingMakers=method==='new';}
+    if (['other','manufacturers','manufacturer','all-families'].includes(action)) {
+      maker=action==='other'?otherMakers:action==='manufacturer'?value:'';
+      browsingMakers=action==='other'||action==='manufacturers';
+      family=offerCode='';
+    }
+    if (action==='family') {[maker,family]=value.split('|');offerCode='';}
+    if (action==='offers') {offerCode=value;offerSort='price';}
+    if (action==='info') {
+      button.nextElementSibling.showModal();
+      return;
+    }
+    if (action==='order') {
+      const type=TY[value];
+      if (method==='new'&&type&&!type[17]&&!newLocked()&&!acLock(type)) openDeal('new',value);
+      return;
+    }
+    if (action==='deal') {
+      const listing=marketRows().find(row=>row.id===value&&row.t[0]===offerCode);
+      if (listing) openDeal('used',listing.id,method==='lease'?'lease':'buy');
+      else {toast('This listing is no longer available',1);render();}
+      return;
+    }
     if (action==='sort') offerSort=value;
     render();
     if (action==='sort') {
@@ -245,5 +453,11 @@
       if (heading) {heading.tabIndex=-1;heading.focus({preventScroll:true});}
     }
   },true);
-  media.addEventListener('change',()=>{if(['flm','used'].includes(tab)&&S.hubs?.length&&!LOCKED)render();});
+  media.addEventListener('change',()=>{
+    if (tab==='used'&&DEAL?.k==='used'&&document.getElementById('deal')) {
+      if (DEAL.sg) document.getElementById('deal').removeAttribute('data-desktop-acquisition');
+      else drawDeal();
+    }
+    if (['flm','used'].includes(tab)&&S.hubs?.length&&!LOCKED) render();
+  });
 })();

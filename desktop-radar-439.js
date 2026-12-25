@@ -87,7 +87,8 @@ const desktopRadar439 = (() => {
     const current = MSEL?.fl || MSEL?.rv || MSEL?.dl ? null : events.find(event=>event.id===selectedStorm);
     const buttons = events.map(event=>'<button type="button" data-wxr="storm:'+insEsc(event.id)+'" aria-pressed="'+(current===event)+'"><strong>'+insEsc(event.nm)+'</strong><small>Category '+event.sev+'</small></button>').join('');
     const track = current ? '<p>Shaded wind area · dashed forecast track<br>Forecast cone shows where the centre may travel.</p>' : '';
-    radarSet('radar439-weather','<div class="radar439-storms">'+buttons+track+'<button type="button" data-wxr="ops">Weather decisions in OCC →</button></div>');
+    radarSet('radar439-weather','<div class="radar439-storms">'+buttons+track+
+      (current?'<button type="button" data-wxr="ops">Manage airport restrictions →</button>':'')+'</div>');
   }
 
   function selectionButtons(flight) {

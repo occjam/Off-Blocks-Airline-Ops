@@ -34,6 +34,9 @@ ob-fleet-hangar .fleet-heading p { color: var(--fleet-muted); }
 .fleet439-path button { min-height: 30px; padding: 4px 3px; border: 0; background: transparent; color: var(--fleet-accent); font-weight: 650; }
 .fleet439-tiles { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 13px; }
 .fleet439-catalog { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.fleet439-manufacturers { align-items: stretch; grid-auto-rows: 1fr; }
+.fleet439-manufacturers .fleet439-tile { grid-template-rows: auto 1fr; }
+.fleet439-manufacturers .fleet439-tile-text { align-content: start; overflow-wrap: anywhere; }
 .fleet439-tile { position: relative; display: grid; width: 100%; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--fleet-line); border-radius: 12px; background: #0f2635; text-align: left; }
 .fleet439-tile:hover { border-color: var(--fleet-accent); background: #153542; }
 .fleet439-hero { position: relative; display: block; height: clamp(135px,18vw,220px); overflow: hidden; }
@@ -45,14 +48,95 @@ ob-fleet-hangar .fleet-heading p { color: var(--fleet-muted); }
 .fleet439-tile-arrow { position: absolute; right: 13px; bottom: 17px; color: var(--fleet-accent); font-size: 24px; line-height: 1; }
 .fleet439-type-art { display: grid; align-items: center; height: clamp(96px,12vw,151px); padding: 8px 12px; background: radial-gradient(ellipse at 65% 78%,#265a6f,#132f42 75%); }
 .fleet439-type-art img { display: block; width: 100%; max-height: 100%; object-fit: contain; }
-.fleet439-manufacturer-art { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; background: #f4f6f8; }
-.fleet439-factory-exterior { display: block; width: 100%; height: 100%; object-fit: cover; }
-.fleet439-manufacturer-logo { position: absolute; top: var(--manufacturer-sign,41%); left: 50%; width: 36%; max-height: 11%; object-fit: contain; transform: translate(-50%,-50%); mix-blend-mode: multiply; }
-.fleet439-manufacturer-art[data-manufacturer="airbus"] { --manufacturer-sign: 49%; }
-.fleet439-manufacturer-art[data-manufacturer="boeing"] { --manufacturer-sign: 44%; }
+.fleet439-manufacturer-art, .fleet439-market-scene { position: relative; display: block; width: 100%; aspect-ratio: 1.8; overflow: hidden; background: #132a38; }
+.fleet439-factory-exterior, .fleet439-market-scene img { display: block; width: 100%; height: 100%; }
+.fleet439-market-scene img { object-fit: cover; }
+.fleet439-factory-sign {
+  position: absolute; top: var(--y); left: var(--x); width: var(--w); height: var(--h);
+  display: grid; place-items: center; container-type: inline-size; overflow: hidden;
+  background: linear-gradient(#f3f5f7,#d8dfe4); border: 1px solid #7889967a; box-shadow: 0 2px 3px #0a19256b;
+  color: #1c3040;
+}
+.fleet439-factory-sign img { position: absolute; inset: 9% 8%; width: 84%; height: 82%; object-fit: contain; mix-blend-mode: multiply; }
+[data-manufacturer="boeing"] .fleet439-factory-sign img { transform: scale(1.55); }
+[data-manufacturer="cessna"] .fleet439-factory-sign img { inset-block: 3%; height: 94%; }
+.fleet439-factory-sign b { font: 750 clamp(6px,7.5cqi,15px)/1 "Segoe UI",system-ui,sans-serif; text-transform: uppercase; white-space: nowrap; letter-spacing: .045em; }
+.fleet439-market-title { display: flex; align-items: center; gap: 12px; }
+.fleet439-market-title .fleet439-info { display: grid; place-items: center; flex: none; width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; color: var(--fleet-accent); font-weight: 700; }
+.fleet439-help { position: fixed; inset: 0; width: min(500px,calc(100% - 32px)); margin: auto; padding: 18px 22px; border: 1px solid var(--fleet-line); border-radius: 12px; background: #102634; color: #edf6ff; }
+.fleet439-help::backdrop { background: #020910b3; }
+.fleet439-help header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fleet439-help h2 { margin: 0; font-size: 1.2rem; }
+.fleet439-help dl { margin: 14px 0 0; }
+.fleet439-help dt { margin: 10px 0 0; font-weight: 700; }
+.fleet439-help dd { margin: 2px 0 0; color: var(--fleet-muted); }
+.fleet439-market-tools { margin: 0 0 12px; }
+.fleet439-market .fleet439-type-art { height: clamp(130px,14vw,206px); overflow: hidden; }
+.fleet439-market .fleet439-type-art img { height: 100%; min-height: 0; }
 .fleet439-model { padding: 0; overflow: hidden; }
 .fleet439-model-body { padding: 12px 14px; }
 .fleet439-model-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.fleet439-model-actions [data-ord] { background: #16454b; border-color: #579c92; color: #d5fffa; }
+.fleet439-model-actions [data-desktop-fleet="order"] { background: #16454b; border-color: #579c92; color: #d5fffa; }
 .fleet439-unavailable { color: var(--fleet-muted); font-size: 13px; }
 .fleet439-offer-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* The desktop market uses the same live deal controls inside a two-panel layout. */
+#deal[data-desktop-acquisition] { padding: 30px clamp(22px,4vw,55px); }
+.fleet439-acquisition { display: grid; grid-template-columns: minmax(240px,.85fr) minmax(0,1.5fr); align-items: start; gap: 18px; max-width: 1170px; margin: auto; }
+.fleet439-acquisition-aircraft, .fleet439-acquisition-panel { min-width: 0; background: var(--panel,#102634); border: 1px solid var(--line,#2a495b); border-radius: 14px; }
+.fleet439-acquisition-aircraft { overflow: hidden; position: sticky; top: 0; }
+.fleet439-acquisition-aircraft .fleet439-type-art { height: clamp(155px,17vw,235px); overflow: hidden; }
+.fleet439-acquisition-aircraft .fleet439-type-art img { height: 100%; min-height: 0; }
+.fleet439-acquisition-aircraft > div { padding: 16px 20px 20px; }
+.fleet439-acquisition-aircraft h2, .fleet439-acquisition-aircraft p { margin: 0 0 7px; }
+.fleet439-acquisition-aircraft p, .fleet439-acquisition-aircraft dt { color: var(--mut,#acc6d6); }
+.fleet439-acquisition-aircraft dl { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 7px 14px; margin-bottom: 0; }
+.fleet439-acquisition-aircraft dd { margin: 0; text-align: right; }
+#deal[data-desktop-acquisition] .ih { border-radius: 14px 14px 0 0; padding: 13px 17px 12px; }
+#deal[data-desktop-acquisition] .ih .ip, #deal[data-desktop-acquisition] .ih .is { display: none; }
+.fleet439-acquisition-progress { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 11px 0 0; padding: 0; }
+.fleet439-acquisition-progress li { padding: 4px 8px; border: 1px solid var(--line,#2a495b); border-radius: 6px; color: var(--mut,#acc6d6); font-size: .85rem; }
+.fleet439-acquisition-progress [aria-current="step"] { color: #d4fff7; background: #165054; border-color: #519d91; }
+.fleet439-acquisition-detail { padding: 10px 5px 13px; }
+.fleet439-acquisition-detail h2 { margin: 6px 12px; font-size: 1.2rem; }
+#deal[data-desktop-acquisition] .ft { position: sticky; bottom: 0; border-radius: 0 0 14px 14px; }
+
+
+/* Whole-row cabin map in desktop manufacturer orders only. */
+#cab > .desktop-order-cabin { width: min(850px,95vw)!important; max-width: 850px!important; border-radius: 14px!important; --accent:var(--teal,#55e5cf); --muted:var(--mut,#acc6d6); }
+.desktop-order-cabin .desktop-cabin-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+.desktop-order-cabin .desktop-cabin-heading h2 { margin:0; font-size:1.15rem; }
+.desktop-order-cabin .desktop-cabin-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.desktop-order-cabin .desktop-cabin-price { margin-top:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+.desktop-order-cabin .desktop-cabin-control { cursor:pointer; width:auto; background:#132b3a; color:inherit; padding:6px 8px; border-radius:7px; border:1px solid var(--line); }
+.desktop-order-cabin .order-field { display:grid; gap:4px; color:var(--muted); }
+.desktop-order-cabin .order-field input { min-width:0; width:100%; padding:7px; }
+.desktop-order-cabin .deal-warning { color:#ffc977; }
+.desktop-order-cabin .order-cabin { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.desktop-order-cabin .order-capacity { margin: 0; }
+.desktop-order-cabin .cabin-editor { display: grid; grid-template-columns: minmax(0,1fr) minmax(170px,.9fr); gap: 13px; }
+.desktop-order-cabin .cabin-editor-controls { display: grid; align-content: start; gap: 9px; }
+.desktop-order-cabin .cabin-editor-controls h3 { margin: 0; font-size: 1.05rem; }
+.desktop-order-cabin .cabin-editor-controls > select { width: 100%; padding: 7px; color: inherit; font: inherit; border: 1px solid var(--line); border-radius: 7px; background: #0b1d2a; }
+.desktop-order-cabin .order-field .cabin-divider {
+  appearance: none; padding: 0; height: 12px; margin: 7px 0 4px; cursor: ew-resize;
+  background: linear-gradient(90deg,var(--class-color) var(--share),#295063 var(--share)); border: 0;
+}
+.desktop-order-cabin .cabin-divider::-webkit-slider-thumb { appearance: none; width: 18px; height: 22px; background: #f2faff; border: 2px solid #142a3c; border-radius: 5px; box-shadow: 0 0 0 1px var(--accent); }
+.desktop-order-cabin .cabin-divider::-moz-range-thumb { width: 15px; height: 18px; background: #f2faff; border: 2px solid #142a3c; border-radius: 5px; }
+.desktop-order-cabin .cabin-editor-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.desktop-order-cabin .cabin-editor-actions button { font-size: .82rem; }
+.desktop-order-cabin .cabin-map-viewport { height: 315px; overflow: auto; scrollbar-color: #426677 #0a1c29; border: 1px solid var(--line); border-radius: 9px; background: #091b28; padding: 10px; }
+.desktop-order-cabin .cabin-deck { min-width: 138px; max-width: 240px; margin: auto; background: #152c3c; border: 1px solid #3c6071; border-radius: 44px 44px 20px 20px; padding: 9px; }
+.desktop-order-cabin .cabin-nose, .desktop-order-cabin .cabin-tail { text-align: center; color: var(--muted); font-size: .68rem; padding: 8px 0; }
+.desktop-order-cabin .cabin-zone { display: grid; gap: 3px; padding: 4px 3px; border-top: 1px solid #456178; }
+.desktop-order-cabin .cabin-zone-name { color: var(--seat-color); text-align: center; font-size: .7rem; }
+.desktop-order-cabin .cabin-row { display: flex; justify-content: center; gap: 5px; align-items: center; min-height: var(--row-height,14px); }
+.desktop-order-cabin .cabin-fixed-note { text-align: center; font-size: .68rem; }
+.desktop-order-cabin .cabin-row-number { width: 14px; text-align: right; color: var(--muted); font: 9px/1 system-ui,sans-serif; flex: none; }
+.desktop-order-cabin .cabin-bank { display: flex; gap: 2px; }
+.desktop-order-cabin .cabin-seat { width: clamp(6px,.72vw,11px); height: 10px; border-radius: 2px 2px 3px 3px; background: var(--seat-color); box-shadow: inset 0 -2px #15324765; }
+.desktop-order-cabin .cabin-empty { visibility: hidden; }
+@media (max-width: 700px) {
+  .cabin-editor { grid-template-columns: minmax(0,1fr); }
+}
