@@ -133,6 +133,7 @@
     let title='Aircraft Market', context='', help=Object.values(categories), body='', cards='', grid='fleet439-tiles';
     if (!category) {
       cards=Object.entries(categories).map(([key,[label,,code]])=>tile('category',key,label,'',illustration(code))).join('');
+      grid+=' fleet439-compact-choices';
     } else {
       const label=categories[category][0];
       crumbs.push(step('market','Aircraft Market'));
@@ -140,7 +141,7 @@
         title=label;
         help=Object.values(acquisitions);
         cards=chooseAcquisition();
-        grid+=' fleet439-catalog';
+        grid+=' fleet439-compact-choices fleet439-compact-methods';
       } else {
         const listings=method==='new'?[]:marketRows();
         const makers=catalog(listings);
@@ -201,17 +202,26 @@
     const sorting=[['price','Price'],['age','Age'],['cond','Condition']].map(([key,label])=>
       `<button type="button" data-desktop-fleet="sort" data-fleet-value="${key}" aria-pressed="${offerSort===key}">${label}</button>`).join('');
     const cards=offers.map(({row,quote})=>{
-      const seller=leasing?(quote?.les.n||LESM[row.les]?.n||'Lessor'):(row.seller?.n||'Seller');
+      const seller=leasing?(quote?.les?.n||LESM[row.les]?.n||'Lessor'):(row.seller?.n||'Seller');
       const cost=leasing?(quote?money(amtL(quote.lease))+(S.bill==='week'?'/wk':'/mo'):'Lease unavailable'):money(row.v);
-      return `<article class="fleet-panel fleet439-model"><div class="fleet439-model-body">
-        <h2>${esc(cost)}</h2><p>${esc(seller)} · ${row.year} · ${row.cond}% condition</p>
-        <p>${row.fh.toLocaleString()} flight hours · C-check in ${Math.round(row.cdue*270)} FH${quote?' · '+money(quote.dep)+' deposit':''}</p>
-        <div class="fleet439-model-actions">${!leasing||quote?step('deal','Review '+(leasing?'lease':'purchase'),row.id):''}</div>
+      const [code,name,,seats]=row.t;
+      const capacity=row.t[23]?row.t[23]+' t payload':seats+' seats';
+      return `<article class="fleet-panel fleet439-model fleet439-offer">
+        <header class="fleet439-offer-heading"><div><h2>${esc(name)}</h2>
+        <small>${esc(row.year)} · ${esc(capacity)}</small></div><strong>${esc(cost)}</strong></header>
+        ${illustration(code)}<div class="fleet439-model-body">
+        <p>${leasing?'Leased by ':'Sold by '}${esc(seller)}</p>
+        <div class="fleet439-offer-condition"><span>Condition</span>
+        <meter min="0" max="100" value="${esc(row.cond)}" aria-label="Aircraft condition"></meter><b>${esc(row.cond)}%</b></div>
+        <dl class="fleet439-offer-facts"><dt>Flight hours</dt><dd>${row.fh.toLocaleString()}</dd>
+        <dt>Next C-check</dt><dd>${Math.round(row.cdue*270).toLocaleString()} FH</dd>
+        ${quote?`<dt>Deposit</dt><dd>${esc(money(quote.dep))}</dd>`:''}</dl>
+        ${!leasing||quote?`<div class="fleet439-model-actions">${step('deal','Review '+(leasing?'lease':'purchase'),row.id)}</div>`:''}
         </div></article>`;
     }).join('');
     return `<div class="fleet439-offer-bar"><strong>${offers.length} aircraft ${leasing?'for lease':'for sale'}</strong>
       <div class="fleet-filters" role="group" aria-label="Sort aircraft listings">${sorting}</div></div>
-      <div class="fleet439-tiles">${cards||'<p class="fleet-panel">No matching listings right now.</p>'}</div>`;
+      <div class="fleet439-tiles fleet439-offers">${cards||'<p class="fleet-panel">No matching listings right now.</p>'}</div>`;
   }
 
   function aircraftRow(aircraft,n) {

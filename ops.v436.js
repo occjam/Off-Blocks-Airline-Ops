@@ -175,7 +175,7 @@ function desktopLanding(){
   card('view:Maintenance','maintenance','Aircraft Maintenance','Plan aircraft checks and ferries')+'</nav></article>'
 }
 function brief(){
-return '<section class="hero daily"><div><label>'+esc(s.name)+' &nbsp; / &nbsp; v441</label><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+btn('challenge','Dispatch Challenges','link')+btn('passenger-recovery','Passenger Recovery','link')+'</div></div></section>'
+return '<section class="hero daily"><div><label>'+esc(s.name)+' &nbsp; / &nbsp; v442</label><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+btn('challenge','Dispatch Challenges','link')+btn('passenger-recovery','Passenger Recovery','link')+'</div></div></section>'
 }
 function metrics(){
 return '<div class="metrics">'+['All','Airborne','Delayed','Cancelled','Review','Maintenance'].map((k,i)=>btn('metric:'+k,'<small>'+(['Flights','Airborne','Delayed','Cancelled','To review','MX conflicts'][i])+'</small><strong>'+(i===4?total():flights().filter(f=>matches(f,k)).length)+'</strong>',(i===1?'mint':i===3?'red':i?'amber':'')+(view==='Flight board'&&filter===k?' lit':''))).join('')+'</div>'
@@ -253,7 +253,7 @@ function draw(){
   return
  }
  if(!get(focusId))focusId=(issues()[0]||flights()[0])?.id
- main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>v441 · UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
+ main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>v442 · UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
  const box=$('#livery')
  if(box){
  const aircraft=get(focusId).f

@@ -75,7 +75,10 @@ function orderCabinEditor(layout, rows, onChange) {
     field.append(input);
     fields.append(field);
     input.addEventListener('input',()=>{
-      if (Number.isInteger(input.valueAsNumber)&&input.valueAsNumber>=0&&input.valueAsNumber<=Number(input.max)) rows[label]=input.valueAsNumber;
+      if (Number.isInteger(input.valueAsNumber)&&input.valueAsNumber>=0&&input.valueAsNumber<=Number(input.max)) {
+        removeExistingRows(label);
+        rows[label]=input.valueAsNumber;
+      }
       update(input);
     });
   }
@@ -111,6 +114,11 @@ function orderCabinEditor(layout, rows, onChange) {
     sections.push(element('div','cabin-tail','Rear galley'));
     deck.replaceChildren(...sections);
     map.scrollTop=previousScroll;
+  }
+
+  function removeExistingRows(label) {
+    layout.fixedRows=layout.fixedRows.filter(row=>!row.existing||label&&row.label!==label);
+    layout.fixedLength=layout.fixedRows.reduce((sum,row)=>sum+previewSeatPitch[row.label],0);
   }
 
   const usedLength=except=>layout.classes.reduce((sum,item)=>sum+(except.includes(item.label)?0:rows[item.label]*item.pitch),layout.fixedLength);
@@ -152,6 +160,7 @@ function orderCabinEditor(layout, rows, onChange) {
   choose.addEventListener('change',syncDivider);
   slider.addEventListener('input',()=>{
     const label=choose.value;
+    removeExistingRows(label);
     rows[label]=Number(slider.value);
     if (label!=='Economy') rows.Economy=Math.min(rows.Economy,capacity(layout.classes[0]));
     update();
@@ -159,9 +168,11 @@ function orderCabinEditor(layout, rows, onChange) {
 
   const editing=element('div','cabin-editor-actions');
   editing.append(dealButton('Fill with Economy',()=>{
+    removeExistingRows('Economy');
     rows.Economy=capacity(layout.classes[0]);
     update();
   }),dealButton('Reset to whole-row default',()=>{
+    removeExistingRows();
     Object.assign(rows,layout.standard);
     update();
   }));
@@ -170,10 +181,15 @@ function orderCabinEditor(layout, rows, onChange) {
   return editor;
 }
 
+function usesWholeRowCabin() {
+  return CAB?.mode==='order'&&!isCg(TY[CAB.id])&&(
+    (!CAB.used&&DEAL?.k==='new')||(CAB.used&&DEAL?.k==='used'&&DEAL.mode==='buy')
+  );
+}
 
 const originalDrawCab=drawCab;
 drawCab=function(){
-  if (!media.matches||CAB?.mode!=='order'||CAB.used||DEAL?.k!=='new'||isCg(TY[CAB.id])) {
+  if (!media.matches||!usesWholeRowCabin()) {
     return originalDrawCab.apply(this,arguments);
   }
   const draft=CAB,type=TY[draft.id],geometry=acGeo(type),standard=cDef(type);
@@ -184,6 +200,22 @@ drawCab=function(){
     }))
   });
   const rows=Object.fromEntries(layout.classes.map(({key,label,width})=>[label,Math.floor(draft.c[key]/width)]));
+  if (draft.used) {
+    // Keep seats from the existing configuration until the player adjusts that class.
+    for (const {key,label,width,columns,pitch} of layout.classes) {
+      let remainder=draft.c[key]%width;
+      if (!remainder) continue;
+      const banks=columns.map(bank=>{
+        const count=Math.min(bank,remainder);
+        remainder-=count;
+        return count;
+      });
+      layout.fixedRows.push({label,columns:banks,reason:'Existing partial row',existing:true});
+      layout.fixedLength+=pitch;
+    }
+    const existingLength=layout.classes.reduce((length,item)=>length+rows[item.label]*item.pitch,layout.fixedLength);
+    layout.length=Math.max(layout.length,existingLength);
+  }
   originalDrawCab.apply(this,arguments);
   const overlay=document.getElementById('cab'),panel=overlay?.firstElementChild;
   if (!panel) return;
@@ -205,16 +237,19 @@ drawCab=function(){
   actions.append(cancel,apply);
   const editor=orderCabinEditor(layout,rows,valid=>{
     const counts=orderSeatCounts(layout,rows);
-    draft.c=Object.fromEntries(CLS.map(key=>[key,counts[labels[key]]||0]));
+    const chosen=Object.fromEntries(layout.classes.map(({key,label})=>[key,counts[label]]));
+    draft.c=draft.used?{...draft.c,...chosen}:Object.fromEntries(CLS.map(key=>[key,chosen[key]||0]));
     const cost=cabCalc();
-    quote.textContent='Cabin option per aircraft · '+money(cost.k.cost);
+    quote.textContent=draft.used
+      ?'Seats and labour · '+money(cost.k.cost)+' · Added to delivery time: '+(cost.k.days?'+'+fmtD(cost.k.days*6*MIN):'none')
+      :'Cabin option per aircraft · '+money(cost.k.cost);
     apply.disabled=!valid||!cost.ok;
   });
   panel.replaceChildren(heading,editor,quote,actions);
 };
 media.addEventListener('change',()=>{
   const overlay=document.getElementById('cab');
-  if (overlay&&CAB?.mode==='order'&&!CAB.used&&DEAL?.k==='new') {
+  if (overlay&&usesWholeRowCabin()) {
     overlay.remove();
     drawCab();
   }

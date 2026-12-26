@@ -1,8 +1,8 @@
 const maintenance10=(()=>{
   'use strict';
-  function departures(f,start,end){
+  function departures(f,start,end,routes=S.routes){
     const rows=[];
-    for(const r of S.routes){
+    for(const r of routes){
       if(r.reg!==f.reg)continue;
       const t=TY[f.code],g=geom(r,t);
       if(!g)continue;
