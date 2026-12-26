@@ -92,7 +92,7 @@ const booking6 = (() => {
             const end = segments[index+1]?.[0] ?? 1;
             const portion = Math.max(0,Math.min(end,share)-Math.max(start,old.share));
             const demand = Math.exp(-FFK*(fare-1));
-            const sold = Math.max(0,Math.min(Math.max(0,baseline.seats-pax), baseline.pax*salesFactor*demand*portion));
+            const sold = Math.max(0,Math.min(Math.max(0,baseline.seats-pax), baseline.pax*salesFactor*demand*portion*grounding442.demand(at)));
             pax += sold;
             cash += baseline.pax > 0 ? sold * (baseline.rev/baseline.pax) * fare : 0;
           }

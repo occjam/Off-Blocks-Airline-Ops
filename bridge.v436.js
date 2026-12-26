@@ -49,7 +49,8 @@ function snapshot(){
  if(!g)continue
  for(let d=di-2;d<=di+1;d++)for(let k=0;k<nD(r,d);k++)for(let dir=0;dir<2;dir++){
  const dep=dayStart(d)+(rdp(r,g,k,d)+dir*(g.b+g.turn))*MIN,id=r.id+':'+d+':'+k+':'+dir
- if(dep<r.created||dep>n+DAY||S.early?.[id]||S.ran?.[id])continue
+ const groundDispatch=S.groundDispatch442?.[id]
+ if(dep<r.created||dep>n+DAY||S.early?.[id]||(S.ran?.[id]&&!groundDispatch?.blocked))continue
  const arr=dep+(dir&&g.rb?g.rb:g.b)*MIN
  const user=!!S.cxl?.[id],blocked=dvCx(id),cx=user||blocked,mx=!cx&&maintenanceConflict(f,dep)
  const mechanic=maintenanceQueue440.flight(f,dep)
@@ -67,6 +68,8 @@ function snapshot(){
  const changedByWeather=c?.airportPaused||airportPause.held||weatherOps439.crew(id)||airportPause.at>(cover?.at??c?.atd??legacyAt);
  const at=changedByWeather?airportPause.at:legacyAt
  const eta=div?p.tA:(cover?.eta??c?.ata??((plan?.end??arr)+(ground?.d||0)*MIN))+(changedByWeather?Math.max(0,at-(cover?.at??c?.atd??legacyAt)):0)
+ const operating=groundingOperator({id,f},cover)
+ const grounding=!cx&&groundingBlocked(id,operating)
  const maintenanceWaiting=!!(c?.maintenanceWaiting||mechanic.waiting)&&!cx&&!plan&&!div
  const late=Math.max(0,Math.floor(((awaitingCover||maintenanceWaiting?n:at)-dep)/MIN))
  if(!maintenanceWaiting&&(cx?dep:eta)<=n)continue
@@ -82,12 +85,12 @@ function snapshot(){
  else if(!allocation&&crCheck(r,assigned,TY[assigned.code],g.b,id,null,dep).cancel)forecast='Crew shortage'
  else if(S.hubs.includes(o)&&gnStrikeAt(o,dep)&&rng(hs('sk'+r.id+dep))()<.4)forecast='Ground strike'
  }
- const state=cx?'Cancelled':div?'Diverted':maintenanceWaiting?(dep<=n?'Delayed':'Maintenance'):awaitingCover?'Delayed':held?'Maintenance':crewRisk&&dep<=n?'Delayed':at<=n?'Airborne':late?'Delayed':dep-n<=45*MIN?'Upcoming':'Scheduled'
+ const state=cx?'Cancelled':grounding?'Maintenance':div?'Diverted':maintenanceWaiting?(dep<=n?'Delayed':'Maintenance'):awaitingCover?'Delayed':held?'Maintenance':crewRisk&&dep<=n?'Delayed':at<=n?'Airborne':late?'Delayed':dep-n<=45*MIN?'Upcoming':'Scheduled'
  const reason=c?.airportPaused||airportPause.held?'Airport departure pause':weatherOps439.crew(id)?.action|| (forecast?forecast+' · cancellation forecast':plan&&!cx&&!div?'Dispatch · '+plan.name:blocked?'Diversion disruption':user?'Cancelled by airline':mx?(held?'Awaiting cover'+(cover?' · '+(cover.wl?'Wet lease forecast':'Possible spare '+cover.f.reg)+' +'+cover.dly+' min':''):'Operating with '+(cover?.wl?'wet lease cover':cover?.f.reg||'spare cover')):div?'Diverted from '+p.dst:late?(c?.tc>=late?'Technical delay':c?.gk>=c?.gd?'Late inbound':(c?.gTeam||ground?.team||'Ground handling')):'')
- const maintenanceReason=maintenanceWaiting?'Waiting for mechanic':c?.maintenanceDelay&&!cx&&!plan&&!div?'Maintenance delay':''
- list.push({id,code:ownFlightNo(r,k,dir),tail:plan?.kind==="swap"?plan.reg:state==='Airborne'&&cover&&!cover.wl?cover.f.reg:f.reg,o,d:dst,home:r.o,sta:arr/MIN,model:TY[assigned.code][1],airportPaused:!!(c?.airportPaused||airportPause.held),dep:dep/MIN,at:cx||awaitingCover||maintenanceWaiting||crewRisk?null:at/MIN,dur:(eta-at)/MIN,state,late:crewRisk?Math.max(late,Math.floor((n-dep)/MIN)):late,
+ const maintenanceReason=grounding?'Blocked by maintenance · overdue check':maintenanceWaiting?'Waiting for mechanic':c?.maintenanceDelay&&!cx&&!plan&&!div?'Maintenance delay':''
+ list.push({id,code:ownFlightNo(r,k,dir),tail:plan?.kind==="swap"?plan.reg:state==='Airborne'&&cover&&!cover.wl?cover.f.reg:f.reg,o,d:dst,home:r.o,sta:arr/MIN,model:TY[assigned.code][1],airportPaused:!!(c?.airportPaused||airportPause.held),dep:dep/MIN,at:cx||grounding||awaitingCover||maintenanceWaiting||crewRisk?null:at/MIN,dur:(eta-at)/MIN,state,late:crewRisk?Math.max(late,Math.floor((n-dep)/MIN)):late,
    reason:maintenanceReason||(!dir&&crewRisk)||reason,returnRisk:dir?crewRisk:'',crewRisk,crewBase:allocation?.base,localCrew:!!allocation,
-   groundDelay:c?.gd??ground?.d??0,groundTeam:c?.gTeam??ground?.team??'',groundShortages:c?.gShort??ground?.shortages??[],groundType:assigned.code,groundProfile:S.hubs.includes(origin)?groundProfile439(TY[assigned.code]):null,held,awaitingCover,maintenanceWaiting,pending:!!crewRisk||!!maintenanceReason||!!reason&&!user&&(!plan||!!forecast||!!div||!!blocked)&&(!cover||held)||!cx&&!div&&at>n&&!!(c?.gShort??ground?.shortages)?.length,can:!blocked&&!div&&dep-n>=HRMS,swapOpen:!cx&&!div&&(held||at>n),user,r,dir,f,passenger:!isCg(t)})
+   groundDelay:c?.gd??ground?.d??0,groundTeam:c?.gTeam??ground?.team??'',groundShortages:c?.gShort??ground?.shortages??[],groundType:assigned.code,groundProfile:S.hubs.includes(origin)?groundProfile439(TY[assigned.code]):null,held,awaitingCover,maintenanceWaiting,grounding,pending:!!crewRisk||!!maintenanceReason||!!reason&&!user&&(!plan||!!forecast||!!div||!!blocked)&&(!cover||held)||!cx&&!div&&at>n&&!!(c?.gShort??ground?.shortages)?.length,can:!blocked&&!div&&dep-n>=HRMS,swapOpen:!cx&&!div&&!groundDispatch?.blocked&&(held||at>n),user,r,dir,f,passenger:!isCg(t)})
  }}
  const byId=new Map(list.map(f=>[f.id,f]))
  for(const outbound of list){
@@ -95,8 +98,8 @@ function snapshot(){
   const returning=byId.get(outbound.id.slice(0,-1)+'1')
   if(!returning||['Airborne','Diverted','Cancelled'].includes(returning.state))continue
   const plan=S.dispatch5?.[outbound.id]
-  if(!outbound.awaitingCover&&!outbound.maintenanceWaiting&&!(plan?.kind==='swap'&&plan.end/MIN+(plan.turn||30)>returning.dep))continue
-  returning.returnRisk='Return at risk · '+outbound.code+(outbound.maintenanceWaiting?' waiting for mechanic':outbound.awaitingCover?' awaiting cover':' delayed inbound')
+  if(!outbound.grounding&&!outbound.awaitingCover&&!outbound.maintenanceWaiting&&!(plan?.kind==='swap'&&plan.end/MIN+(plan.turn||30)>returning.dep))continue
+  returning.returnRisk='Return at risk · '+outbound.code+(outbound.grounding?' blocked by maintenance':outbound.maintenanceWaiting?' waiting for mechanic':outbound.awaitingCover?' awaiting cover':' delayed inbound')
   returning.pending=true
  }
  if(!crewBases440.active(n))for(const [,msg,group] of crAlerts())alerts.push({page:'crew',title:'People · Crew',msg,group})
@@ -107,6 +110,13 @@ function snapshot(){
 window.ops={
  challenge(){window.openDispatchChallenge()},
  passengerRecovery(){window.openPassengerRecovery()},
+ grounding:grounding442.snapshot,
+ requestGroundFerry:grounding442.request,
+ scheduleGroundFerry(reg){
+  const entry=grounding442.recordFor(reg);
+  if(!entry?.permit)return 'Request a special ferry permit first.';
+  return maintenanceOcc440.update({reg,kind:entry.kind,station:entry.permit.station,start:maintenanceOcc440.recommend(now()),special:true});
+ },
  snapshot,quote:recovery5.quote,commit:recovery5.commit,land:()=>LANDD,
  openCrewFlight(id){crewFlight=id;tab='opm';render()},
  takeCrewFlight(){const id=crewFlight;crewFlight=null;return id},

@@ -160,10 +160,44 @@ function previewRotation(request,quote,options=[]){
 let occBoardDirection='dep',occBoardTargets=new Map(),occBoardReturn='',airportWeatherPlans=[]
 let airportPlanOpen=false,chooseAirport=false
 if(desktopMode)view='Ops'
+function groundingNotices(){
+ const entries=api.grounding();
+ if(!entries.length)return '';
+ return '<section class="grounding-notices" aria-label="Aircraft grounding notices">'+entries.map(entry=>
+  btn('ground:'+esc(entry.reg),'<strong>'+esc(entry.reg)+'</strong> · '+(entry.phase?'Special ferry recovery':'Aircraft grounded')+' <span>›</span>','grounding-notice')
+ ).join('')+'</section>';
+}
+function showGrounding(reg,message='',selected=''){
+ const [entry]=api.grounding(reg);
+ if(!entry){dlg.close();draw();return;}
+ const {permit,sites}=entry;
+ const dates=value=>new Date(value).toISOString().slice(0,16).replace('T',' ')+' UTC';
+ const options=sites.map(site=>'<option value="'+esc(site.code)+'"'+((selected||permit?.station)===site.code?' selected':'')+'>'+esc(site.city+' · '+site.code)+'</option>').join('');
+ let outcome=entry.scheduled?'Booked · '+dates(entry.scheduled):
+  entry.phase?'Maintenance ferry · '+(entry.phase==='check'?'check underway':entry.phase==='complete'?'complete':'outbound'):
+  permit?.expired?'Permit expired':permit?.state==='approved'?'Permit approved for '+permit.station+' · expires '+dates(permit.at+24*3600000):
+  permit?.state==='denied'?'Permit denied · '+permit.reason:permit?.state==='used'?'Permit used':'';
+ if(entry.review)outcome=(outcome?outcome+' · ':'')+entry.review;
+ const actions=entry.phase||entry.scheduled?'':sites.length?
+  '<label for="ground-station">Maintenance station</label><select id="ground-station">'+options+'</select><div class="grounding-actions">'+
+  btn('ground-request:'+esc(reg),'Request permit','link')+
+  (entry.quote?btn('ground-schedule:'+esc(reg),'Schedule approved ferry','link'):'')+'</div>':
+  '<p>No compatible station is within direct ferry range. Arrange maintenance at the current station.</p>';
+ modal(esc(reg)+' · Grounding notice',
+  '<div class="grounding-detail"><p><strong>Maintenance Control</strong> · '+esc(entry.kind)+'-check overdue'+(entry.station?' · '+esc(entry.station):'')+'</p>'+
+  '<p>'+esc(entry.model)+' · '+dates(entry.at)+'</p>'+
+  '<section><h3>Passenger recovery and bookings</h3><p>'+entry.flights+' passenger flight'+(entry.flights===1?'':'s')+' blocked · '+entry.affected+' passengers referred to rebooking or refunds.</p>'+
+  '<p>'+(entry.impact?'New booking demand is '+entry.impact+'% lower across the airline. The effect fades within 72 hours of coverage.':'There is no active booking-demand impact from press coverage.')+'</p>'+
+  '<div class="grounding-actions">'+(entry.publicAt?btn('go:news','Open Newsroom','link'):'')+btn('go:book','Open bookings','link')+'</div></section>'+
+  '<section><h3>Special ferry permit</h3><p>One empty flight to a capable maintenance station. Passenger service stays blocked until the check is complete.</p>'+
+  (outcome?'<p role="status"><strong>'+esc(outcome)+'</strong></p>':'')+
+  (entry.quote?'<p>Proposed departure '+dates(entry.quote.start)+' · '+esc(entry.quote.total)+' for ferry and check.</p>':entry.quoteError&&!permit?.expired?'<p>'+esc(entry.quoteError)+'</p>':'')+
+  (message?'<p role="alert">'+esc(message)+'</p>':'')+actions+'</section></div>');
+}
 function header(){
 return '<header class="ops-workspace-header">'+(desktopMode?(view==='Ops'?'<span></span>':btn('view:Ops','‹ Back to Ops','link')):tabs('view',phoneTabs,view))+
  '<div class="tools">'+clock+time(s.n)+' UTC'+
- (desktopMode&&!radarRequest&&!returnToHomeBoard?'':btn(radarRequest?'go:map':'go:ov',radarRequest?'Back to Flight Radar':returnToHomeBoard?'Back to Flight Board':'Home','link'))+'</div></header>'
+ (desktopMode&&!radarRequest&&!returnToHomeBoard?'':btn(radarRequest?'go:map':'go:ov',radarRequest?'Back to Flight Radar':returnToHomeBoard?'Back to Flight Board':'Home','link'))+'</div></header>'+groundingNotices()
 }
 function desktopLanding(){
  const card=(command,image,label,note)=>btn(command,
@@ -175,7 +209,7 @@ function desktopLanding(){
   card('view:Maintenance','maintenance','Aircraft Maintenance','Plan aircraft checks and ferries')+'</nav></article>'
 }
 function brief(){
-return '<section class="hero daily"><div><label>'+esc(s.name)+' &nbsp; / &nbsp; v442</label><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+btn('challenge','Dispatch Challenges','link')+btn('passenger-recovery','Passenger Recovery','link')+'</div></div></section>'
+return '<section class="hero daily"><div><label>'+esc(s.name)+' &nbsp; / &nbsp; v443</label><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+btn('challenge','Dispatch Challenges','link')+btn('passenger-recovery','Passenger Recovery','link')+'</div></div></section>'
 }
 function metrics(){
 return '<div class="metrics">'+['All','Airborne','Delayed','Cancelled','Review','Maintenance'].map((k,i)=>btn('metric:'+k,'<small>'+(['Flights','Airborne','Delayed','Cancelled','To review','MX conflicts'][i])+'</small><strong>'+(i===4?total():flights().filter(f=>matches(f,k)).length)+'</strong>',(i===1?'mint':i===3?'red':i?'amber':'')+(view==='Flight board'&&filter===k?' lit':''))).join('')+'</div>'
@@ -253,7 +287,7 @@ function draw(){
   return
  }
  if(!get(focusId))focusId=(issues()[0]||flights()[0])?.id
- main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>v442 · UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
+ main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>v443 · UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
  const box=$('#livery')
  if(box){
  const aircraft=get(focusId).f
@@ -314,6 +348,13 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-do]')
  if(!el)return
  const [k,...rest]=el.dataset.do.split(':'),v=rest.join(':')
+ if(k==='ground')return showGrounding(v)
+ if(k==='ground-request'||k==='ground-schedule'){
+  const station=$('#ground-station')?.value
+  const message=k==='ground-request'?api.requestGroundFerry(v,station):api.scheduleGroundFerry(v)
+  draw()
+  return showGrounding(v,message,station)
+ }
  if(desktopMode&&k.startsWith('mx-'))return occMaintenance440.action(k,v)
  if(k==='rotation-cover'&&desktopOverview){
   const cover=api.returnCover(v),request={id:v,cover:true}
@@ -415,7 +456,7 @@ function focusOverviewSelection(){
  if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
 document.addEventListener('submit',e=>{if(e.target.id==='occ-weather-plan'){e.preventDefault();occWeather439.apply(api,new FormData(e.target));draw();refreshAirportPlan();$('#occ-weather-plan [type=submit]')?.focus({preventScroll:true})}});
-document.addEventListener('change',e=>{if(e.target.dataset.mxField&&desktopMode){occMaintenance440.change(e.target.dataset.mxField,e.target.value);return}if(e.target.id==='occ-weather-airport'){occWeather439.select(e.target.value);refreshAirportPlan();$('#occ-weather-airport')?.focus({preventScroll:true});return}if(e.target.matches('select')){hub=e.target.value;draw()}})
+document.addEventListener('change',e=>{if(e.target.id==='ground-station')return;if(e.target.dataset.mxField&&desktopMode){occMaintenance440.change(e.target.dataset.mxField,e.target.value);return}if(e.target.id==='occ-weather-airport'){occWeather439.select(e.target.value);refreshAirportPlan();$('#occ-weather-airport')?.focus({preventScroll:true});return}if(e.target.matches('select')){hub=e.target.value;draw()}})
 document.addEventListener('input',e=>{if(e.target.form?.id==='occ-weather-plan')occWeather439.preview(s,e.target.form,btn,esc)})
 const crewFlight=api.takeCrewFlight();
 const homeFlight=api.takeHomeFlight?.();

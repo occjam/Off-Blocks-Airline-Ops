@@ -1,8 +1,9 @@
 // Keep the game shell and its offline assets together. Change BUILD for a new release.
-const BUILD='v442', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
-const legacy=['ob-v441@'+ROOT,'ob-v440@'+ROOT,'ob-v439@'+ROOT,'ob-v439-desktop-occ-dev10@'+ROOT,'ob-v439-desktop-occ-dev9@'+ROOT,'ob-v439-desktop-fleet-dev8@'+ROOT,'ob-v439-desktop-fleet-dev7@'+ROOT,'ob-v439-desktop-fleet-dev6@'+ROOT,'ob-v439-desktop-fleet-dev5@'+ROOT,'ob-v439-desktop-weather-dev4@'+ROOT,'ob-v439-desktop-home-dev3@'+ROOT,'ob-v439-desktop-home-dev2@'+ROOT,'ob-v439-desktop-home-dev@'+ROOT,'ob-v439-rc6@'+ROOT,'ob-v439-rc5@'+ROOT,'ob-v439-individual-ground-dev@'+ROOT,'ob-v439-ground-teams-dev@'+ROOT,'ob-v439-rc4@'+ROOT,'ob-v439-people-dev@'+ROOT,'ob-v439-rc3@'+ROOT,'ob-v439-service-fares-dev@'+ROOT,'ob-v439-occ-maintenance-delay-dev@'+ROOT,'ob-v439-rc2@'+ROOT,'ob-v439-livery-pause-dev@'+ROOT,'ob-v439-occ-swap-dev@'+ROOT,'ob-v439-rc1@'+ROOT,'ob-v438-radar-defaults-dev@'+ROOT,'ob-v438@'+ROOT,'ob-v438-rc2@'+ROOT,'ob-v438-flight-radar-dev@'+ROOT,'ob-v438-rc1@'+ROOT,'ob-v437-manufacturer-livery@'+ROOT,'ob-v437-home-hub-dev@'+ROOT,'ob-v437-level-up-redesign-dev@'+ROOT,'ob-v437-level-up-dev@'+ROOT,'ob-v437-manufacturer-livery-dev@'+ROOT,'ob-v437@'+ROOT,'ob-v437-rc1@'+ROOT,'ob-v437-people-finance-visuals-dev@'+ROOT,'ob-v437-visuals-dev@'+ROOT,'ob-v437-finance-layout-dev@'+ROOT,'ob-v437-fleet-dev@'+ROOT,'ob-v437-corporate-dev@'+ROOT,'ob-v437-people-dev@'+ROOT,'ob-v437-commercial-dev@'+ROOT,'ob-v437-finance-dev@'+ROOT,'ob-v437-occ-dev@'+ROOT,'ob-v437-autosave-dev@'+ROOT,'ob-v437-save-dev@'+ROOT,'ob-v436@'+ROOT,'ob-v436-navigation-dev@'+ROOT,'ob-v436-rc1@'+ROOT,'ob-v435-p12-dev@'+ROOT,'ob-v435-p9-dev@'+ROOT,'ob-v435-p11-dev@'+ROOT,'ob-v435-p10-dev@'+ROOT,'ob-v435-p8-dev@'+ROOT,'ob-v435-p7-connection-dev@'+ROOT,'ob-v435-p7-dev@'+ROOT,'ob-v435-p6g-dev@'+ROOT,'ob-v435-p6f-dev@'+ROOT,'ob-v435-p6e-dev@'+ROOT,'ob-v435-p6d-dev@'+ROOT,'ob-v435-p6-dev@'+ROOT,'ob-v435@'+ROOT,'ob-v435-rc1@'+ROOT,'ob-v434-rc1@'+ROOT,'ob-v434-rc2@'+ROOT,'ob-v435-rc2@'+ROOT,'ob-v434@'+ROOT,'ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
+const BUILD='v443', ROOT=self.registration.scope, VER='ob-'+BUILD+'@'+ROOT;
+const legacy=['ob-v442@'+ROOT,'ob-v441@'+ROOT,'ob-v440@'+ROOT,'ob-v439@'+ROOT,'ob-v439-desktop-occ-dev10@'+ROOT,'ob-v439-desktop-occ-dev9@'+ROOT,'ob-v439-desktop-fleet-dev8@'+ROOT,'ob-v439-desktop-fleet-dev7@'+ROOT,'ob-v439-desktop-fleet-dev6@'+ROOT,'ob-v439-desktop-fleet-dev5@'+ROOT,'ob-v439-desktop-weather-dev4@'+ROOT,'ob-v439-desktop-home-dev3@'+ROOT,'ob-v439-desktop-home-dev2@'+ROOT,'ob-v439-desktop-home-dev@'+ROOT,'ob-v439-rc6@'+ROOT,'ob-v439-rc5@'+ROOT,'ob-v439-individual-ground-dev@'+ROOT,'ob-v439-ground-teams-dev@'+ROOT,'ob-v439-rc4@'+ROOT,'ob-v439-people-dev@'+ROOT,'ob-v439-rc3@'+ROOT,'ob-v439-service-fares-dev@'+ROOT,'ob-v439-occ-maintenance-delay-dev@'+ROOT,'ob-v439-rc2@'+ROOT,'ob-v439-livery-pause-dev@'+ROOT,'ob-v439-occ-swap-dev@'+ROOT,'ob-v439-rc1@'+ROOT,'ob-v438-radar-defaults-dev@'+ROOT,'ob-v438@'+ROOT,'ob-v438-rc2@'+ROOT,'ob-v438-flight-radar-dev@'+ROOT,'ob-v438-rc1@'+ROOT,'ob-v437-manufacturer-livery@'+ROOT,'ob-v437-home-hub-dev@'+ROOT,'ob-v437-level-up-redesign-dev@'+ROOT,'ob-v437-level-up-dev@'+ROOT,'ob-v437-manufacturer-livery-dev@'+ROOT,'ob-v437@'+ROOT,'ob-v437-rc1@'+ROOT,'ob-v437-people-finance-visuals-dev@'+ROOT,'ob-v437-visuals-dev@'+ROOT,'ob-v437-finance-layout-dev@'+ROOT,'ob-v437-fleet-dev@'+ROOT,'ob-v437-corporate-dev@'+ROOT,'ob-v437-people-dev@'+ROOT,'ob-v437-commercial-dev@'+ROOT,'ob-v437-finance-dev@'+ROOT,'ob-v437-occ-dev@'+ROOT,'ob-v437-autosave-dev@'+ROOT,'ob-v437-save-dev@'+ROOT,'ob-v436@'+ROOT,'ob-v436-navigation-dev@'+ROOT,'ob-v436-rc1@'+ROOT,'ob-v435-p12-dev@'+ROOT,'ob-v435-p9-dev@'+ROOT,'ob-v435-p11-dev@'+ROOT,'ob-v435-p10-dev@'+ROOT,'ob-v435-p8-dev@'+ROOT,'ob-v435-p7-connection-dev@'+ROOT,'ob-v435-p7-dev@'+ROOT,'ob-v435-p6g-dev@'+ROOT,'ob-v435-p6f-dev@'+ROOT,'ob-v435-p6e-dev@'+ROOT,'ob-v435-p6d-dev@'+ROOT,'ob-v435-p6-dev@'+ROOT,'ob-v435@'+ROOT,'ob-v435-rc1@'+ROOT,'ob-v434-rc1@'+ROOT,'ob-v434-rc2@'+ROOT,'ob-v435-rc2@'+ROOT,'ob-v434@'+ROOT,'ob-v433@'+ROOT,'ob-v432','ob-v433-rc1'];
 const url=p=>new URL(p,ROOT).href;
 const assets={
+  "grounding-442.js": "SuYz/qY1U4vo0wPlUgrywyuRP/NrfzYtBVxO03wYtY0=",
   "crew-bases.v440.js": "qC+eEvzqThDlJmOUa6jKk9rl7CLacTyxVhgtb6CJZ28=",
   "img/fleet-hangar/manufacturer-airbus-exterior.png": "RQrgAbYYWN79zpOInuDvjTL5AVxxycZSP2TgYe9WEJQ=",
   "img/fleet-hangar/manufacturer-airbus-logo.svg": "VWKIst09b1VZOQGdpwtnBo4oLzxPCHr0akEjm/CWeJc=",
@@ -92,14 +93,14 @@ const assets={
   "morning-rush.v436.html": "/0xo4T5i2RODbYd3fqd2LBgEqd31+IIkAnDS0sbLSNc=",
   "performance-6g.v436.js": "KGsSkhln5QVIQaHK94Tzx/ScwzrQUMp9xzI9EirhwfI=",
   "revenue-6f.v436.js": "X6WJ9+xrATt7GNc63L0Ea+9atDTQZszhc3qgHhhXvik=",
-  "booking-6d.v436.js": "WS2J4RobI5O49CKJX3k6zlqrGKu7Ke6gI1GLTfeaCaE=",
+  "booking-6d.v436.js": "lRqipHsQfrQs97d+dFG7J05BAPKZw3cUspwzULXcDKs=",
   "commercial-bridge.v436.js": "Q8EEma8hcGo0/djo2bsX5zcCzgU+e6mCSK2T71pGsK8=",
   "commercial.v436.html": "Axx6D711YMdEu4kgWyOU5kC2f2JICwqxsRl2gEGEeDE=",
   "commercial.v436.js": "EDVgT5CdJMXPL16PXJd/LDk/OSMgf70vNAhfCrFd3Dc=",
   "commercial.v436.css": "pSiOpmhxCMNEwPMsEcHuWg6LWzhZkZLtR5QIrDSZadw=",
-  "bridge.v436.js": "fhv6hFHGTRy5L+Bth1lx2fX/zW1Wxv54q8wsOIbjmro=",
+  "bridge.v436.js": "uBfdOOopEirGmHoeiofszvLpjRuuDB2CU4iH7PlmE7A=",
   "dispatch.v436.html": "ftC7txFM5fu7suPGI2lbQyljEGRiVG1G5KBZkz13JEM=",
-  "dispatch.v436.js": "zsSou3xczAEJpD/O1kfveFjKk77mdswssM9pcDFsVIs=",
+  "dispatch.v436.js": "R1gYYV39S4c8xE83l3P30zPoE0UbS8GiFZfmfLi30PI=",
   "fleet.png": "275IZ5GcFcfkUa1LT6hRaIQJ50xJoLhyc7RmrHd6aZs=",
   "home.png": "vOnqT0r3aeD/0vNgoaENuSMJYshmTPK8f17dPsr73GE=",
   "icons/icon-192.png": "8QA2bZwFRls9mFEp2FPkR3Jakt6I52JyFfyveoWqZuI=",
@@ -591,8 +592,8 @@ const assets={
   "mapimg/sat.webp": "M4GFej5XntR5B/3bGB9YDZo2P4MzWaKcnblQBRtJi4M=",
   "mapimg/terrain.webp": "fZ34R2AIO04XF5YA6GMjzkHHMwrUKqUr9mTlTrm6chk=",
   "network.json": "me8Oys56823abKqi7oMSquIO8eOJkNis9sxowSPWqBI=",
-  "occ.v436.html": "g+gTM42T3kRNxXeN6d+ocEVe8eRtfJ/FBv823dhxefs=",
-  "ops.v436.js": "4ZBnYBFkL0wpBJyzET4ly5ME+oNvbXtzac6juhMd1ss=",
+  "occ.v436.html": "CxlErgHiaskMRS5UQbxbG5bR6Ua+ezAW8mI87qHGtls=",
+  "ops.v436.js": "e5fqp4oe3N3PVZSSil3CFw20/vRrqgojbcEgVfB33RI=",
   "studio/cut_a.png": "Y0Ppn4WqL9uwaWJfUGJSkRwGi6iBJL5ZXF/iQrROtks=",
   "studio/cut_k.jpg": "aGcRmQBRRgqPl05xNoGny4/npH6SjhvrkqBBNUl1hPA=",
   "studio/cut_map.png": "Xehg/DhYSovTZbpgA1dpq4F0V1hMQh007CG4yrZMa+I=",
@@ -1583,7 +1584,7 @@ const assets={
   "studio/m/MD90/side_k.jpg": "YbHZ9WhKOAnpO7+h96GQDYaQrv6AVWpJGhFoMQIPL9I=",
   "studio/m/MD90/side_map.png": "IP80mGyY3Ip89qAqYPxdveoEyrMkfwLQQhxeAQS0Dr4=",
   "studio/m/MD90/side_w.jpg": "ShUc9yj00vq+3KD9Z7YYrLKgP6vryApZ+OQF8z6xqro=",
-  "index.html": "/UxVQdKkom7IjCVhX7DMwE4JzVQR5Y35A036WPAkuD8=",
+  "index.html": "4WdwnvTojTIWyOHBbUK/FjAhULm2NcYE2qS/O5A1ghI=",
   "home-desktop.v439.js": "YUHneDltZPcYd1B/1MW/YbCt5dmPsbWzWyIvX3d1fUs=",
   "home-desktop.v439.css": "jXiyJQivdHx0vk/jxg04J9w+6/qKryT/yzDkmHgKwks=",
   "weather-ops-439.js": "zEOqAB3mg47OD/1oX6i6xqymEOPaqK1DbQKDEl7zWQs=",
@@ -1824,10 +1825,10 @@ const assets={
   "img/people-desktop/maintenance.webp": "cLOhPZs9+rRUGMJ+xoWgdMShMH/B88zKBQSBmHa9vSg=",
   "img/people-desktop/pay.jpg": "IJOs97jcYFSySoxyl495y4FFzxlfFh+Smmgg6wCG9OU=",
   "img/people-desktop/readiness.jpg": "IUoOwDzj30ivY3GAByPMrnzGdipBfSFkuDO6tvMVQSc=",
-  "maintenance-occ.v440.js": "mOQ+58YYWQoStlM7igR7cUPL0y64vMhJdBaKWcy3/IM=",
+  "maintenance-occ.v440.js": "o/OiDBIh+/mlDOWY7hTaMoqsJEbstllXcsyi8KEeIFM=",
   "occ-cards.css": "L4viyBcKR8G3QSZquuESpJOjrhBzroeFv8aMx5fqlS8=",
   "occ-maintenance-ui.v440.js": "tiHKQdnxHJOtu11gLtGPTzomCKH9uUezXw/8E/sL2/E=",
-  "rotation-occ.v440.js": "r0CoLpk2vpjT5BkWvbw6h7xJ3bfUp56yiQSdvBt6Kn8="
+  "rotation-occ.v440.js": "TBYcPQG7LfGCpzeeVKtBJy0nsx+YnVtA+ZE2pCbSJZo="
 };
 async function valid(response,hash){
   if(!response||!response.ok||response.redirected)return false;

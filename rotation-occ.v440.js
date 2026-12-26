@@ -30,7 +30,7 @@ const rotationOcc440=(()=>{
   function eligible(flight,aircraft,geometry,start,end){
     if(aircraft.acmi||aircraft.chr||aircraft.pend||!lim(TY[aircraft.code],flight.o)||!lim(TY[aircraft.code],flight.to)||
       (flight.r.via&&!lim(TY[aircraft.code],flight.r.via))||
-      (geometry.dm||geometry.d)*1.05>TY[aircraft.code][9]||mxRisk(aircraft,TY[aircraft.code]).ground)return false;
+      (geometry.dm||geometry.d)*1.05>TY[aircraft.code][9]||groundingBlocked(flight.id,aircraft))return false;
     if(aircraft.mx&&overlap(start,end,aircraft.mx.from||-Infinity,aircraft.mx.until))return false;
     const check=aircraft.mx10;
     return check?.status!=='scheduled'||!overlap(start,end,check.start,check.end||check.start+chkDur(TY[aircraft.code],check.kind));

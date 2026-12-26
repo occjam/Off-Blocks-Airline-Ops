@@ -161,7 +161,7 @@ const maintenanceOcc440 = (() => {
   const narrowAirbus=['A318','A319','A320','A321','A19N','A20N','A21N','A21L','A21X'];
   const narrowBoeing=['B736','B737','B738','B739'];
   const providers=[
-    ['BNA',['E170','E175'],'CD'],['MCN',['E175'],'C'],['AFW',['E175'],'C'],
+    ['BNA',['E170','E175'],'ACD'],['MCN',['E175'],'C'],['AFW',['E175'],'C'],
     ['BQN',narrowAirbus,'C'],['SJO',narrowAirbus,'CD'],
     ['NWI',[...regionalJet,...narrowBoeing],'CD'],
     ['MLA',[...narrowAirbus,'A332','A333','A359','A35K','B788','B789','B78X'],'CD'],
@@ -179,7 +179,7 @@ const maintenanceOcc440 = (() => {
   const segments=p=>p.ferry?[
     block('Ferry out',p.start,p.arrive,p.origin+' → '+p.station),
     block(p.kind+'-check',p.arrive,p.release,p.station),
-    block('Ferry back',p.release,p.end,p.station+' → '+p.origin)
+    ...(p.special?[]:[block('Ferry back',p.release,p.end,p.station+' → '+p.origin)])
   ]:[block(p.kind+'-check',p.start,p.end,p.origin)];
   const windowReady=(f,n)=>!f.acmi&&!f.chr&&!(f.mx?.until>n);
   const baseFor=(f,n)=>status(f,n,true).airport;
@@ -198,6 +198,17 @@ const maintenanceOcc440 = (() => {
       if(distance==null||distance*1.08>type[9]||!lim(type,origin)||!lim(type,code))return [];
       return [{code,city:AP[code].city||code,distance,minutes:distance?blockMin(distance,type):0}];
     }).sort((a,b)=>a.distance-b.distance);
+  }
+
+  function specialSites(f){
+    const incident=f.grounding442,origin=incident?.station;
+    if(!origin)return [];
+    return [
+      ...S.hubs.filter(code=>code!==origin&&AP[code]&&canUseLocal(f,incident.kind,code))
+        .filter(code=>lim(TY[f.code],origin)&&lim(TY[f.code],code)&&nm(origin,code)*1.08<=TY[f.code][9])
+        .map(code=>{const distance=nm(origin,code);return {code,city:AP[code].city||code,distance,minutes:blockMin(distance,TY[f.code])}}),
+      ...offers(f,incident.kind,origin).filter(site=>site.minutes)
+    ].filter((site,i,all)=>i===all.findIndex(other=>other.code===site.code));
   }
 
   function conflicts(f,start,end,check){
@@ -220,13 +231,13 @@ const maintenanceOcc440 = (() => {
     return rows;
   }
 
-  function quote(reg,kind,start,station='',n=now()){
+  function quote(reg,kind,start,station='',n=now(),special=false){
     const f=lookup(reg),type=f&&TY[f.code];
     if(!type||!['A','C','D'].includes(kind)||!Number.isFinite(start)||start<n+15*MIN||start>n+30*DAY)
       return {error:'Choose a check and a start 15 minutes to 30 days ahead.'};
     if(!windowReady(f,n))return {error:'This aircraft is unavailable for a new booking.'};
-    const origin=baseFor(f,start);
-    const stations=offers(f,kind,origin);
+    const origin=special?f.grounding442?.station:baseFor(f,start);
+    const stations=special?specialSites(f):offers(f,kind,origin);
     const local=canUseLocal(f,kind,origin);
     const selected=stations.find(site=>site.code===station);
     const needsStation=!local&&!selected;
@@ -235,16 +246,18 @@ const maintenanceOcc440 = (() => {
     if(station&&!selected)return {origin,stations,error:'This provider cannot take the aircraft from its planned station.'};
     if(needsStation)return {origin,stations,error:stations.length?'Select a capable contract station for this check.':'No compatible contract station is within direct ferry range.'};
     const ferry=!!selected?.minutes;
-    if(ferry&&mxRisk(f,type).ground)return {origin,stations,error:'This aircraft is grounded and cannot take a maintenance ferry.'};
+    if(special&&(!ferry||kind!==f.grounding442?.kind||!grounding442.permitValid(f,station,start)))
+      return {origin,stations,error:'A valid special ferry permit is required for this departure.'};
+    if(ferry&&!special&&mxRisk(f,type).ground)return {origin,stations,error:'This aircraft needs a special ferry permit from OCC.'};
     const check=!selected?maintenance10.quote(f,kind,start,n):null;
     if(check?.error)return {origin,stations,error:check.error};
     const travel=(selected?.minutes||0)*MIN,arrive=start+travel;
-    const release=arrive+chkDur(type,kind),end=release+travel;
+    const release=arrive+chkDur(type,kind),end=release+(special?0:travel);
     const checkCost=f.mp?0:chkCost(type,kind);
-    const ferryCost=ferry?Math.round((selected.minutes*120+selected.distance*8)*2)/1e6:0;
-    const plan={reg,kind,start,origin,station:selected?.code||origin,contract:!!selected,ferry,arrive,release,end,checkCost,ferryCost};
+    const ferryCost=ferry?Math.round((selected.minutes*120+selected.distance*8)*(special?1:2))/1e6:0;
+    const plan={reg,kind,start,origin,station:selected?.code||origin,contract:!!selected,ferry,special,arrive,release,end,checkCost,ferryCost};
     const staffing=selected?null:{family:crGrp(type),station:origin,mechanics:maintenanceStaff440.qualifiedAt(crGrp(type),origin,start)};
-    return {...plan,total:checkCost+ferryCost,stations,affected:conflicts(f,start,end,check),segments:segments(plan),staffing};
+    return {...plan,total:checkCost+ferryCost,stations,affected:conflicts(f,start,end,check).filter(row=>!special||!row.id),segments:segments(plan),staffing};
   }
 
   function affectedRotations(plan,snapshot,aircraft){
@@ -342,12 +355,13 @@ const maintenanceOcc440 = (() => {
     return '';
   }
 
-  function update({reg,kind,start,station}){
+  function update({reg,kind,start,station,special=false}){
     if(!canSave())return 'The maintenance booking could not be saved.';
     const f=lookup(reg);
     if(!f)return 'Aircraft unavailable.';
     const previous=f.mx10;
-    const plan=kind?quote(reg,kind,start,station):null;
+    if(special&&previous&&!previous.special)return 'Cancel or complete the existing check booking first.';
+    const plan=kind?quote(reg,kind,start,station,now(),special):null;
     if(plan?.error)return plan.error;
     if(plan?.affected.length)return 'Resolve the flight conflicts before booking.';
     if(!plan&&!previous)return 'No maintenance booking to cancel.';
@@ -393,10 +407,11 @@ const maintenanceOcc440 = (() => {
           return (timing?.atd??row.dep)<pending.start&&(timing?.ata??row.arr)>pending.start;
         });
         const reason=n-pending.start>30*MIN?'Ferry departure window passed while the airline was offline.':
-          inbound||!windowReady(f,n)||baseFor(f,pending.start)!==pending.origin?'Aircraft is unavailable at the origin.':
+          !windowReady(f,n)||(!pending.special&&(inbound||baseFor(f,pending.start)!==pending.origin))?'Aircraft is unavailable at the origin.':
           weatherOps439.airportWeather(pending.origin,n).restricted||weatherOps439.airportWeather(pending.station,n).restricted?'Weather is restricting ferry operations.':
-          mxRisk(f,type).ground?'Aircraft is grounded.':
-          conflicts(f,pending.start,pending.end).length?'The aircraft has conflicting flights.':
+          pending.special&&!grounding442.permitValid(f,pending.station,n)?'The special ferry permit is no longer valid.':
+          !pending.special&&mxRisk(f,type).ground?'Aircraft is grounded.':
+          conflicts(f,pending.start,pending.end).some(row=>!pending.special||!row.id)?'The aircraft has conflicting flights.':
           S.cash<pending.checkCost+pending.ferryCost?'Insufficient cash for the ferry and check.':'';
         if(reason){
           f.mx10={...pending,status:'review',reason};
@@ -405,6 +420,7 @@ const maintenanceOcc440 = (() => {
           LG('Maintenance ferries').cash-=pending.ferryCost;
           f.mx={kind:pending.kind,from:pending.start,until:pending.end,planned:true,ferryPlan:pending,phase:'outbound'};
           delete f.mx10;
+          if(pending.special)f.grounding442.permit.state='used';
           log(f.reg+' departed on maintenance ferry '+pending.origin+' → '+pending.station);
         }
         changed=true;
@@ -416,11 +432,12 @@ const maintenanceOcc440 = (() => {
         beginCheck(f,type,plan.kind,plan.arrive,f.mp?0:1);
         Object.assign(active,{phase:'check',cost:f.mx.cost});
         f.mx=active;
+        if(plan.special)f.occPosition={at:plan.arrive,airport:plan.station};
         changed=true;
       }
       if(active.phase==='check'&&n>=plan.release){
-        active.phase='return';
-        log(f.reg+' released from maintenance at '+plan.station+' · returning to '+plan.origin);
+        active.phase=plan.special?'complete':'return';
+        log(f.reg+' released from maintenance at '+plan.station+(plan.special?'':' · returning to '+plan.origin));
         changed=true;
       }
       if(active.phase==='return'&&n>=plan.end){
@@ -436,5 +453,5 @@ const maintenanceOcc440 = (() => {
   }
 
   const hasConflict=(f,p)=>conflicts(f,p.start,p.end).length>0;
-  return {quote,update,fleet,tick,recommend,hasConflict,alternateWindows,coverPlan,confirmCover};
+  return {quote,update,fleet,tick,recommend,hasConflict,alternateWindows,coverPlan,confirmCover,specialSites};
 })();
