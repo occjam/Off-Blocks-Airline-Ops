@@ -73,17 +73,24 @@ const maintenanceQueue440=(()=>{
   }
   function discoverTurns(n){
     if(!weatherOps439.desktop.matches)return false;
+    const byTail=new Map();
+    for(const route of S.routes){
+      const routes=byTail.get(route.reg);
+      if(routes)routes.push(route);
+      else byTail.set(route.reg,[route]);
+    }
     let changed=false;
     for(const f of S.fleet){
-      if(f.mxQueue440||f.mx?.until>n||f.acmi||f.chr)continue;
-      const legs=maintenance10.departures(f,n-20*MIN,n+30*MIN);
+      const routes=byTail.get(f.reg);
+      if(!routes||f.mxQueue440||f.mx?.until>n||f.acmi||f.chr)continue;
+      const legs=maintenance10.departures(f,n-20*MIN,n+30*MIN,routes);
       for(const leg of legs){
         const station=leg.dir?leg.r.d:leg.r.o,at=leg.dep-Math.min(30,leg.g.turn??30)*MIN;
         if(!homeTurn(f,station)||leg.dep<n-20*MIN||at>n||f.mxTurn440?.dep>=leg.dep||S.dispatch5?.[leg.id])continue;
-        const location=status(f,Math.min(n,leg.dep-MIN),true);
-        if(location.air||location.airport!==station)continue;
         const minutes=disTech(f,leg.id,leg.dep);
         if(!minutes)continue;
+        const location=status(f,Math.min(n,leg.dep-MIN),true);
+        if(location.air||location.airport!==station)continue;
         if(enqueue(f,'R',station,at,minutes,'Turnaround technical fault')){
           f.mxTurn440={id:leg.id,dep:leg.dep};
           changed=true;break;

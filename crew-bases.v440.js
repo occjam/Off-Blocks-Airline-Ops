@@ -45,16 +45,16 @@ const crewBases440=(()=>{
     return '';
   }
 
-  function legFor(r,f,geometry,day,slot,dir){
+  function legFor(r,f,geometry,day,slot,dir,outbound,timeline,fleet){
     const id=r.id+':'+day+':'+slot+':'+dir,plan=S.dispatch5?.[id];
-    const dep=dayStart(day)+(rdp(r,geometry,slot,day)+dir*(geometry.b+geometry.turn))*MIN;
-    const aircraft=S.fleet.find(tail=>tail.reg===plan?.reg)||f;
+    const dep=outbound+dir*(geometry.b+geometry.turn)*MIN;
+    const aircraft=fleet.get(plan?.reg)||f;
     const t=TY[aircraft.code],g=aircraft===f?geometry:geom(r,t)||geometry;
     const arr=dep+((dir&&g.rb)||g.b)*MIN;
     const maintenance=!plan&&!S.cxl?.[id]&&maintenanceConflict(f,dep);
     const cover=!maintenance||S.early?.[id]?null:
       maintenanceCover({r,f,t:TY[f.code],g:geometry,id,dir,dep,arr});
-    const chain=flLeg(f,id);
+    const chain=timeline?.[id];
     const at=cover?.at??chain?.atd??dep+(plan?.delay||0)*MIN;
     const end=Math.max(at+((dir&&g.rb)||g.b)*MIN,cover?.eta??chain?.ata??plan?.end??0);
     const flying=cover?.f||aircraft,model=TY[flying.code];
@@ -66,20 +66,38 @@ const crewBases440=(()=>{
   }
 
   function turns(first,last,data,base){
-    const rows=[];
+    const rows=[],fleet=new Map(S.fleet.map(f=>[f.reg,f])),timelines=new Map();
     for(const r of S.routes){
       if(base&&r.o!==base)continue;
-      const f=S.fleet.find(tail=>tail.reg===r.reg);
+      const f=fleet.get(r.reg);
       const geometry=f&&geom(r,TY[f.code]);
       if(!geometry)continue;
-      for(let day=first;day<=last;day++)for(let slot=0;slot<nD(r,day);slot++){
-        const dep=dayStart(day)+rdp(r,geometry,slot,day)*MIN;
-        if(dep<r.created||dep-45*MIN<data.starts)continue;
-        const out=legFor(r,f,geometry,day,slot,0),back=legFor(r,f,geometry,day,slot,1);
-        rows.push({out,back,base:r.o,start:out.at-45*MIN,end:Math.max(back.end,out.end+(geometry.turn+(geometry.rb||geometry.b))*MIN)+30*MIN});
+      for(let day=first;day<=last;day++){
+        const slots=nD(r,day),key=f.reg+'|'+day;
+        for(let slot=0;slot<slots;slot++){
+          const dep=dayStart(day)+rdp(r,geometry,slot,day)*MIN;
+          if(dep<r.created||dep-45*MIN<data.starts)continue;
+          if(!timelines.has(key)){
+            let timeline;
+            try{timeline=flChain(f,day)}catch(error){}
+            timelines.set(key,timeline);
+          }
+          const timeline=timelines.get(key);
+          const out=legFor(r,f,geometry,day,slot,0,dep,timeline,fleet);
+          const back=legFor(r,f,geometry,day,slot,1,dep,timeline,fleet);
+          rows.push({out,back,base:r.o,start:out.at-45*MIN,end:Math.max(back.end,out.end+(geometry.turn+(geometry.rb||geometry.b))*MIN)+30*MIN});
+        }
       }
     }
     return rows.sort((a,b)=>a.start-b.start||a.out.id.localeCompare(b.out.id));
+  }
+
+  function returnRisk(back,assignment){
+    if(assignment.reason)return 'Return at risk · outbound awaiting crew';
+    if(!assignment.landed)return 'Return at risk · outbound unavailable';
+    if(!back.contract&&!assignment.legacy&&(assignment.contract||back.family!==assignment.family||
+      back.pilots>assignment.pilots||back.cabin>assignment.cabin))return 'Return at risk · requires a qualified replacement crew';
+    return '';
   }
 
   function assignments(rows,data,staff=crState()){
@@ -104,11 +122,8 @@ const crewBases440=(()=>{
       const outAvailable=old?old.landed:!outReason&&!out.blocked&&!out.held;
       const contract=old?.contract??out.contract;
       if(outAvailable&&!contract&&!old?.legacy)active.push({...required,end:Math.max(end,old?.end||0)});
-      const returnReason=outReason?'Return at risk · outbound awaiting crew':
-        !outAvailable?'Return at risk · outbound unavailable':
-        !back.contract&&!old?.legacy&&(contract||back.family!==family||back.pilots>required.pilots||back.cabin>required.cabin)?
-          'Return at risk · requires a qualified replacement crew':'';
       const detail={base,family,...required,end};
+      const returnReason=returnRisk(back,{...detail,landed:outAvailable,contract,legacy:old?.legacy,reason:outReason});
       result.set(out.id,{...detail,leg:out,reason:outReason,contract,held:out.held||out.blocked});
       result.set(back.id,{...detail,leg:back,reason:returnReason,contract:back.contract,held:back.held||back.blocked});
     }
@@ -123,17 +138,18 @@ const crewBases440=(()=>{
 
   function decision(L,aircraft,geometry,contract){
     if(!desktop.matches||!config()||L.r.created==null)return null;
-    const day=Number(L.id.split(':')[1]),id=L.id.slice(0,-1)+'0';
-    const data=config(),schedule=turns(day-3,day+1,data,L.r.o);
+    const id=L.id.slice(0,-1)+'0',data=config(),t=TY[aircraft.code];
+    const required={contract:!!(contract||aircraft.acmi||aircraft.chr),family:crGrp(t),
+      pilots:crPil(t,(L.dir&&geometry.rb)||geometry.b),cabin:crCab(t,aircraft)};
+    const outbound=data.outbound?.[id];
+    // The settled outbound already holds the crew assignment for the paired return.
+    if(L.dir&&outbound)return {contract:required.contract,reason:returnRisk(required,outbound)};
+    const day=Number(L.id.split(':')[1]),schedule=turns(day-3,day+1,data,L.r.o);
     const turn=schedule.find(row=>row.out.id===id);
     if(!turn)return null;
-    const leg=L.dir?turn.back:turn.out,t=TY[aircraft.code];
-    leg.contract=!!(contract||aircraft.acmi||aircraft.chr);
-    leg.family=crGrp(t);
-    leg.pilots=crPil(t,(L.dir&&geometry.rb)||geometry.b);
-    leg.cabin=crCab(t,aircraft);
+    Object.assign(L.dir?turn.back:turn.out,required);
     const selected=assignments(schedule,data).get(L.id);
-    if(L.dir&&!config().outbound?.[id]&&!selected.reason){
+    if(L.dir&&!selected.reason){
       return {...selected,reason:'Return at risk · outbound has not landed'};
     }
     return selected;
