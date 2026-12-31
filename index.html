@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="maintenance-occ.v440.js"></script><script src="grounding-442.js"></script><script src="rotation-occ.v440.js"></script><script src="crew-bases.v440.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v445"><script src="save-recovery-437.js"></script>
+<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="maintenance-occ.v440.js"></script><script src="grounding-442.js"></script><script src="rotation-occ.v440.js"></script><script src="crew-bases.v440.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v446"><script src="radar-imagery.v445.js"></script><script src="weather-palette.v445.js"></script><script src="global-precipitation.v445.js"></script><script src="save-recovery-437.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Off Blocks: Airline Ops</title>
 <style>
@@ -759,6 +759,7 @@ html:has(#lvsp), body:has(#lvsp) { overflow: hidden; }
 #flight-radar button:focus-visible, #flight-radar summary:focus-visible { outline:2px solid #8cfbe7; outline-offset:-3px; }
 #flight-radar button[aria-pressed="true"], #flight-radar .radar-fit { border-color:#66cbb9; background:#183d46; color:#b5ffee; }
 #flight-radar .radar-layers { position:relative; z-index:5; }
+#flight-radar .radar-atlas-credit { position:absolute; right:8px; bottom:5px; padding:2px 4px; border-radius:3px; background:#091723d9; color:#dbe8f1; font:9px system-ui; pointer-events:none; }
 #flight-radar .radar-layers summary { display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:650; list-style:none; }
 #flight-radar .radar-layers summary::after { content:"▾"; }
 #flight-radar .radar-options { position:absolute; top:calc(100% + 5px); right:0; width:min(300px,86vw); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; padding:8px; background:#0c202e; border:1px solid #345464; border-radius:10px; box-shadow:0 12px 30px #020810b5; }
@@ -822,7 +823,7 @@ html:has(#lvsp), body:has(#lvsp) { overflow: hidden; }
   #flight-radar .radar-options { left:0; right:auto; }
 }
 </style></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
-<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v445 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
+<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v446 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
 <div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
 <script>
@@ -2532,7 +2533,7 @@ function darkCanvas(){const c=document.createElement('canvas');c.width=2048;c.he
   ringsPath(g,COARSE.rings,2.048,0,0,-1e9,1e9,-1e9,1e9);g.fillStyle=cs.getPropertyValue('--land')||'#1b2c3a';g.fill();g.strokeStyle=cs.getPropertyValue('--landl')||'#2c4458';g.lineWidth=1.2;g.stroke();
   ringsPath(g,COARSE.bords,2.048,0,0,-1e9,1e9,-1e9,1e9);g.strokeStyle=cs.getPropertyValue('--landl')||'#2c4458';g.lineWidth=.8;g.stroke();return c}
 function texOf(style){if(TEX[style])return TEX[style];let src;
-  if(style==='dark')src=darkCanvas();else{const m=IMG[style==='sat'?'sat':'ter'];if(!m||!m.ok)return null;src=m.im}
+  if(style==='dark')src=darkCanvas();else{const m=IMG[style];if(!m||!m.ok)return null;src=m.im}
   const w=2048,h=1024,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(src,0,0,w,h);
   let d;try{d=g.getImageData(0,0,w,h).data}catch(e){return null}return TEX[style]={d,w,h}}
 function mapSize(){const sv=$('#wm');if(!sv)return false;const W=sv.clientWidth||360,H=sv.clientHeight||500;MS.W=W;MS.H=H;
@@ -2540,14 +2541,35 @@ function mapSize(){const sv=$('#wm');if(!sv)return false;const W=sv.clientWidth|
   sv.setAttribute('viewBox','0 0 '+W+' '+H);return true}
 function kMin(){return Math.max(MS.W/360,MS.H/180)}
 function kMax(){return 90000}
-function mapClamp(){if(MS.proj==='flat'){MS.k=Math.max(kMin(),Math.min(kMax(),MS.k));const hw=MS.W/2/MS.k,hh=MS.H/2/MS.k;MS.cx=Math.max(-180+hw,Math.min(180-hw,MS.cx));MS.cy=Math.max(-90+hh,Math.min(90-hh,MS.cy))}
-  else{const m=Math.min(MS.W,MS.H);MS.R=Math.max(m*.28,Math.min(m*6,MS.R));MS.cy=Math.max(-85,Math.min(85,MS.cy));if(MS.cx>180)MS.cx-=360;if(MS.cx<-180)MS.cx+=360}}
+function mapClamp(){
+  const coarseScale=Math.min(kMin(),Math.min(MS.W,MS.H)*.28/DEG);
+  if(MS.proj==='flat'){
+    MS.k=Math.max(coarseScale,Math.min(kMax(),MS.k));
+    const lonRoom=Math.max(0,180-MS.W/(2*MS.k)),latRoom=Math.max(0,90-MS.H/(2*MS.k));
+    MS.cx=Math.max(-lonRoom,Math.min(lonRoom,MS.cx));
+    MS.cy=Math.max(-latRoom,Math.min(latRoom,MS.cy));
+  }else{
+    MS.R=Math.max(coarseScale*DEG,Math.min(kMax()*DEG,MS.R));
+    MS.cy=Math.max(-85,Math.min(85,MS.cy));
+    if(MS.cx>180)MS.cx-=360;
+    if(MS.cx<-180)MS.cx+=360;
+  }
+}
+function toggleRadarProjection(){
+  const scale=kEff();
+  MS.proj=MS.proj==='flat'?'globe':'flat';
+  MS.k=scale;
+  MS.R=scale*DEG;
+  mapClamp();
+}
 function kEff(){return MS.proj==='flat'?MS.k:MS.R/DEG}
 function P(lon,lat){if(MS.proj==='flat')return[MS.W/2+(lon-MS.cx)*MS.k,MS.H/2-(lat-MS.cy)*MS.k,1];
   const f=lat*RAD,l=(lon-MS.cx)*RAD,f0=MS.cy*RAD,c=Math.sin(f0)*Math.sin(f)+Math.cos(f0)*Math.cos(f)*Math.cos(l);
   return[MS.W/2+MS.R*Math.cos(f)*Math.sin(l),MS.H/2-MS.R*(Math.cos(f0)*Math.sin(f)-Math.sin(f0)*Math.cos(f)*Math.cos(l)),c>0.02?1:0]}
 const radar = {
   airports: false,
+  clouds: true,
+  globalPrecipitation: true,
   follow: '',
   hadFlights: undefined,
   departures: null,
@@ -2566,6 +2588,8 @@ function radarView() {
           <div class="radar-options">
             <button type="button" data-radar-action="rivals" aria-pressed="false">Competitor traffic</button>
             <button type="button" data-radar-action="airports" aria-pressed="false">Airport labels</button>
+            <button type="button" id="mcloud" data-radar-action="clouds" aria-pressed="${radar.clouds}" title="Simulated cloud cover">Cloud cover</button>
+            <button type="button" data-radar-action="globalPrecipitation" aria-pressed="${radar.globalPrecipitation}" title="Satellite precipitation outside local radar coverage">Global precipitation</button>
             <button type="button" id="mwnd"></button>
             <button type="button" id="mproj"></button>
             <button type="button" id="mworld">World view</button>
@@ -2585,6 +2609,7 @@ function radarView() {
           <button type="button" id="mzo" aria-label="Zoom out">−</button>
         </div>
         <div class="radar-key" aria-label="Map legend"><span>Your aircraft</span><span>Selected</span></div>
+        <span class="radar-atlas-credit">NASA Blue Marble</span>
       </div>
       <aside id="radar-sidebar" aria-label="Flights">
         ${desktopRadar439.active()?'<div id="radar439-weather"></div>':''}<div id="radar-selection"></div>
@@ -2744,6 +2769,11 @@ document.addEventListener('click',event=>{
   } else if (button.dataset.radarAction==='airports') {
     radar.airports = !radar.airports;
     if (!radar.airports && MSEL?.ap && !MHUB.has(MSEL.ap)) MSEL = null;
+  } else if (button.dataset.radarAction==='clouds') {
+    radar.clouds = !radar.clouds;
+  } else if (button.dataset.radarAction==='globalPrecipitation') {
+    radar.globalPrecipitation = !radar.globalPrecipitation;
+    button.setAttribute('aria-pressed', radar.globalPrecipitation);
   } else if (button.dataset.radarAction==='rivals') {
     MS.rv = MS.rv ? 0 : 2;
     if (!MS.rv&&(MSEL?.rv||MSEL?.dl?.startsWith('r'))) MSEL = null;
@@ -2757,13 +2787,14 @@ document.addEventListener('click',event=>{
 
 function mapView(){return radarView()}
 function mapLabels(){
-  const projection=$('#mproj'),winds=$('#mwnd');
+  const projection=$('#mproj'),winds=$('#mwnd'),clouds=$('#mcloud');
+  if(clouds)clouds.setAttribute('aria-pressed',String(radar.clouds));
   if(projection)projection.textContent=MS.proj==='flat'?'View: Flat':'View: Globe';
   if(winds){winds.textContent=MS.wnd?'Winds: on':'Winds: off';winds.setAttribute('aria-pressed',String(!!MS.wnd))}
 }
 function mapInit(){const sv=$('#wm');if(!sv)return;mapSize();
   const first=!MT;MT=1;
-  loadImg('sat',IMG_SAT);loadImg('ter',IMG_TER);mapLabels();
+  loadImg('sat','mapimg/radar-atlas.webp');loadImg('ter',IMG_TER);loadImg('cloud','radar439/cloud-cover.webp');mapLabels();
   sv.onpointerdown=mapDown;sv.onpointermove=mapMove;sv.onpointerup=mapUp;sv.onpointercancel=e=>{delete MP[e.pointerId]};sv.onwheel=e=>{e.preventDefault();mapZoom(e.deltaY<0?.8:1.25,e.clientX,e.clientY)};
   mapUpdate();if(first&&!MSEL)mapFit();mapInfo()}
 function mapFit(){radarFit()}
@@ -2938,58 +2969,98 @@ function gcLine(a,b,N,w){let s='',pen=0,pl=null,pv=0;for(let i=0;i<=N;i++){const
     const brk=!q[2]||(MS.proj==='flat'&&pl!==null&&Math.abs(p[1]-pl)>180);
     if(brk){pen=0}else{s+=(pen?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1);pen=1}pl=p[1]}return s}
 const radarRain = {tiles:0, signature:'', texture:null};
-const rainGlobeSize = 256;
-const rainLatitudeRows = Uint16Array.from({length:1024},(_,i)=>{
-  const latitude = Math.max(-85,Math.min(85,90-(i+.5)*180/1024))*RAD;
-  return Math.max(0,Math.min(rainGlobeSize-1,Math.floor(rainGlobeSize*(1-Math.asinh(Math.tan(latitude))/Math.PI)/2)));
+const rainLatitudeRows = Float64Array.from({length:8193},(_,i)=>{
+  const latitude = Math.max(-85.05112878,Math.min(85.05112878,90-i*180/8192))*RAD;
+  return Math.max(0,Math.min(.99999999,(1-Math.asinh(Math.tan(latitude))/Math.PI)/2));
 });
 
 function radarRainStatus() {
-  if (RADR.err) return 'Rain radar unavailable';
-  if (!RADR.path || !radarRain.tiles) return 'Rain radar loading';
-  const time = new Date(RADR.t).toISOString().slice(11,16);
-  return 'RainViewer · '+time+' UTC';
+  const ground = RADR.err ? 'Local radar unavailable' : !RADR.path || !radarRain.tiles
+    ? 'Local radar loading' : '<a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer" style="color:inherit">RainViewer</a> · '+globalPrecipitation445.formatTime(RADR.t);
+  return radar.globalPrecipitation?globalPrecipitation445.status()+' · '+ground:ground;
 }
 
-// Globe rendering uses the same weather tiles as the flat map. Assemble a small
-// Mercator texture once per tile set and sample it in the existing projection.
-function radarRainGlobe() {
+function globeWeatherBounds(W,H) {
+  const dx=W/(2*MS.R),dy=H/(2*MS.R);
+  const world={west:-180,south:-90,east:180,north:90};
+  if(dx*dx+dy*dy>=1 || P(0,MS.cy>=0?90:-90).slice(0,2).every((value,i)=>value>=0&&value<=[W,H][i])){
+    return world;
+  }
+  const sf=Math.sin(MS.cy*RAD),cf=Math.cos(MS.cy*RAD);
+  let west=0,east=0,south=MS.cy,north=MS.cy;
+  for(const x of [-dx,0,dx])for(const y of [-dy,0,dy]){
+    const z=Math.sqrt(1-x*x-y*y);
+    const latitude=Math.asin(z*sf+y*cf)*DEG;
+    const longitude=Math.atan2(x,z*cf-y*sf)*DEG;
+    west=Math.min(west,longitude);east=Math.max(east,longitude);
+    south=Math.min(south,latitude);north=Math.max(north,latitude);
+  }
+  return {west:MS.cx+west-1,east:MS.cx+east+1,south:Math.max(-90,south-1),north:Math.min(90,north+1)};
+}
+
+// Keep nearby ground radar at its tile resolution instead of squeezing the planet
+// into a 256-pixel texture. The atlas stays small because it covers the viewport.
+function radarRainGlobe(bounds) {
   if (!RADR.path || RADR.err) return null;
-  const zoom = 3;
-  const tilesAcross = 2**zoom;
-  const tiles = [];
-  for (let y=0;y<tilesAcross;y++) {
-    for (let x=0;x<tilesAcross;x++) {
-      const tile = tileGet('rad',zoom,x,y,true);
-      if (tile?.ok&&!tile.nc) tiles.push({x,y,im:tile.im});
-    }
+  let zoom=rainZoom(kEff()), grid;
+  for(;;zoom--){
+    const {n,y0,y1}=tileCoverage(zoom,-180,180,Math.min(85,bounds.north),Math.max(-85,bounds.south));
+    const x0=Math.floor((bounds.west+180)/360*n);
+    const cols=Math.min(n,Math.ceil((bounds.east+180)/360*n)-x0);
+    grid={n,x0,y0,cols,rows:y1-y0+1};
+    if(cols*grid.rows<=40||zoom===2)break;
+  }
+  const {n,x0,y0,cols,rows}=grid;
+  if(rows<1||cols<1)return null;
+  const tiles=[];
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const tile=rainTileSource(zoom,((x0+x)%n+n)%n,y0+y,true);
+    if(tile)tiles.push({...tile,x,y});
   }
   radarRain.tiles = tiles.length;
-  const signature = RADR.path+'|'+tiles.map(({x,y})=>x+','+y).join(';');
+  const signature=[RADR.path,zoom,x0,y0,cols,rows,...tiles.map(({x,y,key})=>x+','+y+':'+key)].join('|');
   if (radarRain.signature!==signature) {
     radarRain.signature = signature;
     radarRain.texture = null;
     if (tiles.length) {
-      const atlas = document.createElement('canvas');
-      atlas.width = atlas.height = rainGlobeSize;
-      const draw = atlas.getContext('2d');
-      const size = rainGlobeSize/tilesAcross;
-      for (const {x,y,im} of tiles) draw.drawImage(im,x*size,y*size,size,size);
-      radarRain.texture = draw.getImageData(0,0,rainGlobeSize,rainGlobeSize).data;
+      const size=Math.min(256,Math.floor(2048/Math.max(cols,rows))), ready=new Uint8Array(cols*rows);
+      const atlas=document.createElement('canvas');
+      atlas.width=cols*size;atlas.height=rows*size;
+      const draw=atlas.getContext('2d');
+      for(const {x,y,im,sx,sy,sw,sh} of tiles){
+        draw.drawImage(im,sx,sy,sw,sh,x*size,y*size,size,size);
+        ready[y*cols+x]=1;
+      }
+      const pixels=draw.getImageData(0,0,atlas.width,atlas.height);
+      radarRain.texture={...grid,ready,size,width:pixels.width,height:pixels.height,data:pixels.data};
     }
   }
   return radarRain.texture;
 }
 
+function blendGlobeWeather(rgb,raster,x,y,opacity) {
+  const {width,height,data}=raster;
+  x=Math.max(0,Math.min(width-1,x-.5));y=Math.max(0,Math.min(height-1,y-.5));
+  const i=Math.floor(x),j=Math.floor(y),nextI=Math.min(i+1,width-1),nextJ=Math.min(j+1,height-1);
+  const dx=x-i,dy=y-j,a=(j*width+i)*4,b=(j*width+nextI)*4,c=(nextJ*width+i)*4,d=(nextJ*width+nextI)*4;
+  const p=data[a+3]*(1-dx)*(1-dy),q=data[b+3]*dx*(1-dy),r=data[c+3]*(1-dx)*dy,s=data[d+3]*dx*dy;
+  const alpha=(p+q+r+s)*opacity;
+  if(!alpha)return;
+  for(let ch=0;ch<3;ch++)rgb[ch]=rgb[ch]*(1-alpha)+(data[a+ch]*p+data[b+ch]*q+data[c+ch]*r+data[d+ch]*s)*opacity;
+}
+
+function drawFlatTexture(g,image,W,H,left,top,scale,bounds=[-180,-90,180,90]){
+  const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;
+  const [west,south,east,north]=bounds;
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(image,(left-west)/(east-west)*iw,(north-top)/(north-south)*ih,
+    W/scale/(east-west)*iw,H/scale/(north-south)*ih,0,0,W,H);
+}
 function drawFlat(g,W,H,dp){
   const k=MS.k,x0=MS.cx-W/2/k,y1=MS.cy+H/2/k;
   g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#10283c';g.fillRect(0,0,W,H);
-  const image=IMG.sat;
-  if(image?.ok){
-    const {naturalWidth:iw,naturalHeight:ih}=image.im;
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(image.im,(x0+180)/360*iw,(90-y1)/180*ih,W/k/360*iw,H/k/180*ih,0,0,W,H);
-  }
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  radarImagery445.draw(g,[x0,y1-H/k,x0+W/k,y1],W,H,k);
   const fine=FINE.rings&&k>=9;
   if(k>=9&&!FINE.rings)loadFine();
   const a=.36*k,b=W/2+(-180-MS.cx)*k,c=H/2+(MS.cy-90)*k;
@@ -2997,8 +3068,7 @@ function drawFlat(g,W,H,dp){
   ringsPath(g,fine?FINE.bords:COARSE.bords,a,b,c,wx0,wx1,wy0,wy1);
   g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=.8;g.lineJoin='round';g.stroke();
   if(fine){ringsPath(g,FINE.rings,a,b,c,wx0,wx1,wy0,wy1);g.strokeStyle='rgba(255,255,255,.28)';g.stroke()}
-  tileLayer(g,W,H,'esri');
-  if(desktopRadar439.active())desktopRadar439.mapTiles(g,W,H);
+  if(radar.clouds&&IMG.cloud?.ok)drawFlatTexture(g,IMG.cloud.im,W,H,x0,y1,k);
   const [sun,declination]=sunPos(),dec=declination*RAD;
   g.beginPath();
   for(let lon=-180;lon<=180;lon+=3){
@@ -3009,7 +3079,27 @@ function drawFlat(g,W,H,dp){
   const pole=dec>0?-90:90;
   g.lineTo(...P(180,pole).slice(0,2));g.lineTo(...P(-180,pole).slice(0,2));
   g.closePath();g.fillStyle='rgba(0,0,0,.30)';g.fill();
-  if(RADR.path&&!RADR.err)radarRain.tiles=tileLayer(g,W,H,'rad',{kMin:1,zMin:3,alpha:.72})||0;
+  const tiles=RADR.path&&!RADR.err?visibleRainTiles(W,H):[];
+  const satellite=radar.globalPrecipitation?globalPrecipitation445.forViewport(
+    {west:x0,east:x0+W/k,north:y1,south:y1-H/k},tileRedraw):null;
+  if(satellite){
+    const drawPrecipitation=image=>drawFlatTexture(g,image,W,H,x0,y1,k,satellite.bounds);
+    g.save();
+    g.globalAlpha=.78;
+    if(satellite.offshore&&tiles.length){
+      const covered=new Path2D();
+      const uncovered=new Path2D();
+      uncovered.rect(0,0,W,H);
+      for(const tile of tiles){
+        const rect=[tile.left,tile.top,tile.right-tile.left,tile.bottom-tile.top];
+        covered.rect(...rect);uncovered.rect(...rect);
+      }
+      g.save();g.clip(uncovered,'evenodd');drawPrecipitation(satellite.full);g.restore();
+      g.clip(covered);drawPrecipitation(satellite.offshore);
+    }else drawPrecipitation(satellite.full);
+    g.restore();
+  }
+  radarRain.tiles=rainTileLayer(g,tiles);
 }
 function ringsGlobe(g,list,fill,q,R,cx,cy){const f0=MS.cy*RAD,sf=Math.sin(f0),cf=Math.cos(f0),l0=MS.cx*RAD,rr=Math.min(Math.PI/2,Math.hypot(MS.W,MS.H)/2/MS.R)+.15,vl=Math.cos(l0)*cf,vm=Math.sin(l0)*cf,vn=sf;
   g.beginPath();
@@ -3036,25 +3126,56 @@ function globeVec(g,q,R,cx,cy,dark){const ke=kEff(),fine=FINE.rings&&ke>=9;if(ke
   g.restore()}
 function globeGlow(g,cx,cy,R){const gr=g.createRadialGradient(cx,cy,R*.96,cx,cy,R*1.06);gr.addColorStop(0,'rgba(120,180,255,.0)');gr.addColorStop(.5,'rgba(120,180,255,.25)');gr.addColorStop(1,'rgba(120,180,255,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R*1.06,0,6.2832);g.fill()}
 function drawGlobe(g,W,H){const cv=g.canvas,w=cv.width,h=cv.height,q=w/W,R=MS.R*q,cx=w/2,cy=h/2;g.setTransform(1,0,0,1,0,0);g.fillStyle='#05080c';g.fillRect(0,0,w,h);
-  const rain=radarRainGlobe(),tx=texOf('sat');if(!tx){g.fillStyle='#10283c';g.beginPath();g.arc(cx,cy,R,0,6.2832);g.fill();return}
+  const bounds=globeWeatherBounds(W,H);
+  const rain=radarRainGlobe(bounds),satellite=radar.globalPrecipitation?globalPrecipitation445.forViewport(bounds,tileRedraw):null;
+  const cloud=radar.clouds?texOf('cloud'):null,tx=radarImagery445.globeTexture(bounds,kEff(),q);
+  if(!tx){g.fillStyle='#10283c';g.beginPath();g.arc(cx,cy,R,0,6.2832);g.fill();return}
+  const precipitation=satellite&&globalPrecipitation445.globeTextures(satellite,bounds),weatherRgb=[0,0,0];
   const x0=Math.max(0,Math.floor(cx-R)),x1=Math.min(w,Math.ceil(cx+R)),y0=Math.max(0,Math.floor(cy-R)),y1=Math.min(h,Math.ceil(cy+R)),iw=x1-x0,ih=y1-y0;if(iw<=0||ih<=0)return;
-  const BL=kEff()>=3,img=g.createImageData(iw,ih),o=img.data,T=tx.d,tw=tx.w,th=tx.h,f0=MS.cy*RAD,sf=Math.sin(f0),cf=Math.cos(f0),l0=MS.cx*RAD;
+  const img=g.createImageData(iw,ih),o=img.data,T=tx.data,tw=tx.width,th=tx.height,f0=MS.cy*RAD,sf=Math.sin(f0),cf=Math.cos(f0),l0=MS.cx*RAD;
+  const lonScale=tw/(tx.east-tx.west),latScale=th/(tx.north-tx.south);
   const [sl,sd]=sunPos(),sfn=sd*RAD,sdl=(sl-MS.cx)*RAD,sx=Math.cos(sfn)*Math.sin(sdl),sy=cf*Math.sin(sfn)-sf*Math.cos(sfn)*Math.cos(sdl),sz=sf*Math.sin(sfn)+cf*Math.cos(sfn)*Math.cos(sdl);
-  for(let y=y0;y<y1;y++){const Y=-(y+.5-cy)/R;for(let x=x0;x<x1;x++){const X=(x+.5-cx)/R,r2=X*X+Y*Y;if(r2>=1)continue;const Z=Math.sqrt(1-r2),
-    f=Math.asin(Z*sf+Y*cf),l=l0+Math.atan2(X,Z*cf-Y*sf);let u=(l/Math.PI+1)*.5;u-=Math.floor(u);const v=(.5-f/Math.PI);
-    let ti=((v*th|0)*tw+(u*tw|0))*4,r0,g0,b0;if(BL){const fx=u*tw-.5,fy=Math.min(th-1.001,Math.max(0,v*th-.5)),ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy,i0=((iy*tw)+((ix%tw+tw)%tw))*4,i1=((iy*tw)+(((ix+1)%tw+tw)%tw))*4,i2=(((iy+1)*tw)+((ix%tw+tw)%tw))*4,i3=(((iy+1)*tw)+(((ix+1)%tw+tw)%tw))*4,w0=(1-ax)*(1-ay),w1=ax*(1-ay),w2=(1-ax)*ay,w3=ax*ay;r0=T[i0]*w0+T[i1]*w1+T[i2]*w2+T[i3]*w3;g0=T[i0+1]*w0+T[i1+1]*w1+T[i2+1]*w2+T[i3+1]*w3;b0=T[i0+2]*w0+T[i1+2]*w1+T[i2+2]*w2+T[i3+2]*w3}else{r0=T[ti];g0=T[ti+1];b0=T[ti+2]}const light=X*sx+Y*sy+Z*sz,sh=light>.15?1:light<-.1?.45:.45+.55*(light+.1)/.25;
-    const li=((y-y0)*iw+(x-x0))*4;let rr=r0*sh,gg=g0*sh,bb=b0*sh;
-    if(rain&&Math.abs(f)<85*RAD){
-      const rainIndex=(rainLatitudeRows[Math.min(1023,v*1024|0)]*rainGlobeSize+(u*rainGlobeSize|0))*4;
-      const alpha=rain[rainIndex+3]*.72/255;
-      rr+=(rain[rainIndex]-rr)*alpha;gg+=(rain[rainIndex+1]-gg)*alpha;bb+=(rain[rainIndex+2]-bb)*alpha;
+  for(let y=y0;y<y1;y++){const Y=-(y+.5-cy)/R;for(let x=x0;x<x1;x++){
+    const li=((y-y0)*iw+(x-x0))*4,X=(x+.5-cx)/R,r2=X*X+Y*Y;
+    if(r2>=1){o[li]=5;o[li+1]=8;o[li+2]=12;o[li+3]=255;continue}
+    const Z=Math.sqrt(1-r2),f=Math.asin(Z*sf+Y*cf),l=l0+Math.atan2(X,Z*cf-Y*sf);
+    let u=(l/Math.PI+1)*.5;u-=Math.floor(u);
+    const v=.5-f/Math.PI,lon=l*DEG,lat=f*DEG;
+    const fx=tx.wraps?u*tw-.5:Math.max(0,Math.min(tw-1,(lon-tx.west)*lonScale-.5));
+    const fy=Math.max(0,Math.min(th-1,(tx.north-lat)*latScale-.5));
+    const ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy;
+    const left=tx.wraps?(ix+tw)%tw:ix,right=tx.wraps?(left+1)%tw:Math.min(tw-1,left+1),down=Math.min(th-1,iy+1);
+    const a=(iy*tw+left)*4,b=(iy*tw+right)*4,c=(down*tw+left)*4,d=(down*tw+right)*4;
+    const ci=cloud?((Math.min(cloud.h-1,v*cloud.h|0)*cloud.w)+(u*cloud.w|0))*4:0;
+    const cover=cloud?cloud.d[ci+3]/255:0;
+    const light=X*sx+Y*sy+Z*sz,sh=light>.15?1:light<-.1?.45:.45+.55*(light+.1)/.25;
+    for(let channel=0;channel<3;channel++){
+      const upper=T[a+channel]*(1-ax)+T[b+channel]*ax,lower=T[c+channel]*(1-ax)+T[d+channel]*ax;
+      const ground=upper*(1-ay)+lower*ay;
+      weatherRgb[channel]=(ground+(cloud?(cloud.d[ci+channel]-ground)*cover:0))*sh;
     }
-    o[li]=rr;o[li+1]=gg;o[li+2]=bb;o[li+3]=255}}
+    let hasRadar=false,radarX,radarY;
+    if(rain&&Math.abs(f)<85*RAD){
+      const latitudeRow=v*8192,row=latitudeRow|0;
+      const mercator=rainLatitudeRows[row]+(rainLatitudeRows[row+1]-rainLatitudeRows[row])*(latitudeRow-row);
+      radarX=u*rain.n-rain.x0;radarX-=Math.floor(radarX/rain.n)*rain.n;
+      radarY=mercator*rain.n-rain.y0;
+      hasRadar=radarX>=0&&radarX<rain.cols&&radarY>=0&&radarY<rain.rows&&rain.ready[(radarY|0)*rain.cols+(radarX|0)];
+    }
+    if(precipitation){
+      const raster=hasRadar&&precipitation.offshore?precipitation.offshore:precipitation.full;
+      const longitude=precipitation.wholeWorld?u*360-180:l*DEG;
+      const wx=(longitude-precipitation.left)*raster.width/(precipitation.right-precipitation.left);
+      const wy=(precipitation.top-f*DEG)*raster.height/(precipitation.top-precipitation.bottom);
+      if(wx>=0&&wx<raster.width&&wy>=0&&wy<raster.height)blendGlobeWeather(weatherRgb,raster,wx,wy,.78/255);
+    }
+    if(hasRadar)blendGlobeWeather(weatherRgb,rain,radarX*rain.size,radarY*rain.size,.72/255);
+    o[li]=weatherRgb[0];o[li+1]=weatherRgb[1];o[li+2]=weatherRgb[2];o[li+3]=255}}
   g.putImageData(img,x0,y0);globeVec(g,q,R,cx,cy,false);const gr=g.createRadialGradient(cx,cy,R*.96,cx,cy,R*1.06);gr.addColorStop(0,'rgba(120,180,255,.0)');gr.addColorStop(.5,'rgba(120,180,255,.25)');gr.addColorStop(1,'rgba(120,180,255,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,R*1.06,0,6.2832);g.fill()}
 function mapUpdate(){return mapUpdate0()}
 function mapInfo(){return mapInfo0()}
 function mapUpdate0(){const sv=$('#wm'),cv=$('#mcv');if(!sv||!cv)return;mapSize();radarFollowPosition();mapClamp();mapLabels();{const b=$('#mrv');if(b)b.textContent='Rivals: '+(MS.rv===0?'off':MS.rv===2?'bright':'dim')}
-  radarRain.tiles=0;radLoad();
+  radarRain.tiles=0;radLoad();if(radar.globalPrecipitation)globalPrecipitation445.update(tileRedraw);
   const W=MS.W,H=MS.H,g=cv.getContext('2d');if(MS.proj==='flat')drawFlat(g,W,H,cv.width/W);else drawGlobe(g,W,H);
   const light=true,hubs=new Set([S.base,...S.hubs||[]]),rtc={};Object.values(MFK).forEach(({r})=>{rtc[r.o]=1;rtc[r.d]=1});
   const ke=kEff(),lim=ke<8?0:ke<14?1:ke<24?1.5:ke<40?2.6:4;let all='',rt='',hb='',sl='',dvp='';const lab=[];MDV=new Set();try{const D=S.dvs||{},n0=now();for(const k in D){const P=D[k];if(n0>=P.dep&&n0<P.tA&&P.alt!==P.dst)MDV.add(P.alt);else if(n0>=P.dep&&n0<P.tA&&P.alt===P.dst)MDV.add(P.dst)}}catch(e){}
@@ -3185,7 +3306,7 @@ document.addEventListener('click',e=>{const id=e.target.id;
   if(id==='mfit')mapFit();
   else if(id==='mworld'){radar.follow='';MS.cx=0;MS.cy=MS.proj==='flat'?0:20;MS.k=kMin();MS.R=Math.min(MS.W,MS.H)*.42;mapClamp();mapUpdate()}
   else if(id==='mwnd'){MS.wnd=MS.wnd?0:1;mapUpdate()}
-  else if(id==='mproj'){MS.proj=MS.proj==='flat'?'globe':'flat';if(MS.proj==='globe'){MS.R=Math.min(MS.W,MS.H)*.42*Math.min(4,Math.max(1,MS.k/kMin()*.5))}else{MS.k=Math.max(kMin(),Math.min(40,MS.R/DEG*1.4))}mapClamp();mapUpdate()}
+  else if(id==='mproj'){toggleRadarProjection();mapUpdate()}
   else if(id==='mzap'){const A=AP[MSEL.ap];if(A){MS.proj='flat';MS.cx=A.lon;MS.cy=A.lat;MS.k=Math.min(kMax(),Math.max(4000,MS.W*.6/(2600/111320)));mapClamp();mapUpdate()}}
   else if(id==='mzi'||id==='mzo'){const sv=$('#wm'),b=sv.getBoundingClientRect();mapZoom(id==='mzi'?.6:1.65,b.left+b.width/2,b.top+b.height/2)}
   else if(id==='mnew'){const d=e.target.dataset.d;NR={reg:null,d:d,dep:480,rt:2,fm:1};tab='routes';render()}});
@@ -5077,21 +5198,71 @@ setInterval(()=>{if(document.hidden||typeof tab==='undefined'||tab!=='map'||type
 const RADR={host:'',path:'',t:0,at:0,busy:0,err:''};
 async function radLoad(){if(RADR.busy||Date.now()-RADR.at<300000)return;RADR.busy=1;RADR.at=Date.now()-240000;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000),r=await fetch('https://api.rainviewer.com/public/weather-maps.json',{signal:ac.signal});clearTimeout(tm);if(!r.ok)throw new Error('server '+r.status);const j=await r.json(),pa=(j.radar&&j.radar.past)||[],l=pa[pa.length-1];if(!l)throw new Error('no radar frames');
     if(RADR.path!==l.path){RADR.host=j.host||'https://tilecache.rainviewer.com';RADR.path=l.path;RADR.t=l.time*1000;for(const k of[...TILE.c.keys()])if(k.startsWith('rad'))TILE.c.delete(k);TILE.rerr=0}RADR.err='';RADR.at=Date.now()}catch(e){RADR.err=e&&e.name==='AbortError'?'timed out':'unavailable'}RADR.busy=0;try{tileRedraw()}catch(e){}}
-const TILE={c:new Map(),u:{esri:(z,x,y)=>'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x,osm:(z,x,y)=>'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/'+z+'/'+y+'/'+x,rad:(z,x,y)=>RADR.host+RADR.path+'/256/'+z+'/'+x+'/'+y+'/2/1_1.png'},at:{esri:'© Esri, Maxar, Earthstar Geographics',osm:'© Esri, HERE, Garmin, OpenStreetMap contributors',rad:''},mx:{esri:19,osm:16,rad:7},q:0,err:0,ok:0};
+const TILE={c:new Map(),q:0};
 function tileGet(st,z,x,y,load){const key=st+z+'/'+x+'/'+y;let t=TILE.c.get(key);if(t&&t.err&&load&&Date.now()-t.at>12000){TILE.c.delete(key);t=null}if(t){TILE.c.delete(key);TILE.c.set(key,t);return t}if(!load)return null;
-  t={ok:0,at:Date.now(),im:new Image()};const u0=TILE.u[st](z,x,y);t.im.crossOrigin='anonymous';t.im.onload=()=>{t.ok=1;TILE.ok++;tileRedraw()};t.im.onerror=()=>{if(!t.nc){t.nc=1;t.im.crossOrigin=null;t.im.src=u0;return}t.err=1;t.at=Date.now();TILE.err++};t.im.src=u0;TILE.c.set(key,t);if(TILE.c.size>500)TILE.c.delete(TILE.c.keys().next().value);return t}
+  const image=new Image(),url=RADR.host+RADR.path+'/256/'+z+'/'+x+'/'+y+'/2/0_1.png';
+  t={ok:0,at:Date.now(),im:image};
+  image.crossOrigin='anonymous';
+  image.onload=()=>{
+    if(TILE.c.get(key)!==t)return;
+    if(!t.nc)t.im=weatherPalette445.remapImage(image,false);
+    t.ok=1;tileRedraw();
+  };
+  image.onerror=()=>{
+    if(!t.nc){t.nc=1;image.crossOrigin=null;image.src=url;return}
+    t.err=1;t.at=Date.now();
+  };
+  TILE.c.set(key,t);image.src=url;
+  if(TILE.c.size>160)TILE.c.delete(TILE.c.keys().next().value);
+  return t;
+}
 function tileRedraw(){if(TILE.q)return;TILE.q=1;requestAnimationFrame(()=>{TILE.q=0;try{mapUpdate()}catch(e){}})}
 function tileLat(y,n){return Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI}
-function tileLayer(g,W,H,st,o){o=o||{};const k=MS.k;if(k<(o.kMin||30))return;let z=Math.round(Math.log2(k*360/400));z=Math.max(o.zMin||4,Math.min(TILE.mx[st],z));const n=Math.pow(2,z),lo0=MS.cx-W/2/k,lo1=MS.cx+W/2/k,laT=Math.min(84,MS.cy+H/2/k),laB=Math.max(-84,MS.cy-H/2/k),
-    ty=la=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n},x0=Math.max(0,Math.floor((lo0+180)/360*n)),x1=Math.min(n-1,Math.floor((lo1+180)/360*n)),y0=Math.max(0,Math.floor(ty(laT))),y1=Math.min(n-1,Math.floor(ty(laB)));
-  if((x1-x0+1)*(y1-y0+1)>80)return;const px=lo=>W/2+(lo-MS.cx)*k,py=la=>H/2-(la-MS.cy)*k,SG=z<9?8:1;g.imageSmoothingEnabled=true;const ga0=g.globalAlpha;let drawn=0;if(o.alpha)g.globalAlpha=o.alpha;
-  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const t=tileGet(st,z,x,y,1);let im=t.ok?t.im:null,sx=0,sy=0,sw=0,sh=0;
-    if(!im){if(z-2>=3)tileGet(st,z-2,x>>2,y>>2,1);for(let dz=1;dz<=4&&z-dz>=3;dz++){const ta=tileGet(st,z-dz,x>>dz,y>>dz,0);if(ta&&ta.ok){im=ta.im;const f=Math.pow(2,dz),sz=im.naturalWidth;sw=sz/f;sh=sz/f;sx=(x-((x>>dz)<<dz))*sw;sy=(y-((y>>dz)<<dz))*sh;break}}}
-    if(!im)continue;drawn++;if(t.ok){sw=im.naturalWidth;sh=im.naturalHeight}
-    const X0=px(x/n*360-180),X1=px((x+1)/n*360-180);for(let j=0;j<SG;j++){const Y0=py(tileLat(y+j/SG,n)),Y1=py(tileLat(y+(j+1)/SG,n));g.drawImage(im,sx,sy+sh*j/SG,sw,sh/SG,X0-.4,Y0-.4,X1-X0+.8,Y1-Y0+.8)}}
-  g.globalAlpha=ga0;if(st==='rad')return drawn;
-  g.font='9px sans-serif';g.textAlign='right';g.fillStyle='rgba(0,0,0,.55)';const tw=g.measureText(TILE.at[st]).width+8;g.fillRect(W-tw-2,H-14,tw+2,14);g.fillStyle='#fff';g.fillText(TILE.at[st],W-5,H-4);g.textAlign='left';
-  if(TILE.err>8&&!TILE.ok){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,H-34,W,18);g.fillStyle='#ffd27a';g.fillText('Map tiles are not loading (offline or blocked)',8,H-21)}}
+function tileCoverage(z,west,east,north,south){
+  const n=2**z,ty=lat=>{const r=lat*RAD;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n};
+  return {n,x0:Math.max(0,Math.floor((west+180)/360*n)),x1:Math.min(n-1,Math.ceil((east+180)/360*n)-1),
+    y0:Math.max(0,Math.floor(ty(north))),y1:Math.min(n-1,Math.ceil(ty(south))-1)};
+}
+function rainZoom(scale){return Math.max(2,Math.min(7,Math.round(Math.log2(scale*360/400))))}
+function rainTileSource(z,x,y,readable=false){
+  const exact=tileGet('rad',z,x,y,1);
+  if(exact.ok&&(!readable||!exact.nc)){
+    const im=exact.im;
+    return {key:z,im,sx:0,sy:0,sw:im.naturalWidth||im.width,sh:im.naturalHeight||im.height};
+  }
+  if(z-2>=2)tileGet('rad',z-2,x>>2,y>>2,1);
+  for(let gap=1;gap<=4&&z-gap>=2;gap++){
+    const parent=tileGet('rad',z-gap,x>>gap,y>>gap,0);
+    if(!parent?.ok||(readable&&parent.nc))continue;
+    const im=parent.im,factor=2**gap,sw=(im.naturalWidth||im.width)/factor,sh=(im.naturalHeight||im.height)/factor;
+    return {key:z-gap,im,sx:(x%factor)*sw,sy:(y%factor)*sh,sw,sh};
+  }
+  return null;
+}
+function visibleRainTiles(W,H){
+  const k=MS.k;if(k<1)return [];
+  const west=MS.cx-W/2/k,east=MS.cx+W/2/k,north=MS.cy+H/2/k,south=MS.cy-H/2/k;
+  const z=rainZoom(k);
+  const {n,x0,x1,y0,y1}=tileCoverage(z,west,east,Math.min(84,north),Math.max(-84,south));
+  if((x1-x0+1)*(y1-y0+1)>80)return [];
+  const px=lo=>W/2+(lo-MS.cx)*k,py=la=>H/2-(la-MS.cy)*k;
+  const tiles=[];
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+    const tile=rainTileSource(z,x,y);
+    if(!tile)continue;
+    const rows=Array.from({length:9},(_,j)=>py(tileLat(y+j/8,n)));
+    tiles.push({...tile,rows,left:px(x/n*360-180),right:px((x+1)/n*360-180),top:rows[0],bottom:rows[8]});
+  }
+  return tiles;
+}
+function rainTileLayer(g,tiles){
+  g.save();g.imageSmoothingEnabled=true;g.globalAlpha=.72;
+  for(const {im,sx,sy,sw,sh,rows,left,right} of tiles){
+    for(let j=0;j<8;j++)g.drawImage(im,sx,sy+sh*j/8,sw,sh/8,left-.4,rows[j]-.4,right-left+.8,rows[j+1]-rows[j]+.8);
+  }
+  g.restore();
+  return tiles.length;
+}
 /* ---------- backup: export and import your airline ---------- */
 function bkCode(){const p=PR.find(x=>x.id===CUR);return JSON.stringify({gom:1,name:S.name,saved:Date.now(),game:p?p.id:'',S})}
 function recoveryControls437(){
@@ -7598,7 +7769,7 @@ loginView=function(msg){
   if(!s)h+='<div class="card" style="margin-top:14px"><b>'+(first?'Save your progress online':'Sign in to restore or back up')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">Sign in once to keep your airline safe and carry it to any device.</div><button class="pri" data-cl="in" style="width:100%;min-height:46px">'+wlG()+'Sign in with Google</button></div><div class="mut" style="text-align:center;margin:10px 0 2px;font-size:12px">or</div>';
   else h+='<div class="row" style="margin:12px 2px 2px;font-size:13px"><span class="mut">Signed in as '+esc(s.email||'your account')+'</span><button data-cl="out">Sign out</button></div>';
   h+='<div class="card" style="margin-top:8px"><b>'+(s?(PR.length||cloud.length?'Start another airline':'Start your airline'):'Play as a guest')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">'+(s?'Your airline will back up to your account automatically.':'Your airline stays on this device. You can sign in later from Settings to back it up.')+'</div><button class="pri" data-ac="guest" style="width:100%;min-height:46px">'+(s?'Start an airline':'Play as guest')+'</button></div>';
-  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v445</div>';
+  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v446</div>';
   AO(h);wlBg()};
 {const _u=clUi;clUi=function(){_u();if(document.getElementById('lgw')&&!CUR)loginView()}}
 
@@ -9323,7 +9494,7 @@ function createDesk(parts,i){
  body='<div class="cdHub">'+body.replace('placeholder="Search airport or city"','aria-label="Search airport or city" placeholder="Search airport or city"').replace('Start here','Launch airline →')+'</div><aside class="cdBrief"><div class="cdPhoto"><img data-off-blocks="B38M" alt="Boeing 737 MAX 8 in Off Blocks livery" src="'+offBlocksSrc("B38M")+'"></div><h3>Launch summary</h3>'+summary.map(([l,v])=>'<div><small>'+l+'</small><b>'+deskEscape(v)+'</b></div>').join('')+'</aside>'
  }else body='<div class="cdChoices">'+body+'</div>'
  const advance=last?'':'<button class="pri" data-wz="1">Continue &nbsp; →</button>'
- return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v445</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
+ return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v446</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
 }
 document.addEventListener('keydown',e=>{
  const el=e.target.closest('#createDesk [data-scn],#createDesk [data-pos],#createDesk [data-hmode],#createDesk div[data-hreg],#createDesk div[data-hsel]')
@@ -10983,7 +11154,7 @@ function shell(){
  document.body.classList.toggle('dHome',show&&tab==='ov')
  if(!show)return
  const N=by('tabs')
- N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v445</small>'
+ N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v446</small>'
  const top=document.querySelector('.hud .top')
  if(!by('dTools'))top.insertAdjacentHTML('afterbegin','<div id="dTools"><button title="Search" data-dcmd="more" aria-label="Find a screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg> <span>Search</span></button><button data-dcmd="alerts">Alerts</button></div>')
  if(!top.querySelector('.m5rail'))top.insertAdjacentHTML('afterbegin','<button type="button" class="m5rail" aria-controls="tabs">☰</button>');phone5.sync()
@@ -11014,7 +11185,7 @@ function hero(){
  const a=brandAircraft(f)
  const scene=Object.hasOwn(homeHubScene,S.base)?homeHubScene[S.base]:"gen"
  const scenery='<div class="dHubScenery" aria-hidden="true"><img alt="" decoding="async" fetchpriority="high" onerror="this.hidden=true" src="img/home-hubs/'+scene+'.webp"></div>'
- return '<div class="dHero">'+scenery+'<div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v445</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
+ return '<div class="dHero">'+scenery+'<div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v446</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
 }
 function metrics(){
  const w=actWin(),st=S.stat

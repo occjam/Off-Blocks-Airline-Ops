@@ -1,36 +1,9 @@
 const desktopRadar439 = (() => {
   const active = () => weatherOps439.desktop.matches;
-  const tiles = new Map();
   let selectedStorm = null;
   let returnView = null;
   const storms = () => evAll(now()).filter(event => event.k === 'hur' && now()<event.b);
   const fmtUtc = value => new Date(value).toISOString().slice(11,16)+' UTC';
-
-  function mapTiles(context,W,H) {
-    const scale = MS.k;
-    const level = scale > 42 ? 'detail' : 'regional';
-    let drawn = 0;
-    const left = MS.cx-W/(2*scale), right = MS.cx+W/(2*scale);
-    const bottom = MS.cy-H/(2*scale), top = MS.cy+H/(2*scale);
-    for (let lon=Math.max(-108,Math.floor(left/6)*6); lon<Math.min(-48,right); lon+=6) {
-      for (let lat=Math.max(0,Math.floor(bottom/6)*6); lat<Math.min(54,top); lat+=6) {
-        const key = level+'-'+lon+'-'+lat;
-        let image = tiles.get(key);
-        if (!image) {
-          image = new Image();
-          image.onload = tileRedraw;
-          image.src = 'radar439/sat-'+key+'.webp';
-          tiles.set(key,image);
-          if (tiles.size>80) tiles.delete(tiles.keys().next().value);
-        }
-        if (!image.naturalWidth) continue;
-        const x = (lon-left)*scale, y = (top-lat-6)*scale;
-        context.drawImage(image,x,y,6*scale+.25,6*scale+.25);
-        drawn++;
-      }
-    }
-    return drawn;
-  }
 
   function stormMarkup() {
     if (!active()) return '';
@@ -122,5 +95,5 @@ const desktopRadar439 = (() => {
       ops.openRadarWeather(command.startsWith('flight:')?command.slice(7):null);
     }
   });
-  return {active,mapTiles,weatherCard,selectionButtons,stormMarkup,tapStorm,restore};
+  return {active,weatherCard,selectionButtons,stormMarkup,tapStorm,restore};
 })();
