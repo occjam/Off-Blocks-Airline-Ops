@@ -129,8 +129,8 @@ window.ops={
  returnCover:id=>weatherOps439.desktop.matches?rotationOcc440.returnCover(id):null,
  rotationConfirm:(request,moves)=>weatherOps439.desktop.matches&&tab==='opm'&&host?
   rotationOcc440.confirm(request,moves):'Open desktop OCC to confirm the change.',
- maintenanceFleet:includeLocations=>weatherOps439.desktop.matches?maintenanceOcc440.fleet(includeLocations):[],
- maintenanceBays:()=>weatherOps439.desktop.matches?maintenanceQueue440.stationBays():[],
+ maintenanceFleet:includeLocations=>maintenanceOcc440.fleet(includeLocations),
+ maintenanceBays:()=>maintenanceQueue440.stationBays(),
  maintenanceQuote:(...args)=>weatherOps439.desktop.matches?maintenanceOcc440.quote(...args):{error:'Open the desktop maintenance planner.'},
  maintenanceUpdate:request=>weatherOps439.desktop.matches?maintenanceOcc440.update(request):'Open the desktop maintenance planner.',
  maintenanceWindows:draft=>weatherOps439.desktop.matches?maintenanceOcc440.alternateWindows(draft):null,

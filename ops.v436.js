@@ -206,7 +206,7 @@ return '<div class="metrics">'+['All','Airborne','Delayed','Cancelled','Review',
 }
 function queue(){
 const rows=issues().map(f=>['open:'+f.id,f.code+' · '+route(f),esc([f.reason,f.returnRisk,groundShort(f)].filter(Boolean).join(' · '))]).concat(s.alerts.map((a,i)=>['alert:'+i,a.title,esc(a.msg)]))
-return '<section class="queue"><div class="cap"><h2>Needs attention <i>'+total()+'</i></h2>'+btn('view:Decisions','Review','link')+'</div>'+(rows.length?(view==='Overview'?rows.slice(0,4):rows).map(([cmd,h,b])=>btn(cmd,'<span class="grow"><b>'+h+'</b><small>'+b+'</small></span>'+arrow,'issue')).join(''):'<p class="clear">No active alerts</p>')+'<div class="foot">'+btn('policy','Automatic spares · '+(s.rec?'On':'Off'),'link')+btn(api.weatherDesktop?.()?'view:Maintenance':'go:mxt','Fleet maintenance ↗','link')+'</div></section>'
+return '<section class="queue"><div class="cap"><h2>Needs attention <i>'+total()+'</i></h2>'+btn('view:Decisions','Review','link')+'</div>'+(rows.length?(view==='Overview'?rows.slice(0,4):rows).map(([cmd,h,b])=>btn(cmd,'<span class="grow"><b>'+h+'</b><small>'+b+'</small></span>'+arrow,'issue')).join(''):'<p class="clear">No active alerts</p>')+'<div class="foot">'+btn('policy','Automatic spares · '+(s.rec?'On':'Off'),'link')+btn('view:Maintenance','Fleet maintenance ↗','link')+'</div></section>'
 }
 function selected(){
 const f=get(focusId)
