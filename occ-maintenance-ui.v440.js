@@ -61,6 +61,7 @@ const occMaintenance440 = (() => {
     if(key==='mx-plan'||key==='mx-booking'){
       const item=aircraft.find(x=>x.reg===value);
       if(!item)return;
+      if(!api.weatherDesktop())return api.go('mxt',{reg:item.reg,kind:item.booking?.kind||'A'});
       if(key==='mx-plan'||draft?.reg!==value||!editing)reset(item);
       showing=true;
       focusWindow(draft.start);
