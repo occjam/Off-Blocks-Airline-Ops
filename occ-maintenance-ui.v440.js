@@ -6,7 +6,7 @@ const occMaintenance440 = (() => {
   const inputTime=at=>new Date(at).toISOString().slice(0,16);
   const cost=amount=>'$'+Math.round(amount*1e6).toLocaleString('en-US');
   const current=()=>aircraft.find(item=>item.reg===draft?.reg);
-  const status=item=>item.waiting?'Waiting for mechanic':item.active?item.booking?.status==='outbound'?'Ferrying to maintenance':
+  const status=item=>item.waiting?(item.waitReason==='bay'?'Awaiting bay':'Waiting for mechanic'):item.active?item.booking?.status==='outbound'?'Ferrying to maintenance':
     item.booking?.status==='return'?'Returning from maintenance':'In maintenance':
     item.booking?.status==='scheduled'?'Scheduled':item.booking?'Needs review':'Available';
 
@@ -24,11 +24,14 @@ const occMaintenance440 = (() => {
     if(draft&&!current()){draft=null;review=null;editing=false;showing=false;}
   }
   function worklist(){
-    return '<article class="occ-desktop-tab"><h1>Aircraft Maintenance</h1><section class="occ-mx-worklist">'+
+    const bays=api.maintenanceBays();
+    const summary=bays.length?'<section class="occ-mx-worklist" aria-label="Maintenance bay capacity"><div class="cap"><h2>Maintenance bays</h2></div>'+
+      bays.map(row=>'<div class="cap"><strong>'+esc(row.station)+'</strong><span>'+row.occupied+' of '+row.capacity+' occupied'+(row.occupied>=row.capacity&&row.nextRelease?' · Next release '+timestamp(row.nextRelease):'')+'</span></div>').join('')+'</section>':'';
+    return '<article class="occ-desktop-tab"><h1>Aircraft Maintenance</h1>'+summary+'<section class="occ-mx-worklist">'+
       '<div class="cap"><h2>Aircraft worklist</h2></div>'+
       (aircraft.length?'<div class="occ-mx-scroll"><table><thead><tr><th>Aircraft</th><th>Check remaining</th><th>Status</th><th>Booking</th><th>Action</th></tr></thead><tbody>'+
       aircraft.map(item=>'<tr><td><strong>'+esc(item.reg)+'</strong><small>'+esc(item.model)+(item.airport?' · '+esc(item.airport):'')+'</small></td>'+
-        '<td>A '+Math.round(item.a)+' FH · C '+Math.round(item.c)+' FH</td><td>'+status(item)+'</td><td>'+
+        '<td>A '+Math.round(item.a)+' FH · C '+Math.round(item.c)+' FH</td><td>'+status(item)+(item.bay?'<small>Hangar '+item.bay.hangar+' · Bay '+item.bay.bay+(item.waitMinutes?' · Waited '+item.waitMinutes+' min':'')+'</small>':'')+'</td><td>'+
         (item.booking?esc(item.booking.kind+'-check · '+timestamp(item.booking.start))+(item.booking.ferry?'<small>'+esc(item.booking.origin+' → '+item.booking.station)+'</small>':''):
           item.release?'Release '+timestamp(item.release):'—')+'</td><td>'+
         ((item.active||item.waiting)&&!item.booking?'':btn('mx-plan:'+esc(item.reg),item.booking?'View check':'Plan check',item.booking?'link':'primary'))+'</td></tr>').join('')+
@@ -49,7 +52,7 @@ const occMaintenance440 = (() => {
   }
 
   function focusWindow(at){
-    view='Overview';rotationFilter='All';windowStart=Math.floor(at/(60*minute))*60;
+    view='Maintenance plan';rotationFilter='All';windowStart=Math.floor(at/(60*minute))*60;
     draw();
   }
   function reprice(){resolution=null;review=api.maintenanceQuote(draft.reg,draft.kind,draft.start,draft.station);}

@@ -113,11 +113,12 @@ function overviewSelection(){
   f.tail+' · '+esc(f.model)+' · Scheduled '+time(f.dep)+' UTC'+(f.at!=null?' · Estimated arrival '+time(f.at+f.dur)+' UTC':'')+'</p>'+
   ([f.reason,f.returnRisk,groundShort(f)].some(Boolean)?'<p>'+[f.reason,esc(f.returnRisk||''),esc(groundShort(f))].filter(Boolean).join(' · ')+'</p>':'')+
   facts+actions+(overviewMessage?'<p role="status">'+esc(overviewMessage)+'</p>':'')+btn('open:'+f.id,'Flight details','link')+
-  (occBoardReturn?btn('occ-board-back','Back to Flight Board','link'):'')+'</div></section>'
+  '</div></section>'
 }
 const logMarkup=log=>log.map(x=>'<p>'+new Date(x.time*60000).toISOString().slice(5,16).replace('T',' ')+' UTC · '+esc(x.msg)+'</p>').join('')||
  '<p>No decisions recorded here yet.</p>'
 const api=parent.ops,land=api.land(),time=m=>new Date(m*60000).toISOString().slice(11,16)
+const releaseVersion=parent.document.querySelector('meta[name="off-blocks-build"]')?.content.match(/^v\d+(?:-rc\d+)?/i)?.[0]||''
 const utc=ms=>new Date(ms).toISOString().slice(5,16).replace('T',' ')
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let s,focusId,filter='All',hub='All bases',windowStart,layer='Flights',view='Overview',zoom=1,fleet,confirmAction
@@ -129,9 +130,8 @@ const badge=f=>'<span class="flight-status"><span class="tag '+f.state+'">'+f.st
 const issues=()=>flights().filter(f=>f.pending),total=()=>issues().length+s.alerts.length
 let returnToHomeBoard=false;
 const radarRequest=api.takeRadarWeather?.();
-const desktopViews=['Ops','Overview','Flight Board','Maintenance']
-const phoneTabs=['Overview','Rotations','Flight board','Briefing','Decisions']
-let crewWeather=new Map(),rotationFilter='All',overviewSwap,overviewMessage='',desktopOverview=false,desktopMode=!!api.weatherDesktop?.()
+const opsTabs=['Overview','Rotations','Flight board','Briefing','Decisions']
+let crewWeather=new Map(),rotationFilter='All',overviewSwap,overviewMessage='',maintenancePlan=false
 let turnDrag=null,suppressTurnClick=false,rotationReview=null
 function previewRotation(request,quote,options=[]){
  rotationReview={request,quote,options}
@@ -157,9 +157,8 @@ function previewRotation(request,quote,options=[]){
   '<div class="tools">'+btn('rotation-confirm',request.cover?'Assign return cover':'Confirm rotation change','primary')+
   btn('close','Discard draft','link')+'</div>')
 }
-let occBoardDirection='dep',occBoardTargets=new Map(),occBoardReturn='',airportWeatherPlans=[]
+let airportWeatherPlans=[]
 let airportPlanOpen=false,chooseAirport=false
-if(desktopMode)view='Ops'
 function groundingNotices(){
  const entries=api.grounding();
  if(!entries.length)return '';
@@ -195,28 +194,19 @@ function showGrounding(reg,message='',selected=''){
   (message?'<p role="alert">'+esc(message)+'</p>':'')+actions+'</section></div>');
 }
 function header(){
-return '<header class="ops-workspace-header">'+(desktopMode?(view==='Ops'?'<span></span>':btn('view:Ops','‹ Back to Ops','link')):tabs('view',phoneTabs,view))+
+return '<header class="ops-workspace-header">'+tabs('view',opsTabs,view)+
  '<div class="tools">'+clock+time(s.n)+' UTC'+
- (desktopMode&&!radarRequest&&!returnToHomeBoard?'':btn(radarRequest?'go:map':'go:ov',radarRequest?'Back to Flight Radar':returnToHomeBoard?'Back to Flight Board':'Home','link'))+'</div></header>'+groundingNotices()
-}
-function desktopLanding(){
- const card=(command,image,label,note)=>btn(command,
-  '<img src="img/occ-cards/'+image+'.webp" alt="" width="840" height="480"><span class="occ-card-copy"><strong>'+label+
-  '</strong><small>'+note+'</small></span><span class="occ-card-arrow" aria-hidden="true">›</span>','occ-card')
- return '<article class="occ-desktop-tab"><div class="occ-title"><div><label>Operations Control Centre</label><h1>Ops</h1></div></div>'+
-  '<nav class="occ-cards" aria-label="OCC sections">'+card('view:Overview','overview','Overview','Aircraft rotations and active flights')+
-  card('view:Flight Board','board','Flight Board','Hub departures and arrivals')+
-  card('view:Maintenance','maintenance','Aircraft Maintenance','Plan aircraft checks and ferries')+'</nav></article>'
+ btn(radarRequest?'go:map':'go:ov',radarRequest?'Back to Flight Radar':returnToHomeBoard?'Back to Flight Board':'Home','link')+'</div></header>'+groundingNotices()
 }
 function brief(){
-return '<section class="hero daily"><div><label>'+esc(s.name)+' &nbsp; / &nbsp; v444</label><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+btn('challenge','Dispatch Challenges','link')+btn('passenger-recovery','Passenger Recovery','link')+'</div></div></section>'
+return '<section class="hero daily"><div><p class="occ-banner-meta"><span class="occ-banner-airline">'+esc(s.name)+(releaseVersion?' &nbsp; / &nbsp; ':'')+'</span>'+(releaseVersion?'<span class="occ-build-version">'+releaseVersion+'</span>':'')+'</p><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+btn('challenge','Dispatch Challenges','link')+btn('passenger-recovery','Passenger Recovery','link')+'</div></div></section>'
 }
 function metrics(){
 return '<div class="metrics">'+['All','Airborne','Delayed','Cancelled','Review','Maintenance'].map((k,i)=>btn('metric:'+k,'<small>'+(['Flights','Airborne','Delayed','Cancelled','To review','MX conflicts'][i])+'</small><strong>'+(i===4?total():flights().filter(f=>matches(f,k)).length)+'</strong>',(i===1?'mint':i===3?'red':i?'amber':'')+(view==='Flight board'&&filter===k?' lit':''))).join('')+'</div>'
 }
 function queue(){
 const rows=issues().map(f=>['open:'+f.id,f.code+' · '+route(f),esc([f.reason,f.returnRisk,groundShort(f)].filter(Boolean).join(' · '))]).concat(s.alerts.map((a,i)=>['alert:'+i,a.title,esc(a.msg)]))
-return '<section class="queue"><div class="cap"><h2>Needs attention <i>'+total()+'</i></h2>'+btn('view:Decisions','Review','link')+'</div>'+(rows.length?(view==='Overview'?rows.slice(0,4):rows).map(([cmd,h,b])=>btn(cmd,'<span class="grow"><b>'+h+'</b><small>'+b+'</small></span>'+arrow,'issue')).join(''):'<p class="clear">No active alerts</p>')+'<div class="foot">'+btn('policy','Automatic spares · '+(s.rec?'On':'Off'),'link')+btn('go:mxt','Fleet maintenance ↗','link')+'</div></section>'
+return '<section class="queue"><div class="cap"><h2>Needs attention <i>'+total()+'</i></h2>'+btn('view:Decisions','Review','link')+'</div>'+(rows.length?(view==='Overview'?rows.slice(0,4):rows).map(([cmd,h,b])=>btn(cmd,'<span class="grow"><b>'+h+'</b><small>'+b+'</small></span>'+arrow,'issue')).join(''):'<p class="clear">No active alerts</p>')+'<div class="foot">'+btn('policy','Automatic spares · '+(s.rec?'On':'Off'),'link')+btn(api.weatherDesktop?.()?'view:Maintenance':'go:mxt','Fleet maintenance ↗','link')+'</div></section>'
 }
 function selected(){
 const f=get(focusId)
@@ -254,21 +244,9 @@ const [xx,yy]=pos(k),dx=0,dy=yy<60?23:-13
 }
 function draw(){
  s=api.snapshot()
- desktopMode=!!api.weatherDesktop?.()
- if(!(desktopMode?desktopViews:phoneTabs).includes(view))view=view.toLowerCase()==='flight board'?(desktopMode?'Flight Board':'Flight board'):desktopMode?'Ops':'Overview'
- desktopOverview=desktopMode&&view==='Overview'
- if(desktopMode&&(desktopOverview||view==='Maintenance'))occMaintenance440.refresh(view==='Maintenance')
- if(desktopMode&&view==='Ops'){
-  main.innerHTML=header()+desktopLanding();return
- }
- if(desktopMode&&view==='Flight Board'){
-  const scroll=$('.home439-board-scroll')?.scrollTop||0
-  occBoardTargets=new Map()
-  main.innerHTML=header()+'<article id="occ-desktop-board" class="occ-desktop-tab">'+api.hubBoard(s,occBoardDirection,occBoardTargets)+'</article>'
-  $('.home439-board-scroll').scrollTop=scroll
-  return
- }
- if(desktopMode&&view==='Maintenance'){
+ maintenancePlan=view==='Maintenance plan'
+ if(maintenancePlan||view==='Maintenance')occMaintenance440.refresh(view==='Maintenance')
+ if(view==='Maintenance'){
   main.innerHTML=header()+occMaintenance440.worklist();return
  }
  fleet=s.fleet.map(x=>x.type)
@@ -276,18 +254,18 @@ function draw(){
  windowStart??=Math.floor(s.n/60)*60
  const grid=(a,b)=>'<div class="grid"><div>'+a+'</div><aside>'+b+'</aside></div>'
  const log='<section><div class="cap"><h2>Decision log</h2></div>'+logMarkup(s.log)+'</section>'
- if(desktopOverview){
+ if(maintenancePlan){
   const weather=api.weatherSnapshot()
   crewWeather=new Map(weather.crew.map(item=>[item.id,item]))
   airportWeatherPlans=weather.airports
   if(!get(focusId))focusId=(rotationFilter==='All'&&overviewFlights('Decisions')[0]||overviewFlights(rotationFilter)[0])?.id
-  main.innerHTML=header()+'<article class="occ-overview"><div class="occ-title"><div><label>'+esc(s.name)+'</label><h1>OCC Overview</h1></div>'+
+  main.innerHTML=header()+'<article class="occ-overview"><div class="occ-title"><div><label>'+esc(s.name)+'</label><h1>Plan aircraft check</h1></div>'+
    '<div class="occ-overview-links">'+btn('challenge','Dispatch Challenges','link')+btn('passenger-recovery','Passenger Recovery','link')+'</div></div>'+
    overviewTimeline()+(occMaintenance440.selection()||overviewSelection())+'</article>'
   return
  }
  if(!get(focusId))focusId=(issues()[0]||flights()[0])?.id
- main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>v444 · UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
+ main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>'+(releaseVersion?releaseVersion+' · ':'')+'UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
  const box=$('#livery')
  if(box){
  const aircraft=get(focusId).f
@@ -310,10 +288,10 @@ function refreshAirportPlan(){
  modal('Airport departure plan',occWeather439.render(s,api.weatherSnapshot(),btn,esc,chooseAirport))
 }
 dlg.addEventListener('close',()=>{airportPlanOpen=false})
-function homeBoardDetails(flight,withinOCC=false){
+function homeBoardDetails(flight){
  draw();
  modal(esc(flight.code)+' · '+esc(flight.from+' → '+flight.to),'<p>'+esc(flight.status)+'</p><p>'+esc(flight.tail+' · Scheduled '+(flight.arrival?'arrival ':'departure ')+flight.scheduled)+'</p>'+
-  (flight.estimate?'<p>'+esc(flight.estimate)+'</p>':'')+btn(withinOCC?'occ-board-back':'go:ov','Back to Flight Board','link'));
+  (flight.estimate?'<p>'+esc(flight.estimate)+'</p>':'')+btn('go:ov','Back to Flight Board','link'));
 }
 function details(id){
  const info=api.info(id)
@@ -332,19 +310,6 @@ function openDispatch(id,fromHome=false){
  document.body.append(panel);return
 }
 document.addEventListener('click',e=>{
- const entry=desktopMode&&e.target.closest('[data-home-flight],[data-home-board-row],[data-home-board-direction]')
- if(entry){
-  if(entry.dataset.homeBoardDirection){
-   occBoardDirection=entry.dataset.homeBoardDirection
-   draw();$('[data-home-board-direction="'+occBoardDirection+'"]')?.focus({preventScroll:true});return
-  }
-  const key=entry.dataset.homeFlight||entry.dataset.homeBoardRow,flight=occBoardTargets.get(key)
-  if(!flight)return
-  occBoardReturn=key
-  if(get(flight.id))showTimeline(flight.id)
-  else homeBoardDetails(flight,true)
-  return
- }
  const el=e.target.closest('[data-do]')
  if(!el)return
  const [k,...rest]=el.dataset.do.split(':'),v=rest.join(':')
@@ -355,16 +320,16 @@ document.addEventListener('click',e=>{
   draw()
   return showGrounding(v,message,station)
  }
- if(desktopMode&&k.startsWith('mx-'))return occMaintenance440.action(k,v)
- if(k==='rotation-cover'&&desktopOverview){
+ if((maintenancePlan||view==='Maintenance')&&k.startsWith('mx-'))return occMaintenance440.action(k,v)
+ if(k==='rotation-cover'&&maintenancePlan){
   const cover=api.returnCover(v),request={id:v,cover:true}
   return previewRotation(request,cover?.picks[0],cover?.picks||[])
  }
- if(k==='rotation-choice'&&desktopMode&&rotationReview){
+ if(k==='rotation-choice'&&maintenancePlan&&rotationReview){
   const {request,options}=rotationReview
   return previewRotation(request,options[Number(v)],options)
  }
- if(k==='rotation-confirm'&&desktopMode&&rotationReview?.quote?.moves){
+ if(k==='rotation-confirm'&&maintenancePlan&&rotationReview?.quote?.moves){
   const {request,quote}=rotationReview
   const error=api.rotationConfirm(request,quote.moves)
   rotationReview=null
@@ -376,20 +341,14 @@ document.addEventListener('click',e=>{
  if(k==='wx-resume'||k==='wx-crew'){
   const ok=occWeather439.command(api,k,v)
   if(k==='wx-resume'&&airportPlanOpen){draw();refreshAirportPlan();return}
-  if(desktopMode&&k==='wx-crew')overviewMessage=ok?'Crew instruction recorded.':'Crew instruction unavailable. Check the weather and current deadline.'
+  if(maintenancePlan&&k==='wx-crew')overviewMessage=ok?'Crew instruction recorded.':'Crew instruction unavailable. Check the weather and current deadline.'
   draw()
-  if(desktopMode&&k==='wx-crew')focusOverviewSelection()
+  if(maintenancePlan&&k==='wx-crew')focusOverviewSelection()
   return
  }
- if(k==='occ-flight'&&desktopMode)return showTimeline(v)
- if(k==='occ-airport'&&desktopMode){showAirportPlan(v);return}
- if(k==='occ-board-back'&&desktopMode){
-  if(dlg.open)dlg.close()
-  view='Flight Board';draw()
-  const button=Array.from(main.querySelectorAll('[data-home-flight]')).find(item=>item.dataset.homeFlight===occBoardReturn)
-  occBoardReturn='';button?.focus();return
- }
- if(k==='occ-swap'&&desktopMode&&overviewSwap){
+ if(k==='occ-flight'&&maintenancePlan)return showTimeline(v)
+ if(k==='occ-airport'&&maintenancePlan){showAirportPlan(v);return}
+ if(k==='occ-swap'&&maintenancePlan&&overviewSwap){
   const {quote,plan}=overviewSwap
   overviewMessage=api.commit(quote,plan)?'Aircraft swap saved.':'Swap could not be saved. Review the refreshed timing and cover.'
   draw();focusOverviewSelection();return
@@ -417,26 +376,27 @@ document.addEventListener('click',e=>{
  if(k==='apply'){const ok=api.apply(...confirmAction);draw();return modal(ok?'Decision saved':'Decision not saved',ok?esc(s.log[0].msg):'Check your storage and reload the latest schedule before trying again.')}
  dlg.close()
  if(k==='close')return
- if(k==='view'){view=v;filter='All';hub='All bases';overviewMessage='';occBoardReturn=''}
+ if(k==='view'){
+  occMaintenance440.hide()
+  view=v;filter='All';hub='All bases';overviewMessage=''
+ }
  if(k==='metric'){view=v==='Review'?'Decisions':'Flight board';filter=v;hub='All bases'}
  if(k==='filter')filter=v
  if(k==='rotation'){
-  if(desktopMode)return showTimeline(focusId)
   view='Rotations';windowStart=Math.floor(get(focusId).dep/60)*60
  }
  if(k==='layer')layer=v
  if(k==='zoom')zoom=Math.max(1,Math.min(3,zoom+(v==='+'?.25:-.25)))
  if(k==='select'){focusId=v;windowStart=Math.floor(get(v).dep/60)*60}
  if(k==='port')return modal(v,flights().filter(f=>f.o===v||f.d===v).map(f=>btn('open:'+f.id,f.code+' · '+route(f)+' · '+time(f.dep),'issue')).join(''))
- if(['now','next','back'].includes(k)){const base=Math.floor(s.n/60)*60;windowStart=k==='now'?base:Math.max(base-1440,Math.min(base+(desktopMode?60*1440:1020),windowStart+(k==='next'?240:-240)))}
+ if(['now','next','back'].includes(k)){const base=Math.floor(s.n/60)*60;windowStart=k==='now'?base:Math.max(base-1440,Math.min(base+(maintenancePlan?60*1440:1020),windowStart+(k==='next'?240:-240)))}
  draw()
  if(['view','metric','rotation'].includes(k)){
   scrollTo(0,0)
   if(k==='view'){
-   if(desktopMode){
-    const heading=$('article h1, #occ-desktop-board h2')
-    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
-   }else $('.ops-workspace-header [data-do="view:'+view+'"]')?.focus({preventScroll:true})
+   const target=$('.ops-workspace-header [data-do="view:'+view+'"]')||$('article h1')
+   if(target?.matches('h1'))target.tabIndex=-1
+   target?.focus({preventScroll:true})
   }
  }
 })
@@ -444,7 +404,7 @@ function showTimeline(id){
  const flight=get(id)
  if(!flight)return details(id)
  if(dlg.open)dlg.close()
- occMaintenance440.hide();view='Overview';focusId=id;overviewMessage='';rotationFilter='All'
+ occMaintenance440.hide();view='Maintenance plan';focusId=id;overviewMessage='';rotationFilter='All'
  windowStart=Math.floor((flight.at??flight.dep)/60)*60
  draw()
  const block=Array.from(main.querySelectorAll('[data-do^="occ-select:"]')).find(button=>button.dataset.do==='occ-select:'+id)
@@ -456,14 +416,13 @@ function focusOverviewSelection(){
  if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
 document.addEventListener('submit',e=>{if(e.target.id==='occ-weather-plan'){e.preventDefault();occWeather439.apply(api,new FormData(e.target));draw();refreshAirportPlan();$('#occ-weather-plan [type=submit]')?.focus({preventScroll:true})}});
-document.addEventListener('change',e=>{if(e.target.id==='ground-station')return;if(e.target.dataset.mxField&&desktopMode){occMaintenance440.change(e.target.dataset.mxField,e.target.value);return}if(e.target.id==='occ-weather-airport'){occWeather439.select(e.target.value);refreshAirportPlan();$('#occ-weather-airport')?.focus({preventScroll:true});return}if(e.target.matches('select')){hub=e.target.value;draw()}})
+document.addEventListener('change',e=>{if(e.target.id==='ground-station')return;if(e.target.dataset.mxField&&maintenancePlan){occMaintenance440.change(e.target.dataset.mxField,e.target.value);return}if(e.target.id==='occ-weather-airport'){occWeather439.select(e.target.value);refreshAirportPlan();$('#occ-weather-airport')?.focus({preventScroll:true});return}if(e.target.matches('select')){hub=e.target.value;draw()}})
 document.addEventListener('input',e=>{if(e.target.form?.id==='occ-weather-plan')occWeather439.preview(s,e.target.form,btn,esc)})
 const crewFlight=api.takeCrewFlight();
 const homeFlight=api.takeHomeFlight?.();
 if(radarRequest){
- if(radarRequest.id&&desktopMode){draw();showTimeline(radarRequest.id)}
- else if(radarRequest.id)details(radarRequest.id);
- else {draw();if(desktopMode)showAirportPlan()}
+ if(radarRequest.id)details(radarRequest.id)
+ else {draw();if(api.weatherDesktop?.())showAirportPlan()}
 }else if(homeFlight){
  const flight=api.info(homeFlight.id)?.a;
  returnToHomeBoard=!!homeFlight.board;
@@ -474,7 +433,7 @@ if(radarRequest){
 let maintenanceDrag=null,suppressMaintenanceClick=false
 document.addEventListener('pointerdown',event=>{
  const target=event.target.closest('[data-turn-drag]')
- if(!desktopOverview||!target||event.button!==0)return
+ if(!maintenancePlan||!target||event.button!==0)return
  const lane=target.closest('[data-turn-tail]')
  turnDrag={target,lane,x:event.clientX,y:event.clientY,pointer:event.pointerId}
  target.setPointerCapture(event.pointerId)
@@ -514,7 +473,7 @@ document.addEventListener('click',event=>{
 },true)
 document.addEventListener('pointerdown',event=>{
  const target=event.target.closest('[data-mx-drag]')
- if(!desktopOverview||!target||event.button!==0)return
+ if(!maintenancePlan||!target||event.button!==0)return
  maintenanceDrag={target,x:event.clientX,width:target.parentElement.clientWidth,pointer:event.pointerId}
  target.setPointerCapture(event.pointerId)
 })
@@ -545,16 +504,12 @@ setInterval(()=>{
  if(document.hidden||dlg.open||$('#dispatch')||maintenanceDrag||turnDrag)return
  const active=document.activeElement
  if(active.matches('[data-mx-field]'))return
- if(desktopOverview){
+ if(maintenancePlan){
   const command=active.dataset.do
   draw()
   if(command)Array.from(main.querySelectorAll('[data-do]')).find(button=>button.dataset.do===command)?.focus({preventScroll:true})
   else if(active.matches('.occ-selection h2'))focusOverviewSelection()
  }else if(!active.matches('select,button'))draw()
 },15000)
-window.addEventListener('resize',()=>{
- if(desktopMode===!!api.weatherDesktop?.())return
- if(airportPlanOpen&&dlg.open)dlg.close()
- if(!dlg.open)draw()
-})
+
 

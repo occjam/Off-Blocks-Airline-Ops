@@ -29,6 +29,8 @@
   const initialBuildings = () => [{id:1,bays:START_BAYS,due:0}];
   const buildings = hub => S.hangarBuildings?.[hub] || initialBuildings();
   const bayCapacity = hub => buildings(hub).reduce((n, item) => n + item.bays, 0);
+  const baySlots = hub => hubs().includes(hub) ? buildings(hub).flatMap(item =>
+    Array.from({length:item.bays},(_,index)=>({hangar:item.id,bay:index+1}))) : [];
   const hubName = hub => esc(AP[hub]?.city || hub);
 
   function completeBuilds(n) {
@@ -115,16 +117,15 @@
     B789:{length:62.8,span:60.1,nose:[11.18,87.02],tile:'right bottom'}
   };
   const APRON_POSITIONS = [[13,58,31],[57,58,31],[11,75,34],[56,75,34],[9,92,38],[55,92,38]];
-  function sceneAircraft(rows, hub, hangar, ready) {
+  function sceneAircraft(rows, hub, hangar, n) {
     const atHub = rows.filter(({aircraft,current,station})=>!current.air && station===hub && SIZE[aircraft.code]);
-    const checks = atHub.filter(({inCheck})=>inCheck);
-    const offset = ready.filter(item=>item.id<hangar.id).reduce((n,item)=>n+item.bays,0);
     const bayXs = hangar.bays===MAX_BAYS ? [21,40.5,60,79.5] : [32,69.5];
+    const checks = maintenanceQueue440.assignedBays(hub,n).filter(slot=>slot.hangar===hangar.id && SIZE[slot.aircraft.code]);
     const parked = atHub.filter(({inCheck})=>!inCheck).slice(0,APRON_POSITIONS.length);
-    const front = checks.slice(offset,offset+hangar.bays).map(({aircraft},i)=>{
+    const front = checks.map(({aircraft,bay})=>{
       const model = SIZE[aircraft.code];
       const width = (hangar.bays===MAX_BAYS?21:35) * model.span / 60.1;
-      return `<span class="hg-nose" data-art-model="${aircraft.code}" style="--x:${bayXs[i]}%;--y:${40-width*.27}%;--w:${width}%;--tile:${model.tile}"></span>`;
+      return `<span class="hg-nose" data-art-model="${aircraft.code}" style="--x:${bayXs[bay-1]}%;--y:${40-width*.27}%;--w:${width}%;--tile:${model.tile}"></span>`;
     }).join('');
     const apron = APRON_POSITIONS.map(([x,y,span],i)=>{
       const item = parked[i]?.aircraft;
@@ -158,7 +159,7 @@
     }).join('');
     return `<div class="fleet-workspace hg-hide hg-hangar-view"><button type="button" class="fleet-back" data-hg-back>Back to Fleet</button>
       <div class="hg-building"><div class="hg-selects">${hubSelect(hub)}<label class="hg-select">Hangar <select data-hg-building>${ready.map(item => `<option value="${item.id}"${item===hangar?' selected':''}>Hangar ${item.id} · ${item.bays} bays</option>`).join('')}</select></label></div>
-      <div class="hg-ban" style="background-image:url(${art})" aria-hidden="true"><span class="hg-sign">${esc(S.name)}</span>${sceneAircraft(rows,hub,hangar,ready)}</div><div class="hg-building-label"><h1>Hangar ${hangar.id}</h1><small>${hangar.bays} indoor bays · ${slots(hub)} apron stands</small></div></div>
+      <div class="hg-ban" style="background-image:url(${art})" aria-hidden="true"><span class="hg-sign">${esc(S.name)}</span>${sceneAircraft(rows,hub,hangar,n)}</div><div class="hg-building-label"><h1>Hangar ${hangar.id}</h1><small>${hangar.bays} indoor bays · ${slots(hub)} apron stands</small></div></div>
       <section class="fleet-panel"><header><h2>Aircraft</h2></header>
       ${list ? `<ul class="fleet-list hg-list">${list}</ul>` : '<p class="fleet-note">No aircraft in service yet.</p>'}</section></div>`;
   }
@@ -275,5 +276,5 @@
 }
 .hg-hub{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid #284e62}.fleet-panel>header+.hg-hub{border-top:0}.hg-hub .fleet-action{text-align:center}.hg-shop{padding:16px}.hg-shop p{display:flex;justify-content:space-between;gap:10px}.hg-shop .fleet-action{margin-top:8px}`;
   document.head.appendChild(css);
-  window.hangar444 = { capacity, used, slots, bayCapacity, completeBuilds };
+  window.hangar444 = { capacity, used, slots, bayCapacity, baySlots, completeBuilds };
 })();

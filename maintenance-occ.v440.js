@@ -56,9 +56,36 @@ const maintenanceStaff440 = (() => {
 const maintenanceQueue440=(()=>{
   const homeTurn=(f,station)=>weatherOps439.desktop.matches&&S.hubs.includes(station)&&!f.acmi&&!f.chr;
   const queuedCheck=p=>!!(p?.queueMechanic||p?.staffing)&&!p.contract&&!p.ferry;
-  function enqueue(f,kind,station,at,minutes,why='',cost=0,automatic=false){
+  const requiresBay=(kind,station)=>['A','C','D'].includes(kind)&&S.hubs.includes(station);
+  function bayState(station,n){
+    const slots=window.hangar444.baySlots(station);
+    const active=S.fleet.filter(f=>{
+      const mx=f.mx;
+      const location=mx?.hangarBay?.station||mx?.station||mx?.sharedMechanic?.station||
+        mx?.staffing?.station||(f.occPosition?.at<=n?f.occPosition.airport:S.base);
+      return mx?.until>n&&(mx.from??0)<=n&&!mx.ferryPlan&&!mx.contract&&location===station&&requiresBay(mx.kind,station);
+    });
+    const key=({hangar,bay})=>hangar+':'+bay;
+    const assignments=new Map();
+    for(const f of active)if(f.mx.hangarBay)assignments.set(key(f.mx.hangarBay),f);
+    const open=slots.filter(slot=>!assignments.has(key(slot)));
+    for(const f of active){
+      if(f.mx.hangarBay||!open.length)continue;
+      assignments.set(key(open.shift()),f);
+    }
+    const used=slots.flatMap(slot=>{
+      const aircraft=assignments.get(key(slot));
+      return aircraft?[{...slot,aircraft}]:[];
+    });
+    return {station,capacity:slots.length,occupied:active.length,free:open,used,nextRelease:active.length?Math.min(...active.map(f=>f.mx.until)):null};
+  }
+  const stationBays=(n=now())=>S.hubs.map(station=>{
+    const {capacity,occupied,nextRelease}=bayState(station,n);
+    return {station,capacity,occupied,nextRelease};
+  });
+  function enqueue(f,kind,station,at,minutes,why='',cost=0,automatic=false,options={}){
     if(f.mxQueue440||!Number.isFinite(minutes)||minutes<=0)return false;
-    f.mxQueue440={kind,station,at,minutes,why,cost,automatic};
+    f.mxQueue440={kind,station,at,minutes,why,cost,automatic,...options};
     FLC.clear();
     return true;
   }
@@ -108,16 +135,24 @@ const maintenanceQueue440=(()=>{
     }
     const jobs=S.fleet.filter(f=>f.mxQueue440?.at<=n).sort((a,b)=>a.mxQueue440.at-b.mxQueue440.at||a.reg.localeCompare(b.reg));
     for(const f of jobs){
+      if(f.mx?.until>n)continue;
       const job=f.mxQueue440,t=TY[f.code],family=crGrp(t);
-      const active=S.fleet.filter(other=>{
+      const indoor=requiresBay(job.kind,job.station);
+      const bay=indoor?bayState(job.station,n).free[0]:null;
+      const mechanic=job.mechanic!==false;
+      const active=mechanic&&(!indoor||bay)?S.fleet.filter(other=>{
         const assignment=other.mx?.sharedMechanic||other.mx?.staffing;
         return assignment?.family===family&&assignment.station===job.station&&other.mx.until>n;
-      }).length;
-      if(active>=maintenanceStaff440.qualifiedAt(family,job.station,n))continue;
+      }).length:0;
+      const waiting=indoor&&!bay?'bay':mechanic&&active>=maintenanceStaff440.qualifiedAt(family,job.station,n)?'mechanic':'';
+      if(waiting){
+        if(job.waitReason!==waiting){job.waitReason=waiting;changed=true;}
+        continue;
+      }
       if(job.kind==='R'){
         f.mx={kind:'R',from:n,until:n+job.minutes*MIN,why:job.why,cost:job.cost};
       } else {
-        const multiplier=job.automatic?1.25:f.mp?0:1;
+        const multiplier=job.multiplier??(job.automatic?1.25:f.mp?0:1);
         if(S.cash<chkCost(t,job.kind)*multiplier){
           if(f.mx10)f.mx10={...f.mx10,status:'review',reason:'Insufficient cash for the check.'};
           log(f.reg+' · '+job.kind+'-check needs review: insufficient cash');
@@ -127,9 +162,14 @@ const maintenanceQueue440=(()=>{
         f.mx.planned=true;
         delete f.mx10;
       }
-      f.mx.sharedMechanic={family,station:job.station,requested:job.at};
+      f.mx.station=job.station;
+      f.mx.queuedAt=job.at;
+      if(mechanic)f.mx.sharedMechanic={family,station:job.station,requested:job.at};
+      if(bay)f.mx.hangarBay={station:job.station,...bay};
       delete f.mxQueue440;
-      log(f.reg+' · '+(job.kind==='R'?'Repair':job.kind+'-check')+' started at '+job.station);
+      const wait=Math.max(0,Math.floor((n-job.at)/MIN));
+      log(f.reg+' · '+(job.kind==='R'?'Repair':job.kind+'-check')+' started at '+job.station+
+        (bay?' · Hangar '+bay.hangar+' / Bay '+bay.bay:'')+(wait?' · waited '+wait+' min':''));
       changed=true;
     }
     if(changed)FLC.clear();
@@ -138,7 +178,7 @@ const maintenanceQueue440=(()=>{
   function flight(f,dep){
     if(f.mxQueue440?.at<=dep)return {waiting:true};
     const mx=f.mx;
-    if(mx?.sharedMechanic?.requested<=dep&&mx.until>dep)return {release:mx.until};
+    if((mx?.queuedAt??mx?.sharedMechanic?.requested)<=dep&&mx.until>dep)return {release:mx.until};
     return {};
   }
   function repair(f,station,at,duration,cost,why){
@@ -147,11 +187,15 @@ const maintenanceQueue440=(()=>{
     f.mx={kind:'R',until:at+duration,from:at,cost,why};
   }
   function automaticCheck(f,t,kind,station,at){
-    if(homeTurn(f,station)&&!f.mx10){
-      enqueue(f,kind,station,at,chkDur(t,kind)/MIN,'',0,true);
-    }else if(!f.mx10)beginCheck(f,t,kind,at,1.25);
+    if(f.mx10)return;
+    if(requiresBay(kind,station)){
+      enqueue(f,kind,station,at,chkDur(t,kind)/MIN,'',0,true,{mechanic:homeTurn(f,station)});
+    }else{
+      beginCheck(f,t,kind,at,1.25);
+      f.mx.station=station;
+    }
   }
-  return {homeTurn,queuedCheck,enqueue,tick,flight,repair,automaticCheck};
+  return {homeTurn,queuedCheck,requiresBay,stationBays,assignedBays:(station,n)=>bayState(station,n).used,enqueue,tick,flight,repair,automaticCheck};
 })();
 
 const maintenanceOcc440 = (() => {
@@ -390,9 +434,9 @@ const maintenanceOcc440 = (() => {
         segments:segments({...booking,origin:booking.origin||S.base,end:booking.end||booking.start+chkDur(type,booking.kind)})
       };
       const underway=active?.ferryPlan?{...active.ferryPlan,segments:segments(active.ferryPlan),status:active.phase}:null;
-      const airport=includeLocations?(underway?.status==='check'?underway.station:f.mxQueue440?.station||active?.sharedMechanic?.station||baseFor(f,n)||''):'';
+      const airport=includeLocations?(underway?.status==='check'?underway.station:f.mxQueue440?.station||active?.station||active?.sharedMechanic?.station||baseFor(f,n)||''):'';
       return {reg:f.reg,model:type[1],code:f.code,airport,
-        a:f.aFH,c:f.cFH,active:!!active,waiting:!!f.mxQueue440,release:active?.until,booking:underway||pending};
+        a:f.aFH,c:f.cFH,active:!!active,waiting:!!f.mxQueue440,waitReason:f.mxQueue440?.waitReason,bay:active?.hangarBay,waitMinutes:active?.hangarBay&&Number.isFinite(active.queuedAt)?Math.max(0,Math.floor((active.from-active.queuedAt)/MIN)):0,release:active?.until,booking:underway||pending};
     });
   }
 
