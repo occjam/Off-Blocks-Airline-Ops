@@ -284,7 +284,7 @@
         .concat(S.orders.flatMap((order,index)=>TY[order.code]?[orderRow(order,index,n)]:[]));
       const incoming=S.orders.reduce((total,order)=>total+(order.n||1),0);
       this.innerHTML=`${path([fleetLink()])}<header class="fleet-heading"><div><h1>Fleet Hangar</h1><p>${S.fleet.length} aircraft · ${incoming} incoming</p></div>
-        <div class="fleet-actions"><button data-fleet-action="maintenance">Maintenance planner</button>
+        <div class="fleet-actions"><button type="button" data-hg-shop>Shop</button><button data-fleet-action="maintenance">Maintenance planner</button>
         <button type="button" data-psgo="1">Paint Shop</button></div></header>
         <div class="hangar439-layout"><aside class="fleet-panel hangar439-roster" aria-label="Fleet roster">
         <input type="search" aria-label="Search Fleet Hangar" placeholder="Search tail, model or airport" value="${esc(query)}">
