@@ -610,7 +610,7 @@ function render() {
   const r=chosen();
   const heading=['Commercial Control Centre','Network performance','Fare simulator','Financial analysis','Route comparison','Advanced Bookings','Competitor Intelligence','Automated Pricing'][page];
   const content=[()=>overview(r),()=>'<div class="work network-work">'+mapPanel()+routeDetails(r)+'</div>'+routeTable(),()=>pricing(r),()=>'<div class="cm-finance">'+commercialRouteResults(r)+kpis()+scheduleChart()+routeTable()+'</div>',()=>compare(r),()=>bookingsPage(r),()=>rivalComparison(r),()=>automaticPricing(r)][page]();
-  root.innerHTML='<header><div class="bar"><div class="brand">Off Blocks</div><nav aria-label="Commercial">'+pages.map((label,i)=>'<button type="button" data-act="page:'+i+'" '+(i===page?'class="active" aria-current="page"':'')+'>'+icon(symbols[i])+'<span>'+label+'</span></button>').join('')+'</nav><div class="rtools">'+button('refresh','Refresh')+button('close',landing?'Home':'Exit')+'</div></div></header><main><div class="row heading"><div><small>Commercial · '+safe(data.airline)+'</small><h1>'+heading+'</h1></div>'+(page!==0&&page!==2&&page!==5&&page!==6&&page!==7?toggle([7,30],period,'period'):'')+'</div>'+
+  root.innerHTML='<header><div class="bar"><div class="brand">Off Blocks</div><button type="button" class="cm-nav-toggle" data-act="menu" aria-controls="cm-sections" aria-expanded="false">Menu</button><nav id="cm-sections" aria-label="Commercial">'+pages.map((label,i)=>'<button type="button" data-act="page:'+i+'" '+(i===page?'class="active" aria-current="page"':'')+'>'+icon(symbols[i])+'<span>'+label+'</span></button>').join('')+'</nav><div class="rtools">'+button('refresh','Refresh')+button('close',landing?'Home':'Exit')+'</div></div></header><main><div class="row heading"><div><small>Commercial · '+safe(data.airline)+'</small><h1>'+heading+'</h1></div>'+(page!==0&&page!==2&&page!==5&&page!==6&&page!==7?toggle([7,30],period,'period'):'')+'</div>'+
      '<div class="route-picker">'+selector('primary',current)+button('page:7','Auto pricing','auto-launch')+(page===4&&other?selector('secondary',other,data.routes.filter(t=>t.id!==current)):'')+'</div>'+(page===0?landingLinks():'')+content+
      '<footer>Route forecasts use baseline operating economics. Departure pricing estimates appear in Pricing.</footer></main>';
   if(page===0)api.paintRoute(r.reg,root.querySelector('[data-cm-aircraft]'));
@@ -622,6 +622,12 @@ function activate(event) {
   const target=event.target.closest('[data-act]');
   if(!target) return;
   const [action,argument]=target.dataset.act.split(':');
+  if(action==='menu'){
+    const bar=target.closest('.bar');
+    const expanded=bar.classList.toggle('cm-menu-open');
+    target.setAttribute('aria-expanded',String(expanded));
+    return;
+  }
   if(deskMode){
     if(action==='desk-routes'||action==='desk-landing'||action==='desk-customers'){
       if(action==='desk-routes')page=5;

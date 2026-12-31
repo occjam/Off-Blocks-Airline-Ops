@@ -1,13 +1,12 @@
 (() => {
   'use strict';
-  const media=matchMedia('(min-width: 961px) and (min-height: 551px) and (pointer: fine)');
   const esc=deskEscape;
   const clock=minutes=>uTime(minutes*MIN);
   const active=flight=>!['Airborne','Diverted','Cancelled'].includes(flight.state);
   const caption=flight=>`${flight.code} · ${clock(flight.dep)} · ${flight.o} → ${flight.d}`;
   const normalize=text=>String(text).replace(/ Open Ops, Ground(?: to (?:respond|decide))?\./,'');
   const routeLabel=airport=>AP[airport]?.city||airport;
-  let reportsOpen=false, homeBack='', destinations=new Map(), legacy=[];
+  let homeBack='', destinations=new Map(), legacy=[];
   let boardDirection='dep', boardTargets=new Map(), returnRow=null, boardHTML='';
 
   function collect(snapshot, previousAlerts){
@@ -43,12 +42,12 @@
 
   function tiles(value,row){
     let delay=Math.min(row,7)*48;
-    const words=String(value).toUpperCase().split(' ').map(word=>'<span>'+Array.from(word,letter=>{
+    const words=String(value).trim().toUpperCase().split(/\s+/u).map(word=>'<span>'+Array.from(word,letter=>{
       const tile='<i style="--home-tile-delay:'+delay+'ms">'+esc(letter)+'</i>';
       delay+=22;
       return tile;
     }).join('')+'</span>');
-    return '<span class="home439-sr">'+esc(value)+'</span><span class="home439-tiles" aria-hidden="true">'+words.join('')+'</span>';
+    return '<span class="home439-sr">'+esc(value)+'</span><span class="home439-tiles" aria-hidden="true">'+words.join(' ')+'</span>';
   }
 
   function boardRows(snapshot,direction,targets){
@@ -106,11 +105,12 @@
     return boardHTML+alertPanel(alerts);
   }
 
-  function dashboard({hero,metrics,prior,onboarding,projects,compact}){
+  function dashboard({hero,metrics,prior,onboarding,projects,missions,compact}){
+    const reportsOpen=document.querySelector('#dDash .home439-reports')?.open??true;
     legacy=prior;
-    return '<section id="dDash" class="home439-desktop'+(compact?' dCompact':'')+'">'+hero+
+    return '<section id="dDash" class="home439-dashboard'+(compact?' dCompact':'')+'">'+hero+
       '<details class="home439-reports" '+(reportsOpen?'open':'')+'><summary><b>Airline reports</b><small>Cash, flight result, load factor and on-time performance</small></summary><div id="dMetrics">'+metrics+'</div></details>'+
-      '<div id="home439-panels">'+currentPanels()+'</div>'+projects+onboarding+'</section>';
+      '<div id="home439-panels">'+currentPanels()+'</div>'+missions+projects+onboarding+'</section>';
   }
 
   function refresh(){
@@ -158,7 +158,7 @@
 
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-home-issue],[data-home-flight],[data-home-board-direction],[data-home-board-row]');
-    if(!button||tab!=='ov'||!media.matches)return;
+    if(!button||tab!=='ov')return;
     event.preventDefault();
     if(button.dataset.homeIssue){
       const issue=destinations.get(button.dataset.homeIssue);
@@ -179,16 +179,12 @@
       ops.openHomeFlight(row.id,false,row);
     }
   });
-  document.addEventListener('toggle',event=>{
-    if(event.target.matches?.('.home439-reports'))reportsOpen=event.target.open;
-  },true);
-
   const before=render;
   render=function(){
     const result=before.apply(this,arguments);
     if(tab==='ov'&&returnRow){
       const key=returnRow;returnRow=null;
-      if(media.matches)requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
         if(tab!=='ov')return;
         const board=document.querySelector('.home439-board');
         const row=[...board?.querySelectorAll('[data-home-flight]')||[]].find(control=>control.dataset.homeFlight===key);
@@ -197,7 +193,7 @@
       });
     }
     if(homeBack&&tab!==homeBack)homeBack='';
-    if(homeBack&&media.matches){
+    if(homeBack){
       const view=document.getElementById('view');
       if(view&&!view.querySelector('[data-home-back]')){
         const back='<button type="button" class="home439-back" data-t="ov" data-home-back>Back to Home</button>';
@@ -208,6 +204,5 @@
     }
     return result;
   };
-  media.addEventListener('change',()=>{if(tab==='ov'||homeBack)render();});
-  window.desktopHome439={media,dashboard,refresh,drawerAlerts,boardPanel};
+  window.desktopHome439={dashboard,refresh,drawerAlerts,boardPanel};
 })();

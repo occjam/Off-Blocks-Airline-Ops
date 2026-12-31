@@ -52,7 +52,7 @@ const maintenance10=(()=>{
     for(const f of S.fleet){
       const p=f.mx10;
       if(p?.status!=='scheduled'||p.start>n)continue;
-      if(p.ferry||maintenanceQueue440.queuedCheck(p))continue;
+      if(p.ferry||f.mxQueue440||maintenanceQueue440.queuedCheck(p))continue;
       const t=TY[f.code],st=status(f);
       const inbound=departures(f,p.start-HRMS,p.start+MIN).some(row=>{
         const timing=flLeg(f,row.id);
@@ -68,7 +68,15 @@ const maintenance10=(()=>{
         f.mx10={...p,status:'review',reason};
         log(f.reg+' scheduled '+p.kind+'-check needs review · '+reason);
       }else{
-        beginCheck(f,t,p.kind,n,p.occ&&f.mp?0:1);
+        const station=p.origin||status(f,n,true).airport;
+        const multiplier=p.occ&&f.mp?0:1;
+        if(!p.contract&&maintenanceQueue440.requiresBay(p.kind,station)){
+          if(maintenanceQueue440.enqueue(f,p.kind,station,p.start,chkDur(t,p.kind)/MIN,'',0,false,{mechanic:false,multiplier}))changed=true;
+          continue;
+        }
+        beginCheck(f,t,p.kind,n,multiplier);
+        f.mx.station=station;
+        f.mx.contract=!!p.contract;
         f.mx.planned=true;
         delete f.mx10;
         FLC.clear();

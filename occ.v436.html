@@ -57,6 +57,11 @@ body.D dialog,body.C dialog{max-height:90dvh;overflow:auto}
 .D .occ-overview{display:grid;gap:14px;padding-top:15px}
 .D .occ-title h1{margin:0;font-size:clamp(24px,3vw,38px)}
 .D .occ-title label{color:var(--mint)}
+.D .daily .occ-banner-meta{padding:0;margin:0 0 6px;color:var(--mint);font-size:10px;letter-spacing:.16em;font-weight:700}
+@media(max-width:960px),(max-height:540px){
+ .D .daily .occ-banner-meta{margin-bottom:3px}
+ .D .daily .occ-banner-airline,.D .daily .occ-banner-meta:not(:has(.occ-build-version)){display:none}
+}
 .D .occ-overview .occ-filters{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
 .D .occ-overview .occ-filters button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:6px}
 .D .occ-timeline{overflow:auto;margin:0}
