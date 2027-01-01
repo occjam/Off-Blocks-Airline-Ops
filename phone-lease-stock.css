@@ -1,0 +1,19 @@
+.mk5t.lease-aircraft-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+}
+
+.lease-aircraft-card .im5 { grid-column: 1 / -1; min-width: 0; }
+.lease-aircraft-card .im5 img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  object-fit: contain;
+}
+
+@media (orientation: landscape) and (max-height: 550px) {
+  .mk5t.lease-aircraft-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .lease-aircraft-card .im5 { grid-column: auto; }
+  .lease-aircraft-card .im5 img { max-height: 96px; }
+}

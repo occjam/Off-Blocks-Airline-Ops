@@ -164,8 +164,8 @@
       ${list ? `<ul class="fleet-list hg-list">${list}</ul>` : '<p class="fleet-note">No aircraft in service yet.</p>'}</section></div>`;
   }
 
-  function shopView() {
-    const back = returnFromShop === 'hangar' || window.desktopFleet439?.media.matches ? 'Hangar' : 'Fleet';
+  function shopView(fromHQ = false) {
+    const back = fromHQ ? 'Shop' : returnFromShop === 'hangar' || window.desktopFleet439?.media.matches ? 'Hangar' : 'Fleet';
     const hub = hubChoice();
     const project = reviewProject && quote(reviewProject.kind,reviewProject.hub,reviewProject.id);
     if (project) {
@@ -187,7 +187,7 @@
     }).join('');
     const due = S.hangarBuilds?.[hub];
     return `<div class="fleet-workspace hg-hide"><button type="button" class="fleet-back" data-hg-back>Back to ${back}</button>
-      <div class="fleet-heading"><h1>Shop</h1>${hubSelect(hub)}</div>
+      <div class="fleet-heading"><h1>${fromHQ ? 'Hangars &amp; apron' : 'Shop'}</h1>${hubSelect(hub)}</div>
       <section class="fleet-panel"><header><h2>Hangars</h2><b>${bayCapacity(hub)} usable bays</b></header>${rows}
       <div class="hg-hub"><button type="button" class="fleet-action" data-hg-review="buy">Buy a hangar · ${START_BAYS} bays<small>${money(PROJECTS.buy.cost)} · ${PROJECTS.buy.hours} h</small></button></div></section>
       <section class="fleet-panel" aria-label="Apron parking"><header><h2>Apron parking</h2><b>${slots(hub)} stands</b></header>
@@ -207,7 +207,7 @@
       fleet.length ? card('data-fleet-action="maintenance"', IMG.maint, 'Maintenance', mx ? mx + ' check' + (mx === 1 ? '' : 's') + ' due or overdue' : 'No checks due', mx ? '!' : '&rsaquo;') : '',
       inc ? card('data-fleet-action="orders"', IMG.orders, 'Deliveries', inc + ' aircraft on order', '&rsaquo;') : ''
     ].join('');
-    return `<div class="fleet-workspace${fleet.length ? '' : ' hg-hide'}"><div class="fleet-heading"><h1>Fleet</h1><div class="fleet-actions"><button type="button" data-hg-shop>Shop</button><button type="button" data-psgo="1">Paint Shop</button></div></div>${hero}<div class="hg-cards">${cards}</div></div>`;
+    return `<div class="fleet-workspace${fleet.length ? '' : ' hg-hide'}"><div class="fleet-heading"><h1>Fleet</h1><div class="fleet-actions"><button type="button" data-psgo="1">Paint Shop</button></div></div>${hero}<div class="hg-cards">${cards}</div></div>`;
   }
 
   const baseView = fleet437.view;
@@ -219,7 +219,7 @@
 
   const baseRender = render;
   render = function () {
-    if (airline !== S || (tab !== 'flm' && tab !== 'fleet')) {
+    if (airline !== S || (tab !== 'flm' && tab !== 'fleet' && tab !== 'hqshop')) {
       sub = reviewProject = returnFromShop = selectedHub = null;
       selectedHangar = 1;
       airline = S;
@@ -228,9 +228,15 @@
   };
 
   document.addEventListener('click', e => {
-    if (tab !== 'flm') return;
+    const fromHQ = tab === 'hqshop' && window.phoneHeadquarters?.inFacilities();
+    if (tab !== 'flm' && !fromHQ) return;
     const trigger = e.target.closest('[data-hg-open],[data-hg-back],[data-hg-shop],[data-hg-review],[data-hg-cancel],[data-hg-start]');
     if (!trigger) return;
+    if (fromHQ && trigger.hasAttribute('data-hg-back')) {
+      reviewProject = null;
+      window.phoneHeadquarters.backToShop();
+      return;
+    }
     if (trigger.hasAttribute('data-hg-start')) { startBuild(); return; }
     if (trigger.hasAttribute('data-hg-open')) sub = 'hangar';
     else if (trigger.hasAttribute('data-hg-shop')) { returnFromShop = sub; sub = 'shop'; }
@@ -242,7 +248,7 @@
   });
 
   document.addEventListener('change', e => {
-    if (tab !== 'flm') return;
+    if (tab !== 'flm' && !(tab === 'hqshop' && window.phoneHeadquarters?.inFacilities())) return;
     if (e.target.matches('[data-hg-hub]')) {
       selectedHub = e.target.value;
       selectedHangar = 1;
@@ -276,5 +282,5 @@
 }
 .hg-hub{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid #284e62}.fleet-panel>header+.hg-hub{border-top:0}.hg-hub .fleet-action{text-align:center}.hg-shop{padding:16px}.hg-shop p{display:flex;justify-content:space-between;gap:10px}.hg-shop .fleet-action{margin-top:8px}`;
   document.head.appendChild(css);
-  window.hangar444 = { capacity, used, slots, bayCapacity, baySlots, completeBuilds };
+  window.hangar444 = { capacity, used, slots, bayCapacity, baySlots, completeBuilds, shopView };
 })();

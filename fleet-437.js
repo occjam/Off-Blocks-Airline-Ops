@@ -90,7 +90,7 @@
       <div class="fleet-grid">${availabilityPanel(fleet)}${maintenancePanel(maintenance)}${deliveryPanel(orders)}</div></div>`;
   }
 
-  function open(action,detail,kind) {
+  function open(action,detail,kind,fromHangar) {
     const aircraft=S.fleet.find(item=>item.reg===detail);
     if ((action==='aircraft'||action==='check')&&!aircraft) {render();return;}
     if (action==='order'&&!S.orders[Number(detail)]) {render();return;}
@@ -101,7 +101,7 @@
     if (page==='used') shown=25;
     if (action==='check') window.selectMaintenanceCheck(aircraft.reg,kind);
     if (action==='order') ORO[Number(detail)]=true;
-    origin={page,action,detail,kind,scroll:window.scrollY};
+    origin={page,action,detail,kind,fromHangar,scroll:window.scrollY};
     tab=page;NVB=null;BACKTO=null;
     render();window.scrollTo(0,0);
     requestAnimationFrame(()=>{
@@ -125,10 +125,13 @@
     if (origin?.page===tab) {
       const container=document.querySelector('#view');
       if (container&&!container.querySelector('[data-fleet-back]')) {
-        const selector=window.desktopFleet439?.media.matches&&origin.action==='aircraft'
-          ? '[data-nbk],[data-bk],[data-fsx]' : '[data-nbk],[data-bk]';
-        const previous=container.querySelector(selector);
-        const back='<button type="button" class="fleet-back" data-fleet-back>Back to Fleet</button>';
+        const desktop=window.desktopFleet439?.media.matches;
+        if (!desktop&&origin.action==='market'&&container.querySelector('[data-market-step-back]')) return result;
+        const fromHangar=origin.fromHangar&&!desktop;
+        const profileBack=origin.action==='aircraft'&&(desktop||fromHangar);
+        const previous=container.querySelector(profileBack?'[data-nbk],[data-bk],[data-fsx]':'[data-nbk],[data-bk]');
+        const label=fromHangar?'Back to Hangar':'Back to Fleet';
+        const back='<button type="button" class="fleet-back" data-fleet-back>'+label+'</button>';
         if (previous) previous.outerHTML=back;
         else container.insertAdjacentHTML('afterbegin',back);
       }
@@ -151,7 +154,10 @@
       filter=trigger.dataset.fleetFilter;
       render();
       document.querySelector(`[data-fleet-filter="${filter}"]`)?.focus({preventScroll:true});
-    } else open(trigger.dataset.fleetAction,trigger.dataset.fleetDetail||'',trigger.dataset.fleetKind||'');
+    } else {
+      const fromHangar=trigger.dataset.fleetAction==='aircraft'&&!!trigger.closest('.hg-hangar-view');
+      open(trigger.dataset.fleetAction,trigger.dataset.fleetDetail||'',trigger.dataset.fleetKind||'',fromHangar);
+    }
   });
 
   window.fleet437={view};
