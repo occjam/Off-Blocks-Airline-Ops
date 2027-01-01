@@ -1,15 +1,34 @@
 (()=>{
 let host,last,cache,toolHistory,crewFlight,homeFlight,radarFlight,layoutObserver
+let peopleEntry=false
 const toolPages=new Set(['tt','plan','crew','mxt','gnd','board','svc','cargo'])
 function place(){
  if(!host)return
  const app=document.getElementById('app'),hud=app?.querySelector('.hud'),rail=document.getElementById('tabs')
  const desktop=window.ops.weatherDesktop()&&document.body.classList.contains('dShell')&&hud&&rail
- if(!desktop){Object.assign(host.style,{inset:'0',width:'100%',height:'100%',zIndex:'99999'});return}
+ if(!desktop){
+  phone5.placeWorkspace(host,hud,rail)
+  return
+ }
  const box=app.getBoundingClientRect(),left=Math.ceil(Math.max(box.left,rail.getBoundingClientRect().right)),top=Math.ceil(hud.getBoundingClientRect().bottom)
  Object.assign(host.style,{top:top+'px',left:left+'px',right:'auto',bottom:'auto',width:(box.right-left)+'px',height:'calc(100dvh - '+top+'px)',zIndex:'20'})
 }
 function sync(){
+ if(tab!=='crew')peopleEntry=false
+ if(window.ops?.peopleFromOps()){
+  const view=document.getElementById('view')
+  let back=view?.querySelector('[data-phone-ops-back],[data-nbk]')
+  if(view&&!back){
+   back=document.createElement('button')
+   back.type='button';back.className='fleet-back'
+   view.prepend(back)
+  }
+  if(back&&!back.hasAttribute('data-phone-ops-back')){
+   back.removeAttribute('data-nbk')
+   back.dataset.phoneOpsBack=''
+   back.textContent='Back to Ops'
+  }
+ }
  if(!toolPages.has(tab))toolHistory=null
  if(tab!=='opm'||LOCKED||!NETOK||!S.hubs?.length){close();return}
  if(host){place();return}
@@ -21,7 +40,7 @@ function sync(){
  document.body.append(host)
  place()
  layoutObserver=new ResizeObserver(place)
- for(const item of [document.getElementById('app'),document.querySelector('.hud'),document.getElementById('tabs')]){
+ for(const item of [document.getElementById('app'),document.querySelector('.hud'),document.getElementById('tabs'),document.getElementById('phone-workspace-back')]){
   if(item)layoutObserver.observe(item)
  }
  window.addEventListener('resize',place)
@@ -107,7 +126,23 @@ function snapshot(){
  for(const [reg,kind,,warning] of mxWarns())alerts.push({page:'mxt',title:'Fleet · Maintenance',msg:reg+' '+warning,reg,kind})
  return {n:n/MIN,name:S.name,base:S.base,coords,alerts,list:list.sort((a,b)=>a.dep-b.dep),fleet:S.fleet.map(f=>({reg:f.reg,type:f.code,until:f.mx?.until/MIN})),rec:S.rec!==false,log:S.occLog||[]}
 }
+document.addEventListener('click',event=>{
+ if(!event.target.closest('[data-phone-ops-back]')||!window.ops.peopleFromOps())return
+ event.preventDefault()
+ PBSK=1
+ if(PBH.at(-1)==='opm')PBH.pop()
+ window.ops.go('opm')
+},true)
+
 window.ops={
+ fromHQ:()=>window.phoneHeadquarters?.fromTile('opm'),
+ returnToHQ:()=>window.phoneHeadquarters?.returnToHQ(),
+ peopleFromOps:()=>peopleEntry&&tab==='crew'&&!weatherOps439.desktop.matches,
+ openPeople(){
+  if(tab!=='opm'||weatherOps439.desktop.matches)return
+  peopleEntry=true
+  this.go('crew')
+ },
  challenge(){window.openDispatchChallenge()},
  passengerRecovery(){window.openPassengerRecovery()},
  grounding:grounding442.snapshot,

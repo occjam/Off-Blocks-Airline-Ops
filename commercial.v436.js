@@ -603,14 +603,15 @@ function render() {
   deskMode=desktop;
   document.body.classList.toggle('cm-desk',deskMode);
   if(deskMode){deskRender();return;}
+  const leave=api.fromNetwork?.()?'Back to Network':api.fromHQ?.()?'Back to HQ':landing?'Home':'Exit';
   if (!data?.routes.length) {
-    root.innerHTML='<main><div class="row heading"><h1>Commercial Control Centre</h1>'+button('close',landing?'Home':'Back to game')+'</div><section class="panel cm-empty"><p>Schedule a passenger route to see fares and revenue estimates.</p>'+(landing?button('tool:routes','Plan a route','primary'):'')+'</section>'+landingLinks()+'</main>';
+    root.innerHTML='<main><div class="row heading"><h1>Commercial Control Centre</h1>'+button('close',landing?leave:'Back to game')+'</div><section class="panel cm-empty"><p>Schedule a passenger route to see fares and revenue estimates.</p>'+(landing?button('tool:routes','Plan a route','primary'):'')+'</section>'+landingLinks()+'</main>';
     return;
   }
   const r=chosen();
   const heading=['Commercial Control Centre','Network performance','Fare simulator','Financial analysis','Route comparison','Advanced Bookings','Competitor Intelligence','Automated Pricing'][page];
   const content=[()=>overview(r),()=>'<div class="work network-work">'+mapPanel()+routeDetails(r)+'</div>'+routeTable(),()=>pricing(r),()=>'<div class="cm-finance">'+commercialRouteResults(r)+kpis()+scheduleChart()+routeTable()+'</div>',()=>compare(r),()=>bookingsPage(r),()=>rivalComparison(r),()=>automaticPricing(r)][page]();
-  root.innerHTML='<header><div class="bar"><div class="brand">Off Blocks</div><button type="button" class="cm-nav-toggle" data-act="menu" aria-controls="cm-sections" aria-expanded="false">Menu</button><nav id="cm-sections" aria-label="Commercial">'+pages.map((label,i)=>'<button type="button" data-act="page:'+i+'" '+(i===page?'class="active" aria-current="page"':'')+'>'+icon(symbols[i])+'<span>'+label+'</span></button>').join('')+'</nav><div class="rtools">'+button('refresh','Refresh')+button('close',landing?'Home':'Exit')+'</div></div></header><main><div class="row heading"><div><small>Commercial · '+safe(data.airline)+'</small><h1>'+heading+'</h1></div>'+(page!==0&&page!==2&&page!==5&&page!==6&&page!==7?toggle([7,30],period,'period'):'')+'</div>'+
+  root.innerHTML='<header><div class="bar"><div class="brand">Off Blocks</div><button type="button" class="cm-nav-toggle" data-act="menu" aria-controls="cm-sections" aria-expanded="false">Menu</button><nav id="cm-sections" aria-label="Commercial">'+pages.map((label,i)=>'<button type="button" data-act="page:'+i+'" '+(i===page?'class="active" aria-current="page"':'')+'>'+icon(symbols[i])+'<span>'+label+'</span></button>').join('')+'</nav><div class="rtools">'+button('refresh','Refresh')+button('close',leave)+'</div></div></header><main><div class="row heading"><div><small>Commercial · '+safe(data.airline)+'</small><h1>'+heading+'</h1></div>'+(page!==0&&page!==2&&page!==5&&page!==6&&page!==7?toggle([7,30],period,'period'):'')+'</div>'+
      '<div class="route-picker">'+selector('primary',current)+button('page:7','Auto pricing','auto-launch')+(page===4&&other?selector('secondary',other,data.routes.filter(t=>t.id!==current)):'')+'</div>'+(page===0?landingLinks():'')+content+
      '<footer>Route forecasts use baseline operating economics. Departure pricing estimates appear in Pricing.</footer></main>';
   if(page===0)api.paintRoute(r.reg,root.querySelector('[data-cm-aircraft]'));
