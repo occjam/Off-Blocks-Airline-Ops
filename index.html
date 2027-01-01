@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="maintenance-occ.v440.js"></script><script src="grounding-442.js"></script><script src="rotation-occ.v440.js"></script><script src="crew-bases.v440.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v449"><script src="radar-imagery.v445.js"></script><script src="weather-palette.v445.js"></script><script src="global-precipitation.v445.js"></script><script src="save-recovery-437.js"></script>
+<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="maintenance-occ.v440.js"></script><script src="grounding-442.js"></script><script src="rotation-occ.v440.js"></script><script src="crew-bases.v440.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v450"><script src="radar-imagery.v445.js"></script><script src="weather-palette.v445.js"></script><script src="global-precipitation.v445.js"></script><script src="save-recovery-437.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Off Blocks: Airline Ops</title>
 <style>
@@ -823,7 +823,7 @@ html:has(#lvsp), body:has(#lvsp) { overflow: hidden; }
   #flight-radar .radar-options { left:0; right:auto; }
 }
 </style></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
-<div class="hud"><div class="top"><h1><span id="airline-name">Off Blocks</span><button type="button" data-phone-workspace="rvm" aria-label="Open Corporate" hidden></button></h1><span class="mut">v449 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b><button type="button" data-phone-workspace="mnm" aria-label="Open Finance" hidden></button></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
+<div class="hud"><div class="top"><h1><span id="airline-name">Off Blocks</span><button type="button" data-phone-workspace="rvm" aria-label="Open Corporate" hidden></button></h1><span class="mut">v450 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b><button type="button" data-phone-workspace="mnm" aria-label="Open Finance" hidden></button></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
 <button type="button" id="phone-workspace-back" hidden></button><div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
 <script>
@@ -1686,9 +1686,9 @@ function homeCC(){if(S.regCC&&RGM[S.regCC])return S.regCC;const h=(S.hubs&&S.hub
 function genReg(cc,skip){const T=RGM[cc||homeCC()][2],L='ABCDEFGHJKLMNPQRSTUVWXYZ';let s,i=0;do{const r=rng(S.uid*131+7+i++*977);s=T.replace(/[ld]/g,c=>c==='l'?L[Math.floor(r()*24)]:String(1+Math.floor(r()*9)))}while(S.fleet.some(f=>f.reg===s)||S.orders.some(o=>o.reg===s)||(skip&&skip===s));return s}
 function regErr(cc,v){const R=RGM[cc];if(!R)return'Pick a country';if(!R[3].test(v))return'Format for '+R[1]+': e.g. '+genReg(cc);if(S.fleet.some(f=>f.reg===v)||S.orders.some(o=>o.reg===v))return'Already in your fleet';return''}
 const reg=cc=>genReg(cc);
-function market_(){const out=[],M=mIdx(),r=rng(1000+M*7919);
+function market_(M=mIdx(),includeSold=false){const out=[],r=rng(1000+M*7919);
   T.forEach(t=>{const n=({common:5,legacy:4,niche:2,new:3,upcoming:0})[t[14]];
-   for(let k=0;k<n;k++){const id=t[0]+'-'+M+'-'+k;if(S.sold[id])continue;
+   for(let k=0;k<n;k++){const id=t[0]+'-'+M+'-'+k;if(!includeSold&&S.sold[id])continue;
     const lo=t[17]?Math.max(1,Y0-t[17]):1,hi=t[17]?lo+12:Math.min(14,Y0-2012);if(hi<lo)continue;
     const age=Math.round(lo+r()*(hi-lo)),cond=Math.max(35,Math.min(98,Math.round(98-age*1.1+(r()-.5)*18)));
     const fh=Math.round(age*(t[2]==='Wide'?3600:t[2]==='Regional'?2300:3000)*(0.8+r()*.4)),cyc=Math.round(fh/(t[2]==='Wide'?5.5:t[2]==='Regional'?1.1:1.9));
@@ -2081,6 +2081,8 @@ function render0(){
   if((typeof NETMN!=='undefined'&&NETMN[tab])&&typeof netHome==='function'){V.innerHTML=netHome(tab);return}
   const tm=t=>(!t[23]||lvLevel()>=t[25]||(typeof NM==='function'&&NM().cg))&&lvLevel()>=catLv(t)&&(cat==='All'||t[2]===cat)&&mkTyOk(t)&&(!q||(t[0]+' '+t[1]).toLowerCase().includes(q.toLowerCase()))&&(!onlyOK||lim(t,S.base)>0);
   if(!NETOK&&['routes','ap','hubs'].includes(tab)){V.innerHTML='<div class="mut">Loading network data…</div>';return}
+  // mkPass owns the phone Market and supplies its own contents after the shell renders.
+  if(tab==='used'&&window.market445&&!window.desktopFleet439?.media.matches)return;
   if(tab==='used'){let mo;let L=market_().filter(l=>tm(l.t));L.sort((x,y)=>sort==='price'?x.v-y.v:sort==='age'?x.age-y.age:y.t[3]-x.t[3]);
     V.innerHTML=filt()+'<div class="mut" style="margin-bottom:6px">'+L.length+' listings · new listings every game month</div>'+L.slice(0,shown).map(l=>mkU(l)).join('')+(L.length?'':'<div class="card empty"><b>No listings match</b>Try another category, or untick "Fits" to see all.</div>')+(L.length>shown?'<button id="more" style="width:100%">Show more</button>':'')||'<div class="mut">No listings match.</div>'}
   else if(tab==='new'){const L=T.filter(t=>!t[17]&&tm(t)).sort((x,y)=>x[13]-y[13]);
@@ -5570,7 +5572,7 @@ function ordCard(i){const o=S.orders[i];if(!o)return'';try{dlvOrd(o)}catch(e){}c
    +row('Arrives',ordDt(o.due))
    +(o.kind==='lease'?row('Payments','Lease payments start on delivery'):o.kind==='own'?row('Payment','Paid in full'):row('Deposit paid',money(o.dep||0))+row('Balance due on delivery',money(o.bal||0)))
    +row('Registration',o.reg||'Assigned on delivery')+(o.cfg&&typeof cTxt==='function'?row('Cabin',cTxt(o.cfg)):'')):'')
-   +'<div class="bar" style="margin-top:8px"><button data-ordmap="'+i+'" class="pri">Show on map</button>'+((DEV||(S.skipLeft==null?2:S.skipLeft)>0)?'<button data-ordnow="'+i+'">Deliver now ('+(DEV?'dev, unlimited':(S.skipLeft==null?2:S.skipLeft)+' free')+')</button>':'')+'</div></div>'}
+   +'<div class="bar" style="margin-top:8px"><button data-ordmap="'+i+'" class="pri">Show on map</button>'+((!document.body.classList.contains('dShell')||weatherOps439.desktop.matches)&&(DEV||(S.skipLeft==null?2:S.skipLeft)>0)?'<button data-ordnow="'+i+'">Deliver now ('+(DEV?'dev, unlimited':(S.skipLeft==null?2:S.skipLeft)+' free')+')</button>':'')+'</div></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.ordmap==null)return;const i=+b.dataset.ordmap,o=S.orders[i];if(!o)return;try{dlvOrd(o)}catch(x){}
   const nav=document.querySelector('[data-t="map"]');if(nav)nav.click();else{tab='map';render()}
   setTimeout(()=>{try{const base=AP[S.base],A=o.from?{lat:o.from[1],lon:o.from[2]}:null;if(!base||!A)return;MS.proj='flat';MS.cx=(A.lon+base.lon)/2;MS.cy=(A.lat+base.lat)/2;
@@ -7794,7 +7796,7 @@ loginView=function(msg){
   if(!s)h+='<div class="card" style="margin-top:14px"><b>'+(first?'Save your progress online':'Sign in to restore or back up')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">Sign in once to keep your airline safe and carry it to any device.</div><button class="pri" data-cl="in" style="width:100%;min-height:46px">'+wlG()+'Sign in with Google</button></div><div class="mut" style="text-align:center;margin:10px 0 2px;font-size:12px">or</div>';
   else h+='<div class="row" style="margin:12px 2px 2px;font-size:13px"><span class="mut">Signed in as '+esc(s.email||'your account')+'</span><button data-cl="out">Sign out</button></div>';
   h+='<div class="card" style="margin-top:8px"><b>'+(s?(PR.length||cloud.length?'Start another airline':'Start your airline'):'Play as a guest')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">'+(s?'Your airline will back up to your account automatically.':'Your airline stays on this device. You can sign in later from Settings to back it up.')+'</div><button class="pri" data-ac="guest" style="width:100%;min-height:46px">'+(s?'Start an airline':'Play as guest')+'</button></div>';
-  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v449</div>';
+  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v450</div>';
   AO(h);wlBg()};
 {const _u=clUi;clUi=function(){_u();if(document.getElementById('lgw')&&!CUR)loginView()}}
 
@@ -9519,7 +9521,7 @@ function createDesk(parts,i){
  body='<div class="cdHub">'+body.replace('placeholder="Search airport or city"','aria-label="Search airport or city" placeholder="Search airport or city"').replace('Start here','Launch airline →')+'</div><aside class="cdBrief"><div class="cdPhoto"><img data-off-blocks="B38M" alt="Boeing 737 MAX 8 in Off Blocks livery" src="'+offBlocksSrc("B38M")+'"></div><h3>Launch summary</h3>'+summary.map(([l,v])=>'<div><small>'+l+'</small><b>'+deskEscape(v)+'</b></div>').join('')+'</aside>'
  }else body='<div class="cdChoices">'+body+'</div>'
  const advance=last?'':'<button class="pri" data-wz="1">Continue &nbsp; →</button>'
- return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v449</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
+ return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v450</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
 }
 document.addEventListener('keydown',e=>{
  const el=e.target.closest('#createDesk [data-scn],#createDesk [data-pos],#createDesk [data-hmode],#createDesk div[data-hreg],#createDesk div[data-hsel]')
@@ -10198,7 +10200,24 @@ function insSig(name,seed){const s=(name||'Signature').trim().replace(/\s+/g,' '
   const bz=(Q)=>{let d='M'+Q[0][0].toFixed(1)+','+Q[0][1].toFixed(1);for(let i=0;i<Q.length-1;i++){const p0=Q[Math.max(0,i-1)],p1=Q[i],p2=Q[i+1],p3=Q[Math.min(Q.length-1,i+2)];d+=' C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+','+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+','+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1)}return d};
   const e=P[P.length-1],ux=Math.max(14,e[0]-210*(.7+((hh>>>9)&7)/20));return{main:bz(P),tail:'M'+e[0].toFixed(1)+','+e[1].toFixed(1)+' C'+(e[0]+6)+',74 '+(e[0]-60)+',80 '+(e[0]-120)+',77 S'+(ux+20)+',72 '+ux+',75'}}
 function insSigSvg(name,seed,id,ink,w){const g=insSig(name,seed);return'<svg class="sig" viewBox="0 0 310 96" preserveAspectRatio="xMinYMid meet" id="'+id+'"><path d="'+g.main+'" fill="none" stroke="'+ink+'" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round" class="sm"/><path d="'+g.tail+'" fill="none" stroke="'+ink+'" stroke-width="'+((w||2)*.8)+'" stroke-linecap="round" class="st"/><g class="pen" style="display:none"><g transform="rotate(34)"><path d="M0,0 L-2.6,-9 L2.6,-9Z" fill="#c9a24a"/><rect x="-3.4" y="-11" width="6.8" height="10" rx="1" fill="#1a1d29"/><rect x="-3.6" y="-14" width="7.2" height="3" fill="#c9a24a"/><rect x="-3.4" y="-46" width="6.8" height="32" rx="3" fill="#1a1d29"/><rect x="-1" y="-44" width="1.6" height="26" rx=".8" fill="#ffffff22"/></g></g></svg>'}
-function insSigRun(id,done){const sv=document.getElementById(id);if(!sv)return done&&done();const m=sv.querySelector('.sm'),t=sv.querySelector('.st'),pen=sv.querySelector('.pen'),Lm=m.getTotalLength(),Lt=t.getTotalLength();
+function leaseSignature(name,id,writing){
+  const words=String(name).trim().replace(/\s+/g,' ');
+  const letters=[...words].length||1;
+  const size=Math.min(45,185/(letters*.5));
+  const end=Math.min(203,14+letters*size*.46);
+  return '<svg id="'+id+'" class="sig lease-signature'+(writing?' lease-signature-writing':'')+'" viewBox="0 0 220 76" preserveAspectRatio="xMinYMid meet" aria-hidden="true">'
+    +'<g class="lease-signature-ink"><text x="10" y="51" transform="rotate(-4 10 51)" font-size="'+size+'">'+insEsc(words)+'</text>'
+    +'<path d="M16 65 Q'+(end*.56)+' 51 '+end+' 57" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></g></svg>';
+}
+function insSigRun(id,done){const sv=document.getElementById(id);if(!sv)return done&&done();
+  const ink=sv.querySelector('.lease-signature-ink');
+  if(ink){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){sv.classList.remove('lease-signature-writing');return done&&done()}
+    const reveal=ink.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:1300,easing:'cubic-bezier(.3,.15,.45,1)',fill:'forwards'});
+    reveal.finished.then(()=>done&&done());
+    return;
+  }
+  const m=sv.querySelector('.sm'),t=sv.querySelector('.st'),pen=sv.querySelector('.pen'),Lm=m.getTotalLength(),Lt=t.getTotalLength();
   const red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;m.style.strokeDasharray=Lm;m.style.strokeDashoffset=red?0:Lm;t.style.strokeDasharray=Lt;t.style.strokeDashoffset=red?0:Lt;if(red)return done&&done();
   pen.style.display='';const D1=Math.min(3400,1500+Lm*5),D2=520,GAP=260,T0=performance.now();let ph=0;
   const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,jit=u=>1+.04*Math.sin(u*38);
@@ -10483,7 +10502,17 @@ INF.acqcab={c:{n:'Upgrades',d:(D.k==='used'?'Optional. The aircraft is refitted 
     h+=opt('pri:0',!D.pri,'Standard delivery','Delivered on the manufacturer\'s normal schedule.',fmtD(leadMs(t)))+opt('pri:1',D.pri,'Priority slot','Pay '+Math.round(ACQ_PRI*100)+'% of the price (about '+money(fee)+') to move up the delivery queue.',fmtD(leadMs(t)*ACQ_PRIT),'Paid today, not refundable.')+rows()}
   else if(cur==='own'){h+='<div style="margin:10px 12px">'+regBlock()+'</div>'}
   else if(cur==='mnt'){const ag=D.k==='new'?0:((c.l&&c.l.age)||0),ls=D.mode==='lease',fe=p=>usd(mpFee({mp:p,age:ag},t,1)*1e6)+'/flight hour';
-    INF.acqmp={c:{n:'Maintenance plan',d:'A plan covers scheduled checks and cuts breakdowns, for a steady fee per flight hour, billed only while it flies. Pay as you go: checks and repairs billed as they happen; cheapest in a quiet year, with the most breakdown risk. Fixed rate: scheduled checks are free and repairs cost half; about 25% fewer breakdowns, a 10% smaller lease return charge and 2% off hull insurance; about 5% more than pay as you go. Full service: checks and repairs are free; about half the breakdowns, a 25% smaller lease return charge and 5% off hull insurance; about 12% more than pay as you go. Older aircraft cost more to cover.'+(ls?' Lessors insist on at least a fixed-rate plan.':'')},x:{tg:'',ch:[]}};h+='<div class="row" style="margin:10px 14px 0"><b>Maintenance plan</b>'+INFI('acqmp')+'</div>'
+    const phone=!weatherOps439.desktop.matches&&document.body.classList.contains('dShell');
+    const planInfo=(name,rate,items)=>'<section><h3>'+name+'</h3><p>'+rate+'</p><ul>'+items.map(item=>'<li>'+item+'</li>').join('')+'</ul></section>';
+    const details=phone?'<div class="maintenance-plan-info"><p>Plan fees accrue as the aircraft flies.</p>'
+      +planInfo('Pay as you go',ls?'Unavailable for this lease':'No hourly fee',['Pay for scheduled checks and repairs as they happen.'])
+      +planInfo('Fixed rate',fe(1),['Scheduled checks covered. You pay half of repair costs.','25% lower breakdown chance and 2% off hull insurance.'+(ls?' Lease return charge reduced by 10%.':'')])
+      +planInfo('Full service',fe(2),['Scheduled checks and repairs covered.','50% lower breakdown chance and 5% off hull insurance.'+(ls?' Lease return charge reduced by 25%.':'')])
+      +'<p>Hourly rates are estimates. Aircraft still need downtime for checks and repairs.</p></div>'
+      :'A plan covers scheduled checks and cuts breakdowns, for a steady fee per flight hour, billed only while it flies. Pay as you go: checks and repairs billed as they happen; cheapest in a quiet year, with the most breakdown risk. Fixed rate: scheduled checks are free and repairs cost half; about 25% fewer breakdowns, a 10% smaller lease return charge and 2% off hull insurance; about 5% more than pay as you go. Full service: checks and repairs are free; about half the breakdowns, a 25% smaller lease return charge and 5% off hull insurance; about 12% more than pay as you go. Older aircraft cost more to cover.'+(ls?' Lessors insist on at least a fixed-rate plan.':'');
+    INF.acqmp={c:{n:'Maintenance plan',d:details},x:{tg:'',ch:[]}};
+    const info=phone?'<button type="button" class="phone-maintenance-info" data-inf="acqmp" aria-label="Compare maintenance plans"><span aria-hidden="true">i</span></button>':INFI('acqmp');
+    h+='<div class="row" style="margin:10px 14px 0"><b>Maintenance plan</b>'+info+'</div>'
      +(ls?'<div class="ic" style="opacity:.45"><div class="kv" style="padding:0"><span class="ct" style="color:inherit">Pay as you go</span><span>Not allowed</span></div><div class="cm">Checks and repairs billed as they happen.</div></div>':opt('mp:0',D.mp===0,'Pay as you go','Cheapest, most breakdown risk.','No fee'))
      +opt('mp:1',D.mp===1,'Fixed rate','Checks free, repairs half price.',fe(1))
      +opt('mp:2',D.mp===2,'Full service','Checks and repairs free.',fe(2))
@@ -10501,6 +10530,7 @@ INF.acqcab={c:{n:'Upgrades',d:(D.k==='used'?'Optional. The aircraft is refitted 
 function acqContract(D,c,t){const nw=D.k==='new',ls=D.k==='used'&&D.mode==='lease',l=c.l,cp=nw?mkOf(t):ls?(c.o?c.o.les.n:(LESM[l.les]||{n:'Lessor'}).n):(l&&l.seller?l.seller.n:'Seller'),
   title=nw?'AIRCRAFT PURCHASE AGREEMENT':ls?'AIRCRAFT LEASE AGREEMENT':'AIRCRAFT SALE AGREEMENT',no='OB-'+(hs(String(D.id)+D.reg+(nw?'n':ls?'l':'u'))%900000+100000),msn=hs(D.reg+t[0])%9000+1000,role=nw||!ls?['Buyer','Seller']:['Lessee','Lessor'],
   nm=S.pnm||D.nm||'',sg=D.sg>=1,q=nw?D.q:1;
+  const handwritten=ls&&!weatherOps439.desktop.matches&&document.body.classList.contains('dShell');
   const row=(a,b)=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>',cabT=(nw||D.mode==='buy')&&!isCg(t)?cTxt(D.cfg||cDef(t))+(D.cfg?' (custom)':' (standard)'):(isCg(t)?'Freighter':cTxt(cDef(t))+' (as delivered)'),cn=[D.fit&&D.fit.wifi?'Wi-Fi':'',D.fit&&D.fit.ife?'Entertainment':''].filter(Boolean).join(', ')||'None';
   const cl=[];
   if(nw){cl.push('The deposit is due on signing and the balance is due on delivery. If cash is short on delivery day, delivery slips by one game month.');if(D.pri)cl.push('The priority delivery slot fee is paid on signing and is not refundable.')}
@@ -10515,8 +10545,8 @@ function acqContract(D,c,t){const nw=D.k==='new',ls=D.k==='used'&&D.mode==='leas
    +'<h5>Delivery</h5><div style="font-size:12.5px">'+c.when+'</div>'
    +'<h5>Terms</h5>'+cl.map(x=>'<div style="font-size:12.5px;margin:3px 0">'+x+'</div>').join('')
    +(S.pnm||D.sg?'':'<div style="margin-top:12px;padding:8px;border:1px dashed #b9ad8a;border-radius:6px"><div style="font-size:12px;margin-bottom:4px"><b>Chief Executive Officer</b>: enter your name as it should appear on the contract.</div><input id="dl_sgn" placeholder="Your full name" maxlength="30" value="'+insEsc(D.nm||'')+'" style="width:100%;box-sizing:border-box"></div>')
-   +'<div class="sg"><div>'+(sg?insSigSvg(D.sgn||nm,no,'dlSgM','#14307a',2.1):'')+'<div class="sl"><b>'+insEsc(D.sgn||nm||S.name)+'</b><br>Chief Executive Officer, for and on behalf of '+insEsc(S.name)+' ('+role[0]+')'+(sg?'<br>'+insDate(now()):'')+'</div></div>'
-   +'<div>'+insSigSvg(cp,'cp','','#5b5b66',1.5).replace('id=""','')+'<div class="sl"><b>'+role[1]+'</b><br>for '+insEsc(cp)+'</div></div></div>'
+   +'<div class="sg"><div>'+(sg?(handwritten?leaseSignature(D.sgn||nm,'dlSgM',D.sg===1):insSigSvg(D.sgn||nm,no,'dlSgM','#14307a',2.1)):'')+'<div class="sl"><b>'+insEsc(D.sgn||nm||S.name)+'</b><br>Chief Executive Officer, for and on behalf of '+insEsc(S.name)+' ('+role[0]+')'+(sg?'<br>'+insDate(now()):'')+'</div></div>'
+   +'<div>'+(handwritten?leaseSignature(cp,'dlLessorSig',false):insSigSvg(cp,'cp','','#5b5b66',1.5).replace('id=""',''))+'<div class="sl"><b>'+role[1]+'</b><br>for '+insEsc(cp)+'</div></div></div>'
    +(D.sg===2?'<div class="stp">EXECUTED<small>'+no+'</small></div>':'')+'</div>'}
 document.addEventListener('input',e=>{if(e.target.id==='dl_sgn'&&DEAL)DEAL.nm=e.target.value});
 function acqGo(){const D=DEAL,c=dealCalc(),t=c.t,x=D.fit||{},f1=acqFit1(D,t),q=D.k==='new'?D.q:1,n0=now(),len=S.orders.length;DEAL=null;drawDeal();
@@ -10907,7 +10937,8 @@ function mkList(){const all=mkMk().filter(l=>l.t[0]===MKS.ty),ns=all.filter(l=>l
   const k=MKS.kind==='lease'?'lease':'sale';
   const L=all.filter(l=>(l.kind==='lease')===(k==='lease')),s=MKS.sort;L.sort((a,b)=>s==='age'?a.age-b.age:s==='cond'?b.cond-a.cond:k==='lease'?a.lease-b.lease:a.v-b.v);
   const so=(d,l)=>'<button data-mk="sort:'+d+'" class="'+(s===d?'on':'')+'">'+l+'</button>',kt=(d,l,n)=>'<button data-mk="kind:'+d+'" class="'+(k===d?'on':'')+'">'+l+'<i>'+n+'</i></button>';
-  return '<div class="mct">'+L.length+(k==='lease'?' for lease':' for sale')+'</div><div class="mso"><span>Sort</span>'+so('price','Price')+so('age','Age')+so('cond','Condition')+'</div>'+(L.map(l=>mkU(l)).join('')||'<div class="card empty"><b>None '+(k==='lease'?'for lease':'for sale')+' right now</b>New listings arrive every game month.</div>')}
+  const cards=L.map(l=>mkU(l));
+  return '<div class="mct">'+L.length+(k==='lease'?' for lease':' for sale')+'</div><div class="mso"><span>Sort</span>'+so('price','Price')+so('age','Age')+so('cond','Condition')+'</div>'+(cards.join('')||'<div class="card empty"><b>None '+(k==='lease'?'for lease':'for sale')+' right now</b>New listings arrive every game month.</div>')}
 const MKH_SALE='<svg viewBox="0 0 340 110" class="mhs"><g class="mtag" transform-origin="170 6"><path d="M170 4v14" stroke="#7fa3bd" stroke-width="2"/><g transform="translate(125 18)"><path d="M0 14a14 14 0 0 1 14-14h62l34 34-34 34H14A14 14 0 0 1 0 54z" fill="#0e2a3b" stroke="#2dd4bf" stroke-width="2"/><circle cx="16" cy="27" r="6" fill="#0b141d" stroke="#2dd4bf" stroke-width="2"/><text x="40" y="38" fill="#5eead4" font-family="ui-monospace,monospace" font-weight="800" font-size="30">$</text></g></g><g fill="#5eead4"><path d="M292 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" class="mtw"/></g></svg>',
 MKH_LEASE='<svg viewBox="0 0 340 110" class="mhs"><g class="mbox"><rect x="120" y="14" width="100" height="78" rx="10" fill="#0e2a3b" stroke="#2dd4bf" stroke-width="2"/><path d="M136 36h68M136 52h68M136 68h40" stroke="#5eead4" stroke-width="3" stroke-linecap="round" opacity=".75"/><circle cx="196" cy="70" r="9" fill="none" stroke="#fbbf24" stroke-width="3"/><path d="M205 70h12m-5 0v6" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/></g><g fill="#5eead4"><path d="M62 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" class="mtw m2"/></g></svg>';
 function mkKind(){const t=TY[MKS.ty],all=mkMk().filter(l=>l.t[0]===MKS.ty),S1=all.filter(l=>l.kind!=='lease'),L1=all.filter(l=>l.kind==='lease'),u=S.bill==='week'?'/wk':'/mo';
@@ -11184,7 +11215,7 @@ function shell(){
  const phone=!!window.phoneHeadquarters&&!weatherOps439.desktop.matches
  const destinations=phone?[0,1,2,11]:[0,1,2,3,4,5,6,7,8,9,10]
  const current=phone&&window.phoneHeadquarters.selected(section)?'hq':section
- N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+destinations.map(i=>nav(i,current)).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v449</small>'
+ N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+destinations.map(i=>nav(i,current)).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v450</small>'
  const top=document.querySelector('.hud .top')
  if(!by('dTools'))top.insertAdjacentHTML('afterbegin','<div id="dTools"><button title="Search" data-dcmd="more" aria-label="Find a screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg> <span>Search</span></button><button data-dcmd="alerts">Alerts</button></div>')
  if(!top.querySelector('.m5rail'))top.insertAdjacentHTML('afterbegin','<button type="button" class="m5rail" aria-controls="tabs">☰</button>');phone5.sync()
@@ -11199,7 +11230,7 @@ function hero(){
  const a=brandAircraft(f)
  const scene=Object.hasOwn(homeHubScene,S.base)?homeHubScene[S.base]:"gen"
  const scenery='<div class="dHubScenery" aria-hidden="true"><img alt="" decoding="async" fetchpriority="high" onerror="this.hidden=true" src="img/home-hubs/'+scene+'.webp"></div>'
- return '<div class="dHero">'+scenery+'<div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v449</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
+ return '<div class="dHero">'+scenery+'<div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v450</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
 }
 function metrics(){
  const w=actWin(),st=S.stat
@@ -11849,6 +11880,9 @@ body.dShell ob-network .nxGeo.m5focus .nxStage{min-height:0}
   body.dShell .hud .top h1:has([data-phone-workspace]:not([hidden])){display:block}
 }
 @media not all and (min-width:961px) and (min-height:551px) and (pointer:fine){
+ #ov.phone-aircraft-panel{box-sizing:border-box;overscroll-behavior:contain;padding:0 12px 16px}
+ #ov.phone-aircraft-panel .in>.row:first-child{justify-content:flex-start;position:sticky;top:0;z-index:2;gap:8px;margin:0;padding:6px 0;background:var(--bg)}
+ #ov.phone-aircraft-panel #ov_x{flex:none;min-height:44px;touch-action:manipulation}
  .phone-hq h1{margin:0 0 9px;font-size:clamp(19px,3.7vw,24px)}
  .phone-hq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .phone-hq-grid button{position:relative;overflow:hidden;display:block;width:100%;padding:0;aspect-ratio:1.62;text-align:left;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
@@ -11865,4 +11899,4 @@ body.dShell ob-network .nxGeo.m5focus .nxStage{min-height:0}
 <script src="booking-6d.v436.js"></script>
 <script src="revenue-6f.v436.js"></script>
 <script src="commercial-bridge.v436.js"></script><style>html:has(#morning-rush[open]){overflow:hidden}</style><script src="morning-rush.v436.js"></script><script src="last-connection.v436.js"></script><script src="challenge-bridge.v436.js"></script><script src="timetable-ui.v436.js"></script><script src="maintenance-ui.v436.js"></script><script src="recovery-ui.v436.js"></script><script src="renewal-ui.v436.js"></script><script src="finance-437.js"></script><script src="people-437.js"></script><script src="corporate-437.js"></script><script src="fleet-437.js"></script>
-<script src="hangar-444.js"></script><script src="market-445.js"></script><link rel="stylesheet" href="fleet-hangar.v439.css"><script src="fleet-hangar.v439.js"></script><script src="desktop-order-cabin.v439.js"></script><link rel="stylesheet" href="home-desktop.v439.css"><script src="home-desktop.v439.js"></script><script src="phone-header-navigation.js"></script></body></html>
+<script src="hangar-444.js"></script><link rel="stylesheet" href="phone-lease-stock.css"><script src="phone-lease-stock.js"></script><script src="market-445.js"></script><link rel="stylesheet" href="fleet-hangar.v439.css"><script src="fleet-hangar.v439.js"></script><script src="desktop-order-cabin.v439.js"></script><link rel="stylesheet" href="home-desktop.v439.css"><script src="home-desktop.v439.js"></script><script src="phone-header-navigation.js"></script><link rel="stylesheet" href="phone-back.css"><script src="phone-back.js"></script></body></html>

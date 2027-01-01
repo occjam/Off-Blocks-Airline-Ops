@@ -4,6 +4,12 @@
   const LLK={sky:1,trw:1,cwl:1,irb:2,usl:2,shn:3,gul:3,sgp:4,cnl:4,nor:5,mer:6};
   const lesLocked=id=>{try{return !DEV&&lvLevel()<(LLK[id]||1)}catch(e){return false}};
   let ORIG=null;
+  let nextLeaseWeek=false;
+  const phoneStock=()=>window.desktopFleet439?.media.matches?undefined:window.phoneLeaseStock;
+  function leaseInventory(source){
+    const week=mIdx()+Number(nextLeaseWeek);
+    return phoneStock().rotate(source(week,true),week,catOf).filter(l=>!S.sold[l.id]);
+  }
   const dev=()=>{try{return !!DEV}catch(e){return false}};
   const lvl=()=>{try{return lvLevel()}catch(e){return 1}};
   const buyLocked=()=>!dev()&&lvl()<BUYLV;
@@ -115,7 +121,7 @@
     document.head.appendChild(s);
   }
   const leases=()=>{try{return mkMk().filter(l=>l.kind==='lease')}catch(e){return[]}};
-  const minLease=c=>{const v=leases().filter(l=>l.t[0]===c).map(l=>l.lease).filter(x=>x>0);return v.length?Math.min.apply(null,v):0};
+
   /* ---------- showroom comparison of three Off Blocks demonstration liveries (read-only preview) ---------- */
   const DEMO=[['A21N','Airbus A321neo','White with a flowing teal sweep'],['B38M','Boeing 737 MAX 8','Navy with an angular teal flash'],['E295','Embraer E195-E2','Silver with mint accents']];
   const demoName=(d)=>{try{return (TY[d[0]]&&TY[d[0]][1])||d[1]}catch(e){return d[1]}};
@@ -153,7 +159,7 @@
     m.addEventListener('click',ev=>{if(ev.target===m||ev.target.id==='cmp5-x')closeCmp()});
     document.body.appendChild(m);cmpOpen={inv,i};document.addEventListener('keydown',cmpKey,true);const c=document.getElementById('cmp5-x');if(c)c.focus()}
   function showMdl(code,inv){const m5=catalog5().find(x=>x.code===code)||(()=>{const t=TY[code];return t&&FAMS[mkOf(t)]&&srTypesAir(mkOf(t)).some(x=>x.code===code)?{code:code,name:t[1],maker:mkOf(t),cat:srCat(t),so:1}:null})();if(!m5)return;const di=demoIdxS(code);if(di>-1)return showCmp(di,inv);const m=document.createElement('div');m.id='cmp5-ov';m.className='il5';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-labelledby','cmp5-t');
-    m.innerHTML='<div class="il5c"><div class="il5h"><b id="cmp5-t">'+esc5(m5.name)+' &middot; '+m5.code+'</b><button type="button" id="cmp5-x" aria-label="Close enlarged livery">Close</button></div><div class="il5a"><span class="cmp5-big cmp5-sdbig">'+stImg(code,m5.name,1)+'</span></div><div class="il5f">'+esc5(m5.maker)+' &middot; '+CATLB[m5.cat]+(m5.so?' &middot; Showroom only':'')+' &middot; Off Blocks demonstration livery</div></div>';
+    m.innerHTML='<div class="il5c"><div class="il5h"><b id="cmp5-t">'+esc5(m5.name)+' &middot; '+m5.code+'</b><button type="button" id="cmp5-x" aria-label="Close enlarged livery">Close</button></div><div class="il5a"><span class="cmp5-big cmp5-sdbig">'+stImg(code,m5.name,1,!!inv?.closest('.sr5')&&SR.ctx==='phone')+'</span></div><div class="il5f">'+esc5(m5.maker)+' &middot; '+CATLB[m5.cat]+(m5.so?' &middot; Showroom only':'')+' &middot; Off Blocks demonstration livery</div></div>';
     m.addEventListener('click',ev=>{if(ev.target===m||ev.target.id==='cmp5-x')closeCmp()});
     document.body.appendChild(m);stSync();cmpOpen={inv,mc:code};document.addEventListener('keydown',cmpKey,true);const c=document.getElementById('cmp5-x');if(c)c.focus()}
   (function(){const s=document.createElement('style');s.id='cmp5-css';s.textContent=`
@@ -204,7 +210,7 @@ html:has(.sr5){scrollbar-gutter:stable}
   const CATPL={airliners:'Airliners',business:'Business & corporate jets',freighters:'Freighters',light:'Light aircraft'};
   function srTypes(maker,ctx,cat){const fx=c=>{const i=FAM.findIndex(f=>f[2].includes(c));return i<0?999:i},fo=c=>{const f=FAM.find(f=>f[2].includes(c));return f?f[2].indexOf(c):0};
     return T.filter(t=>!t[17]&&srMk(t,ctx)===maker).map(t=>({t:t,code:t[0],name:t[1],fam:faOf(t)||'Other',cat:srCat(t)})).filter(m=>!cat||m.cat===cat).sort((a,b)=>fx(a.code)-fx(b.code)||fo(a.code)-fo(b.code)||a.name.localeCompare(b.name,undefined,{numeric:true}))}
-  const srArt=(m,big)=>{const di=demoIdxS(m.code);return di>-1?'<span class="'+(big?'cmp5-big':'cmp5-img cmp5-tn')+'" role="img" aria-label="'+esc5(m.name)+' in the Off Blocks demonstration livery" style="background-position:'+demoPos(di)+'"></span>':(big?'<span class="cmp5-big cmp5-sdbig">'+stImg(m.code,m.name,1)+'</span>':'<span class="cmp5-tn cmp5-sd">'+stImg(m.code,m.name)+'</span>')};
+  const srArt=(m,big)=>{const di=demoIdxS(m.code);return di>-1?'<span class="'+(big?'cmp5-big':'cmp5-img cmp5-tn')+'" role="img" aria-label="'+esc5(m.name)+' in the Off Blocks demonstration livery" style="background-position:'+demoPos(di)+'"></span>':(big?'<span class="cmp5-big cmp5-sdbig">'+stImg(m.code,m.name,1,SR.ctx==='phone')+'</span>':'<span class="cmp5-tn cmp5-sd">'+stImg(m.code,m.name,0,SR.ctx==='phone')+'</span>')};
   /* ---------- static apron stills (showroom-apron-stills.bin): one pack, fetched once, Blob URLs only for codes on screen ---------- */
   const ST_URL='models/showroom-apron-stills.bin',ST_KEEP=30;
   let STp=null,STidx=null,STk=null,STfail=false;const STurl=new Map();
@@ -224,8 +230,21 @@ html:has(.sr5){scrollbar-gutter:stable}
     if(STk){imgs.forEach(function(i){i.dataset.sts='1';stPut(i,STk)});stTrim();return}
     stPack().then(function(k){const now=[].slice.call(document.querySelectorAll('img[data-st]:not([data-sts])'));
       now.forEach(function(i){i.dataset.sts='1';if(k)stPut(i,k);else stLegacy(i)});stTrim()})}catch(e){console.warn('stSync',e)}}
-  document.addEventListener('error',function(ev){const i=ev.target;if(i&&i.tagName==='IMG'&&i.dataset&&i.dataset.st)stLegacy(i)},true);
-  const stImg=(code,name,big)=>'<img data-st="'+code+'"'+(big?' data-big="1"':'')+' alt="'+esc5(name)+' in the Off Blocks demonstration livery" decoding="async">';
+  document.addEventListener('error',function(ev){
+    const image=ev.target;
+    if(image?.tagName!=='IMG'||!image.dataset.st)return;
+    if(!image.dataset.phoneStill){stLegacy(image);return}
+    delete image.dataset.phoneStill;
+    stPack().then(pack=>{if(pack)stPut(image,pack);else stLegacy(image)});
+  },true);
+  // The phone fetches each approved still as needed. The existing pack remains available offline.
+  const phoneStills=new Set(["BCS1","BCS3","A30B","A306","A312","A310","A318","A319","A19N","A201","A320","A20N","A211","A321","A21N","A21L","A21X","J318","J319","J320","J321","J19N","J20N","J21N","J220","A332","A333","A338","A339","A342","A343","A345","A346","A359","A35K","A388","A21F","A30F","A31F","A33F","A35F","B789","AT76","B712","B722","B732","B733","B734","B735","B736","B737","B738","B73J","B739","B37M","B38M","B39M","B3XM","B744","B748","B752","B753","B762","B763","B764","B772","B77L","B773","B77W","B779","B788","B78X","B38F","B75F","B76F","B77F","DHC6","DH8A","DH8C","DH8D","DH4F","J41","RJ85","RJ1H","F50","F70","F100","SF34","SB20","MD83","MD90","M11P","MD11"]);
+  function stImg(code,name,big,phone){
+    const direct=phone&&phoneStills.has(code);
+    const src=direct?' src="models/showroom-apron/'+code+'.webp" data-sts="1" data-phone-still="1"'+(big?'':' loading="lazy"'):
+      phone?' src="'+sideSrc(code)+'" data-sts="1"'+(big?'':' loading="lazy"'):'';
+    return '<img data-st="'+code+'"'+src+(big?' data-big="1"':'')+' alt="'+esc5(name)+' in the Off Blocks demonstration livery" decoding="async">';
+  }
 
   function srLock(t){try{const nl=newLocked();if(nl)return {txt:'New orders unlock at Level '+nl};const a=acLock(t);if(a)return {html:a}}catch(e){}return null}
   function srScreen(ctx,maker,cat){const AIR=!!FAMS[maker];const DHM=(maker==='De Havilland Canada'||maker==='BAe'||maker==='Fokker'||maker==='Saab'||maker==='McDonnell Douglas')&&ctx==='desktop';const key=ctx+'|'+maker+'|'+(AIR&&!DHM?'':cat);if(SR.key!==key){SR.key=key;SR.maker=maker;SR.cat=ctx==='desktop'&&!AIR?cat:'';SR.fam=null;SR.model=null;SR.sel=null;SR.tab='view';SR.listY=0}SR.ctx=ctx;css();
@@ -281,19 +300,28 @@ html:has(.sr5){scrollbar-gutter:stable}
   const mkHome5=function(){
     css();MKS.cat=null;MKS.les=null;MKS.flow=null;MKS.sel=null;
     if(MKS.cmp)return cmpScreen();
-    const L=leases(),lo=L.length?Math.min.apply(null,L.map(l=>l.lease).filter(x=>x>0)):0;
+    const stock=mkMk(),minimums=new Map();
+    let leaseCount=0,saleCount=0,lo=0;
+    for(const listing of stock){
+      if(listing.kind!=='lease'){saleCount++;continue}
+      leaseCount++;
+      const code=listing.t[0],rate=listing.lease;
+      if(rate<=0)continue;
+      if(!lo||rate<lo)lo=rate;
+      if(!minimums.has(code)||rate<minimums.get(code))minimums.set(code,rate);
+    }
     const fresh=!(S.fleet.length||(S.orders&&S.orders.length)||(S.routes&&S.routes.length));
     let h='';
     if(fresh){
-      const P=((S.unlT&&S.unlT.length)?S.unlT:['A320','B738']).filter(c=>TY[c]&&minLease(c));
+      const P=((S.unlT&&S.unlT.length)?S.unlT:['A320','B738']).filter(c=>TY[c]&&minimums.has(c));
       if(P.length){
-        h+='<h3 style="margin:2px 0 8px">Good first leases</h3><div class="mk5s">'+P.map(c=>{const t=TY[c];return '<div class="card" data-mk5st="'+c+'" style="cursor:pointer;padding:10px;margin:0;text-align:center">'+wimg(c,'height:54px;width:144px;max-width:100%;margin:0 auto')+'<b style="display:block;margin-top:4px;font-size:14px">'+t[1]+'</b><small>'+(t[3]===t[4]?t[3]:t[3]+'–'+t[4])+' seats</small><span class="badge" style="margin-top:4px">lease from '+money(minLease(c))+unit()+'</span></div>'}).join('')+'</div>';
+        h+='<h3 style="margin:2px 0 8px">Good first leases</h3><div class="mk5s">'+P.map(c=>{const t=TY[c];return '<div class="card" data-mk5st="'+c+'" style="cursor:pointer;padding:10px;margin:0;text-align:center">'+wimg(c,'height:54px;width:144px;max-width:100%;margin:0 auto')+'<b style="display:block;margin-top:4px;font-size:14px">'+t[1]+'</b><small>'+(t[3]===t[4]?t[3]:t[3]+'–'+t[4])+' seats</small><span class="badge" style="margin-top:4px">lease from '+money(minimums.get(c))+unit()+'</span></div>'}).join('')+'</div>';
       }
       h+='<div class="mut" style="margin:14px 0 8px">Or browse the market</div>';
     }
-    h+='<button type="button" class="mk5" data-mk="mode:used" style="background-image:url('+IMG.lease+')"><span class="tag">Open</span><span><b>Lease aircraft</b><small>'+L.length+' available'+(lo?' · from '+money(lo)+unit():'')+'</small></span><span class="go">&rsaquo;</span></button>';
+    h+='<button type="button" class="mk5" data-mk="mode:used" style="background-image:url('+IMG.lease+')"><span class="tag">Open</span><span><b>Lease aircraft</b><small>'+leaseCount+' available'+(lo?' · from '+money(lo)+unit():'')+'</small></span><span class="go">&rsaquo;</span></button>';
     const bl=buyLocked();
-    h+='<button type="button" class="mk5'+(bl?' lk':'')+'"'+(bl?' data-lk5="buy"':' data-mk5buy="1"')+' style="background-image:url('+IMG.buy+')"><span class="tag">'+(bl?'&#128274; Level '+BUYLV:'Open')+'</span><span><b>Buy used aircraft</b><small>'+(bl?'Unlocks at Level '+BUYLV+(lvName(BUYLV)?' ('+lvName(BUYLV)+')':'')+'. Lease until then.':mkMk().filter(l=>l.kind!=='lease').length+' for sale')+'</small></span><span class="go">'+(bl?'&#128274;':'&rsaquo;')+'</span></button>';
+    h+='<button type="button" class="mk5'+(bl?' lk':'')+'"'+(bl?' data-lk5="buy"':' data-mk5buy="1"')+' style="background-image:url('+IMG.buy+')"><span class="tag">'+(bl?'&#128274; Level '+BUYLV:'Open')+'</span><span><b>Buy used aircraft</b><small>'+(bl?'Unlocks at Level '+BUYLV+(lvName(BUYLV)?' ('+lvName(BUYLV)+')':'')+'. Lease until then.':saleCount+' for sale')+'</small></span><span class="go">'+(bl?'&#128274;':'&rsaquo;')+'</span></button>';
     let nl=0;try{nl=newLocked()}catch(e){}
     h+=nl?'<button type="button" class="mk5 lk" data-lk5="new" style="background-image:url('+IMG.nw+')"><span class="tag">&#128274; Level '+nl+'</span><span><b>New orders</b><small>Unlocks at Level '+nl+(lvName(nl)?' ('+lvName(nl)+')':'')+'. Manufacturers have long waiting lists.</small></span><span class="go">&#128274;</span></button>'
       :'<button type="button" class="mk5" data-mk="mode:new" style="background-image:url('+IMG.nw+')"><span class="tag">Open</span><span><b>New orders</b><small>Order from the manufacturers</small></span><span class="go">&rsaquo;</span></button>';
@@ -336,10 +364,17 @@ html:has(.sr5){scrollbar-gutter:stable}
 
   const REGN={EUR:'Europe',AFR:'Africa',NAM:'North America',ME:'Middle East',ASIA:'Asia',OCE:'Oceania'};
   const CATN={Regional:'Regional',Narrow:'Narrowbody',Mid:'Mid-size',Wide:'Widebody'};
+  function stockWeek(){
+    if(!phoneStock())return '';
+    return '<div class="row" style="gap:8px;margin:4px 0 10px"><b role="status">'+
+      (nextLeaseWeek?'Next week · Preview':'This week')+'</b><button type="button" style="min-height:44px" data-lease-week>'+
+      (nextLeaseWeek?'Show this week':'Preview next week')+'</button></div>';
+  }
   function infoSheet(id){
     const le=(LESM[id]||{});if(!le.n)return;
     let yr='-',stock=0,days='';try{yr=bankInfo().rating}catch(e){}
-    try{stock=ORIG().filter(l=>l.kind==='lease'&&l.les===id&&catOf(l.t)==='air').length}catch(e){}
+    const category=MKS.cat||'air',profile=phoneStock()?.profile(id,category);
+    try{const stockSource=phoneStock()?leaseInventory(ORIG):ORIG();stock=stockSource.filter(l=>l.kind==='lease'&&l.les===id&&catOf(l.t)===(phoneStock()?category:'air')).length}catch(e){}
     try{const wk=7*86400000,nx=S.t0+(mIdx()+1)*wk-now(),d=Math.max(0,Math.ceil(nx/86400000));days=d<=1?'under a day':d+' days'}catch(e){}
     const crOk=(()=>{try{return CRN[yr]<=CRN[le.cr]}catch(e){return true}})();
     const lk=lesLocked(id),regs=(le.home?['Caribbean and Central America']:[]).concat((le.hr||[]).map(c=>REGN[c]||c)),
@@ -349,6 +384,7 @@ html:has(.sr5){scrollbar-gutter:stable}
     const row=(a,b)=>'<div class="rw5"><b>'+a+'</b><span>'+b+'</span></div>';
     const h='<div class="sh5"><h3>'+le.n+'</h3><div class="sub5">'+(le.blurb||'')+'</div>'+
       row('Status',lk?'<span class="no5">&#128274; Unlocks at Level '+LLK[id]+'</span>':'<span class="ok5">Open</span>')+
+      (profile?row('Core fleet',profile.name):'')+
       row('Aircraft sizes',(le.cats||[]).map(c=>CATN[c]).join(', '))+
       row('Aircraft age',age)+
       row('Lease rate',rate)+
@@ -356,7 +392,7 @@ html:has(.sr5){scrollbar-gutter:stable}
       row('Deposit',le.dep+' months of rent')+
       row('Return fee',le.ret+' month'+(le.ret===1?'':'s')+' of rent')+
       row('Credit needed',(le.cr==='D'?'Any rating':le.cr+' or better')+' &middot; yours: <span class="'+(crOk?'ok5':'no5')+'">'+yr+(crOk?' &#10003;':' &#10007;')+'</span>')+
-      row('In stock now',lk?'Locked':stock+' airliner'+(stock===1?'':'s'))+
+      row(nextLeaseWeek&&phoneStock()?'Next week':'In stock now',lk?'Locked':phoneStock()?stock+' aircraft':stock+' airliner'+(stock===1?'':'s'))+
       row('Stock refreshes','Every 7 days'+(days?' (next in '+days+')':''))+
       '<button type="button" class="x5">Close</button></div>';
     const o=document.createElement('div');o.className='ov5';o.innerHTML=h;
@@ -368,20 +404,32 @@ html:has(.sr5){scrollbar-gutter:stable}
     const L=leases(),g={};
     L.forEach(l=>{const x=(g[l.les]=g[l.les]||{n:0,lo:0,rep:null});x.n++;if(l.lease>0&&(!x.lo||l.lease<x.lo))x.lo=l.lease;if(!x.rep||l.t[3]>x.rep.t[3])x.rep=l});
     const open=Object.keys(g).sort((a,b)=>g[b].n-g[a].n);
-    const lockedIds=LES.map(l=>l.id).filter(id=>lesLocked(id)&&ORIG&&ORIG().some(l=>l.kind==='lease'&&l.les===id&&catOf(l.t)===MKS.cat)).sort((a,b)=>LLK[a]-LLK[b]);
+    const portfolios=phoneStock()?LES.filter(l=>phoneStock().profile(l.id,MKS.cat)).map(l=>l.id):null;
+    const lockedIds=(portfolios||LES.map(l=>l.id)).filter(id=>lesLocked(id)&&(portfolios||ORIG&&ORIG().some(l=>l.kind==='lease'&&l.les===id&&catOf(l.t)===MKS.cat))).sort((a,b)=>LLK[a]-LLK[b]);
+    if(portfolios)open.push(...portfolios.filter(id=>!lesLocked(id)&&!g[id]));
     const card=(id,i,x,lk)=>{const le=(LESM[id]||{}),h=HUES[i%HUES.length],dep=le.dep!=null?le.dep:null,ap=atPos(id),
       ph=ap?'<span class="ph5" data-atlas="'+id+'" style="background-image:url(img/hangar/lessors-atlas.jpg);background-size:300% 400%;background-position:'+ap[0]+'% '+ap[1]+'%"></span>':'';
-      const body=lk?'<b>'+(le.n||id)+'</b><small>Unlocks at Level '+LLK[id]+(lvName(LLK[id])?' ('+lvName(LLK[id])+')':'')+'. '+(le.blurb||'')+'</small>':'<b>'+(le.n||id)+'</b><small>'+(le.blurb||'')+'</small><span class="chips5"><i>'+x.n+' aircraft</i><i>from '+money(x.lo)+unit()+'</i>'+(dep!=null?'<i>Deposit '+dep+' mo</i>':'')+'</span>';
+      const body=lk?'<b>'+(le.n||id)+'</b><small>Unlocks at Level '+LLK[id]+(lvName(LLK[id])?' ('+lvName(LLK[id])+')':'')+'. '+(le.blurb||'')+'</small>':'<b>'+(le.n||id)+'</b><small>'+(le.blurb||'')+'</small><span class="chips5">'+
+        (x?'<i>'+x.n+(portfolios?' available':' aircraft')+'</i><i>from '+money(x.lo)+unit()+'</i>':'<i>No aircraft available</i>')+
+        (dep!=null?'<i>Deposit '+dep+' mo</i>':'')+'</span>';
       return '<button type="button" class="mk5 mk5l'+(lk?' lk':'')+'"'+(lk?' data-lk5="les:'+id+'"':' data-mk5les="'+id+'"')+' style="background-image:linear-gradient(135deg,hsl('+(h[0]*10)+',60%,'+(h[1]/3)+'%),hsl('+(h[0]*10+30)+',55%,'+(h[2]/3.5)+'%))">'+ph+'<span class="lg5">'+mkLogoTx(le.n||id)+'</span><span class="inf5" role="button" tabindex="0" aria-label="Lessor terms" data-mk5info="'+id+'">i</span>'+(lk?'<span class="tag">&#128274; Level '+LLK[id]+'</span>':'')+'<span class="tx5l">'+body+'</span><span class="go">'+(lk?'&#128274;':'&rsaquo;')+'</span></button>'};
-    return '<div class="mut" style="margin:6px 0 10px">'+open.length+' lessor'+(open.length===1?'':'s')+' open'+(lockedIds.length?' · '+lockedIds.length+' locked':'')+'</div>'+open.map((id,i)=>card(id,i,g[id],false)).join('')+lockedIds.map((id,i)=>card(id,i+open.length,null,true)).join('');
+    const cards=open.map((id,i)=>card(id,i,g[id],false)).concat(lockedIds.map((id,i)=>card(id,i+open.length,null,true)));
+    const summary=stockWeek()+'<div class="mut" style="margin:6px 0 10px">'+open.length+' lessor'+(open.length===1?'':'s')+' open'+(lockedIds.length?' · '+lockedIds.length+' locked':'')+'</div>';
+    return summary+cards.join('');
   }
   function typesScreen(){
     css();
     const L=leases(),g={};
     L.forEach(l=>{const x=(g[l.t[0]]=g[l.t[0]]||{t:l.t,n:0,lo:0});x.n++;if(l.lease>0&&(!x.lo||l.lease<x.lo))x.lo=l.lease});
     const rows=Object.values(g).sort((a,b)=>a.t[3]-b.t[3]||a.t[1].localeCompare(b.t[1]));
-    return '<div class="mut" style="margin:6px 0 10px">'+rows.length+' aircraft types from '+lesName(MKS.les)+'</div>'+rows.map(x=>{const t=x.t;
-      return '<button type="button" class="mk5t" data-mk5ty="'+t[0]+'"><span class="im5">'+wimg(t[0])+'</span><span class="tx5"><b>'+t[1]+'</b><small>'+(t[3]===t[4]?t[3]:t[3]+'–'+t[4])+' seats · '+(t[9]||0).toLocaleString()+' km</small><em>'+x.n+' for lease · from '+money(x.lo)+unit()+'</em></span><span class="go">&rsaquo;</span></button>'}).join('');
+    const profile=phoneStock()?.profile(MKS.les,MKS.cat);
+    const summary=profile?stockWeek()+'<div class="card" style="margin:0 0 10px"><b>Core fleet</b><div class="mut">'+profile.name+'</div></div>'+
+      '<div class="mut" style="margin:6px 0 10px">'+(L.length?L.length+' available · '+rows.length+' '+(rows.length===1?'type':'types'):'No aircraft available this week.')+'</div>'
+      :'<div class="mut" style="margin:6px 0 10px">'+rows.length+' aircraft types from '+lesName(MKS.les)+'</div>';
+    const cards=rows.map(x=>{const t=x.t;
+      const art=profile?'<img decoding="async" loading="lazy" src="'+offBlocksSrc(t[0])+'" alt="'+esc5(t[1])+' in Off Blocks livery">':wimg(t[0]);
+      return '<button type="button" class="mk5t'+(profile?' lease-aircraft-card':'')+'" data-mk5ty="'+t[0]+'"><span class="im5">'+art+'</span><span class="tx5"><b>'+t[1]+'</b><small>'+(profile&&t[23]?t[23]+' t payload':(t[3]===t[4]?t[3]:t[3]+'–'+t[4])+' seats')+' · '+(t[9]||0).toLocaleString()+' km</small><em>'+x.n+' for lease · from '+money(x.lo)+unit()+'</em></span><span class="go">&rsaquo;</span></button>'});
+    return summary+cards.join('');
   }
 
   const SA={'Halcyon Airways':[0,0],'Bluewater Air':[1,0],'Sunridge Airlines':[2,0],'Costa Azul Air':[0,1],'Northern Crest Airlines':[1,1],'Tern Island Air':[2,1],'Skyline Aircraft Sales':[0,2],'Aerotrade Brokers':[1,2],'Redline Aircraft Trading':[2,2],'Atlas Aviation Remarketing':[0,3],'Cirrus Point Aircraft Trading':[1,3],'First Harbour Asset Recovery':[2,3],'Oakmont Capital Asset Sales':[0,4],'Continental Aviation Bank':[1,4]};
@@ -443,15 +491,16 @@ html:has(.sr5){scrollbar-gutter:stable}
     else if(!MKS.les&&!MKS.ty){back=bk('cat','Lease aircraft');title=CNAME[MKS.cat]}
     else if(!MKS.ty){back=bk('les',CNAME[MKS.cat]);title=lesName(MKS.les)}
     else{back=bk('types',MKS.les?lesName(MKS.les):CNAME[MKS.cat]);title=(TY[MKS.ty]||[])[1]||'Aircraft'}
-    return '<div style="display:flex;align-items:center;gap:10px;margin:0 0 8px">'+back+'<b style="font-size:17px">'+title+'</b></div>';
+    return '<div data-market-step-back style="display:flex;align-items:center;gap:10px;margin:0 0 8px">'+back+'<b style="font-size:17px">'+title+'</b></div>';
   }
   function install(){
     css();
     const om=market_;ORIG=om;
-    market_=function(){let r=om.apply(this,arguments);r.forEach(reroute);if(buyLocked())r=r.filter(l=>l.kind==='lease');r=r.filter(l=>!(l.kind==='lease'&&lesLocked(l.les)));r=r.filter(l=>{const c=catOf(l.t);return c==='air'||open(c)});if(MKS&&MKS.cat&&MKS.mode==='used')r=r.filter(l=>catOf(l.t)===MKS.cat);if(MKS&&MKS.les&&MKS.mode==='used')r=r.filter(l=>l.kind==='lease'&&l.les===MKS.les);if(MKS&&MKS.flow==='buy'&&MKS.mode==='used'&&!buyLocked()){r=r.filter(l=>l.kind==='sale');if(MKS.sel)r=r.filter(l=>l.seller&&l.seller.n===MKS.sel)}return r};
+    market_=function(){let r=tab==='used'&&phoneStock()&&!isBuy()?leaseInventory(om):om.apply(this,arguments);
+      r.forEach(reroute);if(buyLocked())r=r.filter(l=>l.kind==='lease');r=r.filter(l=>!(l.kind==='lease'&&lesLocked(l.les)));r=r.filter(l=>{const c=catOf(l.t);return c==='air'||open(c)});if(MKS&&MKS.cat&&MKS.mode==='used')r=r.filter(l=>catOf(l.t)===MKS.cat);if(MKS&&MKS.les&&MKS.mode==='used')r=r.filter(l=>l.kind==='lease'&&l.les===MKS.les);if(MKS&&MKS.flow==='buy'&&MKS.mode==='used'&&!buyLocked()){r=r.filter(l=>l.kind==='sale');if(MKS.sel)r=r.filter(l=>l.seller&&l.seller.n===MKS.sel)}return r};
     mkHome=mkHome5;
     let deskDone=false;const wrapDesk=wrapDeskRef=function(){if(deskDone)return;try{const D=window.desktopFleet439;if(D&&D.marketView){const ov=D.marketView;D.marketView=function(){const h=ov.apply(this,arguments);try{if(DM.method==='new'&&DM.maker&&!DM.family&&!DM.browsing&&DM.cat&&(h.indexOf('data-desktop-fleet="family"')>-1||((DM.maker==='BAe'||DM.maker==='Fokker'||DM.maker==='Saab'||DM.maker==='McDonnell Douglas')&&(DM.cat==='airliners'||(DM.cat==='freighters'&&DM.maker==='McDonnell Douglas')))))return srDesk();if(DM.method==='new'&&(DM.cat==='airliners'||DM.cat==='freighters')&&!DM.maker)return baeTile(h)}catch(e){console.warn("srDesk",e)}return h};deskDone=true}}catch(e){}};
-    {const orr=render;render=function(){wrapDesk();try{if(MKS.cmp&&typeof tab!=='undefined'&&tab!=='used')MKS.cmp=false}catch(e){}const rv=orr.apply(this,arguments);stSync();return rv}}
+    {const orr=render;render=function(){wrapDesk();if(tab!=='used'||!MKS.mode||isBuy())nextLeaseWeek=false;try{if(MKS.cmp&&typeof tab!=='undefined'&&tab!=='used')MKS.cmp=false}catch(e){}const rv=orr.apply(this,arguments);stSync();return rv}}
     {const ot=mkTypes;mkTypes=function(){if(MKS.mode==='new'&&MKS.mk){try{return srScreen('phone',MKS.mk,'')}catch(e){console.warn(e)}}return ot.apply(this,arguments)}}
     const omk=mkMakers;
     mkMakers=function(){if(MKS.flow==='buy'&&buyLocked()){MKS.flow=null;MKS.mode=null;MKS.cat=null;MKS.sel=null;return mkHome5()}if(isBuy()){if(!MKS.cat)return buyCatScreen();if(MKS.sel)return buyTypesScreen();return sellersScreen()}if(MKS.mode==='used'&&!MKS.cat)return catScreen();if(MKS.mode==='used'){if(MKS.les)return typesScreen();return lessorsScreen()}let hh=omk.apply(this,arguments);try{if(MKS.mode!=='used')SOMK.forEach(function(k){hh=hh.replace(new RegExp('(data-mk="mk:'+k.m+'"[\\s\\S]*?)<span class="mch ok">0 available</span>([\\s\\S]*?)lease only'),'$1<span class="mch">Showroom only</span>$2browse models')})}catch(e){}return hh};
@@ -464,9 +513,17 @@ html:has(.sr5){scrollbar-gutter:stable}
     const omu=mkU;
     mkU=function(l){let h=omu.apply(this,arguments);try{if(!buyLocked()&&l&&l.kind==='sale'&&l.seller&&l.seller.k==='dlr'&&SCN[l.seller.n]&&isBuy()){const sh=sceneHtml(l);if(sh){h=h.replace(/<img [^>]*data-off-blocks[^>]*>/,sh+ilBtn(l));if(isEx(l)){const lb='<div class="rp5l">Ex-fleet &middot; <b>'+RPOPS[rpOp(l)]+'</b></div>';h=h.indexOf('<div class="mbk">')>=0?h.replace('<div class="mbk">',lb+'<div class="mbk">'):h.replace('<div class="msl">',lb+'<div class="msl">')}return h}}const ex=isEx(l);if((isRepo(l)||ex)&&!buyLocked()){const op=rpOp(l);h=h.replace(/<img [^>]*data-off-blocks[^>]*>/,rpImg(l,op));const lb='<div class="rp5l">'+(ex?'Ex-fleet':'Previous operator')+' &middot; <b>'+RPOPS[op]+'</b></div>';h=h.indexOf('<div class="mbk">')>=0?h.replace('<div class="mbk">',lb+'<div class="mbk">'):h.replace('<div class="msl">',lb+'<div class="msl">')}}catch(e){}return h};
     const od=openDeal;
-    openDeal=function(k,id,mode){if(k==='used'&&mode!=='lease'&&buyLocked()){try{lkToast('Buying used aircraft unlocks at Level '+BUYLV+'. Lease for now.')}catch(e){}return}return od.apply(this,arguments)};
+    openDeal=function(k,id,mode){
+      if(k==='used'&&mode==='lease'&&phoneStock()&&nextLeaseWeek){lkToast('Preview offer. Switch to this week to lease aircraft.');return}
+      if(k==='used'&&mode!=='lease'&&buyLocked()){try{lkToast('Buying used aircraft unlocks at Level '+BUYLV+'. Lease for now.')}catch(e){}return}return od.apply(this,arguments)};
     try{LVU.push([BUYLV,'Buy used aircraft'])}catch(e){}
     document.addEventListener('click',e=>{
+      if(e.target.closest('[data-lease-week]')&&phoneStock()){
+        nextLeaseWeek=!nextLeaseWeek;
+        render();
+        document.querySelector('[data-lease-week]')?.focus({preventScroll:true});
+        return;
+      }
       if(e.target.closest('[data-fleet-back],[data-hg-back],[data-desktop-fleet],#tabs [data-t]'))MKS.cmp=false;{const mb=e.target.closest('[data-mk^="mk:"]');if(mb&&!mb.querySelector('.sr5')&&!mb.closest('.sr5')){const had=SR.model||SR.fam;SR.model=null;SR.sel=null;SR.fam=null;SR.tab='view';if(had)setTimeout(render,0)}}{const df=e.target.closest('[data-desktop-fleet]');if(df)dmTrack(df.dataset.desktopFleet,df.dataset.fleetValue||'')}
       {const sr=e.target.closest('[data-sr5]');if(sr){e.stopPropagation();e.preventDefault();srAct(sr.dataset.sr5);return}}
       const cm=e.target.closest('[data-cmp5]');if(cm){e.stopPropagation();e.preventDefault();const v=cm.dataset.cmp5;if(v==='open'){MKS.cmp=true;render();window.scrollTo(0,0)}else if(v==='back'){MKS.cmp=false;render();window.scrollTo(0,0)}else if(v.indexOf('img:')===0)showCmp(+v.slice(4),cm);else if(v.indexOf('mdl:')===0)showMdl(v.slice(4),cm);else if(v.indexOf('mk:')===0){const k=v.slice(3),mk=[];catalog5().forEach(m=>{if(mk.indexOf(m.maker)<0)mk.push(m.maker)});const y=window.scrollY;MKS.cmpMk=k===''?'':mk[+k];render();window.scrollTo(0,y);const el=[...document.querySelectorAll('[data-cmp5]')].find(b=>b.dataset.cmp5===v);if(el){try{el.focus({preventScroll:true})}catch(x){}}}return}
@@ -491,7 +548,8 @@ html:has(.sr5){scrollbar-gutter:stable}
       const c=e.target.closest('[data-mk5st]');
       if(c){e.stopPropagation();e.preventDefault();const k=c.dataset.mk5st;MKS.flow=null;MKS.sel=null;MKS.mode='used';MKS.cat=catOf(TY[k]);MKS.mk=mkOf(TY[k]);MKS.ty=k;MKS.kind='lease';render()}
     },true);
-    window.market445={buyLocked,BUYLV,isBuy,catOf,unlock:c=>{S.unl=S.unl||{};S.unl[c]=1;save();render()}};
+    window.market445={buyLocked,BUYLV,isBuy,catOf,
+      unlock:c=>{S.unl=S.unl||{};S.unl[c]=1;save();render()}};
     try{render()}catch(e){}
   }
   window.addEventListener('load',()=>setTimeout(install,0));
