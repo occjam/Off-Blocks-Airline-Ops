@@ -278,7 +278,7 @@
   document.addEventListener('click', event => {
     const pressed = event.target.closest('[data-fin-action]');
     if (!pressed) {
-      if (event.target.closest('[data-t="mnm"], #dDrawer [data-t="log"]')) { selected='overview'; OVD=''; }
+      if (event.target.closest('[data-t="mnm"], [data-phone-workspace="mnm"], [data-phone-hq-tile="mnm"], #dDrawer [data-t="log"]')) { selected='overview'; OVD=''; }
       return;
     }
     event.preventDefault();

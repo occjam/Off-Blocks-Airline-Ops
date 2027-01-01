@@ -196,7 +196,7 @@ function showGrounding(reg,message='',selected=''){
 function header(){
 return '<header class="ops-workspace-header">'+tabs('view',opsTabs,view)+
  '<div class="tools">'+clock+time(s.n)+' UTC'+
- btn(radarRequest?'go:map':'go:ov',radarRequest?'Back to Flight Radar':returnToHomeBoard?'Back to Flight Board':'Home','link')+'</div></header>'+groundingNotices()
+ btn(radarRequest?'go:map':api.fromHQ?.()?'hq':'go:ov',radarRequest?'Back to Flight Radar':returnToHomeBoard?'Back to Flight Board':api.fromHQ?.()?'Back to HQ':'Home','link')+'</div></header>'+groundingNotices()
 }
 function brief(){
 return '<section class="hero daily"><div><p class="occ-banner-meta"><span class="occ-banner-airline">'+esc(s.name)+(releaseVersion?' &nbsp; / &nbsp; ':'')+'</span>'+(releaseVersion?'<span class="occ-build-version">'+releaseVersion+'</span>':'')+'</p><h1>Operations Control Centre</h1><div class="line"><b>'+total()+' to review</b><span>'+s.fleet.length+' aircraft · Next 24 hours</span>'+btn('view:Briefing','Daily brief ↗','link')+btn('challenge','Dispatch Challenges','link')+btn('passenger-recovery','Passenger Recovery','link')+'</div></div></section>'
@@ -242,6 +242,13 @@ const [xx,yy]=pos(k),dx=0,dy=yy<60?23:-13
  }
  return '<section class="map"><div class="cap"><h2>Flight map</h2>'+tabs('layer',['Flights','Airborne','Delays'],layer)+'</div><div class="ocean"><svg viewBox="0 0 783 490" style="transform:scale('+zoom+');transform-origin:47% 46%"><defs><pattern id="grid" width="58" height="44" patternUnits="userSpaceOnUse"><path d="M58 0H0V44" stroke="#7798b7" opacity=".14" fill="none"/></pattern></defs><path d="'+land+'" transform="'+transform+'" fill="#224859" stroke="#426576" stroke-width=".075" fill-rule="evenodd"/><rect width="100%" height="100%" fill="url(#grid)"/>'+paths+air+marks+'</svg><div class="zoom">'+btn('zoom:+','+','icon','Zoom in')+btn('zoom:-','−','icon','Zoom out')+'</div><div class="legend"><span class="mint">● Airborne</span><span class="amber">● Delayed</span><span>● Selected</span></div></div></section>'
 }
+function phonePeopleTile(){
+ return '<button type="button" class="occ-people-entry" data-do="people"'+(api.weatherDesktop()?' hidden':'')+'><img src="img/people-desktop/readiness.jpg" alt="" decoding="async"><strong>People</strong><span aria-hidden="true">›</span></button>'
+}
+window.addEventListener('resize',()=>{
+ const entry=$('.occ-people-entry')
+ if(entry)entry.hidden=api.weatherDesktop()
+})
 function draw(){
  s=api.snapshot()
  maintenancePlan=view==='Maintenance plan'
@@ -265,7 +272,7 @@ function draw(){
   return
  }
  if(!get(focusId))focusId=(issues()[0]||flights()[0])?.id
- main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>'+(releaseVersion?releaseVersion+' · ':'')+'UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
+ main.innerHTML=header()+'<article>'+(['Overview','Briefing'].includes(view)?brief():'')+(view==='Overview'?phonePeopleTile():'')+metrics()+(view==='Overview'?grid(mapPanel()+selected()+(focusId?gantt(true):''),queue()+board(true)):view==='Rotations'?gantt()+selected()+impact():view==='Flight board'?board():view==='Briefing'?impact()+grid(board(true),queue()):grid(queue(),log))+'<footer>'+(releaseVersion?releaseVersion+' · ':'')+'UTC · Rolling 24 hours plus active flights · Forecasts may change with crew availability, events and strikes</footer></article>'
  const box=$('#livery')
  if(box){
  const aircraft=get(focusId).f
@@ -362,7 +369,9 @@ document.addEventListener('click',e=>{
   const rows=overviewFlights(v);if(!rows.some(f=>f.id===focusId))focusId=rows[0]?.id
   draw();document.querySelector('[data-do="occ-filter:'+v+'"]')?.focus({preventScroll:true});return
  }
+ if(k==='people')return api.openPeople()
  if(k==='go')return api.go(v)
+ if(k==='hq')return api.returnToHQ?.()
  if(k==='alert'){const alert=s.alerts[Number(v)];if(alert)api.go(alert.page,alert);return}
  if(k==='dispatch')return openDispatch(v);
  if(k==='challenge')return api.challenge()

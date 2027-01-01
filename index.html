@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="maintenance-occ.v440.js"></script><script src="grounding-442.js"></script><script src="rotation-occ.v440.js"></script><script src="crew-bases.v440.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v448"><script src="radar-imagery.v445.js"></script><script src="weather-palette.v445.js"></script><script src="global-precipitation.v445.js"></script><script src="save-recovery-437.js"></script>
+<html lang="en"><head><meta charset="utf-8"><script src="renewal-12.v436.js"></script><link rel="stylesheet" href="recovery.v436.css"><script src="recovery-9.v436.js"></script><script src="timetable-8.v436.js"></script><script src="maintenance-10.v436.js"></script><script src="maintenance-occ.v440.js"></script><script src="grounding-442.js"></script><script src="rotation-occ.v440.js"></script><script src="crew-bases.v440.js"></script><script src="launch-11.v436.js"></script><link rel="stylesheet" href="planning.v436.css"><script src="performance-6g.v436.js"></script><meta name="off-blocks-build" content="v449"><script src="radar-imagery.v445.js"></script><script src="weather-palette.v445.js"></script><script src="global-precipitation.v445.js"></script><script src="save-recovery-437.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Off Blocks: Airline Ops</title>
 <style>
@@ -823,9 +823,9 @@ html:has(#lvsp), body:has(#lvsp) { overflow: hidden; }
   #flight-radar .radar-options { left:0; right:auto; }
 }
 </style></head><body><div id="splash"><img src="icons/icon-192.png" width="112" height="112" alt=""><b>Off Blocks</b><span>Airline Ops</span><i></i></div><script>window.__t0=Date.now()</script><div id="app">
-<div class="hud"><div class="top"><h1>Off Blocks</h1><span class="mut">v448 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
+<div class="hud"><div class="top"><h1><span id="airline-name">Off Blocks</span><button type="button" data-phone-workspace="rvm" aria-label="Open Corporate" hidden></button></h1><span class="mut">v449 · real-time <button id="mus_q" title="Music" style="margin-left:6px;padding:2px 9px;opacity:.45">♪</button><button data-hp="" title="Help" style="margin-left:6px;padding:2px 9px;opacity:.7;font-weight:700">?</button><button data-t="settings" title="Settings" style="margin-left:6px;padding:2px 9px">⚙</button></span></div><div class="stats"><div><small>Cash</small><b id="cash"></b><button type="button" data-phone-workspace="mnm" aria-label="Open Finance" hidden></button></div><div><small>UTC time</small><b id="clock"></b></div><div><small>Fleet / airborne</small><b id="fc"></b></div></div><div id="ipc" style="display:none"></div>
 </div>
-<div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
+<button type="button" id="phone-workspace-back" hidden></button><div id="view"></div></div><nav class="nav" id="tabs"></nav><div id="toast" class="toast" style="display:none"></div>
 <script>
 /* PICTURE STORAGE (Dec 15 2026). The aircraft pictures (img/, img/clean/) and airport layouts (xp/)
    live in this panel's asset storage, not as panel files, because a panel holds at most 512 files.
@@ -2135,6 +2135,17 @@ const phone5=(()=>{
  b.title=title;b.setAttribute('aria-label',title)
  if(b.matches('.m5rail')){b.textContent=hide?'☰':'‹';b.setAttribute('aria-expanded',String(!hide))}
  }}
+ function placeWorkspace(frame,hud,rail){
+  const nav=rail?.getBoundingClientRect()
+  const visible=nav?.width>0&&nav.height>0
+  const dock=visible&&nav.top>0&&nav.width>=innerWidth/2
+  const sidebar=visible&&!dock&&nav.left<=1&&nav.top<=1&&nav.height>=innerHeight/2
+  const left=sidebar?Math.ceil(nav.right)+'px':short.matches?'env(safe-area-inset-left, 0px)':'0px'
+  const back=document.querySelector('#phone-workspace-back:not([hidden])')
+  const top=!weatherOps439.desktop.matches&&hud?Math.max(0,Math.ceil(hud.getBoundingClientRect().bottom),Math.ceil(back?.getBoundingClientRect().bottom||0)):0
+  const height=dock?Math.max(0,Math.floor(nav.top)-top)+'px':top?'calc(100dvh - '+top+'px)':'100%'
+  Object.assign(frame.style,{inset:'0',top:top+'px',left,width:'calc(100% - '+left+')',height,zIndex:'99999'})
+ }
  function rail(){const v=document.body.classList.toggle('m5hidden');store('rail',v?'hide':'show');sync();resize()}
  function resize(){requestAnimationFrame(()=>{if(document.querySelector('#mwrap')){mapSize();mapUpdate()}})}
  function expand(b){
@@ -2157,7 +2168,7 @@ const phone5=(()=>{
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.querySelector('.m5focus .m5expand');if(b)expand(b)}})
  short.addEventListener('change',sync)
  addEventListener('resize',()=>{const b=document.querySelector('.m5focus .m5expand');if(b&&getComputedStyle(b).display==='none')expand(b);resize()})
- return {panel,sync,rail,short}
+ return {panel,sync,rail,short,placeWorkspace}
 })()
 
 function settingsView(){window.__sec={};const sec=(t,b)=>{const h='<div class="card"><b>'+t+'</b><div style="margin-top:8px;display:grid;gap:10px">'+b+'</div></div>';window.__sec[t]=h;return h};
@@ -7783,7 +7794,7 @@ loginView=function(msg){
   if(!s)h+='<div class="card" style="margin-top:14px"><b>'+(first?'Save your progress online':'Sign in to restore or back up')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">Sign in once to keep your airline safe and carry it to any device.</div><button class="pri" data-cl="in" style="width:100%;min-height:46px">'+wlG()+'Sign in with Google</button></div><div class="mut" style="text-align:center;margin:10px 0 2px;font-size:12px">or</div>';
   else h+='<div class="row" style="margin:12px 2px 2px;font-size:13px"><span class="mut">Signed in as '+esc(s.email||'your account')+'</span><button data-cl="out">Sign out</button></div>';
   h+='<div class="card" style="margin-top:8px"><b>'+(s?(PR.length||cloud.length?'Start another airline':'Start your airline'):'Play as a guest')+'</b><div class="mut" style="font-size:13px;margin:4px 0 10px">'+(s?'Your airline will back up to your account automatically.':'Your airline stays on this device. You can sign in later from Settings to back it up.')+'</div><button class="pri" data-ac="guest" style="width:100%;min-height:46px">'+(s?'Start an airline':'Play as guest')+'</button></div>';
-  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v448</div>';
+  h+='<div class="mut" style="text-align:center;font-size:12px;margin-top:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a> &middot; <a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> &middot; v449</div>';
   AO(h);wlBg()};
 {const _u=clUi;clUi=function(){_u();if(document.getElementById('lgw')&&!CUR)loginView()}}
 
@@ -9508,7 +9519,7 @@ function createDesk(parts,i){
  body='<div class="cdHub">'+body.replace('placeholder="Search airport or city"','aria-label="Search airport or city" placeholder="Search airport or city"').replace('Start here','Launch airline →')+'</div><aside class="cdBrief"><div class="cdPhoto"><img data-off-blocks="B38M" alt="Boeing 737 MAX 8 in Off Blocks livery" src="'+offBlocksSrc("B38M")+'"></div><h3>Launch summary</h3>'+summary.map(([l,v])=>'<div><small>'+l+'</small><b>'+deskEscape(v)+'</b></div>').join('')+'</aside>'
  }else body='<div class="cdChoices">'+body+'</div>'
  const advance=last?'':'<button class="pri" data-wz="1">Continue &nbsp; →</button>'
- return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v448</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
+ return '<main id="createDesk" data-page="'+i+'"><header><div class="cdLogo"><svg viewBox="0 0 35 27" width="30" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg>OFF BLOCKS</div><ol>'+steps+'</ol><small>v449</small></header><div class="cdTitle"><div><h2>'+title+'</h2><p>'+sub+'</p></div><small>STEP '+(i+1)+' / '+parts.length+'</small></div><div class="cdBody">'+body+'</div><footer>'+(i?'<button data-wz="-1">← &nbsp; Back</button>':'<span>Airline setup</span>')+advance+'</footer></main>'
 }
 document.addEventListener('keydown',e=>{
  const el=e.target.closest('#createDesk [data-scn],#createDesk [data-pos],#createDesk [data-hmode],#createDesk div[data-hreg],#createDesk div[data-hsel]')
@@ -11139,7 +11150,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(!
     if(p&&p.cid&&typeof CL!=='undefined'&&CL.ses){Promise.race([clApi('saves?slot=eq.'+encodeURIComponent(p.cid),{method:'DELETE'}).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>location.reload());return}}
   location.reload()}
 },true);
-document.addEventListener('input',e=>{if(e.target.id==='ac_nm'){const v=e.target.value.trim();const p=PR.find(x=>x.id===CUR);S.name=v||'New airline';if(p){p.name=S.name;prSave()}save();document.querySelector('h1').textContent=S.name}});
+document.addEventListener('input',e=>{if(e.target.id==='ac_nm'){const v=e.target.value.trim();const p=PR.find(x=>x.id===CUR);S.name=v||'New airline';if(p){p.name=S.name;prSave()}save();document.querySelector('#airline-name').textContent=S.name}});
 /* v436 presentation. No writes to the simulation or profile. */
 ;(()=>{
 const by=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -11154,9 +11165,10 @@ const menus=[
  ['crew','People','crew','M3 20Q3 13 10 13T17 20M10 4A3.5 3.5 0 1 0 10.1 4M16 5Q22 8 16 11M18 14Q22 15 22 20'],
  ['rvm','Corporate','rvm cx riv news rbd','M4 21V3H15V21M15 9H21V21M8 7H11M8 11H11M8 15H11M2 21H22'],
  ['settings','Settings','settings tools','M3 6H21M3 12H21M3 18H21M7 4V8M16 10V14M10 16V20'],
- ['','More','','M3 6H21M3 12H21M3 18H21']]
+ ['','More','','M3 6H21M3 12H21M3 18H21'],
+ ['hq','HQ','hq','M4 21V8L12 3 20 8V21M2 21H22M9 21V16H15V21M8 10H10M14 10H16M8 13H10M14 13H16']]
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+menus[i][3]+'"/></svg>'
-const nav=i=>{const [t,l,subs]=menus[i],on=subs.split(' ').includes(tab)||(i===10&&!menus.slice(0,4).some(m=>m[2].split(' ').includes(tab)))
+const nav=(i,section=tab)=>{const [t,l,subs]=menus[i],on=subs.split(' ').includes(section)||(i===10&&!menus.slice(0,4).some(m=>m[2].split(' ').includes(section)))
 return '<button class="ni dnav '+(on?'on':'')+'" '+(on?'aria-current="page" ':'')+(i===10?'data-dcmd="more"':'data-t="'+t+'"')+' aria-label="'+l+'" title="'+l+'">'+icon(i)+'<span>'+l+'</span></button>'}
 const drawer=document.createElement('dialog');drawer.id='dDrawer';document.body.append(drawer)
 const core=render,home=ovView,att=ovAtt,clock=hud
@@ -11168,11 +11180,16 @@ function shell(){
  document.body.classList.toggle('dHome',show&&tab==='ov')
  if(!show)return
  const N=by('tabs')
- N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+[0,1,2,3,4,5,6,7,8,9,10].map(nav).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v448</small>'
+ const section=window.commercial6?.fromNetwork()?'net':window.ops?.peopleFromOps()?'opm':tab
+ const phone=!!window.phoneHeadquarters&&!weatherOps439.desktop.matches
+ const destinations=phone?[0,1,2,11]:[0,1,2,3,4,5,6,7,8,9,10]
+ const current=phone&&window.phoneHeadquarters.selected(section)?'hq':section
+ N.innerHTML='<button class="dbrand" data-dcmd="collapse" title="Collapse or expand sidebar" aria-label="Toggle sidebar"><svg width="32" height="30" viewBox="0 0 35 27" fill="currentColor"><path d="M0 25L13 8 35 0 28 11ZM4 25L26 14 20 23Z"/></svg><span>OFF BLOCKS</span></button>'+destinations.map(i=>nav(i,current)).join('')+'<button data-dcmd="more" class="dall">Find a screen</button><small class="dfoot">v449</small>'
  const top=document.querySelector('.hud .top')
  if(!by('dTools'))top.insertAdjacentHTML('afterbegin','<div id="dTools"><button title="Search" data-dcmd="more" aria-label="Find a screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg> <span>Search</span></button><button data-dcmd="alerts">Alerts</button></div>')
  if(!top.querySelector('.m5rail'))top.insertAdjacentHTML('afterbegin','<button type="button" class="m5rail" aria-controls="tabs">☰</button>');phone5.sync()
- document.querySelector('.hud h1').textContent=S.name
+ const name=by('airline-name')
+ if(name.textContent!==S.name)name.textContent=S.name
  if(!by('dDate'))top.insertAdjacentHTML('afterbegin','<small id="dDate"></small>')
  by('dDate').textContent=new Date(now()).toISOString().slice(0,10)+' UTC'
 }
@@ -11182,7 +11199,7 @@ function hero(){
  const a=brandAircraft(f)
  const scene=Object.hasOwn(homeHubScene,S.base)?homeHubScene[S.base]:"gen"
  const scenery='<div class="dHubScenery" aria-hidden="true"><img alt="" decoding="async" fetchpriority="high" onerror="this.hidden=true" src="img/home-hubs/'+scene+'.webp"></div>'
- return '<div class="dHero">'+scenery+'<div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v448</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
+ return '<div class="dHero">'+scenery+'<div class="dSky">'+a+'</div><div class="dIdentity"><small>OFF BLOCKS &nbsp; / &nbsp; v449</small><strong>'+esc(S.name)+'</strong><span>'+esc(h?.city)+' · '+esc(S.base)+' &nbsp; / &nbsp; '+(t?esc(f.reg||f.code)+' · '+esc(t[1]):'Home hub')+'</span></div><button data-dcmd="compact" aria-label="Toggle banner size">'+(compact?'＋':'−')+'</button></div>'
 }
 function metrics(){
  const w=actWin(),st=S.stat
@@ -11333,6 +11350,7 @@ class NetworkDesk extends HTMLElement{
  connectedCallback(){
  this.page=tab;this.layer='Routes';this.filter='All';this.sort='result';this.desc=true;this.key=null;this.port=null;this.cam=null;this.held=new Map()
  this.innerHTML='<div class="nxTop"><div><label>'+e(S.base)+' &nbsp; / &nbsp; '+e(airport(S.base))+'</label><h2>'+(this.page==='net'?'Network':'Route map')+'</h2></div><div class="nxLinks">'+link(this.page==='net'?'rmap':'net',this.page==='net'?'Route map ↗':'Network ↗')+link('tt','Timetable')+link('plan','Planner')+link('gnd','Ground handling')+button('new','＋ New route','pri')+'</div></div>'+
+ (this.page==='net'?'<button type="button" class="nxCommercial card" data-phone-commercial><img src="img/commercial/routes.jpg" alt="" decoding="async"><strong>Commercial</strong><span aria-hidden="true">›</span></button>':'')+
  '<div class="nxMetrics"></div><div class="nxGrid"><section class="nxGeo"><div class="nxBar"><div class="nxModes"></div><button type="button" class="m5expand" aria-expanded="false">Expand</button><div class="nxFinder"><input type="search" autocomplete="off" placeholder="Airport or city" aria-label="Find an airport"><div class="nxResults"></div></div></div><div class="nxStage"><canvas aria-label="Interactive network map. Use the airport search or routes below to select a destination." tabindex="0"></canvas><div class="nxZoom">'+button('plus','＋')+button('minus','−')+button('fit','Fit')+'</div><div class="nxLegend"></div></div></section><aside class="nxSide"></aside></div><div class="nxAlerts"></div>'+
  '<section class="nxPort"><div class="nxBar"><h3>Route performance</h3><div class="nxFilters"></div></div><div class="nxTable"></div></section><div class="nxFoot"></div>'+
   '<nav class="nxLinks nxBottom" aria-label="Network links">'+[['routes','Manage routes'],['apm','Airports'],['hubs','Hubs'],['avw','Aviation watch']].map(([k,s])=>link(k,s)).join('')+'</nav>'
@@ -11658,7 +11676,7 @@ document.addEventListener('click',e=>{
 
 </script><script src="weather-ops-439.js"></script><script src="desktop-radar-439.js"></script><link rel="stylesheet" href="weather-439.css"><script>
 if(LOCKED){if(!CUR)loginView();else pinView(CUR)}else if(saveProblem437)showSaveRecovery437()
-document.querySelector('h1').textContent=S.name||'Off Blocks';
+document.querySelector('#airline-name').textContent=S.name||'Off Blocks';
 render();setInterval(()=>{if(document.hidden)return;if(NETOK&&tick())render();else hud()},2000);
 </script><script>
 // Installed apps request fullscreen through the manifest. Browser tabs require a user gesture.
@@ -11744,9 +11762,7 @@ body:has(.m5focus){overflow:hidden}
 }
 @media(max-width:960px) and (orientation:portrait){
 body.dShell #app{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
-body.dShell #tabs.nav{z-index:50;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 5px calc(env(safe-area-inset-bottom) + 4px);gap:2px}
-/* Reserve the phone dock when a workspace uses a fixed frame. */
-body.dShell :is(#occ,#commercial-centre){height:calc(100dvh - 61px - env(safe-area-inset-bottom))!important}
+body.dShell #tabs.nav{z-index:50;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 5px calc(env(safe-area-inset-bottom) + 4px);gap:2px}
 body.dShell #tabs .ni{max-width:none;min-height:52px;gap:3px;font-size:11px}
 body.dShell #tabs .ni.on{background:var(--panel2)}
 body.dShell #dDash .dHero{padding:calc(var(--hero5) + 9px) var(--pad5) var(--pad5);min-height:0}
@@ -11765,14 +11781,12 @@ html{scroll-padding-top:58px;scroll-padding-bottom:12px}
 body.dShell,body.dShell.dSlim{--rail:50px;--space:var(--pad5);padding-left:calc(var(--rail) + env(safe-area-inset-left))}
 body.dShell #tabs.nav,body.dShell.dSlim #tabs.nav{width:calc(var(--rail) + env(safe-area-inset-left));padding-top:calc(3px + env(safe-area-inset-top));gap:2px;box-shadow:none}
 body.dShell #tabs.nav .ni{display:none}
-body.dShell #tabs.nav :is(.ni[data-t=ov],.ni[data-t=map],.ni[data-t=flm],.ni[data-t=opm],.ni[data-t=net],.ni[data-dcmd=more],.dbrand){display:flex;justify-content:center;align-items:center;min-height:40px;flex:1 0 40px;max-height:56px;padding:6px;margin:0}
+body.dShell #tabs.nav :is(.ni[data-t=ov],.ni[data-t=map],.ni[data-t=flm],.ni[data-t=hq],.dbrand){display:flex;justify-content:center;align-items:center;min-height:40px;flex:1 0 40px;max-height:56px;padding:6px;margin:0}
 body.dShell #tabs.nav .dbrand{order:5}
 body.dShell #tabs.nav .ni[data-dcmd=more]{order:4}
 body.dShell #tabs.nav span,body.dShell #tabs.nav .dall,body.dShell #tabs.nav .dfoot{display:none}
 body.dShell.m5hidden{--rail:0px}
 body.dShell.m5hidden #tabs.nav{display:none}
-body.dShell :is(#occ,#commercial-centre){left:calc(var(--rail) + env(safe-area-inset-left))!important;width:calc(100% - var(--rail) - env(safe-area-inset-left))!important}
-body.dShell.m5hidden :is(#occ,#commercial-centre){top:54px!important;height:calc(100dvh - 54px)!important}
 body.dShell .hud{display:flex;align-items:center;gap:6px}
 .dShell .hud .top{flex:1;min-width:0}
 .dShell .hud .stats{flex:1.15;min-width:0;margin:0}
@@ -11803,8 +11817,52 @@ body.dShell ob-network .nxGeo.m5focus .nxStage{min-height:0}
 }
 @media(max-width:745px) and (orientation:landscape) and (max-height:550px){body.dShell .hud h1{display:none}.dShell .hud .top{flex:0 0 auto}.dShell .hud .stats{flex:1}}
 @media(max-width:365px) and (orientation:portrait){.dShell #dTools button[data-dcmd=more]{display:none}.dShell .hud .top h1{font-size:13px}}
+ 
+.dShell .nxCommercial{display:none}
+@media not all and (min-width:961px) and (min-height:551px) and (pointer:fine){
+ body.dShell #tabs.nav .ni[data-t=net]{display:flex}
+ body.dShell #tabs.nav .ni[data-dcmd=more]{display:none}
+ body.dShell .hud #dTools button[data-dcmd=more]{display:inline-flex}
+ body.dShell ob-network .nxCommercial{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;text-align:left}
+ .nxCommercial img{width:76px;height:42px;object-fit:cover;border-radius:6px}
+ .nxCommercial span{margin-left:auto}
+}
+[data-phone-workspace][hidden],#phone-workspace-back[hidden]{display:none!important}
+@media not all and (min-width:961px) and (min-height:551px) and (pointer:fine){
+  body.dShell .hud .top h1:has([data-phone-workspace]:not([hidden])),
+  body.dShell .hud .stats>div:has([data-phone-workspace]:not([hidden])){position:relative}
+  body.dShell .hud button[data-phone-workspace]:not([hidden]){
+    position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;
+    padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer;touch-action:manipulation;
+  }
+  body.dShell .hud h1:has([data-phone-workspace]:not([hidden])){min-height:44px;align-content:center}
+  body.dShell .hud .stats>div:has([data-phone-workspace]:not([hidden])){min-height:44px}
+  body.dShell .hud button[data-phone-workspace]:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+  body.dShell #phone-workspace-back:not([hidden]){
+    display:inline-flex;align-items:center;min-height:44px;margin:0 0 var(--gap5,8px);
+    color:var(--teal);touch-action:manipulation;
+  }
+  #view.phone-workspace-return>:is([data-nbk],[data-bk],[data-pb]){display:none}
+}
+@media(max-width:745px) and (orientation:landscape) and (max-height:550px){
+  body.dShell .hud .top:has([data-phone-workspace]:not([hidden])){flex:1;min-width:0}
+  body.dShell .hud .top h1:has([data-phone-workspace]:not([hidden])){display:block}
+}
+@media not all and (min-width:961px) and (min-height:551px) and (pointer:fine){
+ .phone-hq h1{margin:0 0 9px;font-size:clamp(19px,3.7vw,24px)}
+ .phone-hq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .phone-hq-grid button{position:relative;overflow:hidden;display:block;width:100%;padding:0;aspect-ratio:1.62;text-align:left;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+ .phone-hq-grid img{display:block;width:100%;height:100%;object-fit:cover}
+ .phone-hq-grid button[data-phone-hq-tile=crew] img{object-position:center 39%}
+ .phone-hq-grid span{position:absolute;inset:auto 0 0;padding:18px 9px 8px;color:white;font-weight:750;background:linear-gradient(transparent,#071723f5)}
+ .phone-hq-grid button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+}
+@media (orientation:landscape) and (max-width:1100px) and (max-height:550px){
+ .phone-hq-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .phone-hq-grid button{aspect-ratio:1.95}
+}
 </style><script src="bridge.v436.js"></script>
 <script src="booking-6d.v436.js"></script>
 <script src="revenue-6f.v436.js"></script>
 <script src="commercial-bridge.v436.js"></script><style>html:has(#morning-rush[open]){overflow:hidden}</style><script src="morning-rush.v436.js"></script><script src="last-connection.v436.js"></script><script src="challenge-bridge.v436.js"></script><script src="timetable-ui.v436.js"></script><script src="maintenance-ui.v436.js"></script><script src="recovery-ui.v436.js"></script><script src="renewal-ui.v436.js"></script><script src="finance-437.js"></script><script src="people-437.js"></script><script src="corporate-437.js"></script><script src="fleet-437.js"></script>
-<script src="hangar-444.js"></script><script src="market-445.js"></script><link rel="stylesheet" href="fleet-hangar.v439.css"><script src="fleet-hangar.v439.js"></script><script src="desktop-order-cabin.v439.js"></script><link rel="stylesheet" href="home-desktop.v439.css"><script src="home-desktop.v439.js"></script></body></html>
+<script src="hangar-444.js"></script><script src="market-445.js"></script><link rel="stylesheet" href="fleet-hangar.v439.css"><script src="fleet-hangar.v439.js"></script><script src="desktop-order-cabin.v439.js"></script><link rel="stylesheet" href="home-desktop.v439.css"><script src="home-desktop.v439.js"></script><script src="phone-header-navigation.js"></script></body></html>
